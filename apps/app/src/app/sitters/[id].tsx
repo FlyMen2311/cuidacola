@@ -89,7 +89,9 @@ function Profile({ sitter }: { sitter: PublicSitter }) {
           label={t('bookings.ask')}
           onPress={() =>
             router.push(
-              session.data ? { pathname: '/book', params: { sitter: sitter.id } } : '/sign-up',
+              session.data
+                ? { pathname: '/book', params: { sitter: sitter.id } }
+                : { pathname: '/sign-in', params: { next: `/sitters/${sitter.id}` } },
             )
           }
         />
