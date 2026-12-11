@@ -65,6 +65,9 @@ mascotas ilustradas, el bosque y el coral) y se sube el nivel de ejecución.
   distinguen entre sí. Nada de sombras duras.
 - **Confianza visible.** Valoración con estrellas y número de reseñas, insignia de verificado,
   «pago protegido» en la reserva y en el pago, y estados de reserva legibles de un vistazo.
+- **Chat integrado con la reserva**, como hacen las apps de reservas (la reserva fija en la
+  conversación) y los marketplaces (la confianza del otro lado en la cabecera). Se basa en
+  pautas generales, no en una captura de Wallapop, que no he podido comprobar.
 - **Navegación inferior** con Explorar, Reservas, Chat y Perfil (la prevista en `docs/diseno.md`),
   con insignia de mensajes sin leer.
 - **Movimiento con intención.** Entradas escalonadas, transiciones compartidas entre la tarjeta
@@ -114,12 +117,31 @@ búsqueda**, **ficha del cuidador** y **detalle de reserva con pago**.
    Perfil, y sabe dónde está.
 2. **Dado** que tiene mensajes sin leer, **entonces** lo ve en la barra.
 
-### 4. El resto de pantallas, al mismo nivel (P2)
+### 4. El chat, pensado para reservar (P1)
+
+El chat ya existe (spec 007: ligado a cada reserva, vive mientras está pendiente o aceptada y 14
+días después). Esta spec solo cambia cómo se ve y se usa; no cambia sus reglas.
+
+1. **Bandeja:** una lista de conversaciones con la foto del cuidador o del dueño, el último
+   mensaje, la hora y una insignia de no leídos. Las que requieren acción van arriba.
+2. **Cabecera de la conversación:** nombre, foto, valoración e insignia de verificado, para decidir
+   sin salir del chat si hay confianza.
+3. **Tarjeta de la reserva fija arriba:** servicio, fechas, mascota, precio y estado, con **la
+   acción que toca** (por ejemplo «Pagar 9,50 €» cuando está aceptada y sin pagar). Así el chat y
+   la reserva son lo mismo y nadie tiene que salir a buscar el pago.
+4. **Mensajes** en burbujas claras, con hora y estado de leído, y con aviso fijo de que pagar y
+   hablar dentro de la app es lo que protege la reserva (regla de la spec 008b).
+5. **Campo de escritura cómodo a una mano**, que sube con el teclado sin tapar los mensajes.
+
+Quedan **fuera**: ofertas y precios negociados dentro del chat (se descartó en la 008b, porque
+invitan a pagar fuera y complican la comisión), fotos y notificaciones push (spec 007).
+
+### 5. El resto de pantallas, al mismo nivel (P2)
 
 Acceso y registro, perfil y cuenta, mascotas, reservar, chat, valoraciones y estados vacíos y de
 error, con el mismo sistema.
 
-### 5. Movimiento y detalle (P2)
+### 6. Movimiento y detalle (P2)
 
 Transiciones entre pantallas, esqueletos de carga, retroalimentación táctil, celebración al
 confirmar, y comprobación en modo «reducir movimiento».

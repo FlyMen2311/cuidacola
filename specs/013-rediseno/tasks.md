@@ -9,7 +9,8 @@
       insignias de confianza, esqueletos de carga, estados vacíos y de error.
 - [ ] T004 Navegación inferior (Explorar, Reservas, Chat, Perfil) con insignia de mensajes.
 - [ ] T005 Recorrido principal: inicio, búsqueda, ficha, reservar, reserva y pago.
-- [ ] T006 Resto: acceso, registro, perfil, cuenta, mascotas, chat y valoraciones.
+- [ ] T006 Chat: bandeja, cabecera con confianza, tarjeta de reserva fija con su acción y burbujas.
+- [ ] T006b Resto: acceso, registro, perfil, cuenta, mascotas y valoraciones.
 - [ ] T007 Movimiento: transiciones entre pantallas, retroalimentación táctil y celebración al
       confirmar, con «reducir movimiento».
 - [ ] T008 Revisión final: accesibilidad, 360 px, web pregenerada, rendimiento, `pnpm check`.
