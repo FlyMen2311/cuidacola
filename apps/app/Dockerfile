@@ -5,7 +5,7 @@ COPY . .
 RUN pnpm install --frozen-lockfile --filter app...
 RUN pnpm --filter app build
 
-FROM nginxinc/nginx-unprivileged:1.30-alpine
+FROM nginxinc/nginx-unprivileged:1.31-alpine
 COPY apps/app/nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=build /repo/apps/app/dist /usr/share/nginx/html
 EXPOSE 8080
