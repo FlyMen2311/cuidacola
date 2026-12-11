@@ -15,7 +15,7 @@ export default function Home() {
     <SafeAreaView className="flex-1 bg-cream">
       <ScrollView contentContainerClassName="w-full max-w-xl self-center gap-4 p-6">
         <Text variant="label" className="mt-8">
-          HUELLAS
+          CUIDACOLA
         </Text>
         <Text variant="display" accessibilityRole="header">
           Tu mascota, en buenas manos

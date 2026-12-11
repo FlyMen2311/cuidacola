@@ -1,7 +1,7 @@
 {
   "expo": {
-    "name": "Huellas",
-    "slug": "huellas",
+    "name": "Cuidacola",
+    "slug": "cuidacola",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -23,7 +23,7 @@
       "output": "static",
       "bundler": "metro"
     },
-    "scheme": "huellas",
+    "scheme": "cuidacola",
     "plugins": ["expo-router", "expo-font"]
   }
 }
