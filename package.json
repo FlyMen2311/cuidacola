@@ -1,0 +1,23 @@
+{
+  "name": "huellas",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.29.0",
+  "engines": {
+    "node": ">=24.3"
+  },
+  "scripts": {
+    "lint": "biome check .",
+    "format": "biome check --write .",
+    "typecheck": "pnpm -r typecheck",
+    "arch": "depcruise apps/api/src --config .dependency-cruiser.cjs",
+    "test": "pnpm -r test",
+    "build": "pnpm -r build",
+    "check": "pnpm lint && pnpm typecheck && pnpm arch && pnpm test && pnpm build"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.10",
+    "dependency-cruiser": "^18.9.1",
+    "typescript": "~6.0.3"
+  }
+}

@@ -1,0 +1,23 @@
+# Roadmap de specs
+
+| #   | Spec                     | Entrega                                                             | Estado    |
+| --- | ------------------------ | ------------------------------------------------------------------- | --------- |
+| 001 | Fundación                | Monorepo, API, app, contenedores, CI                                | En curso  |
+| 002 | Identidad y perfiles     | Registro (email, Google, Apple), perfil, borrado de cuenta, OpenAPI | Pendiente |
+| 003 | Mascotas                 | Fichas de mascotas y fotos                                          | Pendiente |
+| 004 | Perfil de cuidador       | Servicios, precios, disponibilidad                                  | Pendiente |
+| 005 | Búsqueda                 | Cercanía, filtros, mapa, perfiles públicos con SSR                  | Pendiente |
+| 006 | Reservas                 | Solicitud, aceptación, estados, calendario                          | Pendiente |
+| 007 | Chat y avisos            | Mensajes y notificaciones push                                      | Pendiente |
+| 008 | Pagos retenidos          | Stripe Connect, liberación, reembolsos, comisión                    | Pendiente |
+| 009 | Valoraciones y ranking   | Reseñas mutuas y orden de cuidadores                                | Pendiente |
+| 010 | Cancelaciones y disputas | Políticas y panel de administración                                 | Pendiente |
+| 011 | Confianza y seguridad    | Verificación de identidad, reportes, moderación                     | Pendiente |
+| 012 | Lanzamiento              | Tiendas, observabilidad, copias de seguridad, legal                 | Pendiente |
+
+## Decisiones tuyas pendientes
+
+1. Nombre definitivo (provisional: Huellas).
+2. Comisión de la plataforma (propuesta: 15 %).
+3. Servicios del MVP (propuesta: alojamiento en casa del cuidador, visitas a domicilio, paseos).
+4. Mercado inicial (propuesta: España, EUR).

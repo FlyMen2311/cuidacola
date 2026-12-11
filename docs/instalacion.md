@@ -1,0 +1,27 @@
+# Instalación (WSL2 Ubuntu 24.04)
+
+## 1. Kiri (una vez, pide tu contraseña de sudo)
+
+```bash
+bash ~/projects/huellas/scripts/install-kiri.sh
+```
+Cierra la terminal y ejecuta `wsl --shutdown` en Windows para aplicar el grupo `kiri`.
+El grupo `kiri` equivale a root, igual que `docker`. Kiri está en beta; `compose.yaml` es estándar,
+así que se puede volver a Docker sin cambios.
+
+## 2. Herramientas
+
+```bash
+mise install && pnpm install
+```
+
+## 3. Arrancar
+
+```bash
+cp .env.example .env
+docker compose up --build        # web :8080, API :3000, correo :8025
+```
+Para móvil, sin contenedor: `pnpm --filter app start` y escanear con Expo Go.
+Desde WSL2 el teléfono puede no ver el servidor; usa `pnpm --filter app start -- --tunnel`.
+
+La carpeta se ve desde Windows en `\\wsl.localhost\Ubuntu\home\litvi\projects\huellas`.

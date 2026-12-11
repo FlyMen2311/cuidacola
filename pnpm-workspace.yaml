@@ -1,0 +1,7 @@
+packages:
+  - apps/*
+  - packages/*
+allowBuilds:
+  "@swc/core": true
+overrides:
+  "@react-native/metro-config": 0.88.2

@@ -1,0 +1,19 @@
+/* Single source of truth for the visual language. Change it here, it changes everywhere. */
+@theme {
+  --color-forest: #1f6f54;
+  --color-forest-soft: #e3f0ea;
+  --color-coral: #ff7a59;
+  --color-coral-soft: #ffe9e3;
+  --color-sun: #ffc857;
+  --color-cream: #fbf7f2;
+  --color-surface: #ffffff;
+  --color-ink: #1f2a24;
+  --color-muted: #5c6b63;
+
+  --radius-control: 12px;
+  --radius-card: 24px;
+
+  --font-body: "PlusJakartaSans_400Regular";
+  --font-semibold: "PlusJakartaSans_600SemiBold";
+  --font-heading: "PlusJakartaSans_800ExtraBold";
+}
