@@ -1,6 +1,6 @@
 # Tareas de la spec 013: Rediseño visual
 
-- [ ] T001 Auditoría: capturar todas las pantallas actuales (Android y web, 360 px), listar los
+- [x] T001 Auditoría (ver `auditoria.md`; chat, mascotas, cuenta y valoraciones quedan para T006): capturar todas las pantallas actuales (Android y web, 360 px), listar los
       problemas de cada una y los componentes que se repiten.
 - [ ] T002 Sistema visual y 4 pantallas de muestra (inicio, resultados, ficha, reserva con pago):
       tokens nuevos en `theme.css`, escala tipográfica, sombras, componentes base, y las pantallas
