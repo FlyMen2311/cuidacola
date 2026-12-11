@@ -180,6 +180,7 @@ export default function Search() {
           onPress={() => run({ ...found.query, page: (found.query.page ?? 1) + 1 }, found.sitters)}
         />
       ) : null}
+      <Text className="pt-4 text-center text-xs">{t('search.credit')}</Text>
     </Screen>
   );
 }
