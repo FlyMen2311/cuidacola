@@ -1,6 +1,6 @@
-# Constitución de Huellas
+# Constitución de Cuidacola
 
-Huellas (nombre provisional) conecta a dueños de mascotas con cuidadores. Estos principios mandan
+Cuidacola conecta a dueños de mascotas con cuidadores. Estos principios mandan
 sobre cualquier spec, plan o línea de código. Lo que está en **DEBE** no se negocia sin enmienda.
 
 ## Principios
@@ -10,7 +10,7 @@ Ninguna funcionalidad se implementa sin `spec.md` aprobada por el propietario de
 `plan.md` y `tasks.md`. Una spec cada vez, una rama por spec. La spec describe qué y por qué; el plan, cómo.
 
 ### II. El dinero es sagrado
-- Huellas NUNCA custodia dinero en cuentas propias: lo retiene el proveedor de pagos regulado (Stripe Connect).
+- Cuidacola NUNCA custodia dinero en cuentas propias: lo retiene el proveedor de pagos regulado (Stripe Connect).
   Nuestro sistema registra y gobierna cuándo se libera.
 - Importes DEBEN ser enteros en céntimos más divisa. Prohibidos los decimales en coma flotante.
 - Todo movimiento queda en un libro mayor de solo inserción.

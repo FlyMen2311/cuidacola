@@ -1,4 +1,4 @@
-# Huellas
+# Cuidacola
 
 Dueños de mascotas y cuidadores, con reservas pagadas de forma segura y valoraciones verificadas.
 Web, iOS y Android desde un solo código.

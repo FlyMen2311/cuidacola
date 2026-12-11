@@ -17,7 +17,7 @@
 
 ## Decisiones aprobadas (2026-12-11)
 
-1. Nombre: Huellas (provisional hasta comprobar marca y dominio).
+1. Nombre: Cuidacola (elegido el 2026-12-11; falta comprobar marca en OEPM y EUIPO y registrar el dominio).
 2. Comisión de la plataforma: 15 %.
 3. Servicios del MVP: alojamiento en casa del cuidador, visitas a domicilio y paseos.
 4. Mercado inicial: España, EUR.

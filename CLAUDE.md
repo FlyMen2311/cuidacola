@@ -1,4 +1,4 @@
-# Huellas
+# Cuidacola
 
 Read `.specify/memory/constitution.md` first; it overrides everything else.
 Architecture and stack: `docs/arquitectura.md`. Spec order: `docs/roadmap.md`.
