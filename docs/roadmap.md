@@ -15,9 +15,8 @@
 | 011 | Confianza y seguridad    | Verificación de identidad, reportes, moderación                     | Pendiente |
 | 012 | Lanzamiento              | Tiendas, observabilidad, copias de seguridad, legal                 | Pendiente |
 
-## Decisiones tuyas pendientes
-
-1. Nombre definitivo (provisional: Huellas).
-2. Comisión de la plataforma (propuesta: 15 %).
-3. Servicios del MVP (propuesta: alojamiento en casa del cuidador, visitas a domicilio, paseos).
-4. Mercado inicial (propuesta: España, EUR).
+## Decisiones aprobadas (2026-12-11)
+1. Nombre: Huellas (provisional hasta comprobar marca y dominio).
+2. Comisión de la plataforma: 15 %.
+3. Servicios del MVP: alojamiento en casa del cuidador, visitas a domicilio y paseos.
+4. Mercado inicial: España, EUR.

@@ -68,4 +68,4 @@ Documentación y specs en español. Código, nombres y commits en inglés.
 La constitución prevalece. Enmendarla requiere un commit propio, motivo y subida de versión
 (mayor: se quita o cambia un principio; menor: se añade; parche: redacción).
 
-**Versión**: 0.9.0 (propuesta, pasa a 1.0.0 con tu OK) | **Redactada**: 2026-12-11
+**Versión**: 1.0.0 | **Ratificada**: 2026-12-11
