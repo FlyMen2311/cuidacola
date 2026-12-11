@@ -61,6 +61,11 @@ Versiones fijadas (`mise.toml`, lockfile, etiquetas de imagen). Todo el entorno 
 Formato y lint, tipos, reglas de arquitectura, tests y build de imágenes en verde. Revisión de seguridad
 en las specs que tocan identidad, dinero o datos personales.
 
+## Flujo de trabajo en git
+`main` siempre desplegable y protegida: se integra solo por pull request, con CI en verde y squash.
+Ramas cortas, PR pequeñas y Conventional Commits. Los secretos nunca entran en el historial.
+Detalle en `docs/git.md`.
+
 ## Idioma
 Documentación y specs en español. Código, nombres y commits en inglés.
 
@@ -68,4 +73,4 @@ Documentación y specs en español. Código, nombres y commits en inglés.
 La constitución prevalece. Enmendarla requiere un commit propio, motivo y subida de versión
 (mayor: se quita o cambia un principio; menor: se añade; parche: redacción).
 
-**Versión**: 1.0.0 | **Ratificada**: 2026-12-11
+**Versión**: 1.1.0 | **Ratificada**: 2026-12-11 | **Última enmienda**: 2026-12-11

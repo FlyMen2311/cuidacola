@@ -16,6 +16,7 @@
 | 012 | Lanzamiento              | Tiendas, observabilidad, copias de seguridad, legal                 | Pendiente |
 
 ## Decisiones aprobadas (2026-12-11)
+
 1. Nombre: Huellas (provisional hasta comprobar marca y dominio).
 2. Comisión de la plataforma: 15 %.
 3. Servicios del MVP: alojamiento en casa del cuidador, visitas a domicilio y paseos.

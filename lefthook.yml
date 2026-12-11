@@ -1,0 +1,26 @@
+pre-commit:
+  parallel: true
+  jobs:
+    - name: format and lint
+      glob: "*.{ts,tsx,js,cjs,json,css}"
+      run: pnpm exec biome check --no-errors-on-unmatched --files-ignore-unknown=true {staged_files}
+    - name: secrets
+      run: gitleaks git --pre-commit --staged --redact --no-banner
+
+commit-msg:
+  jobs:
+    - run: pnpm exec commitlint --edit {1}
+
+pre-push:
+  jobs:
+    - name: no direct pushes to main
+      use_stdin: true
+      run: |
+        while read -r _ _ remote_ref _; do
+          if [ "$remote_ref" = "refs/heads/main" ]; then
+            echo "Push a branch and open a pull request instead of pushing to main."
+            exit 1
+          fi
+        done
+    - name: verify
+      run: pnpm typecheck && pnpm arch && pnpm test

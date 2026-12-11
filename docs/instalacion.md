@@ -12,7 +12,7 @@ así que se puede volver a Docker sin cambios.
 ## 2. Herramientas
 
 ```bash
-mise install && pnpm install
+mise install && pnpm install && pnpm exec lefthook install
 ```
 
 ## 3. Arrancar

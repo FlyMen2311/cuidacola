@@ -6,6 +6,7 @@
 - [x] T004 [US1] Dockerfiles y `compose.yaml`; configuración validada (FR-003)
 - [x] T005 [US3] Flujo de CI (FR-004)
 - [x] T006 `pnpm check` en verde (SC-002)
-- [ ] T007 Instalar Kiri y comprobar `docker compose up --build --wait` (FR-003, SC-001)
-- [ ] T008 Subir a GitHub y ver la CI en verde (FR-004)
+- [x] T007 `docker compose up --build --wait` comprobado en CI (FR-003)
+- [ ] T010 Instalar Kiri y repetirlo en local (SC-001)
+- [ ] T008 Subir a GitHub y ver la CI en verde (FR-004): subido; verde al integrar el arreglo de formato
 - [ ] T009 Probar la portada en Android e iOS con Expo Go (FR-002)

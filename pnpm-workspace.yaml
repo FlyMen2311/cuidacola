@@ -3,5 +3,6 @@ packages:
   - packages/*
 allowBuilds:
   "@swc/core": true
+  lefthook: true
 overrides:
   "@react-native/metro-config": 0.88.2
