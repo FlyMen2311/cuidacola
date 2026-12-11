@@ -1,0 +1,73 @@
+import {
+  answerBooking,
+  type BookingResponse,
+  booking,
+  listBookings,
+  type RequestBookingData,
+  requestBooking,
+} from '@cuidacola/api-client';
+import { useFocusEffect } from 'expo-router';
+import { useCallback, useState } from 'react';
+
+// Configures the client before any call goes out.
+import '../profile/api';
+
+export type Booking = BookingResponse;
+
+/** The translation key of why the server said no. */
+const reasons: Record<string, string> = {
+  DATES: 'bookingDates',
+  SERVICE_NOT_OFFERED: 'bookingService',
+  DAY_NOT_AVAILABLE: 'bookingDays',
+  PET_NOT_ACCEPTED: 'bookingPet',
+  TOO_MANY_PETS: 'bookingTooMany',
+  DUPLICATE_REQUEST: 'bookingDuplicate',
+  TOO_MANY_PENDING: 'bookingPending',
+  NO_ROOM: 'bookingNoRoom',
+  NOT_ALLOWED: 'bookingChanged',
+  SITTER_NOT_FOUND: 'bookingSitterGone',
+};
+
+type Outcome<T> = { data: T } | { failure: string };
+
+async function send<T>(
+  call: () => Promise<{ data?: T; error?: unknown; response?: Response }>,
+): Promise<Outcome<T>> {
+  try {
+    const { data, error, response } = await call();
+    if (response?.ok) return { data: data as T };
+    if (!response) return { failure: 'offline' };
+    const detail = (error as { detail?: string } | undefined)?.detail;
+    return { failure: (detail && reasons[detail]) || 'unknown' };
+  } catch {
+    return { failure: 'offline' };
+  }
+}
+
+export const askFor = (body: RequestBookingData['body']) => send(() => requestBooking({ body }));
+
+export const answer = (id: string, status: 'accepted' | 'declined' | 'cancelled') =>
+  send(() => answerBooking({ path: { id }, body: { status } }));
+
+/** Read again every time the screen comes back into view. */
+function useFresh<T>(read: () => Promise<Outcome<T>>) {
+  const [state, setState] = useState<Outcome<T> | null>(null);
+  const reload = useCallback(async () => {
+    const next = await read();
+    // A reload that fails keeps what was already on screen.
+    setState((shown) => ('failure' in next && shown && 'data' in shown ? shown : next));
+  }, [read]);
+  useFocusEffect(
+    useCallback(() => {
+      reload();
+    }, [reload]),
+  );
+  return { state, reload };
+}
+
+const readAll = () => send(() => listBookings());
+export const useBookings = () => useFresh(readAll);
+
+export function useBooking(id: string) {
+  return useFresh(useCallback(() => send(() => booking({ path: { id } })), [id]));
+}

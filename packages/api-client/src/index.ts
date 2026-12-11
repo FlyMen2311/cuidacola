@@ -2,8 +2,11 @@
 export { client } from './generated/client.gen';
 export {
   addPet,
+  answerBooking,
+  booking,
   deleteAccount,
   exportData,
+  listBookings,
   listPets,
   me,
   myOffer,
@@ -12,6 +15,7 @@ export {
   removePet,
   removePetPhoto,
   removePhoto,
+  requestBooking,
   saveOffer,
   saveProfile,
   searchSitters,

@@ -1,3 +1,4 @@
+import type { Booking } from '../../bookings/domain/booking.js';
 import type { Pet } from '../../pets/domain/pet.js';
 import type { Profile } from '../domain/profile.js';
 
@@ -17,6 +18,7 @@ export interface PersonalData {
   /** What they offer as a sitter, if anything. */
   sitterOffer: object | null;
   pets: Pet[];
+  bookings: Booking[];
   signInMethods: { provider: string; createdAt: Date }[];
   sessions: {
     ipAddress: string | null;

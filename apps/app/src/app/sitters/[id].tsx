@@ -1,4 +1,4 @@
-import { useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, View } from 'react-native';
@@ -7,6 +7,7 @@ import { Screen } from '../../components/screen';
 import { Avatar } from '../../components/ui/avatar';
 import { Button } from '../../components/ui/button';
 import { Text } from '../../components/ui/text';
+import { authClient } from '../../features/auth/client';
 import { photoUrl } from '../../features/media/photo';
 import { findSitter, type PublicSitter } from '../../features/search/api';
 import { euros } from '../../features/sitter/money';
@@ -43,6 +44,8 @@ export default function SitterPage() {
 
 function Profile({ sitter }: { sitter: PublicSitter }) {
   const { t } = useTranslation();
+  const router = useRouter();
+  const session = authClient.useSession();
   const days = sitter.weekdays.map((day) => t(`offer.day.${day}`)).join(', ');
   const animals = sitter.pets.map((pet) => t(`offer.pet.${pet}`)).join(', ');
   const sizes = sitter.dogSizes.map((size) => t(`offer.size.${size}`)).join(', ');
@@ -76,7 +79,16 @@ function Profile({ sitter }: { sitter: PublicSitter }) {
         <Fact label={t('search.facts.weekdays')} value={days} />
       </View>
 
-      <Text className="text-center text-sm">{t('search.bookingSoon')}</Text>
+      {session.data?.user.id === sitter.id ? null : (
+        <Button
+          label={t('bookings.ask')}
+          onPress={() =>
+            router.push(
+              session.data ? { pathname: '/book', params: { sitter: sitter.id } } : '/sign-up',
+            )
+          }
+        />
+      )}
     </Screen>
   );
 }

@@ -197,6 +197,24 @@ export type ExportDataResponses = {
             notes: string | null;
             photo: string | null;
         }>;
+        bookings: Array<{
+            id: string;
+            role: 'owner' | 'sitter';
+            service: 'boarding' | 'visits' | 'walks';
+            from: string;
+            to: string;
+            message: string | null;
+            unitCents: number;
+            totalCents: number;
+            status: 'requested' | 'accepted' | 'declined' | 'cancelled';
+            pets: Array<{
+                name: string;
+                species: 'dog' | 'cat' | 'other';
+                size: 'small' | 'medium' | 'large' | null;
+                birthYear: number | null;
+                notes: string | null;
+            }>;
+        }>;
         signInMethods: Array<{
             provider: string;
             createdAt: string;
@@ -481,6 +499,127 @@ export type UploadPetPhotoResponses = {
 };
 
 export type UploadPetPhotoResponse = UploadPetPhotoResponses[keyof UploadPetPhotoResponses];
+
+export type ListBookingsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/v1/me/bookings';
+};
+
+export type ListBookingsResponses = {
+    200: {
+        bookings: Array<{
+            id: string;
+            role: 'owner' | 'sitter';
+            status: 'requested' | 'accepted' | 'declined' | 'cancelled' | 'expired' | 'completed';
+            choices: Array<'requested' | 'accepted' | 'declined' | 'cancelled'>;
+            service: 'boarding' | 'visits' | 'walks';
+            from: string;
+            to: string;
+            message: string | null;
+            unitCents: number;
+            totalCents: number;
+            sitterId: string;
+            other: {
+                firstName: string;
+                lastInitial: string;
+                city: string;
+                photo: string | null;
+            };
+            pets: Array<{
+                name: string;
+                species: 'dog' | 'cat' | 'other';
+                size: 'small' | 'medium' | 'large' | null;
+                birthYear: number | null;
+                notes: string | null;
+                photo: string | null;
+            }>;
+        }>;
+    };
+};
+
+export type ListBookingsResponse = ListBookingsResponses[keyof ListBookingsResponses];
+
+export type RequestBookingData = {
+    body: {
+        sitterId: string;
+        service: 'boarding' | 'visits' | 'walks';
+        from: string;
+        to: string;
+        petIds: Array<string>;
+        message: string | null;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/me/bookings';
+};
+
+export type RequestBookingResponses = {
+    201: {
+        id: string;
+    };
+};
+
+export type RequestBookingResponse = RequestBookingResponses[keyof RequestBookingResponses];
+
+export type BookingData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/me/bookings/{id}';
+};
+
+export type BookingResponses = {
+    200: {
+        id: string;
+        role: 'owner' | 'sitter';
+        status: 'requested' | 'accepted' | 'declined' | 'cancelled' | 'expired' | 'completed';
+        choices: Array<'requested' | 'accepted' | 'declined' | 'cancelled'>;
+        service: 'boarding' | 'visits' | 'walks';
+        from: string;
+        to: string;
+        message: string | null;
+        unitCents: number;
+        totalCents: number;
+        sitterId: string;
+        other: {
+            firstName: string;
+            lastInitial: string;
+            city: string;
+            photo: string | null;
+        };
+        pets: Array<{
+            name: string;
+            species: 'dog' | 'cat' | 'other';
+            size: 'small' | 'medium' | 'large' | null;
+            birthYear: number | null;
+            notes: string | null;
+            photo: string | null;
+        }>;
+    };
+};
+
+export type BookingResponse = BookingResponses[keyof BookingResponses];
+
+export type AnswerBookingData = {
+    body: {
+        status: 'accepted' | 'declined' | 'cancelled';
+    };
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/me/bookings/{id}/status';
+};
+
+export type AnswerBookingResponses = {
+    204: void;
+};
+
+export type AnswerBookingResponse = AnswerBookingResponses[keyof AnswerBookingResponses];
 
 export type GetData = {
     body?: never;

@@ -10,6 +10,7 @@ import { Pets } from './application/pets.js';
 @Module({
   imports: [IdentityModule, MediaModule],
   controllers: [PetsController],
+  exports: [PetRepository],
   providers: [
     { provide: PetRepository, useClass: DrizzlePetRepository },
     {

@@ -8,6 +8,7 @@ import { Sitters } from './application/sitters.js';
 @Module({
   imports: [IdentityModule],
   controllers: [SittersController],
+  exports: [SitterRepository],
   providers: [
     { provide: SitterRepository, useClass: DrizzleSitterRepository },
     {
