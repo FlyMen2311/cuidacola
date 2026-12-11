@@ -8,6 +8,7 @@ import { Screen } from '../../components/screen';
 import { Button } from '../../components/ui/button';
 import { TextField } from '../../components/ui/text-field';
 import { appLink, authClient } from '../../features/auth/client';
+import { nextPath } from '../../features/auth/next';
 import { signInSchema } from '../../features/auth/schemas';
 import { useSubmit } from '../../features/auth/use-submit';
 import { useHydrated } from '../../hooks/use-hydrated';
@@ -15,7 +16,7 @@ import { useHydrated } from '../../hooks/use-hydrated';
 export default function SignIn() {
   const { t } = useTranslation();
   const router = useRouter();
-  const params = useLocalSearchParams<{ expired?: string }>();
+  const params = useLocalSearchParams<{ expired?: string; next?: string }>();
   const { error, submit } = useSubmit();
   const session = authClient.useSession();
   const hydrated = useHydrated();
@@ -26,7 +27,11 @@ export default function SignIn() {
 
   const send = handleSubmit((values) =>
     submit(
-      () => authClient.signIn.email({ ...values, callbackURL: appLink('/account') }),
+      () =>
+        authClient.signIn.email({
+          ...values,
+          callbackURL: appLink(String(nextPath(params.next, '/account'))),
+        }),
       // The session arrives a moment after the answer; the redirect below waits for it.
       () => {},
     ),
@@ -34,7 +39,7 @@ export default function SignIn() {
   const shown = error ?? (hydrated && params.expired ? 'linkExpired' : null);
 
   // Moving on before the session is known would bounce straight back here.
-  if (session.data) return <Redirect href="/account" />;
+  if (session.data) return <Redirect href={nextPath(params.next, '/account')} />;
 
   return (
     <Screen
@@ -68,7 +73,9 @@ export default function SignIn() {
       <Button
         variant="ghost"
         label={t('signIn.noAccount')}
-        onPress={() => router.replace('/sign-up')}
+        onPress={() =>
+          router.replace({ pathname: '/sign-up', params: params.next ? { next: params.next } : {} })
+        }
       />
     </Screen>
   );
