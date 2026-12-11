@@ -1,0 +1,137 @@
+# Spec 013: Rediseño visual
+
+Estado: **borrador, pendiente de aprobar**. Faltan las referencias del producto (ver «Preguntas
+abiertas»): el sistema visual de la sección «Dirección» es una propuesta, no una decisión.
+
+## Qué y para qué
+
+Que Cuidacola se vea y se sienta como una app cara, cuidada y de confianza. El producto pide dejar
+a una mascota con un desconocido y pagarle por ello; la primera impresión visual es parte de esa
+confianza. Hoy la app es correcta y coherente, pero plana: no transmite calidad. Esta spec cambia
+**cómo se ve y se mueve**, no qué hace. Ninguna regla de negocio, endpoint ni flujo cambia.
+
+## Diagnóstico de partida
+
+Visto en el emulador (inicio, acceso, perfil, reservas, detalle de reserva y pago):
+
+1. **Jerarquía pobre.** Títulos enormes (`Tu perfil`, `Reserva`, `Mis reservas`) ocupan un cuarto
+   de la pantalla y no dicen nada. Todo pesa igual.
+2. **Botones iguales.** Una pila de botones verdes de ancho completo, sin distinguir la acción
+   principal de las demás.
+3. **Tarjetas planas.** Blancas, con sombra casi nula y sin contenido visual: pocas fotos, y el
+   avatar del cuidador es un círculo amarillo vacío.
+4. **Sin señales de confianza.** No hay valoraciones, insignias de verificación ni mención visible
+   de que el pago está protegido.
+5. **Navegación pobre.** Las pantallas principales se enlazan con botones dentro del perfil; no hay
+   barra de navegación (la prevé `docs/diseno.md`, pero no existe).
+6. **Controles del sistema a la vista.** El engranaje gris flota sobre todas las pantallas.
+7. **Movimiento escaso.** Existe `Rise`, `Pop`, `Float` y `PressableScale`, pero casi no se usan
+   en el recorrido real.
+8. **Las pantallas que no he visto** (búsqueda, ficha del cuidador, reservar, chat, mascotas) se
+   auditan en T001 antes de decidir nada sobre ellas.
+
+## Dirección (propuesta)
+
+**Cálido, con acabado premium.** Se conserva lo que ya es de la marca (la «C» con cola, las
+mascotas ilustradas, el bosque y el coral) y se sube el nivel de ejecución.
+
+- **Fotografía primero.** Las fotos de cuidadores y mascotas son las protagonistas. Imagen grande,
+  esquinas generosas, degradado sutil bajo el texto cuando va encima.
+- **Jerarquía tipográfica.** Una escala corta y consistente: un título de pantalla contenido, un
+  título de sección, cuerpo y apoyo. Pesos reservados para lo que de verdad importa (precio,
+  nombre, estado).
+- **Una acción principal por pantalla.** Botón sólido para ella; secundarias como contorno o
+  texto. Las acciones destructivas, apartadas y nunca con el mismo peso.
+- **Profundidad suave.** Sombras de dos capas, bordes finos translúcidos y superficies que se
+  distinguen entre sí. Nada de sombras duras.
+- **Confianza visible.** Valoración con estrellas y número de reseñas, insignia de verificado,
+  «pago protegido» en la reserva y en el pago, y estados de reserva legibles de un vistazo.
+- **Navegación inferior** con Explorar, Reservas, Chat y Perfil (la prevista en `docs/diseno.md`),
+  con insignia de mensajes sin leer.
+- **Movimiento con intención.** Entradas escalonadas, transiciones compartidas entre la tarjeta
+  del cuidador y su ficha, retroalimentación táctil al pulsar, esqueletos de carga en vez de
+  pantallas en blanco y una celebración breve al confirmar una reserva o un pago.
+- **Estados vacíos y de error con carácter**, con ilustración propia y una acción clara.
+
+Lo que **no** cambia: la paleta base (`forest`, `coral`, `sun`, `cream`, `ink`) salvo que las
+referencias pidan otra cosa, la tipografía Plus Jakarta Sans, los iconos Lucide y la marca.
+
+## Reglas que se mantienen (no negociables)
+
+- **FR-001** La fuente de verdad visual sigue siendo `packages/design-tokens/theme.css`. Un valor
+  nuevo (sombra, escala, color) se define allí y se usa por clase; no se escribe en las pantallas.
+- **FR-002** Todo movimiento respeta «reducir movimiento» del sistema y no es la única señal de nada.
+- **FR-003** Contraste AA como mínimo, objetivos táctiles de 44 px o más, y etiquetas de
+  accesibilidad en todo control que no tenga texto.
+- **FR-004** La web pregenerada sigue siendo idéntica en el primer render (`useThemeColor`,
+  `useHydrated`, `withUniwind`), según `docs/diseno.md`.
+- **FR-005** Ninguna pantalla cambia de comportamiento. Las pruebas existentes siguen pasando sin
+  tocarse salvo en textos o estructura visual que ellas mismas comprueben.
+- **FR-006** Funciona igual en Android, iOS y web, y en pantallas pequeñas (360 px de ancho).
+- **FR-007** Las fotos reales de personas se siguen mostrando como están; las ilustraciones solo
+  sustituyen a las que faltan, nunca a una foto que existe.
+
+## Historias
+
+### 1. Una base visual coherente (P1)
+
+1. **Dado** el sistema de diseño nuevo, **cuando** se construye una pantalla, **entonces** usa solo
+   tokens y componentes compartidos, sin valores sueltos.
+2. **Dado** que se cambia un token, **entonces** el cambio se ve en toda la app sin tocar pantallas.
+
+### 2. El recorrido principal se ve premium (P1)
+
+Pantallas de muestra, que se aprueban **antes** de rehacer el resto: **inicio**, **resultados de
+búsqueda**, **ficha del cuidador** y **detalle de reserva con pago**.
+
+1. **Dado** un dueño que busca cuidador, **entonces** ve tarjetas con foto grande, valoración,
+   precio y distancia, y entra a la ficha con una transición fluida.
+2. **Dado** una reserva, **entonces** su estado, el cuidador, la mascota y el pago se entienden de
+   un vistazo y la acción siguiente es evidente.
+
+### 3. Navegación como una app de primer nivel (P1)
+
+1. **Dado** una persona con sesión, **entonces** siempre tiene a mano Explorar, Reservas, Chat y
+   Perfil, y sabe dónde está.
+2. **Dado** que tiene mensajes sin leer, **entonces** lo ve en la barra.
+
+### 4. El resto de pantallas, al mismo nivel (P2)
+
+Acceso y registro, perfil y cuenta, mascotas, reservar, chat, valoraciones y estados vacíos y de
+error, con el mismo sistema.
+
+### 5. Movimiento y detalle (P2)
+
+Transiciones entre pantallas, esqueletos de carga, retroalimentación táctil, celebración al
+confirmar, y comprobación en modo «reducir movimiento».
+
+## Fuera de alcance
+
+- Modo oscuro (sigue previsto, no en este MVP).
+- Cambiar textos, flujos, reglas o endpoints.
+- Rediseñar la página de pago de Stripe, que no es nuestra.
+- Nueva marca o nuevo logotipo.
+- Fotografía de stock: solo fotos reales de usuarios e ilustraciones propias.
+
+## Cómo se entrega y se verifica
+
+- **Primero, la dirección.** T002 produce el sistema visual y las 4 pantallas de muestra,
+  renderizadas y revisadas por mí en el emulador y en la web antes de enseñártelas. **No se rehace
+  nada más hasta que apruebes esas muestras.**
+- **Después, por tandas** de pantallas, cada una con su revisión visual y `pnpm check`.
+- **Pruebas:** las existentes más una prueba de accesibilidad (contraste y objetivos táctiles)
+  sobre los componentes nuevos.
+- **Medidas de éxito:** que el producto lo apruebe tras ver las muestras; que ningún texto o
+  elemento se corte o se solape a 360 px de ancho; que no baje la velocidad de arranque ni el
+  rendimiento percibido; que `pnpm check` siga en verde.
+
+## Preguntas abiertas
+
+1. **Referencias.** Dos o tres apps que al producto le parezcan caras y bien hechas, aunque no
+   sean de mascotas. Sin ellas, el nivel visual lo fijo yo y puede no coincidir con lo que se espera.
+2. **Tono.** Propuesta: cálido y cercano con acabado premium. Alternativa: más sobrio y minimalista.
+3. **Color de marca.** Conservar el bosque y el coral o cambiar alguno.
+4. **Maquetas previas.** Existen maquetas anteriores del proyecto; hay que decidir si son el punto de
+   partida o se descartan.
+5. **Rendimiento en gama baja.** Las sombras, los degradados y las animaciones cuestan en móviles
+   modestos. Habrá que medir en el emulador y decidir qué se simplifica.

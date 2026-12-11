@@ -1,0 +1,15 @@
+# Tareas de la spec 013: Rediseño visual
+
+- [ ] T001 Auditoría: capturar todas las pantallas actuales (Android y web, 360 px), listar los
+      problemas de cada una y los componentes que se repiten.
+- [ ] T002 Sistema visual y 4 pantallas de muestra (inicio, resultados, ficha, reserva con pago):
+      tokens nuevos en `theme.css`, escala tipográfica, sombras, componentes base, y las pantallas
+      renderizadas y revisadas. **Se detiene aquí para que el producto apruebe.**
+- [ ] T003 Componentes compartidos: botones por jerarquía, tarjetas, avatar con foto, valoración,
+      insignias de confianza, esqueletos de carga, estados vacíos y de error.
+- [ ] T004 Navegación inferior (Explorar, Reservas, Chat, Perfil) con insignia de mensajes.
+- [ ] T005 Recorrido principal: inicio, búsqueda, ficha, reservar, reserva y pago.
+- [ ] T006 Resto: acceso, registro, perfil, cuenta, mascotas, chat y valoraciones.
+- [ ] T007 Movimiento: transiciones entre pantallas, retroalimentación táctil y celebración al
+      confirmar, con «reducir movimiento».
+- [ ] T008 Revisión final: accesibilidad, 360 px, web pregenerada, rendimiento, `pnpm check`.
