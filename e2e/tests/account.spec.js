@@ -69,9 +69,8 @@ test('sign up, confirm the email, and sign in again', async ({ page, request }) 
   await page.getByRole('button', { name: 'Guardar' }).click();
   await expect(page.getByText('Ana G. · Valencia')).toBeVisible();
 
-  const sitter = page.getByRole('switch', { name: 'Quiero cuidar mascotas' });
-  await expect(sitter).not.toBeChecked();
-  await sitter.click();
+  const sitter = page.getByRole('switch', { name: 'Perfil de cuidador activo' });
+  await page.getByRole('button', { name: 'Quiero ser cuidador' }).click();
   await expect(sitter).toBeChecked();
 
   // The session and the choice survive a reload.
@@ -130,7 +129,7 @@ test('links with parameters load cleanly', async ({ page }) => {
 test('someone who wants to look after pets starts with that mode on', async ({ page, request }) => {
   const email = `e2e-sitter-${Date.now()}@example.com`;
   await page.goto('/');
-  await page.getByRole('button', { name: 'Quiero cuidar mascotas' }).click();
+  await page.getByRole('button', { name: 'Quiero ser cuidador' }).click();
   await page.getByLabel('Tu nombre').fill('Leo');
   await page.getByLabel('Correo electrónico').fill(email);
   await page.getByLabel('Contraseña', { exact: true }).fill(`clave-de-cuidador-${Date.now()}`);
@@ -145,7 +144,7 @@ test('someone who wants to look after pets starts with that mode on', async ({ p
   await page.getByLabel('Código postal').fill('28004');
   await page.getByLabel('Municipio').fill('Madrid');
   await page.getByRole('button', { name: 'Guardar' }).click();
-  await expect(page.getByRole('switch', { name: 'Quiero cuidar mascotas' })).toBeChecked();
+  await expect(page.getByRole('switch', { name: 'Perfil de cuidador activo' })).toBeChecked();
 });
 
 test('download my data and delete the account', async ({ page, request }) => {

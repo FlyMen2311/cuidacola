@@ -12,6 +12,7 @@ import { TextField } from '../components/ui/text-field';
 import { type Me, updateProfile, updateSitter } from '../features/profile/api';
 import { profileSchema } from '../features/profile/schema';
 import { SignedIn } from '../features/profile/signed-in';
+import { SitterCard } from '../features/profile/sitter-card';
 
 /** Completes the profile of a new account, and edits it afterwards. */
 export default function Profile() {
@@ -52,6 +53,11 @@ function ProfileForm({ me }: { me: Me }) {
       subtitle={isNew ? t('profile.welcomeSubtitle') : undefined}
       error={failure && t(`errors.${failure}`)}
     >
+      {isNew ? (
+        <SitterCard title={t('sitter.title')} body={t('sitter.body')}>
+          <Checkbox control={control} name="sitter" label={t('profile.sitter')} />
+        </SitterCard>
+      ) : null}
       <TextField
         control={control}
         name="firstName"
@@ -82,7 +88,6 @@ function ProfileForm({ me }: { me: Me }) {
         keyboardType="phone-pad"
         autoComplete="tel"
       />
-      {isNew ? <Checkbox control={control} name="sitter" label={t('profile.sitter')} /> : null}
       <Button label={t('profile.save')} onPress={send} loading={formState.isSubmitting} />
     </Screen>
   );

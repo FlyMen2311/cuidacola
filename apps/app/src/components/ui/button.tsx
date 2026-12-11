@@ -13,6 +13,7 @@ const button = tv({
   variants: {
     variant: {
       primary: { base: 'bg-forest', label: 'text-surface' },
+      accent: { base: 'bg-sun', label: 'text-ink' },
       ghost: { base: 'bg-transparent', label: 'text-forest' },
       danger: { base: 'bg-danger', label: 'text-surface' },
     },
@@ -28,7 +29,9 @@ type Props = VariantProps<typeof button> & {
 
 export function Button({ label, onPress, loading = false, variant }: Props) {
   const styles = button({ variant });
-  const spinner = useThemeColor(variant === 'ghost' ? 'forest' : 'surface');
+  const spinner = useThemeColor(
+    variant === 'ghost' ? 'forest' : variant === 'accent' ? 'ink' : 'surface',
+  );
 
   return (
     <PressableScale

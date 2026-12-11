@@ -8,6 +8,7 @@ import { Button } from '../components/ui/button';
 import { SafeArea } from '../components/ui/safe-area';
 import { Text } from '../components/ui/text';
 import { authClient } from '../features/auth/client';
+import { SitterCard } from '../features/profile/sitter-card';
 
 /** Welcome: one picture, one promise, two ways in. */
 export default function Home() {
@@ -19,7 +20,7 @@ export default function Home() {
   return (
     <SafeArea className="flex-1 bg-forest md:bg-cream" edges={['top']} testID="screen">
       <ScrollView className="flex-1 bg-cream" contentContainerClassName="grow md:flex-row">
-        <View className="grow items-center justify-center gap-6 rounded-b-[40px] bg-forest px-6 py-12 md:flex-1 md:rounded-b-none md:rounded-r-[40px]">
+        <View className="grow items-center justify-center gap-5 rounded-b-[40px] bg-forest px-6 py-8 md:flex-1 md:rounded-b-none md:rounded-r-[40px]">
           <View className="flex-row items-end">
             <Pop>
               <Float>
@@ -48,12 +49,16 @@ export default function Home() {
           <Rise order={4}>
             <View className="gap-2">
               <Button label={t('home.owner')} onPress={() => start()} />
+            </View>
+          </Rise>
+          <Rise order={5}>
+            <SitterCard title={t('sitter.title')} body={t('sitter.body')}>
               <Button
-                variant="ghost"
-                label={t('home.sitter')}
+                variant="accent"
+                label={t('sitter.join')}
                 onPress={() => start('?intent=sitter')}
               />
-            </View>
+            </SitterCard>
           </Rise>
         </View>
       </ScrollView>
