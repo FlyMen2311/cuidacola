@@ -275,7 +275,8 @@
       "best": "Recomendados",
       "distance": "Más cercanos",
       "rating": "Mejor valorados"
-    }
+    },
+    "credit": "Códigos postales: datos de GeoNames (geonames.org), licencia CC BY 4.0."
   },
   "bookings": {
     "title": "Mis reservas",
