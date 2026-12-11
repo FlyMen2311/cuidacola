@@ -1,10 +1,13 @@
 import { useRouter } from 'expo-router';
+import ChevronRight from 'lucide-react-native/icons/chevron-right';
+import MapPin from 'lucide-react-native/icons/map-pin';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
 import { PressableScale } from '../../components/motion';
 import { Avatar } from '../../components/ui/avatar';
 import { Text } from '../../components/ui/text';
+import { useThemeColor } from '../../hooks/use-theme-color';
 import { photoUrl } from '../media/photo';
 import { RatingTag } from '../reviews/stars';
 import { euros } from '../sitter/money';
@@ -15,34 +18,52 @@ const services = ['boarding', 'visits', 'walks'] as const;
 export function ResultCard({ sitter }: { sitter: Result }) {
   const { t } = useTranslation();
   const router = useRouter();
+  const muted = useThemeColor('forest');
   const name = `${sitter.firstName} ${sitter.lastInitial}.`;
   // Under a kilometre says nothing more than "next door", and rounding would show "0 km".
   const distance =
     sitter.distanceKm < 1
       ? t('search.veryNear')
       : t('search.distance', { count: sitter.distanceKm });
+  const offered = services.filter((service) => sitter.prices[service]);
+  const cheapest = Math.min(...offered.map((service) => sitter.prices[service] ?? Infinity));
 
   return (
     <PressableScale
       accessibilityRole="button"
       accessibilityLabel={name}
       onPress={() => router.push({ pathname: '/sitters/[id]', params: { id: sitter.id } })}
-      className="flex-row gap-4 rounded-card bg-surface p-4 shadow-sm"
+      className="flex-row gap-3 rounded-card bg-surface p-3 shadow-card"
     >
-      <Avatar uri={sitter.photo && photoUrl(sitter.photo)} name={sitter.firstName} />
-      <View className="flex-1 gap-1">
-        <Text variant="title">{name}</Text>
-        <Text className="text-sm">{`${sitter.city} · ${distance}`}</Text>
-        {sitter.rating ? <RatingTag rating={sitter.rating} /> : null}
-        <View className="flex-row flex-wrap gap-x-3">
-          {services.map((service) => {
-            const cents = sitter.prices[service];
-            return cents ? (
-              <Text key={service} className="text-sm font-semibold text-ink">
-                {`${t(`sitter.${service}`)} ${euros(cents)}`}
-              </Text>
-            ) : null;
-          })}
+      <Avatar
+        square
+        size="xl"
+        uri={sitter.photo && photoUrl(sitter.photo)}
+        name={sitter.firstName}
+      />
+      <View className="flex-1 justify-between py-1">
+        <View className="gap-1">
+          <Text variant="title" numberOfLines={1}>
+            {name}
+          </Text>
+          <View className="flex-row items-center gap-1">
+            <MapPin size={14} color={muted} />
+            <Text className="flex-1 text-sm" numberOfLines={1}>
+              {`${sitter.city} · ${distance}`}
+            </Text>
+          </View>
+          {sitter.rating ? <RatingTag rating={sitter.rating} /> : null}
+        </View>
+        <View className="gap-1">
+          <Text className="text-sm" numberOfLines={1}>
+            {offered.map((service) => t(`sitter.${service}`)).join(' · ')}
+          </Text>
+          <View className="flex-row items-center justify-end">
+            <Text className="font-heading text-base text-ink">
+              {t('search.from', { price: euros(cheapest) })}
+            </Text>
+            <ChevronRight size={18} color={muted} />
+          </View>
         </View>
       </View>
     </PressableScale>

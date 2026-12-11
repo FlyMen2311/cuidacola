@@ -14,11 +14,18 @@ import {
 } from 'react-native';
 
 import { PressableScale } from '../components/motion';
+import { Avatar } from '../components/ui/avatar';
+import { Badge } from '../components/ui/badge';
+import { Button } from '../components/ui/button';
 import { SafeArea } from '../components/ui/safe-area';
 import { Text } from '../components/ui/text';
 import { useBooking } from '../features/bookings/api';
+import { period } from '../features/bookings/calendar';
 import { type Message, useChat } from '../features/bookings/chat';
+import { photoUrl } from '../features/media/photo';
+import { useBookingPayment } from '../features/payments/api';
 import { SignedIn } from '../features/profile/signed-in';
+import { euros } from '../features/sitter/money';
 import { useThemeColor } from '../hooks/use-theme-color';
 
 export default function ChatScreen() {
@@ -34,11 +41,13 @@ function Conversation({ id }: { id: string }) {
   const forest = useThemeColor('forest');
   const { state } = useBooking(id);
   const { messages, open, failure, send } = useChat(id);
+  const { state: payment } = useBookingPayment(id);
   const [typed, setTyped] = useState('');
   const [sending, setSending] = useState(false);
   const list = useRef<ScrollViewInstance>(null);
 
-  const other = state && 'data' in state ? state.data.other : null;
+  const booking = state && 'data' in state ? state.data : null;
+  const other = booking?.other ?? null;
   const body = typed.trim();
 
   const submit = async () => {
@@ -54,18 +63,51 @@ function Conversation({ id }: { id: string }) {
         className="w-full max-w-md flex-1 self-center"
         behavior={Platform.OS === 'web' ? undefined : 'padding'}
       >
-        <View className="flex-row items-center gap-3 p-5 pb-2">
-          <PressableScale
-            accessibilityRole="button"
-            accessibilityLabel={t('common.back')}
-            onPress={() => router.dismissTo({ pathname: '/bookings/[id]', params: { id } })}
-            className="h-11 w-11 items-center justify-center rounded-full bg-surface shadow-sm"
-          >
-            <ChevronLeft size={22} color={ink} />
-          </PressableScale>
-          <Text variant="title" accessibilityRole="header">
-            {other ? `${other.firstName} ${other.lastInitial}.` : t('chat.title')}
-          </Text>
+        <View className="gap-3 bg-surface px-5 pt-3 pb-3 shadow-card">
+          <View className="flex-row items-center gap-3">
+            <PressableScale
+              accessibilityRole="button"
+              accessibilityLabel={t('common.back')}
+              onPress={() => router.dismissTo({ pathname: '/bookings/[id]', params: { id } })}
+              className="h-11 w-11 items-center justify-center rounded-full bg-mist"
+            >
+              <ChevronLeft size={22} color={ink} />
+            </PressableScale>
+            {other ? (
+              <Avatar size="md" uri={other.photo && photoUrl(other.photo)} name={other.firstName} />
+            ) : null}
+            <View className="flex-1">
+              <Text variant="title" accessibilityRole="header" numberOfLines={1}>
+                {other ? `${other.firstName} ${other.lastInitial}.` : t('chat.title')}
+              </Text>
+              {other ? <Text className="text-sm">{other.city}</Text> : null}
+            </View>
+          </View>
+          {booking ? (
+            <PressableScale
+              accessibilityRole="button"
+              accessibilityLabel={t('bookings.one')}
+              onPress={() => router.dismissTo({ pathname: '/bookings/[id]', params: { id } })}
+              className="gap-2 rounded-card bg-mist p-3"
+            >
+              <View className="flex-row items-center justify-between gap-2">
+                <Text className="font-semibold text-ink" numberOfLines={1}>
+                  {`${t(`sitter.${booking.service}`)} · ${period(booking.from, booking.to)}`}
+                </Text>
+                <Text className="font-heading text-ink">{euros(booking.totalCents)}</Text>
+              </View>
+              <Badge
+                tone={booking.status === 'accepted' ? 'forest' : 'sun'}
+                label={t(`bookings.status.${booking.status}`)}
+              />
+              {booking.role === 'owner' && payment?.canPay ? (
+                <Button
+                  label={t('chat.pay', { amount: euros(booking.totalCents) })}
+                  onPress={() => router.dismissTo({ pathname: '/bookings/[id]', params: { id } })}
+                />
+              ) : null}
+            </PressableScale>
+          ) : null}
         </View>
 
         <ScrollView
@@ -77,6 +119,9 @@ function Conversation({ id }: { id: string }) {
           onContentSizeChange={() => list.current?.scrollToEnd({ animated: false })}
         >
           {messages ? null : <ActivityIndicator size="large" color={forest} />}
+          <View className="self-center rounded-full bg-sun-soft px-4 py-2">
+            <Text className="text-center text-xs text-ink">{t('chat.safe')}</Text>
+          </View>
           {messages?.length === 0 ? (
             <Text className="text-center text-sm">{t('chat.empty')}</Text>
           ) : null}
@@ -99,7 +144,7 @@ function Conversation({ id }: { id: string }) {
               onChangeText={setTyped}
               multiline
               maxLength={2000}
-              className="max-h-32 min-h-13 flex-1 rounded-3xl border border-line bg-surface px-4 py-3 font-body text-base text-ink"
+              className="max-h-32 min-h-13 flex-1 rounded-3xl bg-surface px-4 py-3 font-body text-base text-ink shadow-card"
             />
             <PressableScale
               accessibilityRole="button"
@@ -131,7 +176,9 @@ function Bubble({ message }: { message: Message }) {
   return (
     <View
       className={`max-w-[85%] rounded-3xl px-4 py-2 ${
-        message.mine ? 'self-end bg-forest' : 'self-start bg-surface shadow-sm'
+        message.mine
+          ? 'self-end rounded-br-md bg-forest'
+          : 'self-start rounded-bl-md bg-surface shadow-card'
       }`}
     >
       <Text className={message.mine ? 'text-surface' : 'text-ink'}>{message.body}</Text>

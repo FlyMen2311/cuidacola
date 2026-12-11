@@ -1,5 +1,6 @@
+import * as Haptics from 'expo-haptics';
 import { type ReactNode, useEffect } from 'react';
-import { Pressable, type PressableProps } from 'react-native';
+import { Platform, Pressable, type PressableProps, View } from 'react-native';
 import Animated, {
   FadeInDown,
   useAnimatedStyle,
@@ -40,8 +41,9 @@ export function Float({ delay = 0, children }: { delay?: number; children: React
   return <Animated.View style={style}>{children}</Animated.View>;
 }
 
-/** Pressable that gives way under the finger. */
+/** Pressable that gives way under the finger, with a light tap you can feel on a phone. */
 export function PressableScale({ children, ...props }: PressableProps & { className?: string }) {
+  const reduced = useReducedMotion();
   const scale = useSharedValue(1);
   const style = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
 
@@ -49,15 +51,35 @@ export function PressableScale({ children, ...props }: PressableProps & { classN
     <Animated.View style={style}>
       <Pressable
         {...props}
-        onPressIn={() => {
-          scale.value = withSpring(0.96);
+        onPressIn={(event) => {
+          if (!reduced) scale.value = withSpring(0.96);
+          if (Platform.OS !== 'web') Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+          props.onPressIn?.(event);
         }}
-        onPressOut={() => {
+        onPressOut={(event) => {
           scale.value = withSpring(1);
+          props.onPressOut?.(event);
         }}
       >
         {children}
       </Pressable>
+    </Animated.View>
+  );
+}
+
+/** A grey shape that breathes while the real content loads, instead of an empty screen. */
+export function Skeleton({ className = '' }: { className?: string }) {
+  const reduced = useReducedMotion();
+  const level = useSharedValue(reduced ? 0.7 : 0.45);
+
+  useEffect(() => {
+    if (!reduced) level.value = withRepeat(withTiming(1, { duration: 900 }), -1, true);
+  }, [reduced, level]);
+
+  const style = useAnimatedStyle(() => ({ opacity: level.value }));
+  return (
+    <Animated.View style={style}>
+      <View className={`rounded-control bg-mist ${className}`} />
     </Animated.View>
   );
 }

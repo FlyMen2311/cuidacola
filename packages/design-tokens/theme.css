@@ -26,3 +26,15 @@
   --color-sun-light: #ffe3a8;
   --color-sun-soft: #fff0cc;
 }
+
+@theme static {
+  /* Depth and quiet surfaces (spec 013). `forest-deep` is the dark end of brand gradients,
+     `mist` a surface that stands out from `cream` without the weight of a border. */
+  --color-forest-deep: #164f3c;
+  --color-mist: #f1ebe2;
+  --color-success-soft: #e3f0ea;
+
+  --shadow-card: 0 1px 2px rgb(31 42 36 / 0.06), 0 6px 20px rgb(31 42 36 / 0.07);
+  --shadow-lift: 0 2px 4px rgb(31 42 36 / 0.08), 0 14px 32px rgb(31 42 36 / 0.14);
+  --shadow-bar: 0 -4px 24px rgb(31 42 36 / 0.08);
+}

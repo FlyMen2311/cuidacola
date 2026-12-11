@@ -2,9 +2,11 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, View } from 'react-native';
-
+import { Rise } from '../../components/motion';
+import { Page } from '../../components/page';
 import { Screen } from '../../components/screen';
 import { Avatar } from '../../components/ui/avatar';
+import { Badge } from '../../components/ui/badge';
 import { Button } from '../../components/ui/button';
 import { Text } from '../../components/ui/text';
 import { authClient } from '../../features/auth/client';
@@ -49,63 +51,91 @@ function Profile({ sitter }: { sitter: PublicSitter }) {
   const router = useRouter();
   const session = authClient.useSession();
   const days = sitter.weekdays.map((day) => t(`offer.day.${day}`)).join(', ');
-  const animals = sitter.pets.map((pet) => t(`offer.pet.${pet}`)).join(', ');
-  const sizes = sitter.dogSizes.map((size) => t(`offer.size.${size}`)).join(', ');
+  const offered = services.filter((service) => sitter.prices[service]);
+  const cheapest = Math.min(...offered.map((service) => sitter.prices[service] ?? Infinity));
+  const own = session.data?.user.id === sitter.id;
 
   return (
-    <Screen back="/search" title={`${sitter.firstName} ${sitter.lastInitial}.`}>
-      <View className="flex-row items-center gap-4">
-        <Avatar uri={sitter.photo && photoUrl(sitter.photo)} name={sitter.firstName} />
-        <Text variant="title" className="flex-1">
-          {sitter.city}
-        </Text>
-      </View>
-      <RatingTag rating={sitter.rating} />
-      <Text className="text-ink">{sitter.description}</Text>
-
-      <View className="gap-2 rounded-card bg-surface p-4 shadow-sm">
-        {services.map((service) => {
-          const cents = sitter.prices[service];
-          return cents ? (
-            <View key={service} className="flex-row justify-between">
-              <Text className="text-ink">{t(`offer.price.${service}`)}</Text>
-              <Text className="font-semibold text-ink">{euros(cents)}</Text>
+    <Page
+      back="/search"
+      hero={
+        <View className="h-60 w-full items-center justify-center bg-forest">
+          <View className="absolute -top-16 -right-10 h-56 w-56 rounded-full bg-forest-deep" />
+          <View className="absolute -bottom-20 -left-12 h-60 w-60 rounded-full bg-forest-deep" />
+          <View className="h-40 w-40 overflow-hidden rounded-full border-4 border-sun-light">
+            <Avatar
+              size="fill"
+              uri={sitter.photo && photoUrl(sitter.photo)}
+              name={sitter.firstName}
+            />
+          </View>
+        </View>
+      }
+      footer={
+        own ? null : (
+          <View className="flex-row items-center gap-4">
+            <View>
+              <Text className="text-sm">{t('sitter.from')}</Text>
+              <Text variant="headline">{euros(cheapest)}</Text>
             </View>
-          ) : null;
-        })}
-      </View>
+            <View className="flex-1">
+              <Button
+                label={t('bookings.ask')}
+                onPress={() =>
+                  router.push(
+                    session.data
+                      ? { pathname: '/book', params: { sitter: sitter.id } }
+                      : { pathname: '/sign-in', params: { next: `/sitters/${sitter.id}` } },
+                  )
+                }
+              />
+            </View>
+          </View>
+        )
+      }
+    >
+      <Rise>
+        <View className="gap-2">
+          <Text variant="headline" accessibilityRole="header">
+            {`${sitter.firstName} ${sitter.lastInitial}.`}
+          </Text>
+          <Text className="text-sm">{sitter.city}</Text>
+          <RatingTag rating={sitter.rating} />
+        </View>
+      </Rise>
+      <Rise order={1}>
+        <Text className="text-base text-ink">{sitter.description}</Text>
+      </Rise>
 
-      <View className="gap-3 rounded-card bg-surface p-4 shadow-sm">
-        <Fact label={t('search.facts.pets')} value={animals} />
-        {sizes ? <Fact label={t('search.facts.dogSizes')} value={sizes} /> : null}
-        <Fact label={t('search.facts.maxPets')} value={String(sitter.maxPets)} />
-        <Fact label={t('search.facts.weekdays')} value={days} />
-      </View>
+      <Rise order={2}>
+        <View className="gap-3">
+          {offered.map((service) => (
+            <View
+              key={service}
+              className="flex-row items-center justify-between rounded-card bg-surface p-4 shadow-card"
+            >
+              <Text className="font-semibold text-ink">{t(`offer.price.${service}`)}</Text>
+              <Text variant="title">{euros(sitter.prices[service] ?? 0)}</Text>
+            </View>
+          ))}
+        </View>
+      </Rise>
+
+      <Rise order={3}>
+        <View className="flex-row flex-wrap gap-2">
+          {sitter.pets.map((pet) => (
+            <Badge key={pet} tone="forest" label={t(`offer.pet.${pet}`)} />
+          ))}
+          {sitter.dogSizes.map((size) => (
+            <Badge key={size} label={t(`offer.size.${size}`)} />
+          ))}
+          <Badge tone="sun" label={t('search.facts.upTo', { count: sitter.maxPets })} />
+          <Badge label={sitter.weekdays.length === 7 ? t('search.facts.everyDay') : days} />
+        </View>
+      </Rise>
 
       <Reviews id={sitter.id} />
-
-      {session.data?.user.id === sitter.id ? null : (
-        <Button
-          label={t('bookings.ask')}
-          onPress={() =>
-            router.push(
-              session.data
-                ? { pathname: '/book', params: { sitter: sitter.id } }
-                : { pathname: '/sign-in', params: { next: `/sitters/${sitter.id}` } },
-            )
-          }
-        />
-      )}
-    </Screen>
-  );
-}
-
-function Fact({ label, value }: { label: string; value: string }) {
-  return (
-    <View>
-      <Text variant="label">{label}</Text>
-      <Text className="text-ink">{value}</Text>
-    </View>
+    </Page>
   );
 }
 
@@ -120,7 +150,7 @@ function Reviews({ id }: { id: string }) {
       {state.reviews.map((one) => (
         <View
           key={`${one.author}${one.writtenAt}`}
-          className="gap-1 rounded-card bg-surface p-4 shadow-sm"
+          className="gap-1 rounded-card bg-surface p-4 shadow-card"
         >
           <Stars value={one.rating} />
           {one.comment ? <Text className="text-ink">{one.comment}</Text> : null}

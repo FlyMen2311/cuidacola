@@ -1,11 +1,12 @@
 import { zodResolver } from '@hookform/resolvers/zod';
+import SlidersHorizontal from 'lucide-react-native/icons/sliders-horizontal';
 import { useEffect, useRef, useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
-import { Rise } from '../components/motion';
-import { Screen } from '../components/screen';
+import { PressableScale, Rise, Skeleton } from '../components/motion';
+import { Page } from '../components/page';
 import { Button } from '../components/ui/button';
 import { ChipGroup } from '../components/ui/chip-group';
 import { Text } from '../components/ui/text';
@@ -15,6 +16,7 @@ import { myPostalCode } from '../features/profile/api';
 import { findSitters, type Query, type Result } from '../features/search/api';
 import { ResultCard } from '../features/search/result-card';
 import { searchSchema } from '../features/search/schema';
+import { useThemeColor } from '../hooks/use-theme-color';
 
 const services = ['', 'boarding', 'visits', 'walks'] as const;
 const pets = ['', 'dog', 'cat', 'other'] as const;
@@ -29,6 +31,9 @@ export default function Search() {
   const { t } = useTranslation();
   const session = authClient.useSession();
   const [filtering, setFiltering] = useState(false);
+  // The form gives way to the results once there are some, and comes back when asked.
+  const [editing, setEditing] = useState(true);
+  const forest = useThemeColor('forest');
   const [found, setFound] = useState<Found | null>(null);
   const [failure, setFailure] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -61,6 +66,7 @@ export default function Search() {
       return;
     }
     setFailure(null);
+    if (!query.page) setEditing(false);
     setFound({
       query,
       sitters: [...before, ...result.data.sitters],
@@ -82,85 +88,114 @@ export default function Search() {
     });
   }, [signedIn]);
 
+  const [postal, serviceNow, radius] = useWatch({
+    control,
+    name: ['postalCode', 'service', 'radiusKm'],
+  });
+  const summary = [postal, t(`search.service.${serviceNow || 'any'}`), `${radius} km`].join(' · ');
+
   return (
-    <Screen title={t('search.title')} error={failure && t(`errors.${failure}`)}>
-      <TextField
-        control={control}
-        name="postalCode"
-        label={t('search.postalCode')}
-        keyboardType="number-pad"
-        maxLength={5}
-        returnKeyType="search"
-        onSubmitEditing={() => search()}
-      />
-      <ChipGroup
-        single
-        control={control}
-        name="service"
-        label={t('search.serviceLabel')}
-        options={services.map((value) => ({
-          value,
-          label: t(`search.service.${value || 'any'}`),
-          name: value ? undefined : t('search.service.anyName'),
-        }))}
-      />
-      {filtering ? (
-        <>
+    <Page back="/" title={t('search.title')} error={failure && t(`errors.${failure}`)}>
+      {found && !editing ? (
+        <PressableScale
+          accessibilityRole="button"
+          accessibilityLabel={t('search.change')}
+          onPress={() => setEditing(true)}
+          className="flex-row items-center gap-3 rounded-full bg-surface px-5 py-3 shadow-card"
+        >
+          <Text className="flex-1 font-semibold text-ink" numberOfLines={1}>
+            {summary}
+          </Text>
+          <SlidersHorizontal size={20} color={forest} />
+        </PressableScale>
+      ) : null}
+      {editing ? (
+        <View className="gap-4 rounded-card bg-surface p-4 shadow-card">
+          <TextField
+            control={control}
+            name="postalCode"
+            label={t('search.postalCode')}
+            keyboardType="number-pad"
+            maxLength={5}
+            returnKeyType="search"
+            onSubmitEditing={() => search()}
+          />
           <ChipGroup
             single
             control={control}
-            name="pet"
-            label={t('search.petLabel')}
-            options={pets.map((value) => ({
+            name="service"
+            label={t('search.serviceLabel')}
+            options={services.map((value) => ({
               value,
-              label: t(`search.pet.${value || 'any'}`),
-              name: value ? undefined : t('search.pet.anyName'),
+              label: t(`search.service.${value || 'any'}`),
+              name: value ? undefined : t('search.service.anyName'),
             }))}
           />
-          {pet === 'dog' ? (
-            <ChipGroup
-              single
-              control={control}
-              name="dogSize"
-              label={t('pets.sizeLabel')}
-              options={sizes.map((value) => ({
-                value,
-                label: t(`search.size.${value || 'any'}`),
-                name: value ? undefined : t('search.size.anyName'),
-              }))}
-            />
+          {filtering ? (
+            <>
+              <ChipGroup
+                single
+                control={control}
+                name="pet"
+                label={t('search.petLabel')}
+                options={pets.map((value) => ({
+                  value,
+                  label: t(`search.pet.${value || 'any'}`),
+                  name: value ? undefined : t('search.pet.anyName'),
+                }))}
+              />
+              {pet === 'dog' ? (
+                <ChipGroup
+                  single
+                  control={control}
+                  name="dogSize"
+                  label={t('pets.sizeLabel')}
+                  options={sizes.map((value) => ({
+                    value,
+                    label: t(`search.size.${value || 'any'}`),
+                    name: value ? undefined : t('search.size.anyName'),
+                  }))}
+                />
+              ) : null}
+              <ChipGroup
+                single
+                control={control}
+                name="radiusKm"
+                label={t('search.radius')}
+                options={radii.map((value) => ({ value, label: `${value} km` }))}
+              />
+              <ChipGroup
+                single
+                control={control}
+                name="sort"
+                label={t('search.sortLabel')}
+                options={sorts.map((value) => ({ value, label: t(`search.sort.${value}`) }))}
+              />
+              {service ? (
+                <TextField
+                  control={control}
+                  name="maxPrice"
+                  label={t('search.maxPrice')}
+                  keyboardType="decimal-pad"
+                  maxLength={6}
+                />
+              ) : null}
+            </>
           ) : null}
-          <ChipGroup
-            single
-            control={control}
-            name="radiusKm"
-            label={t('search.radius')}
-            options={radii.map((value) => ({ value, label: `${value} km` }))}
+          <Button
+            variant="ghost"
+            label={t(filtering ? 'search.fewer' : 'search.more')}
+            onPress={() => setFiltering(!filtering)}
           />
-          <ChipGroup
-            single
-            control={control}
-            name="sort"
-            label={t('search.sortLabel')}
-            options={sorts.map((value) => ({ value, label: t(`search.sort.${value}`) }))}
-          />
-          {service ? (
-            <TextField
-              control={control}
-              name="maxPrice"
-              label={t('search.maxPrice')}
-              keyboardType="decimal-pad"
-              maxLength={6}
-            />
-          ) : null}
-        </>
+          <Button label={t('search.go')} onPress={() => search()} loading={loading} />
+        </View>
       ) : null}
-      <Button
-        variant="ghost"
-        label={t(filtering ? 'search.fewer' : 'search.more')}
-        onPress={() => setFiltering(!filtering)}
-      />
-      <Button label={t('search.go')} onPress={() => search()} loading={loading} />
+      {loading && !found ? (
+        <View className="gap-3">
+          <Skeleton className="h-32 rounded-card" />
+          <Skeleton className="h-32 rounded-card" />
+        </View>
+      ) : null}
 
       {found?.sitters.length === 0 ? (
         <View className="rounded-card bg-surface p-4 shadow-sm">
@@ -181,6 +216,6 @@ export default function Search() {
         />
       ) : null}
       <Text className="pt-4 text-center text-xs">{t('search.credit')}</Text>
-    </Screen>
+    </Page>
   );
 }

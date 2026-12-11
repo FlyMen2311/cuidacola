@@ -10,10 +10,11 @@ cuenta y valoraciones; se auditan al llegar a ellas en T006.
 1. **Título gigante en cada pantalla** (`Tu perfil`, `Mis reservas`, `Busca cuidador`,
    `Reservar con Vera`): ocupa 150–200 px y empuja el contenido. No orienta, repite lo que la
    persona ya sabe.
-2. **Controles del sistema a la vista.** El engranaje gris flota arriba a la derecha en todas las
-   pantallas y compite con el botón de volver.
-3. **Avatar vacío.** El cuidador se representa con un círculo amarillo sin foto ni inicial, y es lo
-   primero que se ve en búsqueda, reservas y ficha. Es lo que más resta credibilidad.
+2. ~~Engranaje gris flotante.~~ **Corregido:** no es de la app, es el botón de herramientas de
+   Expo Go y solo aparece al desarrollar. No hay nada que arreglar.
+3. **Avatar sin respaldo.** Si la foto no carga, el avatar se quedaba como un círculo vacío. En las
+   capturas pasaba por mis datos de prueba (una foto que no existía), pero el fallo es real: sin
+   foto o con una imagen rota debe verse la inicial sobre un color propio.
 4. **Ninguna señal de confianza** en búsqueda ni ficha: sin estrellas, sin número de reseñas,
    sin insignia de verificado, sin «pago protegido». La ficha solo dice «Sin valoraciones todavía».
 5. **Botones y chips de un solo estilo.** Todo es un botón verde de ancho completo o una píldora.

@@ -2,7 +2,8 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, View } from 'react-native';
-
+import { Rise } from '../../components/motion';
+import { Page } from '../../components/page';
 import { Screen } from '../../components/screen';
 import { Avatar } from '../../components/ui/avatar';
 import { Button } from '../../components/ui/button';
@@ -56,34 +57,51 @@ function Detail({ booking, reload }: { booking: Booking; reload: () => Promise<v
   };
   const may = (status: 'accepted' | 'declined' | 'cancelled') => booking.choices.includes(status);
 
-  return (
-    <Screen back="/bookings" title={t('bookings.one')} error={failure && t(`errors.${failure}`)}>
-      <StatusTag status={booking.status} />
-      <View className="flex-row items-center gap-4">
-        <Avatar
-          uri={booking.other.photo && photoUrl(booking.other.photo)}
-          name={booking.other.firstName}
-        />
-        <View className="flex-1">
-          <Text variant="title">{`${booking.other.firstName} ${booking.other.lastInitial}.`}</Text>
-          <Text className="text-sm">{booking.other.city}</Text>
-        </View>
-      </View>
+  const next =
+    booking.status === 'requested'
+      ? t(booking.role === 'sitter' ? 'bookings.nextAccept' : 'bookings.nextWait')
+      : null;
 
-      <View className="gap-1 rounded-card bg-surface p-4 shadow-sm">
-        <Text variant="title">{t(`sitter.${booking.service}`)}</Text>
-        <Text className="text-ink">{period(booking.from, booking.to)}</Text>
-        <Text className="font-semibold text-ink">
-          {t('bookings.total', { amount: euros(booking.totalCents) })}
-        </Text>
-        {booking.message ? <Text className="text-ink">{`“${booking.message}”`}</Text> : null}
-      </View>
+  return (
+    <Page back="/bookings" title={t('bookings.one')} error={failure && t(`errors.${failure}`)}>
+      <Rise>
+        <View className="flex-row items-center gap-4 rounded-card bg-surface p-4 shadow-card">
+          <Avatar
+            size="lg"
+            uri={booking.other.photo && photoUrl(booking.other.photo)}
+            name={booking.other.firstName}
+          />
+          <View className="flex-1 gap-1">
+            <Text variant="title" numberOfLines={1}>
+              {`${booking.other.firstName} ${booking.other.lastInitial}.`}
+            </Text>
+            <Text className="text-sm">{booking.other.city}</Text>
+            <StatusTag status={booking.status} />
+          </View>
+        </View>
+      </Rise>
+      {next ? (
+        <View className="rounded-control bg-sun-soft p-3">
+          <Text className="text-ink">{next}</Text>
+        </View>
+      ) : null}
+
+      <Rise order={1}>
+        <View className="gap-1 rounded-card bg-surface p-4 shadow-card">
+          <Text variant="title">{t(`sitter.${booking.service}`)}</Text>
+          <Text className="text-ink">{period(booking.from, booking.to)}</Text>
+          <Text className="font-semibold text-ink">
+            {t('bookings.total', { amount: euros(booking.totalCents) })}
+          </Text>
+          {booking.message ? <Text className="text-ink">{`“${booking.message}”`}</Text> : null}
+        </View>
+      </Rise>
 
       {booking.pets.map((pet, index) => (
         <View
           // biome-ignore lint/suspicious/noArrayIndexKey: a stored copy that never reorders.
           key={index}
-          className="flex-row gap-4 rounded-card bg-surface p-4 shadow-sm"
+          className="flex-row gap-4 rounded-card bg-mist p-4"
         >
           <PetPicture pet={pet} />
           <View className="flex-1">
@@ -98,20 +116,7 @@ function Detail({ booking, reload }: { booking: Booking; reload: () => Promise<v
         </View>
       ))}
 
-      <Button
-        variant="accent"
-        label={
-          booking.unread
-            ? t('chat.openUnread', { count: booking.unread })
-            : t('chat.open', { name: booking.other.firstName })
-        }
-        onPress={() => router.push({ pathname: '/chat', params: { booking: booking.id } })}
-      />
       <PaymentSection id={booking.id} role={booking.role} />
-
-      <ReportSection id={booking.id} />
-
-      <ReviewSection id={booking.id} role={booking.role} done={booking.status === 'completed'} />
 
       {may('accepted') ? (
         <Button
@@ -120,6 +125,18 @@ function Detail({ booking, reload }: { booking: Booking; reload: () => Promise<v
           onPress={() => say('accepted')}
         />
       ) : null}
+      <Button
+        variant="soft"
+        label={
+          booking.unread
+            ? t('chat.openUnread', { count: booking.unread })
+            : t('chat.open', { name: booking.other.firstName })
+        }
+        onPress={() => router.push({ pathname: '/chat', params: { booking: booking.id } })}
+      />
+
+      <ReviewSection id={booking.id} role={booking.role} done={booking.status === 'completed'} />
+
       {may('declined') ? (
         <Button
           variant="ghost"
@@ -142,6 +159,7 @@ function Detail({ booking, reload }: { booking: Booking; reload: () => Promise<v
           <Button variant="ghost" label={t('bookings.keep')} onPress={() => setConfirming(false)} />
         </View>
       ) : null}
-    </Screen>
+      <ReportSection id={booking.id} />
+    </Page>
   );
 }

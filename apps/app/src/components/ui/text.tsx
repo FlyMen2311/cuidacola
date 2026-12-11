@@ -5,6 +5,7 @@ const text = tv({
   variants: {
     variant: {
       display: 'font-heading text-4xl text-ink',
+      headline: 'font-heading text-2xl text-ink',
       title: 'font-heading text-xl text-ink',
       body: 'font-body text-base text-muted',
       label: 'font-semibold text-sm text-forest',

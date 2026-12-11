@@ -1,7 +1,8 @@
 import { type Href, useRouter } from 'expo-router';
+import Check from 'lucide-react-native/icons/check';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, View } from 'react-native';
-import { Logo } from '../components/brand/logo';
+import { AnimatedLogo } from '../components/brand/animated-mark';
 import { PetBadge } from '../components/illustrations/pet-badge';
 import { Float, Pop, Rise } from '../components/motion';
 import { Button } from '../components/ui/button';
@@ -9,12 +10,14 @@ import { SafeArea } from '../components/ui/safe-area';
 import { Text } from '../components/ui/text';
 import { authClient } from '../features/auth/client';
 import { SitterCard } from '../features/profile/sitter-card';
+import { useThemeColor } from '../hooks/use-theme-color';
 
 /** Welcome: one picture, one promise; look around, join or sign in. */
 export default function Home() {
   const { t } = useTranslation();
   const router = useRouter();
   const { data } = authClient.useSession();
+  const forest = useThemeColor('forest');
   const start = (query = '') => router.push(`${data ? '/account' : '/sign-up'}${query}` as Href);
 
   return (
@@ -35,7 +38,7 @@ export default function Home() {
               </Pop>
             </View>
           </View>
-          <Logo />
+          <AnimatedLogo />
         </View>
         <View className="w-full max-w-md self-center gap-3 px-6 py-8 md:flex-1">
           <Rise order={2}>
@@ -44,13 +47,23 @@ export default function Home() {
             </Text>
           </Rise>
           <Rise order={3}>
-            <Text className="mb-2">{t('home.subtitle')}</Text>
+            <Text className="mb-1">{t('home.subtitle')}</Text>
+          </Rise>
+          <Rise order={3}>
+            <View className="mb-2 gap-2">
+              {(['held', 'reviews', 'near'] as const).map((key) => (
+                <View key={key} className="flex-row items-center gap-2">
+                  <Check size={18} color={forest} />
+                  <Text className="flex-1 text-sm text-ink">{t(`home.trust.${key}`)}</Text>
+                </View>
+              ))}
+            </View>
           </Rise>
           <Rise order={4}>
             <View className="gap-2">
               <Button label={t('home.owner')} onPress={() => router.push('/search')} />
               <Button
-                variant="ghost"
+                variant="secondary"
                 label={t(data ? 'home.account' : 'home.enter')}
                 onPress={() => start()}
               />

@@ -63,8 +63,9 @@ mascotas ilustradas, el bosque y el coral) y se sube el nivel de ejecución.
   texto. Las acciones destructivas, apartadas y nunca con el mismo peso.
 - **Profundidad suave.** Sombras de dos capas, bordes finos translúcidos y superficies que se
   distinguen entre sí. Nada de sombras duras.
-- **Confianza visible.** Valoración con estrellas y número de reseñas, insignia de verificado,
-  «pago protegido» en la reserva y en el pago, y estados de reserva legibles de un vistazo.
+- **Confianza visible.** Valoración con estrellas y número de reseñas, «pago protegido» en la
+  reserva y en el pago, y la insignia de verificado **solo cuando exista la verificación real
+  (spec 011)**: no se muestra una garantía que todavía no se da, y estados de reserva legibles de un vistazo.
 - **Chat integrado con la reserva**, como hacen las apps de reservas (la reserva fija en la
   conversación) y los marketplaces (la confianza del otro lado en la cabecera). Se basa en
   pautas generales, no en una captura de Wallapop, que no he podido comprobar.

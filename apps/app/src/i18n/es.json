@@ -4,7 +4,12 @@
     "subtitle": "Cuidadores cerca de ti. Pagas seguro y cobran al terminar.",
     "owner": "Busco cuidador",
     "account": "Mi cuenta",
-    "enter": "Entrar o crear cuenta"
+    "enter": "Entrar o crear cuenta",
+    "trust": {
+      "held": "Pago retenido hasta que termine el cuidado",
+      "reviews": "Reseñas de cuidados reales",
+      "near": "Cuidadores cerca de ti"
+    }
   },
   "fields": {
     "name": "Tu nombre",
@@ -149,7 +154,8 @@
     "walks": "Paseos",
     "join": "Quiero ser cuidador",
     "activeTitle": "Eres cuidador",
-    "activeBody": "Esto es lo que verá quien busque cuidador."
+    "activeBody": "Esto es lo que verá quien busque cuidador.",
+    "from": "Desde"
   },
   "offer": {
     "title": "Tu oferta",
@@ -268,7 +274,9 @@
       "pets": "Animales que cuida",
       "dogSizes": "Tamaño de los perros",
       "maxPets": "Animales a la vez",
-      "weekdays": "Días disponibles"
+      "weekdays": "Días disponibles",
+      "upTo": "Hasta {{count}} a la vez",
+      "everyDay": "Todos los días"
     },
     "sortLabel": "Ordenar por",
     "sort": {
@@ -276,7 +284,10 @@
       "distance": "Más cercanos",
       "rating": "Mejor valorados"
     },
-    "credit": "Códigos postales: datos de GeoNames (geonames.org), licencia CC BY 4.0."
+    "credit": "Códigos postales: datos de GeoNames (geonames.org), licencia CC BY 4.0.",
+    "from": "Desde {{price}}",
+    "change": "Cambiar",
+    "summaryAny": "Todo"
   },
   "bookings": {
     "title": "Mis reservas",
@@ -319,7 +330,11 @@
     "decline": "Rechazar",
     "cancel": "Cancelar reserva",
     "confirmCancel": "Sí, cancelar",
-    "keep": "No cancelar"
+    "keep": "No cancelar",
+    "nextPay": "Falta el pago para asegurar la reserva",
+    "nextWait": "Esperando a que el cuidador responda",
+    "nextAccept": "Responde a esta solicitud",
+    "nextDone": "Todo listo"
   },
   "chat": {
     "title": "Chat",
@@ -331,7 +346,9 @@
     "empty": "Saluda y poneos de acuerdo.",
     "write": "Escribe un mensaje",
     "send": "Enviar",
-    "closed": "Esta conversación ya está cerrada."
+    "closed": "Esta conversación ya está cerrada.",
+    "pay": "Pagar {{amount}}",
+    "safe": "Habla y paga dentro de la app: así la reserva queda protegida."
   },
   "reviews": {
     "title": "Valoraciones",
