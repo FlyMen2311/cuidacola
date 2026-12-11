@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { AddPetData, AddPetResponses, AnswerBookingData, AnswerBookingResponses, BookingData, BookingResponses, BookingReviewData, BookingReviewResponses, DeleteAccountData, DeleteAccountResponses, ExportDataData, ExportDataResponses, GetData, GetResponses, ListBookingsData, ListBookingsResponses, ListMessagesData, ListMessagesResponses, ListPetsData, ListPetsResponses, MarkReadData, MarkReadResponses, MeData, MeResponses, MyOfferData, MyOfferResponses, PhotoData, PhotoResponses, PublicProfileData, PublicProfileResponses, PublicSitterData, PublicSitterResponses, RemovePetData, RemovePetPhotoData, RemovePetPhotoResponses, RemovePetResponses, RemovePhotoData, RemovePhotoResponses, ReportBookingData, ReportBookingResponses, RequestBookingData, RequestBookingResponses, SaveOfferData, SaveOfferResponses, SaveProfileData, SaveProfileResponses, SearchSittersData, SearchSittersResponses, SendMessageData, SendMessageResponses, SetSitterData, SetSitterResponses, SitterReviewsData, SitterReviewsResponses, UpdatePetData, UpdatePetResponses, UploadPetPhotoData, UploadPetPhotoResponses, UploadPhotoData, UploadPhotoResponses, WriteReviewData, WriteReviewResponses } from './types.gen';
+import type { AddPetData, AddPetResponses, AnswerBookingData, AnswerBookingResponses, BookingData, BookingPaymentData, BookingPaymentResponses, BookingResponses, BookingReviewData, BookingReviewResponses, DeleteAccountData, DeleteAccountResponses, ExportDataData, ExportDataResponses, GetData, GetResponses, ListBookingsData, ListBookingsResponses, ListMessagesData, ListMessagesResponses, ListPetsData, ListPetsResponses, MarkReadData, MarkReadResponses, MeData, MeResponses, MyOfferData, MyOfferResponses, PayBookingData, PayBookingResponses, PhotoData, PhotoResponses, PublicProfileData, PublicProfileResponses, PublicSitterData, PublicSitterResponses, RemovePetData, RemovePetPhotoData, RemovePetPhotoResponses, RemovePetResponses, RemovePhotoData, RemovePhotoResponses, ReportBookingData, ReportBookingResponses, RequestBookingData, RequestBookingResponses, SaveOfferData, SaveOfferResponses, SaveProfileData, SaveProfileResponses, SearchSittersData, SearchSittersResponses, SendMessageData, SendMessageResponses, SetSitterData, SetSitterResponses, SitterReviewsData, SitterReviewsResponses, UpdatePetData, UpdatePetResponses, UploadPetPhotoData, UploadPetPhotoResponses, UploadPhotoData, UploadPhotoResponses, WriteReviewData, WriteReviewResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -330,6 +330,26 @@ export const reportBooking = <ThrowOnError extends boolean = false>(options: Opt
         'Content-Type': 'application/json',
         ...options.headers
     }
+});
+
+export const bookingPayment = <ThrowOnError extends boolean = false>(options: Options<BookingPaymentData, ThrowOnError>): RequestResult<BookingPaymentResponses, unknown, ThrowOnError> => (options.client ?? client).get<BookingPaymentResponses, unknown, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'better-auth.session_token',
+            type: 'apiKey'
+        }],
+    url: '/v1/me/bookings/{id}/payment',
+    ...options
+});
+
+export const payBooking = <ThrowOnError extends boolean = false>(options: Options<PayBookingData, ThrowOnError>): RequestResult<PayBookingResponses, unknown, ThrowOnError> => (options.client ?? client).post<PayBookingResponses, unknown, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'better-auth.session_token',
+            type: 'apiKey'
+        }],
+    url: '/v1/me/bookings/{id}/payment',
+    ...options
 });
 
 export const get = <ThrowOnError extends boolean = false>(options?: Options<GetData, ThrowOnError>): RequestResult<GetResponses, unknown, ThrowOnError> => (options?.client ?? client).get<GetResponses, unknown, ThrowOnError>({ url: '/v1/health', ...options });

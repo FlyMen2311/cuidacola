@@ -3,6 +3,7 @@ import { DatabaseModule } from './database/database.module.js';
 import { BookingsModule } from './modules/bookings/bookings.module.js';
 import { HealthModule } from './modules/health/health.module.js';
 import { IdentityModule } from './modules/identity/identity.module.js';
+import { PaymentsModule } from './modules/payments/payments.module.js';
 import { PetsModule } from './modules/pets/pets.module.js';
 import { ProfilesModule } from './modules/profiles/profiles.module.js';
 import { ReportsModule } from './modules/reports/reports.module.js';
@@ -19,6 +20,7 @@ import { SittersModule } from './modules/sitters/sitters.module.js';
     BookingsModule,
     ReviewsModule,
     ReportsModule,
+    PaymentsModule,
     HealthModule,
   ],
 })

@@ -9,7 +9,7 @@
 | 005 | Búsqueda                 | Cercanía, filtros, mapa, perfiles públicos con SSR                  | En curso  |
 | 006 | Reservas                 | Solicitud, aceptación, estados, calendario                          | Hecha     |
 | 007 | Chat y avisos            | Mensajes y notificaciones push                                      | Hecha     |
-| 008 | Pagos retenidos          | Stripe Connect, liberación, reembolsos, comisión                    | Pendiente |
+| 008 | Pagos retenidos          | Stripe Connect, liberación, reembolsos, comisión                    | En curso  |
 | 009 | Valoraciones y ranking   | Reseñas mutuas y orden de cuidadores                                | Hecha     |
 | 010 | Cancelaciones y disputas | Políticas y panel de administración                                 | Pendiente |
 | 011 | Confianza y seguridad    | Verificación de identidad, reportes, moderación                     | En curso  |
