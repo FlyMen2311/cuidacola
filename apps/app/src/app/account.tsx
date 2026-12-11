@@ -13,6 +13,7 @@ import { type Me, updateSitter } from '../features/profile/api';
 import { choosePhoto, deletePhoto, photoUrl } from '../features/profile/photo';
 import { SignedIn } from '../features/profile/signed-in';
 import { SitterCard } from '../features/profile/sitter-card';
+import { SitterSection } from '../features/sitter/sitter-section';
 
 export default function Account() {
   const { intent } = useLocalSearchParams<{ intent?: string }>();
@@ -72,9 +73,11 @@ function MyProfile({ photo, email, profile, preview, reload }: Props) {
   return (
     <Screen title={t('account.title')} error={failure && t(`errors.${failure}`)}>
       <SitterCard
+        showServices={!profile.sitterEnabled}
         title={t(profile.sitterEnabled ? 'sitter.activeTitle' : 'sitter.title')}
         body={t(profile.sitterEnabled ? 'sitter.activeBody' : 'sitter.body')}
       >
+        {profile.sitterEnabled ? <SitterSection hasPhoto={Boolean(photo)} /> : null}
         {profile.sitterEnabled ? (
           <View className="flex-row items-center justify-between gap-3">
             <Text className="flex-1 font-semibold text-ink">{t('account.sitter')}</Text>

@@ -32,7 +32,7 @@ export type ProfileInput = SaveProfileData['body'];
 /** The translation key of what went wrong, or the data. */
 type Result<T> = { data: T } | { failure: 'offline' | 'unknown' };
 
-async function request<T>(
+export async function request<T>(
   call: () => Promise<{ data?: T; response?: Response }>,
 ): Promise<Result<T>> {
   try {

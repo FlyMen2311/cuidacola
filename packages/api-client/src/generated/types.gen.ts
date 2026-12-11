@@ -191,6 +191,18 @@ export type ExportDataResponses = {
             sitterEnabled: boolean;
         } | null;
         photo: string | null;
+        sitterOffer: {
+            description: string;
+            prices: {
+                boarding: number | null;
+                visits: number | null;
+                walks: number | null;
+            };
+            pets: Array<'dog' | 'cat' | 'other'>;
+            dogSizes: Array<'small' | 'medium' | 'large'>;
+            maxPets: number;
+            weekdays: Array<number>;
+        } | null;
         signInMethods: Array<{
             provider: string;
             createdAt: string;
@@ -205,6 +217,98 @@ export type ExportDataResponses = {
 };
 
 export type ExportDataResponse = ExportDataResponses[keyof ExportDataResponses];
+
+export type MyOfferData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/v1/me/sitter-offer';
+};
+
+export type MyOfferResponses = {
+    200: {
+        offer: {
+            description: string;
+            prices: {
+                boarding: number | null;
+                visits: number | null;
+                walks: number | null;
+            };
+            pets: Array<'dog' | 'cat' | 'other'>;
+            dogSizes: Array<'small' | 'medium' | 'large'>;
+            maxPets: number;
+            weekdays: Array<number>;
+        } | null;
+    };
+};
+
+export type MyOfferResponse = MyOfferResponses[keyof MyOfferResponses];
+
+export type SaveOfferData = {
+    body: {
+        description: string;
+        prices: {
+            boarding: number | null;
+            visits: number | null;
+            walks: number | null;
+        };
+        pets: Array<'dog' | 'cat' | 'other'>;
+        dogSizes: Array<'small' | 'medium' | 'large'>;
+        maxPets: number;
+        weekdays: Array<number>;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/me/sitter-offer';
+};
+
+export type SaveOfferResponses = {
+    200: {
+        description: string;
+        prices: {
+            boarding: number | null;
+            visits: number | null;
+            walks: number | null;
+        };
+        pets: Array<'dog' | 'cat' | 'other'>;
+        dogSizes: Array<'small' | 'medium' | 'large'>;
+        maxPets: number;
+        weekdays: Array<number>;
+    };
+};
+
+export type SaveOfferResponse = SaveOfferResponses[keyof SaveOfferResponses];
+
+export type PublicSitterData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/sitters/{id}';
+};
+
+export type PublicSitterResponses = {
+    200: {
+        description: string;
+        prices: {
+            boarding: number | null;
+            visits: number | null;
+            walks: number | null;
+        };
+        pets: Array<'dog' | 'cat' | 'other'>;
+        dogSizes: Array<'small' | 'medium' | 'large'>;
+        maxPets: number;
+        weekdays: Array<number>;
+        id: string;
+        firstName: string;
+        lastInitial: string;
+        city: string;
+        photo: string | null;
+    };
+};
+
+export type PublicSitterResponse = PublicSitterResponses[keyof PublicSitterResponses];
 
 export type GetData = {
     body?: never;

@@ -570,6 +570,78 @@
                       "nullable": true,
                       "type": "string"
                     },
+                    "sitterOffer": {
+                      "nullable": true,
+                      "type": "object",
+                      "properties": {
+                        "description": {
+                          "type": "string"
+                        },
+                        "prices": {
+                          "type": "object",
+                          "properties": {
+                            "boarding": {
+                              "nullable": true,
+                              "type": "number"
+                            },
+                            "visits": {
+                              "nullable": true,
+                              "type": "number"
+                            },
+                            "walks": {
+                              "nullable": true,
+                              "type": "number"
+                            }
+                          },
+                          "required": [
+                            "boarding",
+                            "visits",
+                            "walks"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "pets": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "enum": [
+                              "dog",
+                              "cat",
+                              "other"
+                            ]
+                          }
+                        },
+                        "dogSizes": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "enum": [
+                              "small",
+                              "medium",
+                              "large"
+                            ]
+                          }
+                        },
+                        "maxPets": {
+                          "type": "number"
+                        },
+                        "weekdays": {
+                          "type": "array",
+                          "items": {
+                            "type": "number"
+                          }
+                        }
+                      },
+                      "required": [
+                        "description",
+                        "prices",
+                        "pets",
+                        "dogSizes",
+                        "maxPets",
+                        "weekdays"
+                      ],
+                      "additionalProperties": false
+                    },
                     "signInMethods": {
                       "type": "array",
                       "items": {
@@ -629,6 +701,7 @@
                     "account",
                     "profile",
                     "photo",
+                    "sitterOffer",
                     "signInMethods",
                     "sessions"
                   ],
@@ -645,6 +718,416 @@
         ],
         "tags": [
           "MyData"
+        ]
+      }
+    },
+    "/v1/me/sitter-offer": {
+      "get": {
+        "operationId": "myOffer",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "offer": {
+                      "nullable": true,
+                      "type": "object",
+                      "properties": {
+                        "description": {
+                          "type": "string"
+                        },
+                        "prices": {
+                          "type": "object",
+                          "properties": {
+                            "boarding": {
+                              "nullable": true,
+                              "type": "number"
+                            },
+                            "visits": {
+                              "nullable": true,
+                              "type": "number"
+                            },
+                            "walks": {
+                              "nullable": true,
+                              "type": "number"
+                            }
+                          },
+                          "required": [
+                            "boarding",
+                            "visits",
+                            "walks"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "pets": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "enum": [
+                              "dog",
+                              "cat",
+                              "other"
+                            ]
+                          }
+                        },
+                        "dogSizes": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "enum": [
+                              "small",
+                              "medium",
+                              "large"
+                            ]
+                          }
+                        },
+                        "maxPets": {
+                          "type": "number"
+                        },
+                        "weekdays": {
+                          "type": "array",
+                          "items": {
+                            "type": "number"
+                          }
+                        }
+                      },
+                      "required": [
+                        "description",
+                        "prices",
+                        "pets",
+                        "dogSizes",
+                        "maxPets",
+                        "weekdays"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "offer"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "tags": [
+          "Sitters"
+        ]
+      },
+      "put": {
+        "operationId": "saveOffer",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "description": {
+                    "type": "string",
+                    "minLength": 40,
+                    "maxLength": 1000
+                  },
+                  "prices": {
+                    "type": "object",
+                    "properties": {
+                      "boarding": {
+                        "nullable": true,
+                        "type": "integer",
+                        "minimum": 100,
+                        "maximum": 50000
+                      },
+                      "visits": {
+                        "nullable": true,
+                        "type": "integer",
+                        "minimum": 100,
+                        "maximum": 50000
+                      },
+                      "walks": {
+                        "nullable": true,
+                        "type": "integer",
+                        "minimum": 100,
+                        "maximum": 50000
+                      }
+                    },
+                    "required": [
+                      "boarding",
+                      "visits",
+                      "walks"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "pets": {
+                    "minItems": 1,
+                    "maxItems": 10,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "dog",
+                        "cat",
+                        "other"
+                      ]
+                    }
+                  },
+                  "dogSizes": {
+                    "maxItems": 10,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "small",
+                        "medium",
+                        "large"
+                      ]
+                    }
+                  },
+                  "maxPets": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 10
+                  },
+                  "weekdays": {
+                    "minItems": 1,
+                    "maxItems": 14,
+                    "type": "array",
+                    "items": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 7
+                    }
+                  }
+                },
+                "required": [
+                  "description",
+                  "prices",
+                  "pets",
+                  "dogSizes",
+                  "maxPets",
+                  "weekdays"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "description": {
+                      "type": "string"
+                    },
+                    "prices": {
+                      "type": "object",
+                      "properties": {
+                        "boarding": {
+                          "nullable": true,
+                          "type": "number"
+                        },
+                        "visits": {
+                          "nullable": true,
+                          "type": "number"
+                        },
+                        "walks": {
+                          "nullable": true,
+                          "type": "number"
+                        }
+                      },
+                      "required": [
+                        "boarding",
+                        "visits",
+                        "walks"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "pets": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "enum": [
+                          "dog",
+                          "cat",
+                          "other"
+                        ]
+                      }
+                    },
+                    "dogSizes": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "enum": [
+                          "small",
+                          "medium",
+                          "large"
+                        ]
+                      }
+                    },
+                    "maxPets": {
+                      "type": "number"
+                    },
+                    "weekdays": {
+                      "type": "array",
+                      "items": {
+                        "type": "number"
+                      }
+                    }
+                  },
+                  "required": [
+                    "description",
+                    "prices",
+                    "pets",
+                    "dogSizes",
+                    "maxPets",
+                    "weekdays"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "tags": [
+          "Sitters"
+        ]
+      }
+    },
+    "/v1/sitters/{id}": {
+      "get": {
+        "operationId": "publicSitter",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "description": {
+                      "type": "string"
+                    },
+                    "prices": {
+                      "type": "object",
+                      "properties": {
+                        "boarding": {
+                          "nullable": true,
+                          "type": "number"
+                        },
+                        "visits": {
+                          "nullable": true,
+                          "type": "number"
+                        },
+                        "walks": {
+                          "nullable": true,
+                          "type": "number"
+                        }
+                      },
+                      "required": [
+                        "boarding",
+                        "visits",
+                        "walks"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "pets": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "enum": [
+                          "dog",
+                          "cat",
+                          "other"
+                        ]
+                      }
+                    },
+                    "dogSizes": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "enum": [
+                          "small",
+                          "medium",
+                          "large"
+                        ]
+                      }
+                    },
+                    "maxPets": {
+                      "type": "number"
+                    },
+                    "weekdays": {
+                      "type": "array",
+                      "items": {
+                        "type": "number"
+                      }
+                    },
+                    "id": {
+                      "type": "string"
+                    },
+                    "firstName": {
+                      "type": "string"
+                    },
+                    "lastInitial": {
+                      "type": "string"
+                    },
+                    "city": {
+                      "type": "string"
+                    },
+                    "photo": {
+                      "nullable": true,
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "description",
+                    "prices",
+                    "pets",
+                    "dogSizes",
+                    "maxPets",
+                    "weekdays",
+                    "id",
+                    "firstName",
+                    "lastInitial",
+                    "city",
+                    "photo"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Sitters"
         ]
       }
     },

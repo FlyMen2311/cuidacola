@@ -13,6 +13,8 @@ export interface PersonalData {
   };
   profile: Omit<Profile, 'userId' | 'photoKey'> | null;
   photoKey: string | null;
+  /** What they offer as a sitter, if anything. */
+  sitterOffer: object | null;
   signInMethods: { provider: string; createdAt: Date }[];
   sessions: {
     ipAddress: string | null;

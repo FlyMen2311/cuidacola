@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { DeleteAccountData, DeleteAccountResponses, ExportDataData, ExportDataResponses, GetData, GetResponses, MeData, MeResponses, PhotoData, PhotoResponses, PublicProfileData, PublicProfileResponses, RemovePhotoData, RemovePhotoResponses, SaveProfileData, SaveProfileResponses, SetSitterData, SetSitterResponses, UploadPhotoData, UploadPhotoResponses } from './types.gen';
+import type { DeleteAccountData, DeleteAccountResponses, ExportDataData, ExportDataResponses, GetData, GetResponses, MeData, MeResponses, MyOfferData, MyOfferResponses, PhotoData, PhotoResponses, PublicProfileData, PublicProfileResponses, PublicSitterData, PublicSitterResponses, RemovePhotoData, RemovePhotoResponses, SaveOfferData, SaveOfferResponses, SaveProfileData, SaveProfileResponses, SetSitterData, SetSitterResponses, UploadPhotoData, UploadPhotoResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -104,5 +104,31 @@ export const exportData = <ThrowOnError extends boolean = false>(options?: Optio
     url: '/v1/me/export',
     ...options
 });
+
+export const myOffer = <ThrowOnError extends boolean = false>(options?: Options<MyOfferData, ThrowOnError>): RequestResult<MyOfferResponses, unknown, ThrowOnError> => (options?.client ?? client).get<MyOfferResponses, unknown, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'better-auth.session_token',
+            type: 'apiKey'
+        }],
+    url: '/v1/me/sitter-offer',
+    ...options
+});
+
+export const saveOffer = <ThrowOnError extends boolean = false>(options: Options<SaveOfferData, ThrowOnError>): RequestResult<SaveOfferResponses, unknown, ThrowOnError> => (options.client ?? client).put<SaveOfferResponses, unknown, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'better-auth.session_token',
+            type: 'apiKey'
+        }],
+    url: '/v1/me/sitter-offer',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+export const publicSitter = <ThrowOnError extends boolean = false>(options: Options<PublicSitterData, ThrowOnError>): RequestResult<PublicSitterResponses, unknown, ThrowOnError> => (options.client ?? client).get<PublicSitterResponses, unknown, ThrowOnError>({ url: '/v1/sitters/{id}', ...options });
 
 export const get = <ThrowOnError extends boolean = false>(options?: Options<GetData, ThrowOnError>): RequestResult<GetResponses, unknown, ThrowOnError> => (options?.client ?? client).get<GetResponses, unknown, ThrowOnError>({ url: '/v1/health', ...options });

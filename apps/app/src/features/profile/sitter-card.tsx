@@ -7,10 +7,16 @@ import { Text } from '../../components/ui/text';
 
 const services = ['boarding', 'visits', 'walks'] as const;
 
-type Props = { title: string; body: string; children: ReactNode };
+type Props = {
+  title: string;
+  body: string;
+  /** Names the services, for people who do not offer them yet. */
+  showServices?: boolean;
+  children: ReactNode;
+};
 
 /** Everything about caring for pets looks like this, so it is easy to spot. */
-export function SitterCard({ title, body, children }: Props) {
+export function SitterCard({ title, body, showServices = true, children }: Props) {
   const { t } = useTranslation();
 
   return (
@@ -24,13 +30,15 @@ export function SitterCard({ title, body, children }: Props) {
           <Text className="text-sm text-ink">{body}</Text>
         </View>
       </View>
-      <View className="flex-row flex-wrap gap-2">
-        {services.map((service) => (
-          <View key={service} className="rounded-full bg-surface px-3 py-1">
-            <Text className="text-sm font-semibold text-ink">{t(`sitter.${service}`)}</Text>
-          </View>
-        ))}
-      </View>
+      {showServices ? (
+        <View className="flex-row flex-wrap gap-2">
+          {services.map((service) => (
+            <View key={service} className="rounded-full bg-surface px-3 py-1">
+              <Text className="text-sm font-semibold text-ink">{t(`sitter.${service}`)}</Text>
+            </View>
+          ))}
+        </View>
+      ) : null}
       {children}
     </View>
   );
