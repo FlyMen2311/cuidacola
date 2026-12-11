@@ -4,17 +4,20 @@ import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
+import { PetBadge } from '../../components/illustrations/pet-badge';
 import { Screen } from '../../components/screen';
 import { Button } from '../../components/ui/button';
 import { TextField } from '../../components/ui/text-field';
 import { authClient } from '../../features/auth/client';
 import { resetSchema } from '../../features/auth/schemas';
 import { useSubmit } from '../../features/auth/use-submit';
+import { useHydrated } from '../../hooks/use-hydrated';
 
 export default function ResetPassword() {
   const { t } = useTranslation();
   const router = useRouter();
   const { token } = useLocalSearchParams<{ token?: string }>();
+  const hydrated = useHydrated();
   const { error, submit } = useSubmit();
   const [done, setDone] = useState(false);
   const { control, handleSubmit, formState } = useForm({
@@ -31,22 +34,35 @@ export default function ResetPassword() {
 
   if (done) {
     return (
-      <Screen title={t('reset.done')}>
+      <Screen art={<PetBadge kind="dog" size={72} tone="soft" />} title={t('reset.done')}>
         <Button label={t('common.goToSignIn')} onPress={() => router.replace('/sign-in')} />
+      </Screen>
+    );
+  }
+
+  // The link has not been read yet: do not call it invalid.
+  if (!hydrated) {
+    return (
+      <Screen art={<PetBadge kind="dog" size={72} tone="soft" />} title={t('common.loading')}>
+        {null}
       </Screen>
     );
   }
 
   if (!token) {
     return (
-      <Screen title={t('reset.invalid')}>
+      <Screen art={<PetBadge kind="dog" size={72} tone="soft" />} title={t('reset.invalid')}>
         <Button label={t('reset.again')} onPress={() => router.replace('/forgot-password')} />
       </Screen>
     );
   }
 
   return (
-    <Screen title={t('reset.title')} error={error && t(`errors.${error}`)}>
+    <Screen
+      art={<PetBadge kind="dog" size={72} tone="soft" />}
+      title={t('reset.title')}
+      error={error && t(`errors.${error}`)}
+    >
       <TextField
         control={control}
         name="password"

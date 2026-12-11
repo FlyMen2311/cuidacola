@@ -1,54 +1,58 @@
 import { useRouter } from 'expo-router';
-import House from 'lucide-react-native/icons/house';
-import PawPrint from 'lucide-react-native/icons/paw-print';
-import ShieldCheck from 'lucide-react-native/icons/shield-check';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { useCSSVariable } from 'uniwind';
-
-import { OptionCard } from '../components/option-card';
+import { Logo } from '../components/brand/logo';
+import { PetBadge } from '../components/illustrations/pet-badge';
+import { Float, Pop, Rise } from '../components/motion';
+import { Button } from '../components/ui/button';
+import { SafeArea } from '../components/ui/safe-area';
 import { Text } from '../components/ui/text';
 import { authClient } from '../features/auth/client';
 
+/** Welcome: one picture, one promise, two ways in. */
 export default function Home() {
-  const forest = useCSSVariable('--color-forest');
   const { t } = useTranslation();
   const router = useRouter();
   const { data } = authClient.useSession();
   const start = () => router.push(data ? '/account' : '/sign-up');
 
   return (
-    <SafeAreaView className="flex-1 bg-cream">
-      <ScrollView contentContainerClassName="w-full max-w-xl self-center gap-4 p-6">
-        <Text variant="label" className="mt-8">
-          {t('brand')}
-        </Text>
-        <Text variant="display" accessibilityRole="header">
-          {t('home.title')}
-        </Text>
-        <Text className="mb-4">{t('home.subtitle')}</Text>
-        <OptionCard
-          icon={PawPrint}
-          tone="forest"
-          title={t('home.owner.title')}
-          description={t('home.owner.description')}
-          onPress={start}
-          delay={100}
-        />
-        <OptionCard
-          icon={House}
-          tone="coral"
-          title={t('home.sitter.title')}
-          description={t('home.sitter.description')}
-          onPress={start}
-          delay={220}
-        />
-        <View className="flex-row items-center justify-center gap-2 py-4">
-          <ShieldCheck size={18} color={String(forest)} />
-          <Text variant="label">{t('home.trust')}</Text>
+    <SafeArea className="flex-1 bg-forest md:bg-cream" edges={['top']} testID="screen">
+      <ScrollView className="flex-1 bg-cream" contentContainerClassName="grow md:flex-row">
+        <View className="grow items-center justify-center gap-6 rounded-b-[40px] bg-forest px-6 py-12 md:flex-1 md:rounded-b-none md:rounded-r-[40px]">
+          <View className="flex-row items-end">
+            <Pop>
+              <Float>
+                <PetBadge kind="dog" size={170} />
+              </Float>
+            </Pop>
+            <View className="-ml-8">
+              <Pop order={3}>
+                <Float delay={600}>
+                  <PetBadge kind="cat" size={118} tone="coral" />
+                </Float>
+              </Pop>
+            </View>
+          </View>
+          <Logo />
+        </View>
+        <View className="w-full max-w-md self-center gap-3 px-6 py-8 md:flex-1">
+          <Rise order={2}>
+            <Text variant="display" accessibilityRole="header">
+              {t('home.title')}
+            </Text>
+          </Rise>
+          <Rise order={3}>
+            <Text className="mb-2">{t('home.subtitle')}</Text>
+          </Rise>
+          <Rise order={4}>
+            <View className="gap-2">
+              <Button label={t('home.owner')} onPress={start} />
+              <Button variant="ghost" label={t('home.sitter')} onPress={start} />
+            </View>
+          </Rise>
         </View>
       </ScrollView>
-    </SafeAreaView>
+    </SafeArea>
   );
 }

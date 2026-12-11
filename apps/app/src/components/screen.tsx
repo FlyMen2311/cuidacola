@@ -1,37 +1,68 @@
+import { useRouter } from 'expo-router';
+import ChevronLeft from 'lucide-react-native/icons/chevron-left';
 import type { ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
 import { KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-
+import { useThemeColor } from '../hooks/use-theme-color';
+import { PressableScale, Rise } from './motion';
+import { SafeArea } from './ui/safe-area';
 import { Text } from './ui/text';
 
-type Props = { title: string; subtitle?: string; error?: string | null; children: ReactNode };
+type Props = {
+  title: string;
+  subtitle?: string;
+  error?: string | null;
+  art?: ReactNode;
+  children: ReactNode;
+};
 
 /** Layout shared by the form screens: one title, one column, errors in one place. */
-export function Screen({ title, subtitle, error, children }: Props) {
+export function Screen({ title, subtitle, error, art, children }: Props) {
+  const { t } = useTranslation();
+  const router = useRouter();
+  const ink = useThemeColor('ink');
+
   return (
-    <SafeAreaView className="flex-1 bg-cream">
+    <SafeArea className="flex-1 bg-cream">
       <KeyboardAvoidingView
         className="flex-1"
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       >
         <ScrollView
           keyboardShouldPersistTaps="handled"
-          contentContainerClassName="w-full max-w-md self-center gap-4 p-6"
+          contentContainerClassName="w-full max-w-md grow self-center gap-4 p-5 md:justify-center"
         >
-          <View className="mt-8 gap-2">
-            <Text variant="display" accessibilityRole="header">
-              {title}
-            </Text>
-            {subtitle ? <Text>{subtitle}</Text> : null}
+          <View className="flex-row">
+            <PressableScale
+              accessibilityRole="button"
+              accessibilityLabel={t('common.back')}
+              onPress={() => router.replace('/')}
+              className="h-11 w-11 items-center justify-center rounded-full bg-surface shadow-sm"
+            >
+              <ChevronLeft size={22} color={ink} />
+            </PressableScale>
           </View>
-          {error ? (
-            <View accessibilityRole="alert" className="rounded-control bg-coral-soft p-4">
-              <Text className="text-ink">{error}</Text>
+          <Rise>
+            <View className="gap-2">
+              {art}
+              <Text variant="display" accessibilityRole="header">
+                {title}
+              </Text>
+              {subtitle ? <Text>{subtitle}</Text> : null}
             </View>
+          </Rise>
+          {error ? (
+            <Rise>
+              <View accessibilityRole="alert" className="rounded-control bg-coral-soft p-4">
+                <Text className="text-ink">{error}</Text>
+              </View>
+            </Rise>
           ) : null}
-          {children}
+          <Rise order={1}>
+            <View className="gap-4">{children}</View>
+          </Rise>
         </ScrollView>
       </KeyboardAvoidingView>
-    </SafeAreaView>
+    </SafeArea>
   );
 }

@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
+import { PetBadge } from '../../components/illustrations/pet-badge';
 import { Screen } from '../../components/screen';
 import { Button } from '../../components/ui/button';
 import { Checkbox } from '../../components/ui/checkbox';
@@ -31,7 +32,11 @@ export default function SignUp() {
 
   if (sentTo) {
     return (
-      <Screen title={t('signUp.sentTitle')} subtitle={t('signUp.sentBody', { email: sentTo })}>
+      <Screen
+        art={<PetBadge kind="dog" size={72} tone="sun" />}
+        title={t('signUp.sentTitle')}
+        subtitle={t('signUp.sentBody', { email: sentTo })}
+      >
         <Button label={t('common.goToSignIn')} onPress={() => router.replace('/sign-in')} />
       </Screen>
     );
@@ -39,6 +44,7 @@ export default function SignUp() {
 
   return (
     <Screen
+      art={<PetBadge kind="dog" size={72} tone="sun" />}
       title={t('signUp.title')}
       subtitle={t('signUp.subtitle')}
       error={error && t(`errors.${error}`)}

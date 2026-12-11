@@ -37,3 +37,4 @@
 - [ ] T018 En producción: confiar en la IP del proxy y guardar los límites de intentos en la base de datos
 - [ ] T019 En móvil, abrir la app ya con sesión desde el enlace de verificación (hoy hay que entrar a mano)
 - [ ] T020 Probar en un Android y un iPhone reales
+- [ ] T021 Poner tiempo límite a la consulta de contraseñas filtradas: el complemento de Better Auth no tiene y puede dejar colgado el registro o el cambio de contraseña

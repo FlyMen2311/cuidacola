@@ -1,13 +1,14 @@
-import { ActivityIndicator, Pressable } from 'react-native';
+import { ActivityIndicator } from 'react-native';
 import { tv, type VariantProps } from 'tailwind-variants';
-import { useCSSVariable } from 'uniwind';
 
+import { useThemeColor } from '../../hooks/use-theme-color';
+import { PressableScale } from '../motion';
 import { Text } from './text';
 
 const button = tv({
   slots: {
-    base: 'min-h-12 flex-row items-center justify-center rounded-full px-6 active:opacity-80',
-    label: 'font-semibold text-base',
+    base: 'min-h-13 flex-row items-center justify-center rounded-full px-6',
+    label: 'font-heading text-base',
   },
   variants: {
     variant: {
@@ -26,10 +27,10 @@ type Props = VariantProps<typeof button> & {
 
 export function Button({ label, onPress, loading = false, variant }: Props) {
   const styles = button({ variant });
-  const surface = useCSSVariable('--color-surface');
+  const spinner = useThemeColor(variant === 'ghost' ? 'forest' : 'surface');
 
   return (
-    <Pressable
+    <PressableScale
       accessibilityRole="button"
       accessibilityLabel={label}
       accessibilityState={{ busy: loading, disabled: loading }}
@@ -38,10 +39,10 @@ export function Button({ label, onPress, loading = false, variant }: Props) {
       className={styles.base()}
     >
       {loading ? (
-        <ActivityIndicator color={String(surface)} />
+        <ActivityIndicator color={spinner} />
       ) : (
         <Text className={styles.label()}>{label}</Text>
       )}
-    </Pressable>
+    </PressableScale>
   );
 }

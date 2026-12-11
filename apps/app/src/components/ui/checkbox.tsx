@@ -2,8 +2,8 @@ import Check from 'lucide-react-native/icons/check';
 import { type Control, Controller, type FieldPath, type FieldValues } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { Pressable, View } from 'react-native';
-import { useCSSVariable } from 'uniwind';
 
+import { useThemeColor } from '../../hooks/use-theme-color';
 import { Text } from './text';
 
 type Props<T extends FieldValues> = {
@@ -14,7 +14,7 @@ type Props<T extends FieldValues> = {
 
 export function Checkbox<T extends FieldValues>({ control, name, label }: Props<T>) {
   const { t } = useTranslation();
-  const surface = useCSSVariable('--color-surface');
+  const surface = useThemeColor('surface');
 
   return (
     <Controller
@@ -35,7 +35,7 @@ export function Checkbox<T extends FieldValues>({ control, name, label }: Props<
                 field.value ? 'bg-forest' : 'bg-surface'
               }`}
             >
-              {field.value ? <Check size={16} color={String(surface)} /> : null}
+              {field.value ? <Check size={16} color={surface} /> : null}
             </View>
             <Text className="flex-1">{label}</Text>
           </Pressable>
