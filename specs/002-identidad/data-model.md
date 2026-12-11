@@ -16,9 +16,11 @@
 | sitter_enabled         | booleano        | por defecto falso      |
 | created_at, updated_at | fecha con zona  |                        |
 
-## `consent` (solo inserción)
+## Consentimiento (columnas de `user`)
 
-`user_id`, `document` (`terms`, `privacy`, `adult`), `version`, `accepted_at`.
+`terms_version`, `terms_accepted_at` y `adult_confirmed_at`, escritas en la misma inserción que la
+cuenta, para que no pueda existir una sin ellas. El historial en una tabla aparte llegará cuando cambien
+los términos.
 
 ## Vista pública
 
@@ -27,4 +29,4 @@
 ## Borrado
 
 Elimina cuenta, sesiones, perfil y foto. Los registros de consentimiento se conservan sin datos
-identificativos solo si el asesor legal lo exige; mientras tanto, se borran.
+identificativos solo si el asesor legal lo exige; mientras tanto, se borran con la cuenta.

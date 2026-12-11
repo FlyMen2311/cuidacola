@@ -15,6 +15,14 @@ así que se puede volver a Docker sin cambios.
 mise install && pnpm install && pnpm exec lefthook install
 ```
 
+## Pruebas
+
+```bash
+pnpm check                 # formato, tipos, arquitectura, tests y compilación (necesita Kiri)
+pnpm --filter e2e e2e      # navegador, contra la aplicación ya arrancada
+```
+Los correos que envía la aplicación en local se leen en http://localhost:8025.
+
 ## 3. Arrancar
 
 ```bash

@@ -1,0 +1,62 @@
+import { zodResolver } from '@hookform/resolvers/zod';
+import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useState } from 'react';
+import { useForm } from 'react-hook-form';
+import { useTranslation } from 'react-i18next';
+
+import { Screen } from '../../components/screen';
+import { Button } from '../../components/ui/button';
+import { TextField } from '../../components/ui/text-field';
+import { authClient } from '../../features/auth/client';
+import { resetSchema } from '../../features/auth/schemas';
+import { useSubmit } from '../../features/auth/use-submit';
+
+export default function ResetPassword() {
+  const { t } = useTranslation();
+  const router = useRouter();
+  const { token } = useLocalSearchParams<{ token?: string }>();
+  const { error, submit } = useSubmit();
+  const [done, setDone] = useState(false);
+  const { control, handleSubmit, formState } = useForm({
+    resolver: zodResolver(resetSchema),
+    defaultValues: { password: '' },
+  });
+
+  const send = handleSubmit(({ password }) =>
+    submit(
+      () => authClient.resetPassword({ newPassword: password, token }),
+      () => setDone(true),
+    ),
+  );
+
+  if (done) {
+    return (
+      <Screen title={t('reset.done')}>
+        <Button label={t('common.goToSignIn')} onPress={() => router.replace('/sign-in')} />
+      </Screen>
+    );
+  }
+
+  if (!token) {
+    return (
+      <Screen title={t('reset.invalid')}>
+        <Button label={t('reset.again')} onPress={() => router.replace('/forgot-password')} />
+      </Screen>
+    );
+  }
+
+  return (
+    <Screen title={t('reset.title')} error={error && t(`errors.${error}`)}>
+      <TextField
+        control={control}
+        name="password"
+        label={t('fields.newPassword')}
+        hint={t('fields.passwordHint')}
+        secureTextEntry
+        autoComplete="new-password"
+        onSubmitEditing={() => send()}
+      />
+      <Button label={t('reset.submit')} onPress={send} loading={formState.isSubmitting} />
+    </Screen>
+  );
+}

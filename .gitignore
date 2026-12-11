@@ -7,3 +7,5 @@ expo-env.d.ts
 *.tsbuildinfo
 /apps/app/ios
 /apps/app/android
+test-results/
+playwright-report/
