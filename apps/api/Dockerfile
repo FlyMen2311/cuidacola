@@ -1,4 +1,4 @@
-FROM node:24-slim AS build
+FROM node:25-slim AS build
 RUN npm install -g pnpm@12.29.0
 WORKDIR /repo
 COPY . .
@@ -6,7 +6,7 @@ RUN pnpm install --frozen-lockfile --filter api...
 RUN pnpm --filter api build
 RUN pnpm --filter api --prod deploy --legacy /out && cp -r apps/api/dist /out/dist
 
-FROM node:24-slim
+FROM node:25-slim
 ENV NODE_ENV=production
 WORKDIR /app
 COPY --from=build /out .
