@@ -2,9 +2,9 @@
 
 - [x] T001 Auditoría (ver `auditoria.md`; chat, mascotas, cuenta y valoraciones quedan para T006): capturar todas las pantallas actuales (Android y web, 360 px), listar los
       problemas de cada una y los componentes que se repiten.
-- [ ] T002 Sistema visual y 4 pantallas de muestra (inicio, resultados, ficha, reserva con pago):
-      tokens nuevos en `theme.css`, escala tipográfica, sombras, componentes base, y las pantallas
-      renderizadas y revisadas. **Se detiene aquí para que el producto apruebe.**
+- [~] T002 (hecha, **pendiente de aprobar por el producto**) Sistema visual y 4 pantallas de muestra (inicio, resultados, ficha, reserva con pago):
+  tokens nuevos en `theme.css`, escala tipográfica, sombras, componentes base, y las pantallas
+  renderizadas y revisadas. **Se detiene aquí para que el producto apruebe.**
 - [ ] T003 Componentes compartidos: botones por jerarquía, tarjetas, avatar con foto, valoración,
       insignias de confianza, esqueletos de carga, estados vacíos y de error.
 - [ ] T004 Navegación inferior (Explorar, Reservas, Chat, Perfil) con insignia de mensajes.
