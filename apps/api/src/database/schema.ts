@@ -207,3 +207,24 @@ export const review = pgTable(
     check('review_rating_range', sql`${table.rating} between 1 and 5`),
   ],
 );
+
+export const report = pgTable(
+  'report',
+  {
+    id: text('id').primaryKey(),
+    bookingId: text('booking_id')
+      .notNull()
+      .references(() => booking.id, { onDelete: 'cascade' }),
+    reporterId: party('reporter_id'),
+    subjectId: party('subject_id'),
+    reason: text('reason').notNull(),
+    details: text('details'),
+    // For whoever moderates: open until someone looks at it.
+    status: text('status').notNull().default('open'),
+    ...stamps,
+  },
+  (table) => [
+    uniqueIndex('report_one_per_person_idx').on(table.bookingId, table.reporterId),
+    index('report_subject_idx').on(table.subjectId),
+  ],
+);

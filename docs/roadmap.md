@@ -12,7 +12,7 @@
 | 008 | Pagos retenidos          | Stripe Connect, liberación, reembolsos, comisión                    | Pendiente |
 | 009 | Valoraciones y ranking   | Reseñas mutuas y orden de cuidadores                                | Hecha     |
 | 010 | Cancelaciones y disputas | Políticas y panel de administración                                 | Pendiente |
-| 011 | Confianza y seguridad    | Verificación de identidad, reportes, moderación                     | Pendiente |
+| 011 | Confianza y seguridad    | Verificación de identidad, reportes, moderación                     | En curso  |
 | 012 | Lanzamiento              | Tiendas, observabilidad, copias de seguridad, legal                 | Pendiente |
 
 Pendientes que bloquean cuentas externas: push de la 007 (Expo, Firebase, Apple).

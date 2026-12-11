@@ -13,6 +13,7 @@ import { StatusTag } from '../../features/bookings/status';
 import { photoUrl } from '../../features/media/photo';
 import { PetPicture } from '../../features/pets/pet-picture';
 import { SignedIn } from '../../features/profile/signed-in';
+import { ReportSection } from '../../features/reports/report-section';
 import { ReviewSection } from '../../features/reviews/review-section';
 import { euros } from '../../features/sitter/money';
 
@@ -105,6 +106,8 @@ function Detail({ booking, reload }: { booking: Booking; reload: () => Promise<v
         }
         onPress={() => router.push({ pathname: '/chat', params: { booking: booking.id } })}
       />
+      <ReportSection id={booking.id} />
+
       <ReviewSection id={booking.id} role={booking.role} done={booking.status === 'completed'} />
 
       {may('accepted') ? (

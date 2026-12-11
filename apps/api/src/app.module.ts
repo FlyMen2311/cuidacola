@@ -5,6 +5,7 @@ import { HealthModule } from './modules/health/health.module.js';
 import { IdentityModule } from './modules/identity/identity.module.js';
 import { PetsModule } from './modules/pets/pets.module.js';
 import { ProfilesModule } from './modules/profiles/profiles.module.js';
+import { ReportsModule } from './modules/reports/reports.module.js';
 import { ReviewsModule } from './modules/reviews/reviews.module.js';
 import { SittersModule } from './modules/sitters/sitters.module.js';
 
@@ -17,6 +18,7 @@ import { SittersModule } from './modules/sitters/sitters.module.js';
     PetsModule,
     BookingsModule,
     ReviewsModule,
+    ReportsModule,
     HealthModule,
   ],
 })

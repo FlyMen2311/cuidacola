@@ -68,6 +68,14 @@ export const exportResponse = z.object({
   photo: z.string().nullable(),
   sitterOffer: offerResponse.nullable(),
   pets: z.array(petResponse),
+  reports: z.array(
+    z.object({
+      bookingId: z.string(),
+      reason: z.string(),
+      details: z.string().nullable(),
+      createdAt: date,
+    }),
+  ),
   reviews: z.array(
     z.object({
       bookingId: z.string(),

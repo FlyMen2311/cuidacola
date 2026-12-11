@@ -8,6 +8,7 @@ import {
   chatMessage,
   pet,
   profile,
+  report,
   review,
   session,
   sitterOffer,
@@ -100,6 +101,15 @@ export class DrizzleAccountStore extends AccountStore {
       .from(review)
       .innerJoin(booking, eq(booking.id, review.bookingId))
       .where(or(eq(review.authorId, userId), and(eq(review.subjectId, userId), visibleReview)));
+    const reports = await this.db
+      .select({
+        bookingId: report.bookingId,
+        reason: report.reason,
+        details: report.details,
+        createdAt: report.createdAt,
+      })
+      .from(report)
+      .where(eq(report.reporterId, userId));
     const { photoKey = null, ...shown } = details ?? {};
     return {
       account: owner,
@@ -108,6 +118,7 @@ export class DrizzleAccountStore extends AccountStore {
       sitterOffer: offered ? toOffer(offered) : null,
       pets: pets.map(toPet),
       reviews,
+      reports,
       // The animals in someone else's request are their owner's data, not the sitter's.
       bookings: booked.map(toBooking).map((one) => ({
         ...one,
