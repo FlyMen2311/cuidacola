@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest';
-import { parseEnv } from './env.js';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { env, parseEnv } from './env.js';
 
 const local = {
   DATABASE_URL: 'postgres://cuidacola:cuidacola@db:5432/cuidacola',
@@ -80,5 +80,42 @@ describe('configuration', () => {
     expect(
       refused({ ...local, TRUST_PROXY: '', API_RATE_LIMIT: 'false', INTERNAL_API_KEY: '' }),
     ).toBeNull();
+  });
+});
+
+const base = {
+  DATABASE_URL: 'postgres://u:p@localhost:5432/db',
+  AUTH_SECRET: 'x'.repeat(32),
+  S3_ACCESS_KEY: 'a',
+  S3_SECRET_KEY: 'b',
+};
+
+function setup(extra: Record<string, string>) {
+  for (const [key, value] of Object.entries({ ...base, ...extra })) vi.stubEnv(key, value);
+}
+
+describe('Stripe configuration', () => {
+  afterEach(() => vi.unstubAllEnvs());
+
+  it('is optional, so payments stay simulated', () => {
+    setup({ STRIPE_SECRET_KEY: '', STRIPE_WEBHOOK_SECRET: '' });
+    expect(env().STRIPE_SECRET_KEY).toBeUndefined();
+    expect(env().STRIPE_WEBHOOK_SECRET).toBeUndefined();
+  });
+
+  it('accepts a sandbox key and a webhook secret', () => {
+    setup({ STRIPE_SECRET_KEY: 'sk_test_abc', STRIPE_WEBHOOK_SECRET: 'whsec_abc' });
+    expect(env().STRIPE_SECRET_KEY).toBe('sk_test_abc');
+    expect(env().STRIPE_WEBHOOK_SECRET).toBe('whsec_abc');
+  });
+
+  it('refuses a live key, which would move real money', () => {
+    setup({ STRIPE_SECRET_KEY: 'sk_live_abc' });
+    expect(() => env()).toThrow();
+  });
+
+  it('refuses the publishable key in place of the secret one', () => {
+    setup({ STRIPE_SECRET_KEY: 'pk_test_abc' });
+    expect(() => env()).toThrow();
   });
 });
