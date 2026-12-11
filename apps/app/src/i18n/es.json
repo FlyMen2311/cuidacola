@@ -209,7 +209,7 @@
     "title": "Tus mascotas",
     "hint": "Descríbelas una vez y úsalas en cada reserva.",
     "mine": "Mis mascotas",
-    "empty": "Aún no has añadido ninguna.",
+    "empty": "Descríbelas una vez y úsalas en cada reserva.",
     "add": "Añadir mascota",
     "name": "Nombre",
     "kind": "Qué es",
@@ -231,7 +231,8 @@
     "notesHint": "Comida, medicinas, manías, miedos…",
     "save": "Guardar mascota",
     "delete": "Borrar mascota",
-    "confirmDelete": "Sí, borrar"
+    "confirmDelete": "Sí, borrar",
+    "emptyTitle": "Aún no tienes mascotas"
   },
   "search": {
     "title": "Busca cuidador",
@@ -287,12 +288,13 @@
     "credit": "Códigos postales: datos de GeoNames (geonames.org), licencia CC BY 4.0.",
     "from": "Desde {{price}}",
     "change": "Cambiar",
-    "summaryAny": "Todo"
+    "summaryAny": "Todo",
+    "noneTitle": "Nadie por aquí todavía"
   },
   "bookings": {
     "title": "Mis reservas",
     "one": "Reserva",
-    "empty": "Aún no tienes reservas.",
+    "empty": "Cuando pidas o recibas una, la verás aquí.",
     "waiting_one": "{{count}} solicitud por responder",
     "waiting_other": "{{count}} solicitudes por responder",
     "ask": "Pedir reserva",
@@ -336,7 +338,9 @@
     "nextAccept": "Responde a esta solicitud",
     "nextDone": "Todo listo",
     "sentTitle": "¡Solicitud enviada!",
-    "sentBody": "Te avisaremos en cuanto responda. Mientras, puedes escribirle por el chat."
+    "sentBody": "Te avisaremos en cuanto responda. Mientras, puedes escribirle por el chat.",
+    "emptyTitle": "Aún no tienes reservas",
+    "explore": "Buscar cuidador"
   },
   "chat": {
     "title": "Chat",

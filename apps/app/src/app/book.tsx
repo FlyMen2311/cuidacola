@@ -3,10 +3,11 @@ import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, View } from 'react-native';
+import { View } from 'react-native';
 import { z } from 'zod';
 
 import { Page } from '../components/page';
+import { Loading } from '../components/states';
 import { Button } from '../components/ui/button';
 import { ChipGroup } from '../components/ui/chip-group';
 import { Text } from '../components/ui/text';
@@ -58,7 +59,7 @@ function Load({ id }: { id: string }) {
       title={t('bookings.ask')}
       error={failure && 'failure' in failure ? t(`errors.${failure.failure}`) : null}
     >
-      {failure ? null : <ActivityIndicator size="large" />}
+      {failure ? null : <Loading />}
     </Page>
   );
 }

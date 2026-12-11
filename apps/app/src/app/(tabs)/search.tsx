@@ -7,6 +7,7 @@ import { View } from 'react-native';
 
 import { PressableScale, Rise, Skeleton } from '../../components/motion';
 import { Page } from '../../components/page';
+import { EmptyState } from '../../components/states';
 import { Button } from '../../components/ui/button';
 import { ChipGroup } from '../../components/ui/chip-group';
 import { Text } from '../../components/ui/text';
@@ -198,9 +199,7 @@ export default function Search() {
       ) : null}
 
       {found?.sitters.length === 0 ? (
-        <View className="rounded-card bg-surface p-4 shadow-card">
-          <Text>{t('search.none')}</Text>
-        </View>
+        <EmptyState kind="cat" title={t('search.noneTitle')} text={t('search.none')} />
       ) : null}
       {found?.sitters.map((sitter, index) => (
         <Rise key={sitter.id} order={index % 5}>

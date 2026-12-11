@@ -5,8 +5,7 @@
 - [~] T002 (hecha, **pendiente de aprobar por el producto**) Sistema visual y 4 pantallas de muestra (inicio, resultados, ficha, reserva con pago):
   tokens nuevos en `theme.css`, escala tipográfica, sombras, componentes base, y las pantallas
   renderizadas y revisadas. **Se detiene aquí para que el producto apruebe.**
-- [ ] T003 Componentes compartidos: botones por jerarquía, tarjetas, avatar con foto, valoración,
-      insignias de confianza, esqueletos de carga, estados vacíos y de error.
+- [x] T003 Componentes compartidos (botones por jerarquía, avatar con foto y valoración ya existían desde T002; añadidos `Loading` con esqueletos, `EmptyState` y `ErrorState` en `components/states.tsx`, usados en todas las pantallas; la insignia de verificado queda para la spec 011, porque aún no existe la verificación real).
 - [x] T004 Navegación inferior con insignia de mensajes: Explorar, Reservas y Cuenta. El chat no tiene pestaña propia porque cada conversación cuelga de una reserva; el aviso de no leídos va en Reservas.
 - [x] T005 Recorrido principal (queda la pantalla de pago hasta fusionar la 008b): inicio, búsqueda, ficha, reservar, reserva y pago.
 - [x] T006 Chat (la bandeja es la lista de Reservas, con insignia de no leídos; no hay endpoint de último mensaje): bandeja, cabecera con confianza, tarjeta de reserva fija con su acción y burbujas.

@@ -4,9 +4,10 @@ import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, View } from 'react-native';
+import { View } from 'react-native';
 
 import { Screen } from '../components/screen';
+import { Loading } from '../components/states';
 import { Button } from '../components/ui/button';
 import { ChipGroup } from '../components/ui/chip-group';
 import { TextField } from '../components/ui/text-field';
@@ -32,7 +33,7 @@ function Load() {
   if (!state || 'failure' in state) {
     return (
       <Screen back="/pets" title={t('pets.title')} error={state && t(`errors.${state.failure}`)}>
-        {state ? null : <ActivityIndicator size="large" />}
+        {state ? null : <Loading />}
       </Screen>
     );
   }

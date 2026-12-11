@@ -1,10 +1,11 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, View } from 'react-native';
+import { View } from 'react-native';
 import { Rise } from '../../components/motion';
 import { Page } from '../../components/page';
 import { Screen } from '../../components/screen';
+import { Loading } from '../../components/states';
 import { Avatar } from '../../components/ui/avatar';
 import { Badge } from '../../components/ui/badge';
 import { Button } from '../../components/ui/button';
@@ -38,7 +39,7 @@ export default function SitterPage() {
       title={t(state?.failure === 'notFound' ? 'search.gone' : 'common.loading')}
       error={state && state.failure !== 'notFound' ? t(`errors.${state.failure}`) : null}
     >
-      {state ? null : <ActivityIndicator size="large" />}
+      {state ? null : <Loading />}
       {state && state.failure !== 'notFound' ? (
         <Button label={t('common.retry')} onPress={load} />
       ) : null}

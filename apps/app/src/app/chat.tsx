@@ -4,7 +4,6 @@ import SendHorizontal from 'lucide-react-native/icons/send-horizontal';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
-  ActivityIndicator,
   KeyboardAvoidingView,
   Platform,
   ScrollView,
@@ -14,6 +13,7 @@ import {
 } from 'react-native';
 
 import { PressableScale } from '../components/motion';
+import { Loading } from '../components/states';
 import { Avatar } from '../components/ui/avatar';
 import { Badge } from '../components/ui/badge';
 import { Button } from '../components/ui/button';
@@ -38,7 +38,6 @@ function Conversation({ id }: { id: string }) {
   const router = useRouter();
   const ink = useThemeColor('ink');
   const surface = useThemeColor('surface');
-  const forest = useThemeColor('forest');
   const { state } = useBooking(id);
   const { messages, open, failure, send } = useChat(id);
   const { state: payment } = useBookingPayment(id);
@@ -118,7 +117,7 @@ function Conversation({ id }: { id: string }) {
           // The newest message stays in sight.
           onContentSizeChange={() => list.current?.scrollToEnd({ animated: false })}
         >
-          {messages ? null : <ActivityIndicator size="large" color={forest} />}
+          {messages ? null : <Loading rows={3} />}
           <View className="self-center rounded-full bg-sun-soft px-4 py-2">
             <Text className="text-center text-xs text-ink">{t('chat.safe')}</Text>
           </View>

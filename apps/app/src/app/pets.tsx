@@ -1,9 +1,10 @@
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, View } from 'react-native';
+import { View } from 'react-native';
 
 import { PressableScale, Rise } from '../components/motion';
 import { Screen } from '../components/screen';
+import { EmptyState, Loading } from '../components/states';
 import { Button } from '../components/ui/button';
 import { Text } from '../components/ui/text';
 import { type Pet, usePets } from '../features/pets/api';
@@ -24,16 +25,22 @@ function PetList() {
     <Screen
       back="/account"
       title={t('pets.title')}
-      subtitle={pets?.length === 0 ? t('pets.empty') : undefined}
       error={state && 'failure' in state ? t(`errors.${state.failure}`) : null}
     >
-      {state ? null : <ActivityIndicator size="large" />}
+      {state ? null : <Loading rows={3} />}
+      {pets?.length === 0 ? (
+        <EmptyState
+          title={t('pets.emptyTitle')}
+          text={t('pets.empty')}
+          action={{ label: t('pets.add'), onPress: () => router.push('/pet') }}
+        />
+      ) : null}
       {pets?.map((pet, index) => (
         <Rise key={pet.id} order={index}>
           <PetCard pet={pet} />
         </Rise>
       ))}
-      {pets ? <Button label={t('pets.add')} onPress={() => router.push('/pet')} /> : null}
+      {pets?.length ? <Button label={t('pets.add')} onPress={() => router.push('/pet')} /> : null}
     </Screen>
   );
 }

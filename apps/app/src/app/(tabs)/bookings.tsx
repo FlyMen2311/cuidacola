@@ -1,9 +1,10 @@
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, View } from 'react-native';
+import { View } from 'react-native';
 
 import { PressableScale, Rise } from '../../components/motion';
 import { Screen } from '../../components/screen';
+import { EmptyState, Loading } from '../../components/states';
 import { Avatar } from '../../components/ui/avatar';
 import { Badge } from '../../components/ui/badge';
 import { Text } from '../../components/ui/text';
@@ -21,6 +22,7 @@ const alive = ['requested', 'accepted'];
 
 function List() {
   const { t } = useTranslation();
+  const router = useRouter();
   const { state } = useBookings();
   const all = state && 'data' in state ? state.data.bookings : null;
   // What is still ahead first; the rest, newest first.
@@ -33,10 +35,16 @@ function List() {
     <Screen
       back={null}
       title={t('bookings.title')}
-      subtitle={all?.length === 0 ? t('bookings.empty') : undefined}
       error={state && 'failure' in state ? t(`errors.${state.failure}`) : null}
     >
-      {state ? null : <ActivityIndicator size="large" />}
+      {state ? null : <Loading />}
+      {all?.length === 0 ? (
+        <EmptyState
+          title={t('bookings.emptyTitle')}
+          text={t('bookings.empty')}
+          action={{ label: t('bookings.explore'), onPress: () => router.push('/search') }}
+        />
+      ) : null}
       {sorted?.map((one, index) => (
         <Rise key={one.id} order={index % 5}>
           <Card booking={one} />

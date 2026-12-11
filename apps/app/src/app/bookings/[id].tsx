@@ -1,11 +1,12 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, View } from 'react-native';
+import { View } from 'react-native';
 import { Celebration } from '../../components/celebration';
 import { Rise } from '../../components/motion';
 import { Page } from '../../components/page';
 import { Screen } from '../../components/screen';
+import { Loading } from '../../components/states';
 import { Avatar } from '../../components/ui/avatar';
 import { Button } from '../../components/ui/button';
 import { Text } from '../../components/ui/text';
@@ -36,7 +37,7 @@ function Load({ id }: { id: string }) {
       title={t('bookings.one')}
       error={state && 'failure' in state ? t(`errors.${state.failure}`) : null}
     >
-      {state ? null : <ActivityIndicator size="large" />}
+      {state ? null : <Loading />}
     </Screen>
   );
 }
