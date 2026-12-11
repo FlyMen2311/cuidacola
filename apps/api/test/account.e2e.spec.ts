@@ -6,6 +6,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { AppModule } from '../src/app.module.js';
 import { configureApp } from '../src/configure-app.js';
 import { runMigrations } from '../src/database/migrate.js';
+import { RANGE_URL } from '../src/modules/identity/adapters/breached-password.js';
 import { type Mail, Mailer } from '../src/modules/identity/application/mailer.port.js';
 
 const WEB = 'http://localhost:8080';
@@ -18,6 +19,8 @@ describe('account with email', () => {
   const inbox: Mail[] = [];
   let address = 0;
 
+  const leakService = { down: false };
+
   beforeAll(async () => {
     database = await new PostgreSqlContainer('postgis/postgis:18-3.7-alpine').start();
     await runMigrations(database.getConnectionUri());
@@ -26,7 +29,14 @@ describe('account with email', () => {
 
     vi.stubEnv('DATABASE_URL', database.getConnectionUri());
     vi.stubEnv('AUTH_SECRET', 'test-secret-that-is-at-least-32-characters');
-    vi.stubEnv('PASSWORD_BREACH_CHECK', 'false');
+    // The leak service is played by the test: it knows one password, and can go down.
+    const real = globalThis.fetch;
+    vi.stubGlobal('fetch', async (input: string | URL | Request, init?: RequestInit) => {
+      if (!String(input).startsWith(RANGE_URL)) return real(input, init);
+      return leakService.down
+        ? new Response('', { status: 503 })
+        : new Response('1E4C9B93F3F0682250B6CF8331B7EE68FD8:52');
+    });
     const module = await Test.createTestingModule({ imports: [AppModule] })
       .overrideProvider(Mailer)
       .useValue({ send: async (mail: Mail) => void inbox.push(mail) })
@@ -42,6 +52,7 @@ describe('account with email', () => {
     await sql?.end();
     await database?.stop();
     vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
   });
 
   // A different client address per request keeps tests clear of each other's rate limits.
@@ -213,5 +224,20 @@ describe('account with email', () => {
     expect(
       (await preflight('https://evil.example')).headers['access-control-allow-origin'],
     ).toBeUndefined();
+  });
+
+  it('refuses a leaked password, and any password it could not check', async () => {
+    const leaked = await signUp('filtrada@example.com', { password: 'password' });
+    expect(leaked.statusCode).toBe(400);
+    expect(leaked.json().code).toBe('PASSWORD_COMPROMISED');
+
+    const reset = await post('/reset-password', { token: 'cualquiera', newPassword: 'password' });
+    expect(reset.json().code).toBe('PASSWORD_COMPROMISED');
+
+    leakService.down = true;
+    const unchecked = await signUp('sin-servicio@example.com');
+    leakService.down = false;
+    expect(unchecked.statusCode).toBe(503);
+    expect(unchecked.json().code).toBe('PASSWORD_CHECK_UNAVAILABLE');
   });
 });

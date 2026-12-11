@@ -3,7 +3,6 @@ import { Logger } from '@nestjs/common';
 import { betterAuth } from 'better-auth';
 import { drizzleAdapter } from 'better-auth/adapters/drizzle';
 import { APIError, createAuthMiddleware } from 'better-auth/api';
-import { haveIBeenPwned } from 'better-auth/plugins/haveibeenpwned';
 import type { Env } from '../../../config/env.js';
 import type { Database } from '../../../database/database.module.js';
 import * as schema from '../../../database/schema.js';
@@ -14,6 +13,7 @@ import {
 } from '../application/account-mails.js';
 import type { Mail, Mailer } from '../application/mailer.port.js';
 import { consentError, isValidName, TERMS_VERSION } from '../domain/consent.js';
+import { isBreached } from './breached-password.js';
 
 export const AUTH_PATH = '/v1/auth';
 /** Set by our HTTP adapter from the socket, never trusted from the client. */
@@ -21,6 +21,24 @@ export const CLIENT_IP_HEADER = 'x-client-ip';
 
 const HOUR = 60 * 60;
 const strict = { window: 60, max: 5 };
+/** Where a new password is chosen, and the field it comes in. */
+const NEW_PASSWORD: Record<string, string> = {
+  '/sign-up/email': 'password',
+  '/reset-password': 'newPassword',
+  '/change-password': 'newPassword',
+};
+
+async function refuseBreached(password: string): Promise<void> {
+  const breached = await isBreached(password).catch((error: Error) => {
+    new Logger('Passwords').warn(`Not checked: ${error.message}`);
+    const code = 'PASSWORD_CHECK_UNAVAILABLE';
+    throw new APIError('SERVICE_UNAVAILABLE', { code, message: code });
+  });
+  if (breached) {
+    const code = 'PASSWORD_COMPROMISED';
+    throw new APIError('BAD_REQUEST', { code, message: code });
+  }
+}
 
 export function createAuth(config: Env, db: Database, mailer: Mailer) {
   const logger = new Logger('Mail');
@@ -79,14 +97,19 @@ export function createAuth(config: Env, db: Database, mailer: Mailer) {
     advanced: { ipAddress: { ipAddressHeaders: [CLIENT_IP_HEADER] } },
     hooks: {
       before: createAuthMiddleware(async (ctx) => {
-        if (ctx.path !== '/sign-up/email') return;
-        const code = consentError(ctx.body ?? {});
-        if (code) throw new APIError('UNPROCESSABLE_ENTITY', { code, message: code });
-        if (!isValidName(ctx.body?.name)) {
-          throw new APIError('UNPROCESSABLE_ENTITY', {
-            code: 'INVALID_NAME',
-            message: 'INVALID_NAME',
-          });
+        if (ctx.path === '/sign-up/email') {
+          const code = consentError(ctx.body ?? {});
+          if (code) throw new APIError('UNPROCESSABLE_ENTITY', { code, message: code });
+          if (!isValidName(ctx.body?.name)) {
+            throw new APIError('UNPROCESSABLE_ENTITY', {
+              code: 'INVALID_NAME',
+              message: 'INVALID_NAME',
+            });
+          }
+        }
+        const password = ctx.body?.[NEW_PASSWORD[ctx.path] ?? ''];
+        if (config.PASSWORD_BREACH_CHECK && typeof password === 'string') {
+          await refuseBreached(password);
         }
       }),
       // Sign-in takes a callbackURL only for the verification email it may have to resend.
@@ -118,7 +141,7 @@ export function createAuth(config: Env, db: Database, mailer: Mailer) {
         },
       },
     },
-    plugins: [expo(), ...(config.PASSWORD_BREACH_CHECK ? [haveIBeenPwned()] : [])],
+    plugins: [expo()],
   });
 }
 
