@@ -1,6 +1,7 @@
 # Spec 008b: Pagos con Stripe (sandbox)
 
-Estado: **pendiente de aprobación**. Continúa la 008, que dejó el pago con pasarela simulada y sacó
+Estado: aprobada el 2026-12-11, **salvo la historia 4 y las reglas FR-010 a FR-012, añadidas
+después y pendientes de aprobar**. Continúa la 008, que dejó el pago con pasarela simulada y sacó
 de su alcance «Stripe real y alta del cuidador». Esta spec lo recoge, **solo en el sandbox de
 Stripe**: se usan tarjetas de prueba y no se mueve dinero real. Pasar a dinero real queda para la 012.
 
@@ -51,6 +52,19 @@ adelante sin tocar el resto.
 2. **Dado** dinero retenido, **cuando** alguien cancela antes del inicio, **entonces** se devuelve
    entero al dueño en su tarjeta.
 
+### 4. Plazo para pagar (P1)
+
+1. **Dada** una reserva aceptada sin pagar, **entonces** ambos la ven como «Pendiente de pago», con la
+   hora límite. Solo está «Confirmada» cuando el dinero está retenido.
+2. **Cuando** el cuidador acepta, el dueño recibe un correo con un enlace directo para pagar y un
+   recordatorio a mitad de plazo.
+3. **Dado** que se pasa el plazo sin pagar, **entonces** la reserva caduca, las fechas del cuidador
+   quedan libres y ambos reciben un aviso.
+4. **Dada** una reserva pendiente de pago, **entonces** el cuidador ve «No empieces el cuidado hasta
+   que figure Confirmada», en la reserva y en el chat.
+5. **Dado** que el pago se completa justo después de vencer el plazo, **entonces** se acepta si las
+   fechas siguen libres y, si no, se devuelve entero al dueño.
+
 ## Reglas
 
 - FR-001 Las reglas de la 008 siguen valiendo (quién paga, comisión del 15 % redondeada al céntimo,
@@ -73,9 +87,22 @@ adelante sin tocar el resto.
 - FR-009 Plazos de retención de Stripe en España (se citaban 90 días para cuentas conectadas) y de
   devolución y contracargos: **por confirmar con Stripe**; no se codifican como regla hasta entonces.
 
+- FR-010 El plazo es de 24 h desde que se acepta, o hasta el día de inicio si es antes. Se guarda la
+  fecha de aceptación. Las sesiones de pago de Stripe duran entre 30 min y 24 h; si queda menos, vale
+  el punto 5 de la historia 4.
+- FR-011 «Completada» exige que la reserva se pagara. Una reserva aceptada que termina sin pago pasa
+  a «caducada». De «completada» dependen las valoraciones (009), el chat posterior (007) y la
+  entrega, así que solo hay reseñas y entrega para reservas pagadas. Vale también con la pasarela
+  simulada, para que las pruebas midan lo mismo que el sandbox.
+- FR-012 Las fechas de una reserva pendiente de pago cuentan para la capacidad del cuidador (006,
+  FR-006) mientras no caduque. El chat muestra un aviso fijo: pagar fuera de la app deja sin
+  reseñas, sin reportes y sin devolución. No se prometen coberturas que no existen.
+
 ## Fuera de alcance
 
-Dinero real y cuenta live de Stripe (012), facturas, devoluciones parciales, disputas y contracargos
+Precios u ofertas negociados en el chat (el precio es el del perfil), cobrar al pedir, tarjetas
+guardadas y cobro automático al aceptar (posible evolución, como hace Rover), detectar teléfonos en
+el chat, mensajes antes de pedir la reserva. Dinero real y cuenta live de Stripe (012), facturas, devoluciones parciales, disputas y contracargos
 (010), DAC7 y asesoría fiscal, métodos de pago distintos de tarjeta, guardar tarjetas, formulario de
 tarjeta propio dentro de la app.
 
@@ -93,7 +120,9 @@ tarjeta propio dentro de la app.
 ## Cuestiones abiertas
 
 1. FR-009: confirmar plazos con Stripe antes de lanzar.
-2. Comisiones de Stripe: salen del 15 % de la plataforma. Revisar que el margen aguante en reservas
-   pequeñas (comparar con `docs/competencia.md`).
+2. Comisiones de Stripe: salen del 15 % de la plataforma y **no se devuelven al reembolsar**, así que
+   cada cancelación cuesta dinero. Páginas regionales de Stripe citan 1,4 % + 0,10 € por tarjeta del
+   EEE y, en Connect, 2 € por cuenta activa al mes más 0,25 % + 0,10 € por transferencia; sin
+   confirmar para España. Comprobar que el margen aguanta en reservas pequeñas.
 3. Los webhooks necesitan URL pública. En local se usará la CLI de Stripe; para el sandbox alojado
    se decide en la 012.
