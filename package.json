@@ -7,6 +7,7 @@
     "node": ">=24.3"
   },
   "scripts": {
+    "prepare": "lefthook install",
     "lint": "biome check .",
     "format": "biome check --write .",
     "typecheck": "pnpm -r typecheck",

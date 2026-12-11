@@ -13,6 +13,12 @@ updates:
       - dependency-name: react
       - dependency-name: react-dom
       - dependency-name: react-native*
+      # TypeScript majors wait for Expo and Nest to support them.
+      - dependency-name: typescript
+        update-types: ["version-update:semver-major"]
+      # Types follow the Node LTS we run, not the newest Node.
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: github-actions
     directory: /
     schedule: { interval: weekly }
@@ -21,3 +27,10 @@ updates:
     directories: [/apps/api, /apps/app]
     schedule: { interval: weekly }
     commit-message: { prefix: build }
+    ignore:
+      # Odd Node versions never become LTS; changing major is a deliberate decision.
+      - dependency-name: node
+        update-types: ["version-update:semver-major"]
+      # 1.30 is nginx stable and odd minors are mainline: bump by hand on a new stable.
+      - dependency-name: nginxinc/nginx-unprivileged
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]

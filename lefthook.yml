@@ -2,7 +2,7 @@ pre-commit:
   parallel: true
   jobs:
     - name: format and lint
-      glob: "*.{ts,tsx,js,cjs,json,css}"
+      # No glob: the hook must cover exactly what `biome check .` covers in CI.
       run: pnpm exec biome check --no-errors-on-unmatched --files-ignore-unknown=true {staged_files}
     - name: secrets
       run: gitleaks git --pre-commit --staged --redact --no-banner
