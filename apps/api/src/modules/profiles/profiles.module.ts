@@ -1,14 +1,28 @@
-import { Module } from '@nestjs/common';
+import { Logger, Module } from '@nestjs/common';
+import { Mailer } from '../identity/application/mailer.port.js';
 import { IdentityModule } from '../identity/identity.module.js';
+import { DrizzleAccountStore } from './adapters/drizzle-account-store.js';
 import { DrizzleProfileRepository } from './adapters/drizzle-profile-repository.js';
+import { MyDataController } from './adapters/my-data.controller.js';
 import { ProfilesController } from './adapters/profiles.controller.js';
+import { AccountStore } from './application/account-store.port.js';
+import { MyData } from './application/my-data.js';
 import { ProfileRepository } from './application/profile-repository.port.js';
 import { Profiles } from './application/profiles.js';
 
 @Module({
   imports: [IdentityModule],
-  controllers: [ProfilesController],
+  controllers: [ProfilesController, MyDataController],
   providers: [
+    { provide: AccountStore, useClass: DrizzleAccountStore },
+    {
+      provide: MyData,
+      useFactory: (store: AccountStore, mailer: Mailer) => {
+        const logger = new Logger('MyData');
+        return new MyData(store, mailer, (message) => logger.error(message));
+      },
+      inject: [AccountStore, Mailer],
+    },
     { provide: ProfileRepository, useClass: DrizzleProfileRepository },
     {
       provide: Profiles,

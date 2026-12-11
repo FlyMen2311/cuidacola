@@ -147,3 +147,48 @@ test('someone who wants to look after pets starts with that mode on', async ({ p
   await page.getByRole('button', { name: 'Guardar' }).click();
   await expect(page.getByRole('switch', { name: 'Quiero cuidar mascotas' })).toBeChecked();
 });
+
+test('download my data and delete the account', async ({ page, request }) => {
+  const email = `e2e-delete-${Date.now()}@example.com`;
+  const password = `clave-para-borrar-${Date.now()}`;
+  const created = await request.post('http://localhost:3000/v1/auth/sign-up/email', {
+    headers: { origin: 'http://localhost:8080' },
+    data: {
+      email,
+      password,
+      name: 'Noa',
+      isAdult: true,
+      acceptTerms: true,
+      callbackURL: 'http://localhost:8080/account',
+    },
+  });
+  expect(created.ok()).toBe(true);
+  await page.goto(await linkSentTo(request, email, 'Confirma tu correo'));
+  await page.getByLabel('Apellidos').fill('Vega');
+  await page.getByLabel('Código postal').fill('41001');
+  await page.getByLabel('Municipio').fill('Sevilla');
+  await page.getByRole('button', { name: 'Guardar' }).click();
+  await page.getByRole('button', { name: 'Mis datos' }).click();
+
+  const downloading = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Descargar mis datos' }).click();
+  const file = await downloading;
+  const content = await (await file.createReadStream()).toArray();
+  expect(JSON.parse(Buffer.concat(content).toString()).account.email).toBe(email);
+
+  await page.getByRole('button', { name: 'Borrar mi cuenta' }).click();
+  await page.getByLabel('Contraseña', { exact: true }).fill('no-es-esta-clave');
+  await page.getByRole('button', { name: 'Borrar definitivamente' }).click();
+  await expect(page.getByText('Correo o contraseña incorrectos')).toBeVisible();
+
+  await page.getByLabel('Contraseña', { exact: true }).fill(password);
+  await page.getByRole('button', { name: 'Borrar definitivamente' }).click();
+  await expect(page.getByText('Cuenta borrada')).toBeVisible();
+
+  await page.goto('/account');
+  await expect(page.getByText('Hola de nuevo')).toBeVisible();
+  await page.getByLabel('Correo electrónico').fill(email);
+  await page.getByLabel('Contraseña', { exact: true }).fill(password);
+  await page.getByRole('button', { name: 'Entrar' }).click();
+  await expect(page.getByText('Correo o contraseña incorrectos')).toBeVisible();
+});

@@ -1,5 +1,7 @@
 import {
   client,
+  deleteAccount,
+  exportData,
   type MeResponse,
   me,
   type SaveProfileData,
@@ -42,6 +44,19 @@ async function request<T>(
 
 export const updateProfile = (body: ProfileInput) => request(() => saveProfile({ body }));
 export const updateSitter = (enabled: boolean) => request(() => setSitter({ body: { enabled } }));
+
+export const fetchMyData = () => request(() => exportData());
+
+/** Succeeds with no content, so it cannot go through `request`. */
+export async function eraseAccount(): Promise<'done' | 'offline' | 'unknown'> {
+  try {
+    const { response } = await deleteAccount();
+    if (!response) return 'offline';
+    return response.ok ? 'done' : 'unknown';
+  } catch {
+    return 'offline';
+  }
+}
 
 /** My account and profile, read again every time the screen comes back into view. */
 export function useMe() {

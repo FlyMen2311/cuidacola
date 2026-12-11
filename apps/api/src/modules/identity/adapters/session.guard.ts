@@ -16,6 +16,8 @@ export interface SessionUser {
   name: string;
   email: string;
   emailVerified: boolean;
+  /** When this session was opened. */
+  signedInAt: Date;
 }
 
 type Authenticated = FastifyRequest & { user?: SessionUser };
@@ -34,7 +36,7 @@ export class SessionGuard implements CanActivate {
     });
     if (!session) throw new UnauthorizedException();
     const { id, name, email, emailVerified } = session.user;
-    request.user = { id, name, email, emailVerified };
+    request.user = { id, name, email, emailVerified, signedInAt: session.session.createdAt };
     return true;
   }
 }

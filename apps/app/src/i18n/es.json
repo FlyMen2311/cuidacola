@@ -51,7 +51,8 @@
     "privacy": "Tu correo, teléfono y código postal nunca se muestran.",
     "sitter": "Quiero cuidar mascotas",
     "sitterOff": "Actívalo para ofrecer cuidados",
-    "sitterOn": "Activado. Pronto podrás poner tus precios."
+    "sitterOn": "Activado. Pronto podrás poner tus precios.",
+    "data": "Mis datos"
   },
   "common": {
     "back": "Volver",
@@ -90,5 +91,21 @@
     "phoneHint": "No se muestra a nadie",
     "sitter": "Quiero cuidar mascotas",
     "save": "Guardar"
+  },
+  "data": {
+    "title": "Mis datos",
+    "subtitle": "Son tuyos: puedes llevártelos o borrarlos.",
+    "download": "Descargar mis datos",
+    "downloadHint": "Un archivo con todo lo que guardamos de ti.",
+    "delete": "Borrar mi cuenta",
+    "deleteHint": "Se borran tu cuenta, tu perfil y tus sesiones. No se puede deshacer.",
+    "confirm": "Para confirmarlo, escribe tu contraseña.",
+    "confirmDelete": "Borrar definitivamente",
+    "cancel": "Cancelar"
+  },
+  "goodbye": {
+    "title": "Cuenta borrada",
+    "subtitle": "Hemos borrado tus datos y te hemos enviado un correo para confirmarlo.",
+    "home": "Volver al inicio"
   }
 }
