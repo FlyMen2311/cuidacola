@@ -11,10 +11,18 @@ type Props<T extends FieldValues> = {
   name: FieldPath<T>;
   label: string;
   options: readonly { value: string; label: string; name?: string }[];
+  /** One answer only: the value is a string instead of a list. */
+  single?: boolean;
 };
 
-/** Several choices out of a few, all in sight. `name` is what a screen reader says. */
-export function ChipGroup<T extends FieldValues>({ control, name, label, options }: Props<T>) {
+/** A few choices, all in sight. `name` is what a screen reader says. */
+export function ChipGroup<T extends FieldValues>({
+  control,
+  name,
+  label,
+  options,
+  single = false,
+}: Props<T>) {
   const { t } = useTranslation();
 
   return (
@@ -22,7 +30,13 @@ export function ChipGroup<T extends FieldValues>({ control, name, label, options
       control={control}
       name={name}
       render={({ field, fieldState }) => {
-        const chosen = field.value as string[];
+        const chosen = single ? [field.value as string] : (field.value as string[]);
+        const toggle = (value: string) => {
+          if (single) return field.onChange(value);
+          field.onChange(
+            chosen.includes(value) ? chosen.filter((one) => one !== value) : [...chosen, value],
+          );
+        };
         return (
           <View className="gap-2">
             <Text variant="label">{label}</Text>
@@ -32,17 +46,11 @@ export function ChipGroup<T extends FieldValues>({ control, name, label, options
                 return (
                   <PressableScale
                     key={option.value}
-                    accessibilityRole="checkbox"
+                    accessibilityRole={single ? 'radio' : 'checkbox'}
                     accessibilityLabel={option.name ?? option.label}
                     accessibilityState={{ checked: on }}
                     aria-checked={on}
-                    onPress={() =>
-                      field.onChange(
-                        on
-                          ? chosen.filter((one) => one !== option.value)
-                          : [...chosen, option.value],
-                      )
-                    }
+                    onPress={() => toggle(option.value)}
                     className={`min-h-11 min-w-11 items-center justify-center rounded-full border px-4 ${
                       on ? 'border-forest bg-forest' : 'border-line bg-surface'
                     }`}

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { petResponse } from '../../pets/adapters/pet.schemas.js';
 import { offerResponse } from '../../sitters/adapters/sitter.schemas.js';
 import { normalizePhone } from '../domain/profile.js';
 
@@ -23,11 +24,6 @@ export const profileBody = z.strictObject({
 });
 
 export const sitterBody = z.strictObject({ enabled: z.boolean() });
-
-/** Where a photo is served, relative to the API's address. */
-export const photoPath = (key: string) => `/v1/photos/${key}`;
-
-export const photoResponse = z.object({ photo: z.string() });
 
 export const profileResponse = z.object({
   firstName: z.string(),
@@ -69,6 +65,7 @@ export const exportResponse = z.object({
   profile: profileResponse.nullable(),
   photo: z.string().nullable(),
   sitterOffer: offerResponse.nullable(),
+  pets: z.array(petResponse),
   signInMethods: z.array(z.object({ provider: z.string(), createdAt: date })),
   sessions: z.array(
     z.object({

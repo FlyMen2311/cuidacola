@@ -1,7 +1,6 @@
-import { removePhoto } from '@cuidacola/api-client';
 import * as ImagePicker from 'expo-image-picker';
 
-import { API_URL } from './api';
+import { API_URL } from '../profile/api';
 import { sendPhoto } from './send-photo';
 
 export const photoUrl = (path: string) => `${API_URL}${path}`;
@@ -11,12 +10,15 @@ export type PhotoFailure = 'photoTooBig' | 'photoUnreadable' | 'offline' | 'unkn
 
 const failures: Record<number, PhotoFailure> = { 413: 'photoTooBig', 422: 'photoUnreadable' };
 
-/** Lets the person choose a picture and saves it. Null when all went well or they backed out. */
-export async function choosePhoto(): Promise<PhotoFailure | null> {
+/**
+ * Lets the person choose a picture and sends it to `path`.
+ * Null when all went well or they backed out.
+ */
+export async function choosePhoto(path: string): Promise<PhotoFailure | null> {
   try {
     const picked = await ImagePicker.launchImageLibraryAsync({
       mediaTypes: ['images'],
-      // The phone's own cropper, so people frame their face before it is made square.
+      // The phone's own cropper, so people frame the face before it is made square.
       allowsEditing: true,
       aspect: [1, 1],
       quality: 0.8,
@@ -25,7 +27,7 @@ export async function choosePhoto(): Promise<PhotoFailure | null> {
     if (picked.canceled || !picture) return null;
 
     const status = await sendPhoto(
-      `${API_URL}/v1/me/photo`,
+      `${API_URL}${path}`,
       picture.uri,
       picture.mimeType ?? 'image/jpeg',
     );
@@ -35,9 +37,11 @@ export async function choosePhoto(): Promise<PhotoFailure | null> {
   }
 }
 
-export async function deletePhoto(): Promise<PhotoFailure | null> {
+export async function deletePhoto(
+  remove: () => Promise<{ response?: Response }>,
+): Promise<PhotoFailure | null> {
   try {
-    const { response } = await removePhoto();
+    const { response } = await remove();
     if (!response) return 'offline';
     return response.ok ? null : 'unknown';
   } catch {

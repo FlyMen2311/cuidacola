@@ -18,7 +18,7 @@ import {
   SessionGuard,
   type SessionUser,
 } from '../../identity/adapters/session.guard.js';
-import { photoPath } from '../../profiles/adapters/profile.schemas.js';
+import { photoPath } from '../../media/adapters/photo-path.js';
 import { Sitters } from '../application/sitters.js';
 import {
   myOfferResponse,

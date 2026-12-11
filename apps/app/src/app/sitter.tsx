@@ -68,7 +68,7 @@ function OfferForm({ offer }: { offer: Offer | null }) {
       weekdays: weekdays.map(Number),
     });
     if ('failure' in saved) return setFailure(saved.failure);
-    router.replace('/account');
+    router.dismissTo('/account');
   });
 
   return (

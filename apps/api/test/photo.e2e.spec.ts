@@ -189,6 +189,80 @@ describe('profile photo', () => {
     expect((await upload(cookie, await photograph())).statusCode).toBe(409);
   });
 
+  describe('pets', () => {
+    const dog = { name: 'Toby', species: 'dog', size: 'medium', birthYear: 2020, notes: null };
+    const call = (
+      method: 'GET' | 'POST' | 'PUT' | 'DELETE',
+      url: string,
+      cookie: string,
+      payload?: object,
+    ) =>
+      app.inject({ method, url: `/v1/me${url}`, headers: { cookie }, ...(payload && { payload }) });
+
+    it('are added, changed and removed by their owner only', async () => {
+      const owner = await person('mascotas@example.com');
+      const other = await person('otra@example.com');
+      const added = await call('POST', '/pets', owner, dog);
+      expect(added.statusCode).toBe(201);
+      const { id } = added.json();
+
+      expect((await call('GET', '/pets', other)).json()).toEqual({ pets: [] });
+      expect((await call('PUT', `/pets/${id}`, other, dog)).statusCode).toBe(404);
+      expect((await call('DELETE', `/pets/${id}`, other)).statusCode).toBe(404);
+
+      const cat = { ...dog, name: 'Misu', species: 'cat' };
+      expect((await call('PUT', `/pets/${id}`, owner, cat)).json()).toMatchObject({ size: null });
+      expect((await call('DELETE', `/pets/${id}`, owner)).statusCode).toBe(204);
+      expect((await call('GET', '/pets', owner)).json()).toEqual({ pets: [] });
+    });
+
+    it.each([
+      ['a dog without size', { size: null }],
+      ['no name', { name: '  ' }],
+      ['a birth in the future', { birthYear: 3000 }],
+      ['an unknown field', { chip: '1' }],
+    ])('refuses %s', async (_, wrong) => {
+      const owner = await person(`mal${++address}@example.com`);
+      expect((await call('POST', '/pets', owner, { ...dog, ...wrong })).statusCode).toBe(422);
+    });
+
+    it('stops at twenty', async () => {
+      const owner = await person('muchas@example.com');
+      const all = await Promise.all(
+        Array.from({ length: 23 }, () => call('POST', '/pets', owner, dog)),
+      );
+      expect(all.filter((one) => one.statusCode === 201)).toHaveLength(20);
+      expect(all.filter((one) => one.statusCode === 409)).toHaveLength(3);
+    });
+
+    it('lose their photos when they or the account go', async () => {
+      const owner = await person('fotos-mascota@example.com');
+      const stranger = await person('curiosa@example.com');
+      const add = async () => (await call('POST', '/pets', owner, dog)).json().id as string;
+      const [first, second] = [await add(), await add()];
+      const put = async (cookie: string, id: string) =>
+        app.inject({
+          method: 'PUT',
+          url: `/v1/me/pets/${id}/photo`,
+          headers: { cookie, 'content-type': 'image/jpeg' },
+          payload: await photograph(),
+        });
+      expect((await put(stranger, first)).statusCode).toBe(404);
+      const one = (await put(owner, first)).json().photo;
+      const two = (await put(owner, second)).json().photo;
+
+      const mine = (await call('GET', '/export', owner)).json();
+      expect(mine.pets.map((pet: { photo: string }) => pet.photo).sort()).toEqual(
+        [one, two].sort(),
+      );
+
+      await call('DELETE', `/pets/${first}`, owner);
+      expect((await app.inject({ url: one })).statusCode).toBe(404);
+      await app.inject({ method: 'DELETE', url: '/v1/me', headers: { cookie: owner } });
+      expect((await app.inject({ url: two })).statusCode).toBe(404);
+    });
+  });
+
   it('does not serve anything that is not a photo key', async () => {
     expect((await app.inject({ url: '/v1/photos/..%2Fsecreto' })).statusCode).toBe(404);
   });

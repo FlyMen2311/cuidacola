@@ -42,7 +42,7 @@ function ProfileForm({ me }: { me: Me }) {
     if ('failure' in saved) return setFailure(saved.failure);
     // If this fails the profile is saved anyway, and the switch there shows it is still off.
     if (isNew && sitter) await updateSitter(true);
-    router.replace('/account');
+    router.dismissTo('/account');
   });
 
   return (

@@ -149,21 +149,6 @@ export type UploadPhotoResponses = {
 
 export type UploadPhotoResponse = UploadPhotoResponses[keyof UploadPhotoResponses];
 
-export type PhotoData = {
-    body?: never;
-    path: {
-        key: string;
-    };
-    query?: never;
-    url: '/v1/photos/{key}';
-};
-
-export type PhotoResponses = {
-    200: Blob | File;
-};
-
-export type PhotoResponse = PhotoResponses[keyof PhotoResponses];
-
 export type ExportDataData = {
     body?: never;
     path?: never;
@@ -203,6 +188,15 @@ export type ExportDataResponses = {
             maxPets: number;
             weekdays: Array<number>;
         } | null;
+        pets: Array<{
+            id: string;
+            name: string;
+            species: 'dog' | 'cat' | 'other';
+            size: 'small' | 'medium' | 'large' | null;
+            birthYear: number | null;
+            notes: string | null;
+            photo: string | null;
+        }>;
         signInMethods: Array<{
             provider: string;
             createdAt: string;
@@ -217,6 +211,21 @@ export type ExportDataResponses = {
 };
 
 export type ExportDataResponse = ExportDataResponses[keyof ExportDataResponses];
+
+export type PhotoData = {
+    body?: never;
+    path: {
+        key: string;
+    };
+    query?: never;
+    url: '/v1/photos/{key}';
+};
+
+export type PhotoResponses = {
+    200: Blob | File;
+};
+
+export type PhotoResponse = PhotoResponses[keyof PhotoResponses];
 
 export type MyOfferData = {
     body?: never;
@@ -309,6 +318,132 @@ export type PublicSitterResponses = {
 };
 
 export type PublicSitterResponse = PublicSitterResponses[keyof PublicSitterResponses];
+
+export type ListPetsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/v1/me/pets';
+};
+
+export type ListPetsResponses = {
+    200: {
+        pets: Array<{
+            id: string;
+            name: string;
+            species: 'dog' | 'cat' | 'other';
+            size: 'small' | 'medium' | 'large' | null;
+            birthYear: number | null;
+            notes: string | null;
+            photo: string | null;
+        }>;
+    };
+};
+
+export type ListPetsResponse = ListPetsResponses[keyof ListPetsResponses];
+
+export type AddPetData = {
+    body: {
+        name: string;
+        species: 'dog' | 'cat' | 'other';
+        size: 'small' | 'medium' | 'large' | null;
+        birthYear: number | null;
+        notes: string | null;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/me/pets';
+};
+
+export type AddPetResponses = {
+    201: {
+        id: string;
+        name: string;
+        species: 'dog' | 'cat' | 'other';
+        size: 'small' | 'medium' | 'large' | null;
+        birthYear: number | null;
+        notes: string | null;
+        photo: string | null;
+    };
+};
+
+export type AddPetResponse = AddPetResponses[keyof AddPetResponses];
+
+export type RemovePetData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/me/pets/{id}';
+};
+
+export type RemovePetResponses = {
+    204: void;
+};
+
+export type RemovePetResponse = RemovePetResponses[keyof RemovePetResponses];
+
+export type UpdatePetData = {
+    body: {
+        name: string;
+        species: 'dog' | 'cat' | 'other';
+        size: 'small' | 'medium' | 'large' | null;
+        birthYear: number | null;
+        notes: string | null;
+    };
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/me/pets/{id}';
+};
+
+export type UpdatePetResponses = {
+    200: {
+        id: string;
+        name: string;
+        species: 'dog' | 'cat' | 'other';
+        size: 'small' | 'medium' | 'large' | null;
+        birthYear: number | null;
+        notes: string | null;
+        photo: string | null;
+    };
+};
+
+export type UpdatePetResponse = UpdatePetResponses[keyof UpdatePetResponses];
+
+export type RemovePetPhotoData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/me/pets/{id}/photo';
+};
+
+export type RemovePetPhotoResponses = {
+    204: void;
+};
+
+export type RemovePetPhotoResponse = RemovePetPhotoResponses[keyof RemovePetPhotoResponses];
+
+export type UploadPetPhotoData = {
+    body: Blob | File;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/me/pets/{id}/photo';
+};
+
+export type UploadPetPhotoResponses = {
+    200: {
+        photo: string;
+    };
+};
+
+export type UploadPetPhotoResponse = UploadPetPhotoResponses[keyof UploadPetPhotoResponses];
 
 export type GetData = {
     body?: never;
