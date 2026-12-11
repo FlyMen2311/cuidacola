@@ -106,7 +106,9 @@
     "bookingNoPet": "Elige al menos una mascota",
     "bookingNoDates": "Elige las fechas",
     "reviewNoRating": "Elige de 1 a 5 estrellas",
-    "reviewClosed": "Ya no se puede valorar esta reserva"
+    "reviewClosed": "Ya no se puede valorar esta reserva",
+    "reportNoReason": "Elige un motivo",
+    "alreadyReported": "Ya habías denunciado esta reserva"
   },
   "profile": {
     "welcome": "Hola, {{name}}",
@@ -345,5 +347,20 @@
     "yours": "Tu valoración",
     "theirs": "Su valoración",
     "waiting": "Se mostrará su valoración cuando también valore, o pasados 14 días."
+  },
+  "reports": {
+    "open": "Denunciar un problema",
+    "title": "Denunciar un problema",
+    "details": "Cuéntanos qué ha pasado (opcional)",
+    "send": "Enviar denuncia",
+    "private": "La otra persona no sabrá que has denunciado. Lo revisará nuestro equipo.",
+    "thanks": "Gracias, hemos recibido tu denuncia.",
+    "reason": {
+      "no_show": "No se presentó",
+      "unsafe": "Puso en riesgo al animal o a personas",
+      "harassment": "Trato abusivo",
+      "fraud": "Intento de estafa o de pagar fuera",
+      "other": "Otro motivo"
+    }
   }
 }

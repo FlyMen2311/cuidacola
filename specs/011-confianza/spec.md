@@ -1,0 +1,32 @@
+# Spec 011: Confianza y seguridad
+
+Estado: primera parte (denuncias) aprobada por la autorización general del 2026-12-11. Verificación de
+identidad y panel de moderación quedan para partes siguientes.
+
+## Qué y para qué
+
+Quien ha tratado con otra persona a través de una reserva puede denunciar un problema, para que el
+equipo lo revise.
+
+## Historias
+
+### 1. Denunciar (P1)
+
+1. **Dada** una reserva en la que participo, **cuando** denuncio a la otra persona eligiendo un motivo
+   y, si quiero, contando qué ha pasado, **entonces** queda registrada y se me confirma.
+2. **Dado** que ya he denunciado esa reserva, **entonces** no puedo denunciarla otra vez.
+
+## Reglas
+
+- FR-001 Solo puede denunciar quien participa en la reserva (así no se puede acosar a desconocidos).
+  Se denuncia a la otra parte de la reserva.
+- FR-002 Motivos: `no_show` (no se presentó), `unsafe` (puso en riesgo al animal o a personas),
+  `harassment` (trato abusivo), `fraud` (intento de estafa o de pagar fuera), `other`.
+- FR-003 Detalle opcional de hasta 1000 caracteres. Una denuncia por persona y reserva.
+- FR-004 La otra persona nunca sabe quién la ha denunciado ni ve la denuncia.
+- FR-005 Las denuncias que hago salen en mis datos; se borran con mi cuenta. Las que recibo no se
+  muestran, pero se conservan mientras no se borre la cuenta de quien las recibe.
+
+## Fuera de alcance (partes siguientes)
+
+Panel de moderación y sanciones, verificación de identidad, bloquear personas.

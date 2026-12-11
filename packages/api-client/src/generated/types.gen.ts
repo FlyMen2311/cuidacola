@@ -197,6 +197,12 @@ export type ExportDataResponses = {
             notes: string | null;
             photo: string | null;
         }>;
+        reports: Array<{
+            bookingId: string;
+            reason: string;
+            details: string | null;
+            createdAt: string;
+        }>;
         reviews: Array<{
             bookingId: string;
             direction: string;
@@ -785,6 +791,24 @@ export type SitterReviewsResponses = {
 };
 
 export type SitterReviewsResponse = SitterReviewsResponses[keyof SitterReviewsResponses];
+
+export type ReportBookingData = {
+    body: {
+        reason: 'no_show' | 'unsafe' | 'harassment' | 'fraud' | 'other';
+        details: string | null;
+    };
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/me/bookings/{id}/report';
+};
+
+export type ReportBookingResponses = {
+    204: void;
+};
+
+export type ReportBookingResponse = ReportBookingResponses[keyof ReportBookingResponses];
 
 export type GetData = {
     body?: never;

@@ -18,6 +18,7 @@ export {
   removePet,
   removePetPhoto,
   removePhoto,
+  reportBooking,
   requestBooking,
   saveOffer,
   saveProfile,

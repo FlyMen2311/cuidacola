@@ -20,6 +20,8 @@ export interface PersonalData {
   sitterOffer: object | null;
   pets: Pet[];
   bookings: (Booking & { chat: ChatMessage[] })[];
+  /** Complaints they have made. Those made about them are not shown. */
+  reports: { bookingId: string; reason: string; details: string | null; createdAt: Date }[];
   /** Those they wrote, and those about them that may be seen already. */
   reviews: {
     bookingId: string;
