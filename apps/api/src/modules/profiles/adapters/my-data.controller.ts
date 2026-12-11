@@ -9,6 +9,7 @@ import {
 } from '@nestjs/common';
 import { ApiCookieAuth, ApiNoContentResponse, ApiOkResponse } from '@nestjs/swagger';
 import type { z } from 'zod';
+import { shownMessage } from '../../bookings/adapters/booking.schemas.js';
 import {
   CurrentUser,
   SessionGuard,
@@ -38,8 +39,9 @@ export class MyDataController {
         photo: photoKey && photoPath(photoKey),
         pets: pets.map(shownPet),
         // Without the other person's account id.
-        bookings: bookings.map(({ ownerId, sitterId, ...one }) => ({
+        bookings: bookings.map(({ ownerId, sitterId, chat, ...one }) => ({
           ...one,
+          chat: chat.map((message) => shownMessage(user.id, message)),
           role: ownerId === user.id ? 'owner' : 'sitter',
         })),
       }),

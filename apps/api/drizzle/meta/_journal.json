@@ -57,6 +57,13 @@
       "when": 1797007219299,
       "tag": "0007_strange_wallop",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1797008352101,
+      "tag": "0008_right_maverick",
+      "breakpoints": true
     }
   ]
 }

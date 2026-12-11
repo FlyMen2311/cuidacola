@@ -28,20 +28,31 @@ export class MailBookingNotifier extends BookingNotifier {
   }
 
   notify(userId: string, booking: Booking): void {
-    // Not awaited: the booking has changed whether or not the mail gets through.
-    this.send(userId, booking).catch((error: Error) =>
+    const what = subjects[booking.status];
+    const dates = `del ${spoken(booking.from)} al ${spoken(booking.to)}`;
+    this.post(userId, what, `${what} ${dates}.`, `/bookings/${booking.id}`);
+  }
+
+  newMessage(userId: string, booking: Booking): void {
+    // The text of the message stays in the app.
+    const what = 'Tienes un mensaje nuevo';
+    this.post(userId, what, `${what} sobre una reserva.`, `/chat?booking=${booking.id}`);
+  }
+
+  private post(userId: string, subject: string, body: string, path: string): void {
+    // Not awaited: what happened has happened whether or not the mail gets through.
+    this.send(userId, subject, body, path).catch((error: Error) =>
       this.logger.error(`Mail not sent: ${error.message}`),
     );
   }
 
-  private async send(userId: string, booking: Booking): Promise<void> {
+  private async send(userId: string, subject: string, body: string, path: string): Promise<void> {
     const [to] = await this.db.select({ email: user.email }).from(user).where(eq(user.id, userId));
     if (!to) return;
-    const link = `${env().WEB_ORIGINS[0]}/bookings/${booking.id}`;
     await this.mailer.send({
       to: to.email,
-      subject: `${subjects[booking.status]} · Cuidacola`,
-      text: `${subjects[booking.status]} del ${spoken(booking.from)} al ${spoken(booking.to)}.\n\nMírala aquí:\n${link}`,
+      subject: `${subject} · Cuidacola`,
+      text: `${body}\n\nMíralo aquí:\n${env().WEB_ORIGINS[0]}${path}`,
     });
   }
 }

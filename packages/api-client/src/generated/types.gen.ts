@@ -207,6 +207,12 @@ export type ExportDataResponses = {
             unitCents: number;
             totalCents: number;
             status: 'requested' | 'accepted' | 'declined' | 'cancelled';
+            chat: Array<{
+                id: string;
+                mine: boolean;
+                body: string;
+                sentAt: string;
+            }>;
             pets: Array<{
                 name: string;
                 species: 'dog' | 'cat' | 'other';
@@ -521,6 +527,7 @@ export type ListBookingsResponses = {
             unitCents: number;
             totalCents: number;
             sitterId: string;
+            unread: number;
             other: {
                 firstName: string;
                 lastInitial: string;
@@ -585,6 +592,7 @@ export type BookingResponses = {
         unitCents: number;
         totalCents: number;
         sitterId: string;
+        unread: number;
         other: {
             firstName: string;
             lastInitial: string;
@@ -620,6 +628,70 @@ export type AnswerBookingResponses = {
 };
 
 export type AnswerBookingResponse = AnswerBookingResponses[keyof AnswerBookingResponses];
+
+export type ListMessagesData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: {
+        after?: string;
+    };
+    url: '/v1/me/bookings/{id}/messages';
+};
+
+export type ListMessagesResponses = {
+    200: {
+        open: boolean;
+        messages: Array<{
+            id: string;
+            mine: boolean;
+            body: string;
+            sentAt: string;
+        }>;
+    };
+};
+
+export type ListMessagesResponse = ListMessagesResponses[keyof ListMessagesResponses];
+
+export type SendMessageData = {
+    body: {
+        body: string;
+    };
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/me/bookings/{id}/messages';
+};
+
+export type SendMessageResponses = {
+    201: {
+        id: string;
+        mine: boolean;
+        body: string;
+        sentAt: string;
+    };
+};
+
+export type SendMessageResponse = SendMessageResponses[keyof SendMessageResponses];
+
+export type MarkReadData = {
+    body: {
+        upTo: string;
+    };
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/me/bookings/{id}/messages/read';
+};
+
+export type MarkReadResponses = {
+    204: void;
+};
+
+export type MarkReadResponse = MarkReadResponses[keyof MarkReadResponses];
 
 export type GetData = {
     body?: never;

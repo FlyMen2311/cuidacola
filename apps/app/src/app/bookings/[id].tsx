@@ -1,4 +1,4 @@
-import { useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, View } from 'react-native';
@@ -38,6 +38,7 @@ function Load({ id }: { id: string }) {
 
 function Detail({ booking, reload }: { booking: Booking; reload: () => Promise<void> }) {
   const { t } = useTranslation();
+  const router = useRouter();
   const [failure, setFailure] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [confirming, setConfirming] = useState(false);
@@ -94,6 +95,15 @@ function Detail({ booking, reload }: { booking: Booking; reload: () => Promise<v
         </View>
       ))}
 
+      <Button
+        variant="accent"
+        label={
+          booking.unread
+            ? t('chat.openUnread', { count: booking.unread })
+            : t('chat.open', { name: booking.other.firstName })
+        }
+        onPress={() => router.push({ pathname: '/chat', params: { booking: booking.id } })}
+      />
       {may('accepted') ? (
         <Button
           label={t('bookings.accept')}

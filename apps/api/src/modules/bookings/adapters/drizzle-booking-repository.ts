@@ -1,11 +1,12 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { and, asc, count, eq, gt, inArray, isNotNull, lt, ne, or, sql } from 'drizzle-orm';
 import { DATABASE, type Database } from '../../../database/database.module.js';
-import { booking, pet, profile, user } from '../../../database/schema.js';
+import { booking, chatMessage, pet, profile, user } from '../../../database/schema.js';
 import { type BookingRecord, BookingRepository } from '../application/booking-repository.port.js';
 import { type Booking, MAX_PENDING, type Status } from '../domain/booking.js';
 import { today } from '../domain/dates.js';
 import { toBooking } from './booking-columns.js';
+import { unreadBy } from './unread.js';
 
 type Transaction = Parameters<Parameters<Database['transaction']>[0]>[0];
 
@@ -14,7 +15,12 @@ const takingPart = (userId: string) =>
 
 /** One at a time for anything that depends on what else this person has booked. */
 const lock = (tx: Transaction, userId: string) =>
-  tx.select({ id: user.id }).from(user).where(eq(user.id, userId)).for('update');
+  tx
+    .select({ id: user.id })
+    .from(user)
+    .where(eq(user.id, userId))
+    // Not `update`: that would also block anyone inserting a row that points at this person.
+    .for('no key update');
 
 @Injectable()
 export class DrizzleBookingRepository extends BookingRepository {
@@ -67,6 +73,12 @@ export class DrizzleBookingRepository extends BookingRepository {
     const rows = await this.db
       .select({
         booking,
+        unread: sql<number>`(
+          select count(*) from ${chatMessage}
+          where ${chatMessage.bookingId} = ${booking.id}
+            and ${chatMessage.senderId} <> ${userId}
+            and ${unreadBy(userId)}
+        )`.mapWith(Number),
         other: {
           firstName: profile.firstName,
           lastName: profile.lastName,
@@ -79,7 +91,11 @@ export class DrizzleBookingRepository extends BookingRepository {
       .where(and(takingPart(userId), id ? eq(booking.id, id) : undefined))
       .orderBy(asc(booking.fromDate), asc(booking.createdAt), asc(booking.id));
 
-    const found = rows.map((row) => ({ ...toBooking(row.booking), other: row.other }));
+    const found = rows.map((row) => ({
+      ...toBooking(row.booking),
+      other: row.other,
+      unread: row.unread,
+    }));
     const petIds = found.flatMap((one) => one.pets.map((booked) => booked.id));
     const photos = petIds.length
       ? await this.db
