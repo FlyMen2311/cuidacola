@@ -1,3 +1,4 @@
+import type { Pet } from '../../pets/domain/pet.js';
 import type { Profile } from '../domain/profile.js';
 
 /** Everything kept about one person. Secrets (password hash, tokens) are not part of it. */
@@ -15,6 +16,7 @@ export interface PersonalData {
   photoKey: string | null;
   /** What they offer as a sitter, if anything. */
   sitterOffer: object | null;
+  pets: Pet[];
   signInMethods: { provider: string; createdAt: Date }[];
   sessions: {
     ipAddress: string | null;
@@ -26,6 +28,6 @@ export interface PersonalData {
 
 export abstract class AccountStore {
   abstract read(userId: string): Promise<PersonalData | null>;
-  /** Removes the account and everything that hangs from it, and says which photo it had. */
-  abstract erase(userId: string): Promise<{ photoKey: string | null }>;
+  /** Removes the account and everything that hangs from it, and says which photos it had. */
+  abstract erase(userId: string): Promise<{ photoKeys: (string | null)[] }>;
 }

@@ -1,3 +1,4 @@
+import { removePhoto } from '@cuidacola/api-client';
 import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -9,8 +10,8 @@ import { Button } from '../components/ui/button';
 import { Switch } from '../components/ui/switch';
 import { Text } from '../components/ui/text';
 import { authClient } from '../features/auth/client';
+import { choosePhoto, deletePhoto, photoUrl } from '../features/media/photo';
 import { type Me, updateSitter } from '../features/profile/api';
-import { choosePhoto, deletePhoto, photoUrl } from '../features/profile/photo';
 import { SignedIn } from '../features/profile/signed-in';
 import { SitterCard } from '../features/profile/sitter-card';
 import { SitterSection } from '../features/sitter/sitter-section';
@@ -88,6 +89,12 @@ function MyProfile({ photo, email, profile, preview, reload }: Props) {
         )}
       </SitterCard>
 
+      <View className="gap-2 rounded-card bg-surface p-4 shadow-sm">
+        <Text variant="title">{t('pets.title')}</Text>
+        <Text className="text-sm">{t('pets.hint')}</Text>
+        <Button label={t('pets.mine')} onPress={() => router.push('/pets')} />
+      </View>
+
       <View className="gap-3 rounded-card bg-surface p-4 shadow-sm">
         <View className="flex-row items-center gap-4">
           <Avatar uri={photo && photoUrl(photo)} name={profile.firstName} />
@@ -102,13 +109,13 @@ function MyProfile({ photo, email, profile, preview, reload }: Props) {
             variant="ghost"
             label={t(photo ? 'account.changePhoto' : 'account.addPhoto')}
             loading={uploading}
-            onPress={() => changePhoto(choosePhoto)}
+            onPress={() => changePhoto(() => choosePhoto('/v1/me/photo'))}
           />
           {photo ? (
             <Button
               variant="ghost"
               label={t('account.removePhoto')}
-              onPress={() => changePhoto(deletePhoto)}
+              onPress={() => changePhoto(() => deletePhoto(removePhoto))}
             />
           ) : null}
         </View>

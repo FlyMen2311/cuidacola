@@ -38,7 +38,7 @@ export function Screen({ title, subtitle, error, art, back = '/', children }: Pr
             <PressableScale
               accessibilityRole="button"
               accessibilityLabel={t(back === '/' ? 'common.home' : 'common.back')}
-              onPress={() => router.replace(back)}
+              onPress={() => router.dismissTo(back)}
               className="h-11 w-11 items-center justify-center rounded-full bg-surface shadow-sm"
             >
               <ChevronLeft size={22} color={ink} />

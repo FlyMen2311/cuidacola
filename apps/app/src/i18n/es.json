@@ -85,7 +85,10 @@
     "pets": "Elige al menos un animal",
     "dogSizes": "Elige qué tamaños aceptas",
     "maxPets": "Escribe un número del 1 al 10",
-    "weekdays": "Elige al menos un día"
+    "weekdays": "Elige al menos un día",
+    "species": "Elige qué es",
+    "size": "Elige el tamaño",
+    "birthYear": "Escribe un año válido"
   },
   "profile": {
     "welcome": "Hola, {{name}}",
@@ -174,5 +177,33 @@
     "complete": "Completar mi oferta",
     "edit": "Editar mi oferta",
     "needsPhoto": "Añade una foto: hará falta para aparecer en las búsquedas."
+  },
+  "pets": {
+    "title": "Tus mascotas",
+    "hint": "Descríbelas una vez y úsalas en cada reserva.",
+    "mine": "Mis mascotas",
+    "empty": "Aún no has añadido ninguna.",
+    "add": "Añadir mascota",
+    "name": "Nombre",
+    "kind": "Qué es",
+    "species": {
+      "dog": "Perro",
+      "cat": "Gato",
+      "other": "Otro"
+    },
+    "sizeLabel": "Tamaño",
+    "size": {
+      "small": "Pequeño",
+      "medium": "Mediano",
+      "large": "Grande"
+    },
+    "birthYear": "Año de nacimiento (opcional)",
+    "age_one": "{{count}} año",
+    "age_other": "{{count}} años",
+    "notes": "Cuidados (opcional)",
+    "notesHint": "Comida, medicinas, manías, miedos…",
+    "save": "Guardar mascota",
+    "delete": "Borrar mascota",
+    "confirmDelete": "Sí, borrar"
   }
 }

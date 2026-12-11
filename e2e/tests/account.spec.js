@@ -99,6 +99,27 @@ test('sign up, confirm the email, and sign in again', async ({ page, request }) 
   await page.getByRole('button', { name: 'Guardar mi oferta' }).click();
   await expect(page.getByText('9,50 €')).toBeVisible();
 
+  await page.getByRole('button', { name: 'Mis mascotas' }).click();
+  await page.getByRole('button', { name: 'Añadir mascota' }).click();
+  await page.getByRole('button', { name: 'Guardar mascota' }).click();
+  await expect(page.getByText('Elige qué es')).toBeVisible();
+  await page.getByLabel('Nombre').fill('Toby');
+  await page.getByRole('radio', { name: 'Perro' }).click();
+  await page.getByRole('radio', { name: 'Mediano' }).click();
+  await page.getByRole('button', { name: 'Guardar mascota' }).click();
+  const petChooser = page.waitForEvent('filechooser');
+  await page.getByRole('button', { name: 'Añadir foto' }).click();
+  await (await petChooser).setFiles({ name: 'toby.png', mimeType: 'image/png', buffer: PICTURE });
+  await expect(page.getByRole('button', { name: 'Quitar foto' })).toBeVisible();
+  await page.getByRole('button', { name: 'Guardar mascota' }).click();
+  await expect(page.getByText('Perro · Mediano')).toBeVisible();
+  await page.getByRole('button', { name: 'Toby' }).click();
+  await page.getByRole('button', { name: 'Borrar mascota' }).click();
+  await page.getByRole('button', { name: 'Sí, borrar' }).click();
+  await expect(page.getByText('Aún no has añadido ninguna.')).toBeVisible();
+  await page.goto('/account');
+
+  // The session and the choice survive a reload.
   await page.reload();
   await expect(sitter).toBeChecked();
 

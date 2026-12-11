@@ -18,11 +18,11 @@ import {
   SessionGuard,
   type SessionUser,
 } from '../../identity/adapters/session.guard.js';
+import { photoPath } from '../../media/adapters/photo-path.js';
 import { Profiles } from '../application/profiles.js';
 import { type Profile, type PublicProfile, publicView } from '../domain/profile.js';
 import {
   meResponse,
-  photoPath,
   profileBody,
   profileResponse,
   publicProfileResponse,

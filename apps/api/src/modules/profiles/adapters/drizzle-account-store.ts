@@ -3,12 +3,14 @@ import { eq } from 'drizzle-orm';
 import { DATABASE, type Database } from '../../../database/database.module.js';
 import {
   account,
+  pet,
   profile,
   session,
   sitterOffer,
   user,
   verification,
 } from '../../../database/schema.js';
+import { petColumns, toPet } from '../../pets/adapters/pet-columns.js';
 import { toOffer } from '../../sitters/adapters/offer-row.js';
 import { AccountStore, type PersonalData } from '../application/account-store.port.js';
 
@@ -64,29 +66,36 @@ export class DrizzleAccountStore extends AccountStore {
       .select()
       .from(sitterOffer)
       .where(eq(sitterOffer.userId, userId));
+    const pets = await this.db.select(petColumns).from(pet).where(eq(pet.userId, userId));
     const { photoKey = null, ...shown } = details ?? {};
     return {
       account: owner,
       profile: details ? (shown as PersonalData['profile']) : null,
       photoKey,
       sitterOffer: offered ? toOffer(offered) : null,
+      pets: pets.map(toPet),
       signInMethods,
       sessions,
     };
   }
 
-  async erase(userId: string): Promise<{ photoKey: string | null }> {
+  async erase(userId: string): Promise<{ photoKeys: (string | null)[] }> {
     return this.db.transaction(async (tx) => {
       const [had] = await tx
         .select({ photoKey: profile.photoKey })
         .from(profile)
         .where(eq(profile.userId, userId))
         .for('update');
+      const petPhotos = await tx
+        .select({ photoKey: pet.photoKey })
+        .from(pet)
+        .where(eq(pet.userId, userId))
+        .for('update');
       // Pending password-reset links point at the account without a foreign key.
       await tx.delete(verification).where(eq(verification.value, userId));
       // Sessions, sign-in methods and the profile go with it (cascade).
       await tx.delete(user).where(eq(user.id, userId));
-      return { photoKey: had?.photoKey ?? null };
+      return { photoKeys: [had?.photoKey ?? null, ...petPhotos.map((row) => row.photoKey)] };
     });
   }
 }

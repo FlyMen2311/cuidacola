@@ -1,0 +1,35 @@
+import { PHOTO_KEY } from '../domain/photo.js';
+import type { ImageProcessor } from './image-processor.port.js';
+import type { PhotoStorage } from './photo-storage.port.js';
+
+/** The pictures people upload, whatever they are pictures of. */
+export class PhotoLibrary {
+  constructor(
+    private readonly storage: PhotoStorage,
+    private readonly images: ImageProcessor,
+    private readonly reportError: (message: string) => void,
+  ) {}
+
+  /** Stores a clean copy under a new key. Null when the bytes are not an accepted picture. */
+  async add(bytes: Uint8Array): Promise<string | null> {
+    const picture = await this.images.toAvatar(bytes);
+    if (!picture) return null;
+    const key = `${crypto.randomUUID()}.webp`;
+    await this.storage.put(key, picture);
+    return key;
+  }
+
+  async read(key: string): Promise<Uint8Array | null> {
+    return PHOTO_KEY.test(key) ? this.storage.get(key) : null;
+  }
+
+  /** A file left behind is not worth failing the request over, but someone must know. */
+  async discard(...keys: (string | null)[]): Promise<void> {
+    for (const key of keys) {
+      if (!key) continue;
+      await this.storage
+        .delete(key)
+        .catch((error: Error) => this.reportError(`Photo ${key} not deleted: ${error.message}`));
+    }
+  }
+}

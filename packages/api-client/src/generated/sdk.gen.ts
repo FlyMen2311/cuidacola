@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { DeleteAccountData, DeleteAccountResponses, ExportDataData, ExportDataResponses, GetData, GetResponses, MeData, MeResponses, MyOfferData, MyOfferResponses, PhotoData, PhotoResponses, PublicProfileData, PublicProfileResponses, PublicSitterData, PublicSitterResponses, RemovePhotoData, RemovePhotoResponses, SaveOfferData, SaveOfferResponses, SaveProfileData, SaveProfileResponses, SetSitterData, SetSitterResponses, UploadPhotoData, UploadPhotoResponses } from './types.gen';
+import type { AddPetData, AddPetResponses, DeleteAccountData, DeleteAccountResponses, ExportDataData, ExportDataResponses, GetData, GetResponses, ListPetsData, ListPetsResponses, MeData, MeResponses, MyOfferData, MyOfferResponses, PhotoData, PhotoResponses, PublicProfileData, PublicProfileResponses, PublicSitterData, PublicSitterResponses, RemovePetData, RemovePetPhotoData, RemovePetPhotoResponses, RemovePetResponses, RemovePhotoData, RemovePhotoResponses, SaveOfferData, SaveOfferResponses, SaveProfileData, SaveProfileResponses, SetSitterData, SetSitterResponses, UpdatePetData, UpdatePetResponses, UploadPetPhotoData, UploadPetPhotoResponses, UploadPhotoData, UploadPhotoResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -93,8 +93,6 @@ export const uploadPhoto = <ThrowOnError extends boolean = false>(options: Optio
     }
 });
 
-export const photo = <ThrowOnError extends boolean = false>(options: Options<PhotoData, ThrowOnError>): RequestResult<PhotoResponses, unknown, ThrowOnError> => (options.client ?? client).get<PhotoResponses, unknown, ThrowOnError>({ url: '/v1/photos/{key}', ...options });
-
 export const exportData = <ThrowOnError extends boolean = false>(options?: Options<ExportDataData, ThrowOnError>): RequestResult<ExportDataResponses, unknown, ThrowOnError> => (options?.client ?? client).get<ExportDataResponses, unknown, ThrowOnError>({
     security: [{
             in: 'cookie',
@@ -104,6 +102,8 @@ export const exportData = <ThrowOnError extends boolean = false>(options?: Optio
     url: '/v1/me/export',
     ...options
 });
+
+export const photo = <ThrowOnError extends boolean = false>(options: Options<PhotoData, ThrowOnError>): RequestResult<PhotoResponses, unknown, ThrowOnError> => (options.client ?? client).get<PhotoResponses, unknown, ThrowOnError>({ url: '/v1/photos/{key}', ...options });
 
 export const myOffer = <ThrowOnError extends boolean = false>(options?: Options<MyOfferData, ThrowOnError>): RequestResult<MyOfferResponses, unknown, ThrowOnError> => (options?.client ?? client).get<MyOfferResponses, unknown, ThrowOnError>({
     security: [{
@@ -130,5 +130,78 @@ export const saveOffer = <ThrowOnError extends boolean = false>(options: Options
 });
 
 export const publicSitter = <ThrowOnError extends boolean = false>(options: Options<PublicSitterData, ThrowOnError>): RequestResult<PublicSitterResponses, unknown, ThrowOnError> => (options.client ?? client).get<PublicSitterResponses, unknown, ThrowOnError>({ url: '/v1/sitters/{id}', ...options });
+
+export const listPets = <ThrowOnError extends boolean = false>(options?: Options<ListPetsData, ThrowOnError>): RequestResult<ListPetsResponses, unknown, ThrowOnError> => (options?.client ?? client).get<ListPetsResponses, unknown, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'better-auth.session_token',
+            type: 'apiKey'
+        }],
+    url: '/v1/me/pets',
+    ...options
+});
+
+export const addPet = <ThrowOnError extends boolean = false>(options: Options<AddPetData, ThrowOnError>): RequestResult<AddPetResponses, unknown, ThrowOnError> => (options.client ?? client).post<AddPetResponses, unknown, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'better-auth.session_token',
+            type: 'apiKey'
+        }],
+    url: '/v1/me/pets',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+export const removePet = <ThrowOnError extends boolean = false>(options: Options<RemovePetData, ThrowOnError>): RequestResult<RemovePetResponses, unknown, ThrowOnError> => (options.client ?? client).delete<RemovePetResponses, unknown, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'better-auth.session_token',
+            type: 'apiKey'
+        }],
+    url: '/v1/me/pets/{id}',
+    ...options
+});
+
+export const updatePet = <ThrowOnError extends boolean = false>(options: Options<UpdatePetData, ThrowOnError>): RequestResult<UpdatePetResponses, unknown, ThrowOnError> => (options.client ?? client).put<UpdatePetResponses, unknown, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'better-auth.session_token',
+            type: 'apiKey'
+        }],
+    url: '/v1/me/pets/{id}',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+export const removePetPhoto = <ThrowOnError extends boolean = false>(options: Options<RemovePetPhotoData, ThrowOnError>): RequestResult<RemovePetPhotoResponses, unknown, ThrowOnError> => (options.client ?? client).delete<RemovePetPhotoResponses, unknown, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'better-auth.session_token',
+            type: 'apiKey'
+        }],
+    url: '/v1/me/pets/{id}/photo',
+    ...options
+});
+
+export const uploadPetPhoto = <ThrowOnError extends boolean = false>(options: Options<UploadPetPhotoData, ThrowOnError>): RequestResult<UploadPetPhotoResponses, unknown, ThrowOnError> => (options.client ?? client).put<UploadPetPhotoResponses, unknown, ThrowOnError>({
+    bodySerializer: null,
+    security: [{
+            in: 'cookie',
+            name: 'better-auth.session_token',
+            type: 'apiKey'
+        }],
+    url: '/v1/me/pets/{id}/photo',
+    ...options,
+    headers: {
+        'Content-Type': 'image/jpeg',
+        ...options.headers
+    }
+});
 
 export const get = <ThrowOnError extends boolean = false>(options?: Options<GetData, ThrowOnError>): RequestResult<GetResponses, unknown, ThrowOnError> => (options?.client ?? client).get<GetResponses, unknown, ThrowOnError>({ url: '/v1/health', ...options });

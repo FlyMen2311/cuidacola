@@ -1,0 +1,65 @@
+import { useRouter } from 'expo-router';
+import { useTranslation } from 'react-i18next';
+import { ActivityIndicator, View } from 'react-native';
+
+import { PressableScale, Rise } from '../components/motion';
+import { Screen } from '../components/screen';
+import { Button } from '../components/ui/button';
+import { Text } from '../components/ui/text';
+import { type Pet, usePets } from '../features/pets/api';
+import { PetPicture } from '../features/pets/pet-picture';
+import { SignedIn } from '../features/profile/signed-in';
+
+export default function Pets() {
+  return <SignedIn>{() => <PetList />}</SignedIn>;
+}
+
+function PetList() {
+  const { t } = useTranslation();
+  const router = useRouter();
+  const { state } = usePets();
+  const pets = state && 'data' in state ? state.data.pets : null;
+
+  return (
+    <Screen
+      back="/account"
+      title={t('pets.title')}
+      subtitle={pets?.length === 0 ? t('pets.empty') : undefined}
+      error={state && 'failure' in state ? t(`errors.${state.failure}`) : null}
+    >
+      {state ? null : <ActivityIndicator size="large" />}
+      {pets?.map((pet, index) => (
+        <Rise key={pet.id} order={index}>
+          <PetCard pet={pet} />
+        </Rise>
+      ))}
+      {pets ? <Button label={t('pets.add')} onPress={() => router.push('/pet')} /> : null}
+    </Screen>
+  );
+}
+
+function PetCard({ pet }: { pet: Pet }) {
+  const { t } = useTranslation();
+  const router = useRouter();
+  const age = pet.birthYear === null ? null : new Date().getFullYear() - pet.birthYear;
+  const details = [
+    t(`pets.species.${pet.species}`),
+    pet.size ? t(`pets.size.${pet.size}`) : null,
+    age === null ? null : t('pets.age', { count: age }),
+  ];
+
+  return (
+    <PressableScale
+      accessibilityRole="button"
+      accessibilityLabel={pet.name}
+      onPress={() => router.push({ pathname: '/pet', params: { id: pet.id } })}
+      className="flex-row items-center gap-4 rounded-card bg-surface p-4 shadow-sm"
+    >
+      <PetPicture pet={pet} />
+      <View className="flex-1">
+        <Text variant="title">{pet.name}</Text>
+        <Text className="text-sm">{details.filter(Boolean).join(' · ')}</Text>
+      </View>
+    </PressableScale>
+  );
+}

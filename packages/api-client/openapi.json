@@ -426,7 +426,7 @@
           }
         ],
         "tags": [
-          "Photos"
+          "ProfilePhoto"
         ]
       },
       "delete": {
@@ -443,38 +443,7 @@
           }
         ],
         "tags": [
-          "Photos"
-        ]
-      }
-    },
-    "/v1/photos/{key}": {
-      "get": {
-        "operationId": "photo",
-        "parameters": [
-          {
-            "name": "key",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "image/webp": {
-                "schema": {
-                  "type": "string",
-                  "format": "binary"
-                }
-              }
-            }
-          }
-        },
-        "tags": [
-          "Photos"
+          "ProfilePhoto"
         ]
       }
     },
@@ -642,6 +611,60 @@
                       ],
                       "additionalProperties": false
                     },
+                    "pets": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "species": {
+                            "type": "string",
+                            "enum": [
+                              "dog",
+                              "cat",
+                              "other"
+                            ]
+                          },
+                          "size": {
+                            "nullable": true,
+                            "type": "string",
+                            "enum": [
+                              "small",
+                              "medium",
+                              "large",
+                              null
+                            ]
+                          },
+                          "birthYear": {
+                            "nullable": true,
+                            "type": "number"
+                          },
+                          "notes": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "photo": {
+                            "nullable": true,
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "name",
+                          "species",
+                          "size",
+                          "birthYear",
+                          "notes",
+                          "photo"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
                     "signInMethods": {
                       "type": "array",
                       "items": {
@@ -702,6 +725,7 @@
                     "profile",
                     "photo",
                     "sitterOffer",
+                    "pets",
                     "signInMethods",
                     "sessions"
                   ],
@@ -718,6 +742,37 @@
         ],
         "tags": [
           "MyData"
+        ]
+      }
+    },
+    "/v1/photos/{key}": {
+      "get": {
+        "operationId": "photo",
+        "parameters": [
+          {
+            "name": "key",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "image/webp": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Photos"
         ]
       }
     },
@@ -1128,6 +1183,474 @@
         },
         "tags": [
           "Sitters"
+        ]
+      }
+    },
+    "/v1/me/pets": {
+      "get": {
+        "operationId": "listPets",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "pets": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "species": {
+                            "type": "string",
+                            "enum": [
+                              "dog",
+                              "cat",
+                              "other"
+                            ]
+                          },
+                          "size": {
+                            "nullable": true,
+                            "type": "string",
+                            "enum": [
+                              "small",
+                              "medium",
+                              "large",
+                              null
+                            ]
+                          },
+                          "birthYear": {
+                            "nullable": true,
+                            "type": "number"
+                          },
+                          "notes": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "photo": {
+                            "nullable": true,
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "name",
+                          "species",
+                          "size",
+                          "birthYear",
+                          "notes",
+                          "photo"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "pets"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "tags": [
+          "Pets"
+        ]
+      },
+      "post": {
+        "operationId": "addPet",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 40
+                  },
+                  "species": {
+                    "type": "string",
+                    "enum": [
+                      "dog",
+                      "cat",
+                      "other"
+                    ]
+                  },
+                  "size": {
+                    "nullable": true,
+                    "type": "string",
+                    "enum": [
+                      "small",
+                      "medium",
+                      "large",
+                      null
+                    ]
+                  },
+                  "birthYear": {
+                    "nullable": true,
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991
+                  },
+                  "notes": {
+                    "nullable": true,
+                    "type": "string",
+                    "maxLength": 1000
+                  }
+                },
+                "required": [
+                  "name",
+                  "species",
+                  "size",
+                  "birthYear",
+                  "notes"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "species": {
+                      "type": "string",
+                      "enum": [
+                        "dog",
+                        "cat",
+                        "other"
+                      ]
+                    },
+                    "size": {
+                      "nullable": true,
+                      "type": "string",
+                      "enum": [
+                        "small",
+                        "medium",
+                        "large",
+                        null
+                      ]
+                    },
+                    "birthYear": {
+                      "nullable": true,
+                      "type": "number"
+                    },
+                    "notes": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "photo": {
+                      "nullable": true,
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "name",
+                    "species",
+                    "size",
+                    "birthYear",
+                    "notes",
+                    "photo"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "tags": [
+          "Pets"
+        ]
+      }
+    },
+    "/v1/me/pets/{id}": {
+      "put": {
+        "operationId": "updatePet",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 40
+                  },
+                  "species": {
+                    "type": "string",
+                    "enum": [
+                      "dog",
+                      "cat",
+                      "other"
+                    ]
+                  },
+                  "size": {
+                    "nullable": true,
+                    "type": "string",
+                    "enum": [
+                      "small",
+                      "medium",
+                      "large",
+                      null
+                    ]
+                  },
+                  "birthYear": {
+                    "nullable": true,
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991
+                  },
+                  "notes": {
+                    "nullable": true,
+                    "type": "string",
+                    "maxLength": 1000
+                  }
+                },
+                "required": [
+                  "name",
+                  "species",
+                  "size",
+                  "birthYear",
+                  "notes"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "species": {
+                      "type": "string",
+                      "enum": [
+                        "dog",
+                        "cat",
+                        "other"
+                      ]
+                    },
+                    "size": {
+                      "nullable": true,
+                      "type": "string",
+                      "enum": [
+                        "small",
+                        "medium",
+                        "large",
+                        null
+                      ]
+                    },
+                    "birthYear": {
+                      "nullable": true,
+                      "type": "number"
+                    },
+                    "notes": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "photo": {
+                      "nullable": true,
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "name",
+                    "species",
+                    "size",
+                    "birthYear",
+                    "notes",
+                    "photo"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "tags": [
+          "Pets"
+        ]
+      },
+      "delete": {
+        "operationId": "removePet",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "tags": [
+          "Pets"
+        ]
+      }
+    },
+    "/v1/me/pets/{id}/photo": {
+      "put": {
+        "operationId": "uploadPetPhoto",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "image/jpeg": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            },
+            "image/png": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            },
+            "image/webp": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "photo": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "photo"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "tags": [
+          "Pets"
+        ]
+      },
+      "delete": {
+        "operationId": "removePetPhoto",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "tags": [
+          "Pets"
         ]
       }
     },

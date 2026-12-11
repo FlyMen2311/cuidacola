@@ -104,3 +104,19 @@ export const sitterOffer = pgTable('sitter_offer', {
   weekdays: integer('weekdays').array().notNull(),
   ...stamps,
 });
+
+export const pet = pgTable(
+  'pet',
+  {
+    id: text('id').primaryKey(),
+    userId: owner(),
+    name: text('name').notNull(),
+    species: text('species').notNull(),
+    size: text('size'),
+    birthYear: integer('birth_year'),
+    notes: text('notes'),
+    photoKey: text('photo_key'),
+    ...stamps,
+  },
+  (table) => [index('pet_owner_idx').on(table.userId)],
+);
