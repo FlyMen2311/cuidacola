@@ -1,0 +1,48 @@
+import { useRouter } from 'expo-router';
+import { useTranslation } from 'react-i18next';
+import { View } from 'react-native';
+
+import { PressableScale } from '../../components/motion';
+import { Avatar } from '../../components/ui/avatar';
+import { Text } from '../../components/ui/text';
+import { photoUrl } from '../media/photo';
+import { euros } from '../sitter/money';
+import type { Result } from './api';
+
+const services = ['boarding', 'visits', 'walks'] as const;
+
+export function ResultCard({ sitter }: { sitter: Result }) {
+  const { t } = useTranslation();
+  const router = useRouter();
+  const name = `${sitter.firstName} ${sitter.lastInitial}.`;
+  // Under a kilometre says nothing more than "next door", and rounding would show "0 km".
+  const distance =
+    sitter.distanceKm < 1
+      ? t('search.veryNear')
+      : t('search.distance', { count: sitter.distanceKm });
+
+  return (
+    <PressableScale
+      accessibilityRole="button"
+      accessibilityLabel={name}
+      onPress={() => router.push({ pathname: '/sitters/[id]', params: { id: sitter.id } })}
+      className="flex-row gap-4 rounded-card bg-surface p-4 shadow-sm"
+    >
+      <Avatar uri={sitter.photo && photoUrl(sitter.photo)} name={sitter.firstName} />
+      <View className="flex-1 gap-1">
+        <Text variant="title">{name}</Text>
+        <Text className="text-sm">{`${sitter.city} · ${distance}`}</Text>
+        <View className="flex-row flex-wrap gap-x-3">
+          {services.map((service) => {
+            const cents = sitter.prices[service];
+            return cents ? (
+              <Text key={service} className="text-sm font-semibold text-ink">
+                {`${t(`sitter.${service}`)} ${euros(cents)}`}
+              </Text>
+            ) : null;
+          })}
+        </View>
+      </View>
+    </PressableScale>
+  );
+}

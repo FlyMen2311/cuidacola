@@ -1,5 +1,6 @@
 import {
   boolean,
+  customType,
   index,
   integer,
   pgTable,
@@ -80,17 +81,21 @@ export const verification = pgTable(
   (table) => [index('verification_identifier_idx').on(table.identifier)],
 );
 
-export const profile = pgTable('profile', {
-  userId: owner().primaryKey(),
-  firstName: text('first_name').notNull(),
-  lastName: text('last_name').notNull(),
-  postalCode: text('postal_code').notNull(),
-  city: text('city').notNull(),
-  phone: text('phone'),
-  sitterEnabled: boolean('sitter_enabled').notNull().default(false),
-  photoKey: text('photo_key'),
-  ...stamps,
-});
+export const profile = pgTable(
+  'profile',
+  {
+    userId: owner().primaryKey(),
+    firstName: text('first_name').notNull(),
+    lastName: text('last_name').notNull(),
+    postalCode: text('postal_code').notNull(),
+    city: text('city').notNull(),
+    phone: text('phone'),
+    sitterEnabled: boolean('sitter_enabled').notNull().default(false),
+    photoKey: text('photo_key'),
+    ...stamps,
+  },
+  (table) => [index('profile_postal_code_idx').on(table.postalCode)],
+);
 
 export const sitterOffer = pgTable('sitter_offer', {
   userId: owner().primaryKey(),
@@ -119,4 +124,13 @@ export const pet = pgTable(
     ...stamps,
   },
   (table) => [index('pet_owner_idx').on(table.userId)],
+);
+
+const point = customType<{ data: string }>({ dataType: () => 'geography(Point, 4326)' });
+
+/** Where each Spanish postal code is, to measure how near a sitter is. */
+export const postalArea = pgTable(
+  'postal_area',
+  { code: text('code').primaryKey(), location: point('location').notNull() },
+  (table) => [index('postal_area_location_idx').using('gist', table.location)],
 );

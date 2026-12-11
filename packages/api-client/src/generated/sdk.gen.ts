@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { AddPetData, AddPetResponses, DeleteAccountData, DeleteAccountResponses, ExportDataData, ExportDataResponses, GetData, GetResponses, ListPetsData, ListPetsResponses, MeData, MeResponses, MyOfferData, MyOfferResponses, PhotoData, PhotoResponses, PublicProfileData, PublicProfileResponses, PublicSitterData, PublicSitterResponses, RemovePetData, RemovePetPhotoData, RemovePetPhotoResponses, RemovePetResponses, RemovePhotoData, RemovePhotoResponses, SaveOfferData, SaveOfferResponses, SaveProfileData, SaveProfileResponses, SetSitterData, SetSitterResponses, UpdatePetData, UpdatePetResponses, UploadPetPhotoData, UploadPetPhotoResponses, UploadPhotoData, UploadPhotoResponses } from './types.gen';
+import type { AddPetData, AddPetResponses, DeleteAccountData, DeleteAccountResponses, ExportDataData, ExportDataResponses, GetData, GetResponses, ListPetsData, ListPetsResponses, MeData, MeResponses, MyOfferData, MyOfferResponses, PhotoData, PhotoResponses, PublicProfileData, PublicProfileResponses, PublicSitterData, PublicSitterResponses, RemovePetData, RemovePetPhotoData, RemovePetPhotoResponses, RemovePetResponses, RemovePhotoData, RemovePhotoResponses, SaveOfferData, SaveOfferResponses, SaveProfileData, SaveProfileResponses, SearchSittersData, SearchSittersResponses, SetSitterData, SetSitterResponses, UpdatePetData, UpdatePetResponses, UploadPetPhotoData, UploadPetPhotoResponses, UploadPhotoData, UploadPhotoResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -128,6 +128,8 @@ export const saveOffer = <ThrowOnError extends boolean = false>(options: Options
         ...options.headers
     }
 });
+
+export const searchSitters = <ThrowOnError extends boolean = false>(options: Options<SearchSittersData, ThrowOnError>): RequestResult<SearchSittersResponses, unknown, ThrowOnError> => (options.client ?? client).get<SearchSittersResponses, unknown, ThrowOnError>({ url: '/v1/sitters', ...options });
 
 export const publicSitter = <ThrowOnError extends boolean = false>(options: Options<PublicSitterData, ThrowOnError>): RequestResult<PublicSitterResponses, unknown, ThrowOnError> => (options.client ?? client).get<PublicSitterResponses, unknown, ThrowOnError>({ url: '/v1/sitters/{id}', ...options });
 

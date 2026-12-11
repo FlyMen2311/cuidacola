@@ -10,7 +10,7 @@ import { Text } from '../components/ui/text';
 import { authClient } from '../features/auth/client';
 import { SitterCard } from '../features/profile/sitter-card';
 
-/** Welcome: one picture, one promise, two ways in. */
+/** Welcome: one picture, one promise; look around, join or sign in. */
 export default function Home() {
   const { t } = useTranslation();
   const router = useRouter();
@@ -48,7 +48,12 @@ export default function Home() {
           </Rise>
           <Rise order={4}>
             <View className="gap-2">
-              <Button label={t('home.owner')} onPress={() => start()} />
+              <Button label={t('home.owner')} onPress={() => router.push('/search')} />
+              <Button
+                variant="ghost"
+                label={t(data ? 'home.account' : 'home.enter')}
+                onPress={() => start()}
+              />
             </View>
           </Rise>
           <Rise order={5}>

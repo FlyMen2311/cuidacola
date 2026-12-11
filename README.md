@@ -21,3 +21,5 @@ specs/                 una carpeta por spec (Spec Kit)
 
 En Claude Code, desde esta carpeta:
 `/speckit-specify` → `/speckit-clarify` → `/speckit-plan` → `/speckit-tasks` → `/speckit-analyze` → `/speckit-implement`
+
+Postal code coordinates: [GeoNames](https://www.geonames.org), CC BY 4.0.

@@ -89,6 +89,8 @@ function MyProfile({ photo, email, profile, preview, reload }: Props) {
         )}
       </SitterCard>
 
+      <Button label={t('home.owner')} onPress={() => router.push('/search')} />
+
       <View className="gap-2 rounded-card bg-surface p-4 shadow-sm">
         <Text variant="title">{t('pets.title')}</Text>
         <Text className="text-sm">{t('pets.hint')}</Text>

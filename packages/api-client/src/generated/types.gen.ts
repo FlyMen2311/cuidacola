@@ -288,6 +288,43 @@ export type SaveOfferResponses = {
 
 export type SaveOfferResponse = SaveOfferResponses[keyof SaveOfferResponses];
 
+export type SearchSittersData = {
+    body?: never;
+    path?: never;
+    query: {
+        postalCode: string;
+        radiusKm?: 5 | 10 | 25 | 50;
+        service?: 'boarding' | 'visits' | 'walks';
+        pet?: 'dog' | 'cat' | 'other';
+        dogSize?: 'small' | 'medium' | 'large';
+        maxPriceCents?: number;
+        page?: number;
+    };
+    url: '/v1/sitters';
+};
+
+export type SearchSittersResponses = {
+    200: {
+        hasMore: boolean;
+        sitters: Array<{
+            id: string;
+            firstName: string;
+            lastInitial: string;
+            city: string;
+            photo: string | null;
+            prices: {
+                boarding: number | null;
+                visits: number | null;
+                walks: number | null;
+            };
+            pets: Array<'dog' | 'cat' | 'other'>;
+            distanceKm: number;
+        }>;
+    };
+};
+
+export type SearchSittersResponse = SearchSittersResponses[keyof SearchSittersResponses];
+
 export type PublicSitterData = {
     body?: never;
     path: {

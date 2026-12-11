@@ -7,11 +7,12 @@ import {
   NotFoundException,
   Param,
   Put,
+  Query,
   StandardSchemaValidationPipe,
   UnprocessableEntityException,
   UseGuards,
 } from '@nestjs/common';
-import { ApiCookieAuth, ApiOkResponse } from '@nestjs/swagger';
+import { ApiCookieAuth, ApiOkResponse, ApiQuery } from '@nestjs/swagger';
 import type { z } from 'zod';
 import {
   CurrentUser,
@@ -20,11 +21,15 @@ import {
 } from '../../identity/adapters/session.guard.js';
 import { photoPath } from '../../media/adapters/photo-path.js';
 import { Sitters } from '../application/sitters.js';
+import { DOG_SIZES, PETS, SERVICES } from '../domain/sitter-offer.js';
+import { RADII_KM } from '../domain/sitter-search.js';
 import {
   myOfferResponse,
   offerBody,
   offerResponse,
   publicSitterResponse,
+  searchQuery,
+  searchResponse,
 } from './sitter.schemas.js';
 
 const validate = new StandardSchemaValidationPipe({
@@ -55,6 +60,29 @@ export class SittersController {
     if (typeof result !== 'string') return result;
     if (result === 'SITTER_MODE_OFF') throw new ConflictException(result);
     throw new UnprocessableEntityException(result);
+  }
+
+  @Get('sitters')
+  @ApiQuery({ name: 'postalCode', type: String })
+  @ApiQuery({ name: 'radiusKm', enum: [...RADII_KM], required: false })
+  @ApiQuery({ name: 'service', enum: [...SERVICES], required: false })
+  @ApiQuery({ name: 'pet', enum: [...PETS], required: false })
+  @ApiQuery({ name: 'dogSize', enum: [...DOG_SIZES], required: false })
+  @ApiQuery({ name: 'maxPriceCents', type: Number, required: false })
+  @ApiQuery({ name: 'page', type: Number, required: false })
+  @ApiOkResponse({ standardSchema: searchResponse })
+  async searchSitters(
+    @Query({ schema: searchQuery, pipes: [validate] }) query: z.output<typeof searchQuery>,
+  ): Promise<z.infer<typeof searchResponse>> {
+    const result = await this.sitters.search(query);
+    if (typeof result === 'string') throw new UnprocessableEntityException(result);
+    return {
+      hasMore: result.hasMore,
+      sitters: result.sitters.map(({ photoKey, ...shown }) => ({
+        ...shown,
+        photo: photoPath(photoKey),
+      })),
+    };
   }
 
   @Get('sitters/:id')

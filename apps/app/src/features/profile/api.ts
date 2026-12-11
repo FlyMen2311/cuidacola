@@ -73,3 +73,9 @@ export function useMe() {
   );
   return { state, reload };
 }
+
+/** To start a search from; nothing when there is no profile or no connection. */
+export async function myPostalCode(): Promise<string | null> {
+  const result = await request(() => me());
+  return 'data' in result ? (result.data.profile?.postalCode ?? null) : null;
+}

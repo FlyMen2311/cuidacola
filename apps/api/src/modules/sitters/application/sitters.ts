@@ -1,4 +1,5 @@
 import { type OfferProblem, offerProblem, type SitterOffer, tidy } from '../domain/sitter-offer.js';
+import { PAGE_SIZE, type SitterSearch } from '../domain/sitter-search.js';
 import type { SitterRepository } from './sitter-repository.port.js';
 
 export type SaveRefusal = OfferProblem | 'SITTER_MODE_OFF';
@@ -10,6 +11,10 @@ export interface PublicSitter extends SitterOffer {
   city: string;
   photoKey: string | null;
 }
+
+export type SearchRefusal = 'UNKNOWN_POSTAL_CODE' | 'PRICE_NEEDS_SERVICE';
+
+const initial = (lastName: string) => ([...lastName][0] ?? '').toLocaleUpperCase('es');
 
 export class Sitters {
   constructor(private readonly repository: SitterRepository) {}
@@ -36,7 +41,7 @@ export class Sitters {
     return {
       id: sitter.id,
       firstName: sitter.firstName,
-      lastInitial: ([...sitter.lastName][0] ?? '').toLocaleUpperCase('es'),
+      lastInitial: initial(sitter.lastName),
       city: sitter.city,
       photoKey: sitter.photoKey,
       description,
@@ -45,6 +50,33 @@ export class Sitters {
       dogSizes,
       maxPets,
       weekdays,
+    };
+  }
+
+  /** Same rule as the public page: only what is named here gets out. */
+  async search(search: SitterSearch) {
+    if (search.maxPriceCents !== undefined && !search.service) {
+      return 'PRICE_NEEDS_SERVICE' satisfies SearchRefusal;
+    }
+    // One more than a page tells whether there is a next one.
+    const found = await this.repository.search(
+      search,
+      PAGE_SIZE + 1,
+      (search.page - 1) * PAGE_SIZE,
+    );
+    if (!found) return 'UNKNOWN_POSTAL_CODE' satisfies SearchRefusal;
+    return {
+      hasMore: found.length > PAGE_SIZE,
+      sitters: found.slice(0, PAGE_SIZE).map((one) => ({
+        id: one.id,
+        firstName: one.firstName,
+        lastInitial: initial(one.lastName),
+        city: one.city,
+        photoKey: one.photoKey,
+        distanceKm: Math.round(one.meters / 1000),
+        prices: one.prices,
+        pets: one.pets,
+      })),
     };
   }
 }
