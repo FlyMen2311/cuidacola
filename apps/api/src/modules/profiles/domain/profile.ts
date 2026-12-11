@@ -9,6 +9,7 @@ export interface ProfileData {
 export interface Profile extends ProfileData {
   userId: string;
   sitterEnabled: boolean;
+  photoKey: string | null;
 }
 
 export interface PublicProfile {
@@ -16,6 +17,7 @@ export interface PublicProfile {
   firstName: string;
   lastInitial: string;
   city: string;
+  photoKey: string | null;
 }
 
 /** What anyone may see. Built field by field, so a new private field cannot slip through. */
@@ -25,6 +27,7 @@ export function publicView(profile: Profile): PublicProfile {
     firstName: profile.firstName,
     lastInitial: ([...profile.lastName][0] ?? '').toLocaleUpperCase('es'),
     city: profile.city,
+    photoKey: profile.photoKey,
   };
 }
 

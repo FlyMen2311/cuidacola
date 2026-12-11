@@ -13,6 +13,7 @@ const columns = {
   city: profile.city,
   phone: profile.phone,
   sitterEnabled: profile.sitterEnabled,
+  photoKey: profile.photoKey,
 };
 
 @Injectable()
@@ -43,5 +44,22 @@ export class DrizzleProfileRepository extends ProfileRepository {
       .where(eq(profile.userId, userId))
       .returning(columns);
     return row ?? null;
+  }
+
+  async setPhoto(userId: string, key: string | null): Promise<{ previous: string | null } | null> {
+    return this.db.transaction(async (tx) => {
+      // Locked so that two uploads at once cannot both miss the other's file.
+      const [row] = await tx
+        .select({ previous: profile.photoKey })
+        .from(profile)
+        .where(eq(profile.userId, userId))
+        .for('update');
+      if (!row) return null;
+      await tx
+        .update(profile)
+        .set({ photoKey: key, updatedAt: sql`now()` })
+        .where(eq(profile.userId, userId));
+      return row;
+    });
   }
 }

@@ -49,7 +49,10 @@
     "preview": "Así te ven los demás",
     "privacy": "Tu correo, teléfono y código postal nunca se muestran.",
     "sitter": "Perfil de cuidador activo",
-    "data": "Mis datos"
+    "data": "Mis datos",
+    "addPhoto": "Añadir foto",
+    "changePhoto": "Cambiar foto",
+    "removePhoto": "Quitar foto"
   },
   "common": {
     "back": "Volver",
@@ -73,7 +76,9 @@
     "unknown": "Algo ha fallado. Inténtalo de nuevo.",
     "postalCode": "Escribe un código postal español, de 5 cifras",
     "phone": "Ese teléfono no parece válido",
-    "tooLong": "Es demasiado largo"
+    "tooLong": "Es demasiado largo",
+    "photoTooBig": "Esa foto pesa demasiado. El máximo son 5 MB.",
+    "photoUnreadable": "No podemos usar ese archivo. Elige una foto JPG, PNG o WebP."
   },
   "profile": {
     "welcome": "Hola, {{name}}",

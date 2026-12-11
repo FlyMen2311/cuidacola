@@ -18,6 +18,8 @@ Object.assign(process.env, {
   WEB_ORIGINS: 'http://localhost:8080',
   SMTP_URL: 'smtp://localhost:1',
   MAIL_FROM: 'Cuidacola <no-reply@example.com>',
+  S3_ACCESS_KEY: 'unused',
+  S3_SECRET_KEY: 'unused',
 });
 const app = await NestFactory.create<NestFastifyApplication>(AppModule, new FastifyAdapter(), {
   logger: ['error'],

@@ -19,9 +19,10 @@ import {
   type SessionUser,
 } from '../../identity/adapters/session.guard.js';
 import { Profiles } from '../application/profiles.js';
-import { type Profile, publicView } from '../domain/profile.js';
+import { type Profile, type PublicProfile, publicView } from '../domain/profile.js';
 import {
   meResponse,
+  photoPath,
   profileBody,
   profileResponse,
   publicProfileResponse,
@@ -32,8 +33,13 @@ const validate = new StandardSchemaValidationPipe({
   errorHttpStatusCode: HttpStatus.UNPROCESSABLE_ENTITY,
 });
 
-// Leaves the internal user id out of the answers about oneself.
-const own = ({ userId: _, ...rest }: Profile) => rest;
+// Leaves the internal user id and the storage key out of the answers about oneself.
+const own = ({ userId: _, photoKey: __, ...rest }: Profile) => rest;
+
+const shown = ({ photoKey, ...rest }: PublicProfile) => ({
+  ...rest,
+  photo: photoKey && photoPath(photoKey),
+});
 
 @Controller()
 export class ProfilesController {
@@ -48,7 +54,8 @@ export class ProfilesController {
     return {
       account: { name: user.name, email: user.email, emailVerified: user.emailVerified },
       profile: profile ? own(profile) : null,
-      preview: profile ? publicView(profile) : null,
+      photo: profile?.photoKey ? photoPath(profile.photoKey) : null,
+      preview: profile ? shown(publicView(profile)) : null,
     };
   }
 
@@ -83,6 +90,6 @@ export class ProfilesController {
   async publicProfile(@Param('id') id: string): Promise<z.infer<typeof publicProfileResponse>> {
     const profile = await this.profiles.publicProfile(id);
     if (!profile) throw new NotFoundException('PROFILE_NOT_FOUND');
-    return profile;
+    return shown(profile);
   }
 }

@@ -9,7 +9,7 @@
 | Cliente de API        | `@hey-api/openapi-ts` en `packages/api-client`                                | Tipos generados del contrato                                      | Tipos escritos a mano                        |
 | Persistencia          | Drizzle 0.45 con migraciones SQL versionadas                                  | Ver arquitectura                                                  | 1.0 aún no es estable                        |
 | Correo                | SMTP (Mailpit en local) tras un puerto `Mailer`                               | El proveedor de producción se decide en la 012                    |                                              |
-| Fotos                 | Garage (S3) con subida mediante URL firmada                                   | MinIO archivado                                                   | Guardarlas en la base de datos               |
+| Fotos                 | Garage (S3); la subida pasa por la API, que recorta y quita metadatos         | La ubicación GPS de una foto delataría el domicilio               | URL firmada (guardaría el original) y BD     |
 | Integración           | Testcontainers con PostgreSQL real                                            | Constitución IV                                                   | SQLite o dobles                              |
 
 ## Por comprobar al implementar

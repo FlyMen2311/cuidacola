@@ -80,5 +80,6 @@ export const profile = pgTable('profile', {
   city: text('city').notNull(),
   phone: text('phone'),
   sitterEnabled: boolean('sitter_enabled').notNull().default(false),
+  photoKey: text('photo_key'),
   ...stamps,
 });

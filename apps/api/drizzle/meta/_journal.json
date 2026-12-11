@@ -15,6 +15,13 @@
       "when": 1796995986343,
       "tag": "0001_graceful_kronos",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797001776401,
+      "tag": "0002_massive_ma_gnuci",
+      "breakpoints": true
     }
   ]
 }

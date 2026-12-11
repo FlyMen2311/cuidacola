@@ -99,6 +99,7 @@ describe('profile', () => {
     expect((await call('GET', '/me', cookie)).json()).toMatchObject({
       account: { name: 'Ana', email: 'ana@example.com', emailVerified: true },
       profile: null,
+      photo: null,
       preview: null,
     });
 
@@ -177,6 +178,7 @@ describe('profile', () => {
       firstName: 'Ana',
       lastInitial: 'G',
       city: 'Valencia',
+      photo: null,
     });
     expect(response.body).not.toMatch(/carla@|612345678|46006|García/);
     expect((await call('GET', '/profiles/nobody')).statusCode).toBe(404);

@@ -67,6 +67,10 @@
                       ],
                       "additionalProperties": false
                     },
+                    "photo": {
+                      "nullable": true,
+                      "type": "string"
+                    },
                     "preview": {
                       "nullable": true,
                       "type": "object",
@@ -82,13 +86,18 @@
                         },
                         "city": {
                           "type": "string"
+                        },
+                        "photo": {
+                          "nullable": true,
+                          "type": "string"
                         }
                       },
                       "required": [
                         "id",
                         "firstName",
                         "lastInitial",
-                        "city"
+                        "city",
+                        "photo"
                       ],
                       "additionalProperties": false
                     }
@@ -96,6 +105,7 @@
                   "required": [
                     "account",
                     "profile",
+                    "photo",
                     "preview"
                   ],
                   "additionalProperties": false
@@ -338,13 +348,18 @@
                     },
                     "city": {
                       "type": "string"
+                    },
+                    "photo": {
+                      "nullable": true,
+                      "type": "string"
                     }
                   },
                   "required": [
                     "id",
                     "firstName",
                     "lastInitial",
-                    "city"
+                    "city",
+                    "photo"
                   ],
                   "additionalProperties": false
                 }
@@ -354,6 +369,112 @@
         },
         "tags": [
           "Profiles"
+        ]
+      }
+    },
+    "/v1/me/photo": {
+      "put": {
+        "operationId": "uploadPhoto",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "image/jpeg": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            },
+            "image/png": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            },
+            "image/webp": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "photo": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "photo"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "tags": [
+          "Photos"
+        ]
+      },
+      "delete": {
+        "operationId": "removePhoto",
+        "parameters": [],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "tags": [
+          "Photos"
+        ]
+      }
+    },
+    "/v1/photos/{key}": {
+      "get": {
+        "operationId": "photo",
+        "parameters": [
+          {
+            "name": "key",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "image/webp": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Photos"
         ]
       }
     },
@@ -445,6 +566,10 @@
                       ],
                       "additionalProperties": false
                     },
+                    "photo": {
+                      "nullable": true,
+                      "type": "string"
+                    },
                     "signInMethods": {
                       "type": "array",
                       "items": {
@@ -503,6 +628,7 @@
                   "required": [
                     "account",
                     "profile",
+                    "photo",
                     "signInMethods",
                     "sessions"
                   ],
