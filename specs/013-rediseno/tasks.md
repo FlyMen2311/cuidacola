@@ -10,7 +10,7 @@
 - [x] T004 Navegación inferior con insignia de mensajes: Explorar, Reservas y Cuenta. El chat no tiene pestaña propia porque cada conversación cuelga de una reserva; el aviso de no leídos va en Reservas.
 - [x] T005 Recorrido principal (queda la pantalla de pago hasta fusionar la 008b): inicio, búsqueda, ficha, reservar, reserva y pago.
 - [x] T006 Chat (la bandeja es la lista de Reservas, con insignia de no leídos; no hay endpoint de último mensaje): bandeja, cabecera con confianza, tarjeta de reserva fija con su acción y burbujas.
-- [~] T006b Resto (hecho en `Screen`, falta revisar cada pantalla en 360 px y la web): acceso, registro, perfil, cuenta, mascotas y valoraciones.
+- [x] T006b Resto (hecho en `Screen`; acceso y registro vistos en web, el resto en 360 px): acceso, registro, perfil, cuenta, mascotas y valoraciones.
 - [~] T007 Movimiento (hecho: transición lateral común, celebración al enviar la solicitud, barra inferior y botones con vibración; **sin probar** la foto compartida entre tarjeta y ficha): transiciones entre pantallas, retroalimentación táctil y celebración al
   confirmar, con «reducir movimiento».
-- [ ] T008 Revisión final: accesibilidad, 360 px, web pregenerada, rendimiento, `pnpm check`.
+- [~] T008 Revisión final (hecha: contraste AA de los pares nuevos con una corrección, 360 px, exportación web, `pnpm check`; pendiente: pago y aspecto de la 008b tras fusionar, lector de pantalla y rendimiento en móvil real): accesibilidad, 360 px, web pregenerada, rendimiento, `pnpm check`.

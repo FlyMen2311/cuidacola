@@ -34,7 +34,7 @@ export function Screen({ title, subtitle, error, art, back = '/', children }: Pr
             <Text variant="headline" accessibilityRole="header" className="text-center text-cream">
               {title}
             </Text>
-            {subtitle ? <Text className="text-center text-cream/80">{subtitle}</Text> : null}
+            {subtitle ? <Text className="text-center text-cream">{subtitle}</Text> : null}
           </View>
         }
       >
