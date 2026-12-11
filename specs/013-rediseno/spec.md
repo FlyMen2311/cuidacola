@@ -1,7 +1,9 @@
 # Spec 013: Rediseño visual
 
-Estado: **borrador, pendiente de aprobar**. Faltan las referencias del producto (ver «Preguntas
-abiertas»): el sistema visual de la sección «Dirección» es una propuesta, no una decisión.
+Estado: **dirección aprobada el 2026-12-11**. El producto delegó en la recomendación de esta spec
+(«hazlo lo que me recomiendas… simple para el usuario y guapo a nivel de diseño») en lugar de dar
+referencias. Eso autoriza T001 y T002; **T002 termina con las pantallas de muestra para que el
+producto las apruebe antes de rehacer el resto**.
 
 ## Qué y para qué
 
@@ -30,9 +32,26 @@ Visto en el emulador (inicio, acceso, perfil, reservas, detalle de reserva y pag
 8. **Las pantallas que no he visto** (búsqueda, ficha del cuidador, reservar, chat, mascotas) se
    auditan en T001 antes de decidir nada sobre ellas.
 
+## Criterio rector: simple de usar, bonito de ver
+
+Cada decisión visual debe pasar las dos pruebas, y si choca la sencillez con lo vistoso gana la
+sencillez. Se concreta así:
+
+- **Una cosa principal por pantalla**, evidente en menos de 3 segundos.
+- **Reservar en pocos pasos**: elegir fechas y mascota, confirmar y pagar. Los estudios de
+  marketplaces coinciden en que cada paso extra pierde usuarios (fuentes de agencia, sin
+  metodología; se toma como pauta, no como dato).
+- **La confianza se muestra donde se decide**, no en una página aparte: verificado y valoración
+  en la tarjeta y en la ficha, «pago protegido» junto al botón de pagar, reglas de cancelación
+  legibles antes de confirmar.
+- **Menos elementos, mejor ejecutados.** Preferir un buen espacio en blanco a otra tarjeta.
+- **Lo bonito sirve para orientar**: el movimiento y el color indican qué es nuevo, qué está
+  activo y qué ha ocurrido.
+- Texto claro, de tamaño cómodo, sin jerga, y utilizable con una mano.
+
 ## Dirección (propuesta)
 
-**Cálido, con acabado premium.** Se conserva lo que ya es de la marca (la «C» con cola, las
+**Cálido, con acabado premium** (decidido por delegación del producto). Se conserva lo que ya es de la marca (la «C» con cola, las
 mascotas ilustradas, el bosque y el coral) y se sube el nivel de ejecución.
 
 - **Fotografía primero.** Las fotos de cuidadores y mascotas son las protagonistas. Imagen grande,
@@ -125,13 +144,23 @@ confirmar, y comprobación en modo «reducir movimiento».
   elemento se corte o se solape a 360 px de ancho; que no baje la velocidad de arranque ni el
   rendimiento percibido; que `pnpm check` siga en verde.
 
-## Preguntas abiertas
+## Decisiones tomadas por delegación
 
-1. **Referencias.** Dos o tres apps que al producto le parezcan caras y bien hechas, aunque no
-   sean de mascotas. Sin ellas, el nivel visual lo fijo yo y puede no coincidir con lo que se espera.
-2. **Tono.** Propuesta: cálido y cercano con acabado premium. Alternativa: más sobrio y minimalista.
-3. **Color de marca.** Conservar el bosque y el coral o cambiar alguno.
-4. **Maquetas previas.** Existen maquetas anteriores del proyecto; hay que decidir si son el punto de
-   partida o se descartan.
-5. **Rendimiento en gama baja.** Las sombras, los degradados y las animaciones cuestan en móviles
-   modestos. Habrá que medir en el emulador y decidir qué se simplifica.
+1. **Referencias:** el producto no las dio; el nivel lo fija esta spec y se valida con las muestras.
+2. **Tono:** cálido con acabado premium.
+3. **Color de marca:** se conserva el bosque y el coral; se revisan sus tonos y contrastes en T002.
+4. **Maquetas previas:** hay unas anteriores del proyecto que no he podido leer; si el producto las
+   quiere como punto de partida, que lo diga. Si no, se parte del sistema actual.
+
+## Riesgos técnicos a comprobar en T002 (no se dan por buenos)
+
+- **Transiciones compartidas entre pantallas** (de la tarjeta a la ficha): Reanimated las ofrece
+  detrás de un indicador opcional y algunas librerías exigen un binario propio y no funcionan en
+  Expo Go. Se prueba antes de prometerlas; si no son fiables, se sustituye por una entrada
+  escalonada.
+- **Barra inferior nativa de Expo Router**: su ruta de importación aún se llama «unstable».
+  Se verifica su estabilidad en nuestra versión; si no, se usa la barra estándar.
+- **Retroalimentación háptica y esqueletos de carga**: se añade `expo-haptics` con
+  `pnpm exec expo install`, y los esqueletos con Reanimated, que ya está instalado.
+- **Rendimiento en gama baja.** Las sombras, los degradados y las animaciones cuestan en móviles
+  modestos. Habrá que medir en el emulador y decidir qué se simplifica.
