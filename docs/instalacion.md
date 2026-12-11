@@ -5,7 +5,7 @@
 ```bash
 bash ~/projects/cuidacola/scripts/install-kiri.sh
 ```
-Cierra la terminal y ejecuta `wsl --shutdown` en Windows para aplicar el grupo `kiri`.
+Abre una terminal nueva para aplicar el grupo `kiri` (si sigue sin permiso, `wsl --shutdown` en Windows).
 El grupo `kiri` equivale a root, igual que `docker`. Kiri está en beta; `compose.yaml` es estándar,
 así que se puede volver a Docker sin cambios.
 
