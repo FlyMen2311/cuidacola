@@ -1,6 +1,7 @@
 import { sql } from 'drizzle-orm';
 import {
   boolean,
+  check,
   customType,
   date,
   index,
@@ -182,4 +183,27 @@ export const chatMessage = pgTable(
     sentAt: time('sent_at').notNull().default(sql`clock_timestamp()`),
   },
   (table) => [index('chat_message_booking_idx').on(table.bookingId, table.sentAt)],
+);
+
+export const review = pgTable(
+  'review',
+  {
+    id: text('id').primaryKey(),
+    bookingId: text('booking_id')
+      .notNull()
+      .references(() => booking.id, { onDelete: 'cascade' }),
+    authorId: party('author_id'),
+    subjectId: party('subject_id'),
+    // Who wrote it about whom: the owner about the sitter, or the other way round.
+    direction: text('direction').notNull(),
+    rating: integer('rating').notNull(),
+    comment: text('comment'),
+    ...stamps,
+  },
+  (table) => [
+    // One each, whatever arrives at the same time.
+    uniqueIndex('review_one_per_side_idx').on(table.bookingId, table.direction),
+    index('review_subject_idx').on(table.subjectId, table.direction),
+    check('review_rating_range', sql`${table.rating} between 1 and 5`),
+  ],
 );

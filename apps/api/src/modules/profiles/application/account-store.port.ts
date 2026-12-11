@@ -20,6 +20,15 @@ export interface PersonalData {
   sitterOffer: object | null;
   pets: Pet[];
   bookings: (Booking & { chat: ChatMessage[] })[];
+  /** Those they wrote, and those about them that may be seen already. */
+  reviews: {
+    bookingId: string;
+    direction: string;
+    rating: number;
+    comment: string | null;
+    createdAt: Date;
+    written: boolean;
+  }[];
   signInMethods: { provider: string; createdAt: Date }[];
   sessions: {
     ipAddress: string | null;

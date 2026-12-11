@@ -10,6 +10,7 @@ export interface PublicSitter extends SitterOffer {
   lastInitial: string;
   city: string;
   photoKey: string | null;
+  rating: { average: number; count: number } | null;
 }
 
 export type SearchRefusal = 'UNKNOWN_POSTAL_CODE' | 'PRICE_NEEDS_SERVICE';
@@ -44,6 +45,7 @@ export class Sitters {
       lastInitial: initial(sitter.lastName),
       city: sitter.city,
       photoKey: sitter.photoKey,
+      rating: await this.repository.rating(userId),
       description,
       prices,
       pets,
@@ -76,6 +78,7 @@ export class Sitters {
         distanceKm: Math.round(one.meters / 1000),
         prices: one.prices,
         pets: one.pets,
+        rating: one.rating,
       })),
     };
   }

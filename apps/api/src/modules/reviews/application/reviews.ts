@@ -1,0 +1,76 @@
+import type { BookingRepository } from '../../bookings/application/booking-repository.port.js';
+import { today } from '../../bookings/domain/dates.js';
+import {
+  canReview,
+  type Direction,
+  directionOf,
+  type Rating,
+  type Review,
+  revealed,
+} from '../domain/review.js';
+import type { ReviewRepository } from './review-repository.port.js';
+
+export type ReviewRefusal = 'NOT_FOUND' | 'NOT_REVIEWABLE' | 'ALREADY_REVIEWED';
+
+export const REVIEWS_PER_PAGE = 10;
+
+type Said = Pick<Review, 'rating' | 'comment'>;
+
+export class Reviews {
+  constructor(
+    private readonly bookings: BookingRepository,
+    private readonly repository: ReviewRepository,
+  ) {}
+
+  /** Where a booking stands for this person: may they write, what was written, how the other is rated. */
+  async ofBooking(userId: string, bookingId: string) {
+    const booking = await this.bookings.find(userId, bookingId);
+    if (!booking) return null;
+    const mine = directionOf(userId, booking);
+    const written = await this.repository.ofBooking(bookingId);
+    const mineWritten = written.find((one) => one.direction === mine);
+    const theirs = written.find((one) => one.direction !== mine);
+    const other: Direction = mine === 'owner_to_sitter' ? 'owner_to_sitter' : 'sitter_to_owner';
+    const aboutThem = mine === 'owner_to_sitter' ? booking.sitterId : booking.ownerId;
+    return {
+      canReview: !mineWritten && canReview(booking, today()),
+      mine: mineWritten ? pick(mineWritten) : null,
+      // The other side's, only once it may be seen.
+      theirs: theirs && revealed(booking, Boolean(mineWritten), today()) ? pick(theirs) : null,
+      about: await this.repository.rating(aboutThem, other),
+    };
+  }
+
+  async write(userId: string, bookingId: string, said: Said): Promise<ReviewRefusal | null> {
+    const booking = await this.bookings.find(userId, bookingId);
+    if (!booking) return 'NOT_FOUND';
+    if (!canReview(booking, today())) return 'NOT_REVIEWABLE';
+    const direction = directionOf(userId, booking);
+    const added = await this.repository.add({
+      ...said,
+      id: crypto.randomUUID(),
+      bookingId,
+      authorId: userId,
+      subjectId: direction === 'owner_to_sitter' ? booking.sitterId : booking.ownerId,
+      direction,
+      comment: said.comment?.trim() || null,
+    });
+    return added === 'ADDED' ? null : added;
+  }
+
+  async ofSitter(sitterId: string, page: number) {
+    const found = await this.repository.about(
+      sitterId,
+      'owner_to_sitter',
+      REVIEWS_PER_PAGE + 1,
+      (page - 1) * REVIEWS_PER_PAGE,
+    );
+    return {
+      rating: (await this.repository.rating(sitterId, 'owner_to_sitter')) satisfies Rating | null,
+      hasMore: found.length > REVIEWS_PER_PAGE,
+      reviews: found.slice(0, REVIEWS_PER_PAGE),
+    };
+  }
+}
+
+const pick = ({ rating, comment }: Review): Said => ({ rating, comment });

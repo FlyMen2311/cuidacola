@@ -197,6 +197,14 @@ export type ExportDataResponses = {
             notes: string | null;
             photo: string | null;
         }>;
+        reviews: Array<{
+            bookingId: string;
+            direction: string;
+            rating: number;
+            comment: string | null;
+            createdAt: string;
+            written: boolean;
+        }>;
         bookings: Array<{
             id: string;
             role: 'owner' | 'sitter';
@@ -322,6 +330,7 @@ export type SearchSittersData = {
         pet?: 'dog' | 'cat' | 'other';
         dogSize?: 'small' | 'medium' | 'large';
         maxPriceCents?: number;
+        sort?: 'best' | 'distance' | 'rating';
         page?: number;
     };
     url: '/v1/sitters';
@@ -342,6 +351,10 @@ export type SearchSittersResponses = {
                 walks: number | null;
             };
             pets: Array<'dog' | 'cat' | 'other'>;
+            rating: {
+                average: number;
+                count: number;
+            } | null;
             distanceKm: number;
         }>;
     };
@@ -375,6 +388,10 @@ export type PublicSitterResponses = {
         lastInitial: string;
         city: string;
         photo: string | null;
+        rating: {
+            average: number;
+            count: number;
+        } | null;
     };
 };
 
@@ -692,6 +709,82 @@ export type MarkReadResponses = {
 };
 
 export type MarkReadResponse = MarkReadResponses[keyof MarkReadResponses];
+
+export type BookingReviewData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/me/bookings/{id}/review';
+};
+
+export type BookingReviewResponses = {
+    200: {
+        canReview: boolean;
+        mine: {
+            rating: number;
+            comment: string | null;
+        } | null;
+        theirs: {
+            rating: number;
+            comment: string | null;
+        } | null;
+        about: {
+            average: number;
+            count: number;
+        } | null;
+    };
+};
+
+export type BookingReviewResponse = BookingReviewResponses[keyof BookingReviewResponses];
+
+export type WriteReviewData = {
+    body: {
+        rating: number;
+        comment: string | null;
+    };
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/me/bookings/{id}/review';
+};
+
+export type WriteReviewResponses = {
+    204: void;
+};
+
+export type WriteReviewResponse = WriteReviewResponses[keyof WriteReviewResponses];
+
+export type SitterReviewsData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: {
+        page?: number;
+    };
+    url: '/v1/sitters/{id}/reviews';
+};
+
+export type SitterReviewsResponses = {
+    200: {
+        rating: {
+            average: number;
+            count: number;
+        } | null;
+        hasMore: boolean;
+        reviews: Array<{
+            rating: number;
+            comment: string | null;
+            author: string;
+            writtenAt: string;
+        }>;
+    };
+};
+
+export type SitterReviewsResponse = SitterReviewsResponses[keyof SitterReviewsResponses];
 
 export type GetData = {
     body?: never;

@@ -9,6 +9,8 @@ import { Button } from '../../components/ui/button';
 import { Text } from '../../components/ui/text';
 import { authClient } from '../../features/auth/client';
 import { photoUrl } from '../../features/media/photo';
+import { useSitterReviews } from '../../features/reviews/api';
+import { RatingTag, Stars } from '../../features/reviews/stars';
 import { findSitter, type PublicSitter } from '../../features/search/api';
 import { euros } from '../../features/sitter/money';
 
@@ -58,6 +60,7 @@ function Profile({ sitter }: { sitter: PublicSitter }) {
           {sitter.city}
         </Text>
       </View>
+      <RatingTag rating={sitter.rating} />
       <Text className="text-ink">{sitter.description}</Text>
 
       <View className="gap-2 rounded-card bg-surface p-4 shadow-sm">
@@ -79,6 +82,8 @@ function Profile({ sitter }: { sitter: PublicSitter }) {
         <Fact label={t('search.facts.weekdays')} value={days} />
       </View>
 
+      <Reviews id={sitter.id} />
+
       {session.data?.user.id === sitter.id ? null : (
         <Button
           label={t('bookings.ask')}
@@ -98,6 +103,30 @@ function Fact({ label, value }: { label: string; value: string }) {
     <View>
       <Text variant="label">{label}</Text>
       <Text className="text-ink">{value}</Text>
+    </View>
+  );
+}
+
+function Reviews({ id }: { id: string }) {
+  const { t } = useTranslation();
+  const state = useSitterReviews(id);
+  if (!state || state.reviews.length === 0) return null;
+
+  return (
+    <View className="gap-3">
+      <Text variant="title">{t('reviews.title')}</Text>
+      {state.reviews.map((one) => (
+        <View
+          key={`${one.author}${one.writtenAt}`}
+          className="gap-1 rounded-card bg-surface p-4 shadow-sm"
+        >
+          <Stars value={one.rating} />
+          {one.comment ? <Text className="text-ink">{one.comment}</Text> : null}
+          <Text className="text-sm">
+            {`${one.author} · ${new Intl.DateTimeFormat('es-ES', { month: 'long', year: 'numeric' }).format(new Date(one.writtenAt))}`}
+          </Text>
+        </View>
+      ))}
     </View>
   );
 }

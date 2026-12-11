@@ -8,17 +8,18 @@ const typed = {
   pet: '',
   dogSize: '',
   radiusKm: '25',
+  sort: 'best',
   maxPrice: '',
 };
 
 describe('search form', () => {
   it('leaves out whatever was not chosen', () => {
-    expect(searchSchema.parse(typed)).toEqual({ postalCode: '46006', radiusKm: 25 });
+    expect(searchSchema.parse(typed)).toEqual({ postalCode: '46006', radiusKm: 25, sort: 'best' });
   });
 
   it('drops filters that no longer apply', () => {
     const query = searchSchema.parse({ ...typed, pet: 'cat', dogSize: 'large', maxPrice: '10' });
-    expect(query).toEqual({ postalCode: '46006', radiusKm: 25, pet: 'cat' });
+    expect(query).toEqual({ postalCode: '46006', radiusKm: 25, sort: 'best', pet: 'cat' });
   });
 
   it('sends the price in cents with its service', () => {

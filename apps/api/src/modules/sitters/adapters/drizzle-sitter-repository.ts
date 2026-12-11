@@ -1,7 +1,9 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { and, asc, desc, eq, isNotNull, lte, type SQL, sql } from 'drizzle-orm';
+import { and, asc, count, desc, eq, isNotNull, lte, type SQL, sql, sum } from 'drizzle-orm';
 import { DATABASE, type Database } from '../../../database/database.module.js';
-import { postalArea, profile, sitterOffer } from '../../../database/schema.js';
+import { visibleReview } from '../../../database/review-visibility.js';
+import { booking, postalArea, profile, review, sitterOffer } from '../../../database/schema.js';
+import { PRIOR_MEAN, PRIOR_WEIGHT, ratingOf } from '../../reviews/domain/review.js';
 import { type Sitter, SitterRepository } from '../application/sitter-repository.port.js';
 import type { Service, SitterOffer } from '../domain/sitter-offer.js';
 import type { Found, SitterSearch } from '../domain/sitter-search.js';
@@ -67,6 +69,30 @@ export class DrizzleSitterRepository extends SitterRepository {
 
     const here = sql`${origin.location}::geography`;
     const meters = sql<number>`ST_Distance(${postalArea.location}, ${here})`.mapWith(Number);
+    // What clients wrote about each sitter, as far as it may be seen already.
+    const ratings = this.db
+      .select({
+        subjectId: review.subjectId,
+        n: count().as('review_count'),
+        total: sum(review.rating).as('review_total'),
+      })
+      .from(review)
+      .innerJoin(booking, eq(booking.id, review.bookingId))
+      .where(and(eq(review.direction, 'owner_to_sitter'), visibleReview))
+      .groupBy(review.subjectId)
+      .as('ratings');
+    const n = sql<number>`coalesce(${ratings.n}, 0)`;
+    const total = sql<number>`coalesce(${ratings.total}, 0)`;
+    // The mean pulled towards the prior (see `smoothed`), minus a star for every 10 km.
+    // Written into the query as numbers: as parameters, the server would take them for integers.
+    const prior = sql.raw((PRIOR_MEAN * PRIOR_WEIGHT).toFixed(4));
+    const weight = sql.raw(String(PRIOR_WEIGHT));
+    const smoothed = sql<number>`((${prior} + ${total}) / (${weight} + ${n}))::float8`;
+    const order = {
+      best: [desc(sql`${smoothed} - ${meters} / 10000`)],
+      rating: [desc(smoothed), asc(meters)],
+      distance: [asc(meters)],
+    }[search.sort];
     const rows = await this.db
       .select({
         id: profile.userId,
@@ -75,11 +101,14 @@ export class DrizzleSitterRepository extends SitterRepository {
         city: profile.city,
         photoKey: profile.photoKey,
         meters,
+        reviews: n.mapWith(Number),
+        reviewTotal: total.mapWith(Number),
         offer: sitterOffer,
       })
       .from(postalArea)
       .innerJoin(profile, eq(profile.postalCode, postalArea.code))
       .innerJoin(sitterOffer, eq(sitterOffer.userId, profile.userId))
+      .leftJoin(ratings, eq(ratings.subjectId, profile.userId))
       .where(
         and(
           sql`ST_DWithin(${postalArea.location}, ${here}, ${search.radiusKm * 1000})`,
@@ -89,13 +118,30 @@ export class DrizzleSitterRepository extends SitterRepository {
         ),
       )
       // The id last, so that pages never repeat or skip anyone.
-      .orderBy(asc(meters), desc(sitterOffer.updatedAt), asc(profile.userId))
+      .orderBy(...order, desc(sitterOffer.updatedAt), asc(profile.userId))
       .limit(limit)
       .offset(offset);
 
-    return rows.map(({ offer, photoKey, ...row }) => {
+    return rows.map(({ offer, photoKey, reviews, reviewTotal, ...row }) => {
       const { prices, pets } = toOffer(offer);
-      return { ...row, photoKey: photoKey as string, prices, pets };
+      return {
+        ...row,
+        photoKey: photoKey as string,
+        prices,
+        pets,
+        rating: ratingOf(reviews, reviewTotal),
+      };
     });
+  }
+
+  async rating(userId: string) {
+    const [row] = await this.db
+      .select({ n: count(), total: sql<string>`coalesce(${sum(review.rating)}, 0)` })
+      .from(review)
+      .innerJoin(booking, eq(booking.id, review.bookingId))
+      .where(
+        and(eq(review.subjectId, userId), eq(review.direction, 'owner_to_sitter'), visibleReview),
+      );
+    return ratingOf(row?.n ?? 0, Number(row?.total ?? 0));
   }
 }

@@ -1,0 +1,32 @@
+import { z } from 'zod';
+import { MAX_COMMENT } from '../domain/review.js';
+
+export const reviewBody = z.strictObject({
+  rating: z.number().int().min(1).max(5),
+  comment: z.string().trim().max(MAX_COMMENT).nullable(),
+});
+
+export const ratingResponse = z.object({ average: z.number(), count: z.number() });
+
+const said = z.object({ rating: z.number(), comment: z.string().nullable() });
+
+export const bookingReviewResponse = z.object({
+  canReview: z.boolean(),
+  mine: said.nullable(),
+  theirs: said.nullable(),
+  /** How the other side of the booking is rated by everyone else. */
+  about: ratingResponse.nullable(),
+});
+
+export const sitterReviewsResponse = z.object({
+  rating: ratingResponse.nullable(),
+  hasMore: z.boolean(),
+  reviews: z.array(
+    z.object({
+      rating: z.number(),
+      comment: z.string().nullable(),
+      author: z.string(),
+      writtenAt: z.string(),
+    }),
+  ),
+});

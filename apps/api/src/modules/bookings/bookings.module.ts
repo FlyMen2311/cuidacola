@@ -18,6 +18,7 @@ import { ChatRepository } from './application/chat-repository.port.js';
 @Module({
   imports: [IdentityModule, PetsModule, SittersModule],
   controllers: [BookingsController, ChatController],
+  exports: [BookingRepository],
   providers: [
     { provide: BookingRepository, useClass: DrizzleBookingRepository },
     { provide: BookingNotifier, useClass: MailBookingNotifier },

@@ -13,6 +13,7 @@ import { StatusTag } from '../../features/bookings/status';
 import { photoUrl } from '../../features/media/photo';
 import { PetPicture } from '../../features/pets/pet-picture';
 import { SignedIn } from '../../features/profile/signed-in';
+import { ReviewSection } from '../../features/reviews/review-section';
 import { euros } from '../../features/sitter/money';
 
 export default function BookingScreen() {
@@ -104,6 +105,8 @@ function Detail({ booking, reload }: { booking: Booking; reload: () => Promise<v
         }
         onPress={() => router.push({ pathname: '/chat', params: { booking: booking.id } })}
       />
+      <ReviewSection id={booking.id} role={booking.role} done={booking.status === 'completed'} />
+
       {may('accepted') ? (
         <Button
           label={t('bookings.accept')}

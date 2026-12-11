@@ -1,12 +1,14 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { asc, eq, inArray, or } from 'drizzle-orm';
+import { and, asc, eq, inArray, or, sql } from 'drizzle-orm';
 import { DATABASE, type Database } from '../../../database/database.module.js';
+import { visibleReview } from '../../../database/review-visibility.js';
 import {
   account,
   booking,
   chatMessage,
   pet,
   profile,
+  review,
   session,
   sitterOffer,
   user,
@@ -86,6 +88,18 @@ export class DrizzleAccountStore extends AccountStore {
           )
           .orderBy(asc(chatMessage.sentAt))
       : [];
+    const reviews = await this.db
+      .select({
+        bookingId: review.bookingId,
+        direction: review.direction,
+        rating: review.rating,
+        comment: review.comment,
+        createdAt: review.createdAt,
+        written: sql<boolean>`${review.authorId} = ${userId}`,
+      })
+      .from(review)
+      .innerJoin(booking, eq(booking.id, review.bookingId))
+      .where(or(eq(review.authorId, userId), and(eq(review.subjectId, userId), visibleReview)));
     const { photoKey = null, ...shown } = details ?? {};
     return {
       account: owner,
@@ -93,6 +107,7 @@ export class DrizzleAccountStore extends AccountStore {
       photoKey,
       sitterOffer: offered ? toOffer(offered) : null,
       pets: pets.map(toPet),
+      reviews,
       // The animals in someone else's request are their owner's data, not the sitter's.
       bookings: booked.map(toBooking).map((one) => ({
         ...one,
