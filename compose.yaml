@@ -36,6 +36,7 @@ services:
       AUTH_SECRET: ${AUTH_SECRET:?copy .env.example to .env}
       PUBLIC_API_URL: http://localhost:3000
       WEB_ORIGINS: http://localhost:8080,http://localhost:8081
+      AUTH_RATE_LIMIT: ${AUTH_RATE_LIMIT:-true}
       SMTP_URL: smtp://mail:1025
     ports: ["127.0.0.1:3000:3000"]
     depends_on:

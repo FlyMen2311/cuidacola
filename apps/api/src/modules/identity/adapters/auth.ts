@@ -64,7 +64,7 @@ export function createAuth(config: Env, db: Database, mailer: Mailer) {
       sendVerificationEmail: async ({ user, url }) => post(verificationMail(user.email, url)),
     },
     rateLimit: {
-      enabled: true,
+      enabled: config.AUTH_RATE_LIMIT,
       window: 60,
       max: 100,
       customRules: {
