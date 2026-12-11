@@ -26,7 +26,7 @@ export default function Layout() {
 
   return (
     <I18nextProvider i18n={i18n}>
-      <Stack screenOptions={{ headerShown: false }} />
+      <Stack screenOptions={{ headerShown: false, animation: 'slide_from_right' }} />
       <StatusBar style="dark" />
     </I18nextProvider>
   );

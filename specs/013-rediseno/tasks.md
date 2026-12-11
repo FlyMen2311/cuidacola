@@ -11,6 +11,6 @@
 - [x] T005 Recorrido principal (queda la pantalla de pago hasta fusionar la 008b): inicio, búsqueda, ficha, reservar, reserva y pago.
 - [x] T006 Chat (la bandeja es la lista de Reservas, con insignia de no leídos; no hay endpoint de último mensaje): bandeja, cabecera con confianza, tarjeta de reserva fija con su acción y burbujas.
 - [~] T006b Resto (hecho en `Screen`, falta revisar cada pantalla en 360 px y la web): acceso, registro, perfil, cuenta, mascotas y valoraciones.
-- [ ] T007 Movimiento: transiciones entre pantallas, retroalimentación táctil y celebración al
-      confirmar, con «reducir movimiento».
+- [~] T007 Movimiento (hecho: transición lateral común, celebración al enviar la solicitud, barra inferior y botones con vibración; **sin probar** la foto compartida entre tarjeta y ficha): transiciones entre pantallas, retroalimentación táctil y celebración al
+  confirmar, con «reducir movimiento».
 - [ ] T008 Revisión final: accesibilidad, 360 px, web pregenerada, rendimiento, `pnpm check`.

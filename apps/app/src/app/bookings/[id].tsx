@@ -2,6 +2,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, View } from 'react-native';
+import { Celebration } from '../../components/celebration';
 import { Rise } from '../../components/motion';
 import { Page } from '../../components/page';
 import { Screen } from '../../components/screen';
@@ -41,6 +42,7 @@ function Load({ id }: { id: string }) {
 }
 
 function Detail({ booking, reload }: { booking: Booking; reload: () => Promise<void> }) {
+  const { sent } = useLocalSearchParams<{ sent?: string }>();
   const { t } = useTranslation();
   const router = useRouter();
   const [failure, setFailure] = useState<string | null>(null);
@@ -80,7 +82,9 @@ function Detail({ booking, reload }: { booking: Booking; reload: () => Promise<v
           </View>
         </View>
       </Rise>
-      {next ? (
+      {sent && booking.status === 'requested' ? (
+        <Celebration title={t('bookings.sentTitle')} body={t('bookings.sentBody')} />
+      ) : next ? (
         <View className="rounded-control bg-sun-soft p-3">
           <Text className="text-ink">{next}</Text>
         </View>

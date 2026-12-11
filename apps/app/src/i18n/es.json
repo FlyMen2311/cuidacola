@@ -334,7 +334,9 @@
     "nextPay": "Falta el pago para asegurar la reserva",
     "nextWait": "Esperando a que el cuidador responda",
     "nextAccept": "Responde a esta solicitud",
-    "nextDone": "Todo listo"
+    "nextDone": "Todo listo",
+    "sentTitle": "¡Solicitud enviada!",
+    "sentBody": "Te avisaremos en cuanto responda. Mientras, puedes escribirle por el chat."
   },
   "chat": {
     "title": "Chat",

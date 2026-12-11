@@ -108,7 +108,7 @@ function Form({ sitter, pets }: { sitter: PublicSitter; pets: Pet[] }) {
       message: message.trim() || null,
     });
     if ('failure' in result) return setFailure(result.failure);
-    router.replace({ pathname: '/bookings/[id]', params: { id: result.data.id } });
+    router.replace({ pathname: '/bookings/[id]', params: { id: result.data.id, sent: '1' } });
   });
 
   const ready = Boolean(stay) && petIds.length > 0;
