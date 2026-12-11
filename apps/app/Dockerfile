@@ -1,4 +1,4 @@
-FROM node:24-slim AS build
+FROM node:25-slim AS build
 RUN npm install -g pnpm@12.29.0
 WORKDIR /repo
 COPY . .
