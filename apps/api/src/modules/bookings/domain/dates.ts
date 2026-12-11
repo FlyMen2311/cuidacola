@@ -1,0 +1,18 @@
+/** Dates travel as 'YYYY-MM-DD'; arithmetic is done at noon UTC, clear of any clock change. */
+const at = (date: string) => new Date(`${date}T12:00:00Z`);
+
+export const addDays = (date: string, days: number) => {
+  const moved = at(date);
+  moved.setUTCDate(moved.getUTCDate() + days);
+  return moved.toISOString().slice(0, 10);
+};
+
+export const isDate = (text: string) =>
+  /^\d{4}-\d{2}-\d{2}$/.test(text) && !Number.isNaN(+at(text)) && addDays(text, 0) === text;
+
+/** 1 is Monday, as in ISO 8601. */
+export const weekday = (date: string) => at(date).getUTCDay() || 7;
+
+/** The service is sold in Spain: "today" is the day it is in Madrid. */
+export const today = (now = new Date()) =>
+  new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid' }).format(now);

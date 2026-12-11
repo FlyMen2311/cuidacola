@@ -1,4 +1,6 @@
 import { z } from 'zod';
+import { bookingResponse } from '../../bookings/adapters/booking.schemas.js';
+import { STATUSES } from '../../bookings/domain/booking.js';
 import { petResponse } from '../../pets/adapters/pet.schemas.js';
 import { offerResponse } from '../../sitters/adapters/sitter.schemas.js';
 import { normalizePhone } from '../domain/profile.js';
@@ -66,6 +68,23 @@ export const exportResponse = z.object({
   photo: z.string().nullable(),
   sitterOffer: offerResponse.nullable(),
   pets: z.array(petResponse),
+  bookings: z.array(
+    bookingResponse
+      .pick({
+        id: true,
+        role: true,
+        service: true,
+        from: true,
+        to: true,
+        message: true,
+        unitCents: true,
+        totalCents: true,
+      })
+      .extend({
+        status: z.enum(STATUSES),
+        pets: z.array(bookingResponse.shape.pets.element.omit({ photo: true })),
+      }),
+  ),
   signInMethods: z.array(z.object({ provider: z.string(), createdAt: date })),
   sessions: z.array(
     z.object({

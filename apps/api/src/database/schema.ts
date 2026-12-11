@@ -1,8 +1,10 @@
 import {
   boolean,
   customType,
+  date,
   index,
   integer,
+  jsonb,
   pgTable,
   text,
   timestamp,
@@ -133,4 +135,32 @@ export const postalArea = pgTable(
   'postal_area',
   { code: text('code').primaryKey(), location: point('location').notNull() },
   (table) => [index('postal_area_location_idx').using('gist', table.location)],
+);
+
+const party = (name: string) =>
+  text(name)
+    .notNull()
+    .references(() => user.id, { onDelete: 'cascade' });
+
+export const booking = pgTable(
+  'booking',
+  {
+    id: text('id').primaryKey(),
+    ownerId: party('owner_id'),
+    sitterId: party('sitter_id'),
+    service: text('service').notNull(),
+    fromDate: date('from_date').notNull(),
+    toDate: date('to_date').notNull(),
+    status: text('status').notNull(),
+    // As they were when the booking was asked for.
+    pets: jsonb('pets').notNull(),
+    message: text('message'),
+    unitCents: integer('unit_cents').notNull(),
+    totalCents: integer('total_cents').notNull(),
+    ...stamps,
+  },
+  (table) => [
+    index('booking_owner_idx').on(table.ownerId),
+    index('booking_sitter_idx').on(table.sitterId),
+  ],
 );

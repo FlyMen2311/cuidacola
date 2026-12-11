@@ -1,8 +1,9 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { eq } from 'drizzle-orm';
+import { eq, or } from 'drizzle-orm';
 import { DATABASE, type Database } from '../../../database/database.module.js';
 import {
   account,
+  booking,
   pet,
   profile,
   session,
@@ -10,6 +11,7 @@ import {
   user,
   verification,
 } from '../../../database/schema.js';
+import { toBooking } from '../../bookings/adapters/booking-columns.js';
 import { petColumns, toPet } from '../../pets/adapters/pet-columns.js';
 import { toOffer } from '../../sitters/adapters/offer-row.js';
 import { AccountStore, type PersonalData } from '../application/account-store.port.js';
@@ -67,6 +69,10 @@ export class DrizzleAccountStore extends AccountStore {
       .from(sitterOffer)
       .where(eq(sitterOffer.userId, userId));
     const pets = await this.db.select(petColumns).from(pet).where(eq(pet.userId, userId));
+    const booked = await this.db
+      .select()
+      .from(booking)
+      .where(or(eq(booking.ownerId, userId), eq(booking.sitterId, userId)));
     const { photoKey = null, ...shown } = details ?? {};
     return {
       account: owner,
@@ -74,6 +80,11 @@ export class DrizzleAccountStore extends AccountStore {
       photoKey,
       sitterOffer: offered ? toOffer(offered) : null,
       pets: pets.map(toPet),
+      // The animals in someone else's request are their owner's data, not the sitter's.
+      bookings: booked.map(toBooking).map((one) => ({
+        ...one,
+        pets: one.ownerId === userId ? one.pets : [],
+      })),
       signInMethods,
       sessions,
     };

@@ -10,6 +10,7 @@ import { Button } from '../components/ui/button';
 import { Switch } from '../components/ui/switch';
 import { Text } from '../components/ui/text';
 import { authClient } from '../features/auth/client';
+import { useBookings } from '../features/bookings/api';
 import { choosePhoto, deletePhoto, photoUrl } from '../features/media/photo';
 import { type Me, updateSitter } from '../features/profile/api';
 import { SignedIn } from '../features/profile/signed-in';
@@ -89,6 +90,7 @@ function MyProfile({ photo, email, profile, preview, reload }: Props) {
         )}
       </SitterCard>
 
+      <BookingsButton />
       <Button label={t('home.owner')} onPress={() => router.push('/search')} />
 
       <View className="gap-2 rounded-card bg-surface p-4 shadow-sm">
@@ -152,5 +154,24 @@ function MyProfile({ photo, email, profile, preview, reload }: Props) {
         }}
       />
     </Screen>
+  );
+}
+
+/** Says how many requests are waiting for an answer, so none goes unnoticed. */
+function BookingsButton() {
+  const { t } = useTranslation();
+  const router = useRouter();
+  const { state } = useBookings();
+  const waiting =
+    state && 'data' in state
+      ? state.data.bookings.filter((one) => one.choices.includes('accepted')).length
+      : 0;
+
+  return (
+    <Button
+      variant={waiting ? 'accent' : 'primary'}
+      label={waiting ? t('bookings.waiting', { count: waiting }) : t('bookings.title')}
+      onPress={() => router.push('/bookings')}
+    />
   );
 }

@@ -665,6 +665,117 @@
                         "additionalProperties": false
                       }
                     },
+                    "bookings": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "role": {
+                            "type": "string",
+                            "enum": [
+                              "owner",
+                              "sitter"
+                            ]
+                          },
+                          "service": {
+                            "type": "string",
+                            "enum": [
+                              "boarding",
+                              "visits",
+                              "walks"
+                            ]
+                          },
+                          "from": {
+                            "type": "string",
+                            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                          },
+                          "to": {
+                            "type": "string",
+                            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                          },
+                          "message": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "unitCents": {
+                            "type": "number"
+                          },
+                          "totalCents": {
+                            "type": "number"
+                          },
+                          "status": {
+                            "type": "string",
+                            "enum": [
+                              "requested",
+                              "accepted",
+                              "declined",
+                              "cancelled"
+                            ]
+                          },
+                          "pets": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "name": {
+                                  "type": "string"
+                                },
+                                "species": {
+                                  "type": "string",
+                                  "enum": [
+                                    "dog",
+                                    "cat",
+                                    "other"
+                                  ]
+                                },
+                                "size": {
+                                  "nullable": true,
+                                  "type": "string",
+                                  "enum": [
+                                    "small",
+                                    "medium",
+                                    "large",
+                                    null
+                                  ]
+                                },
+                                "birthYear": {
+                                  "nullable": true,
+                                  "type": "number"
+                                },
+                                "notes": {
+                                  "nullable": true,
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "name",
+                                "species",
+                                "size",
+                                "birthYear",
+                                "notes"
+                              ],
+                              "additionalProperties": false
+                            }
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "role",
+                          "service",
+                          "from",
+                          "to",
+                          "message",
+                          "unitCents",
+                          "totalCents",
+                          "status",
+                          "pets"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
                     "signInMethods": {
                       "type": "array",
                       "items": {
@@ -726,6 +837,7 @@
                     "photo",
                     "sitterOffer",
                     "pets",
+                    "bookings",
                     "signInMethods",
                     "sessions"
                   ],
@@ -1838,6 +1950,530 @@
         ],
         "tags": [
           "Pets"
+        ]
+      }
+    },
+    "/v1/me/bookings": {
+      "get": {
+        "operationId": "listBookings",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "bookings": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "role": {
+                            "type": "string",
+                            "enum": [
+                              "owner",
+                              "sitter"
+                            ]
+                          },
+                          "status": {
+                            "type": "string",
+                            "enum": [
+                              "requested",
+                              "accepted",
+                              "declined",
+                              "cancelled",
+                              "expired",
+                              "completed"
+                            ]
+                          },
+                          "choices": {
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "enum": [
+                                "requested",
+                                "accepted",
+                                "declined",
+                                "cancelled"
+                              ]
+                            }
+                          },
+                          "service": {
+                            "type": "string",
+                            "enum": [
+                              "boarding",
+                              "visits",
+                              "walks"
+                            ]
+                          },
+                          "from": {
+                            "type": "string",
+                            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                          },
+                          "to": {
+                            "type": "string",
+                            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                          },
+                          "message": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "unitCents": {
+                            "type": "number"
+                          },
+                          "totalCents": {
+                            "type": "number"
+                          },
+                          "sitterId": {
+                            "type": "string"
+                          },
+                          "other": {
+                            "type": "object",
+                            "properties": {
+                              "firstName": {
+                                "type": "string"
+                              },
+                              "lastInitial": {
+                                "type": "string"
+                              },
+                              "city": {
+                                "type": "string"
+                              },
+                              "photo": {
+                                "nullable": true,
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "firstName",
+                              "lastInitial",
+                              "city",
+                              "photo"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "pets": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "name": {
+                                  "type": "string"
+                                },
+                                "species": {
+                                  "type": "string",
+                                  "enum": [
+                                    "dog",
+                                    "cat",
+                                    "other"
+                                  ]
+                                },
+                                "size": {
+                                  "nullable": true,
+                                  "type": "string",
+                                  "enum": [
+                                    "small",
+                                    "medium",
+                                    "large",
+                                    null
+                                  ]
+                                },
+                                "birthYear": {
+                                  "nullable": true,
+                                  "type": "number"
+                                },
+                                "notes": {
+                                  "nullable": true,
+                                  "type": "string"
+                                },
+                                "photo": {
+                                  "nullable": true,
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "name",
+                                "species",
+                                "size",
+                                "birthYear",
+                                "notes",
+                                "photo"
+                              ],
+                              "additionalProperties": false
+                            }
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "role",
+                          "status",
+                          "choices",
+                          "service",
+                          "from",
+                          "to",
+                          "message",
+                          "unitCents",
+                          "totalCents",
+                          "sitterId",
+                          "other",
+                          "pets"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "bookings"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "tags": [
+          "Bookings"
+        ]
+      },
+      "post": {
+        "operationId": "requestBooking",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "sitterId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100
+                  },
+                  "service": {
+                    "type": "string",
+                    "enum": [
+                      "boarding",
+                      "visits",
+                      "walks"
+                    ]
+                  },
+                  "from": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                  },
+                  "to": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                  },
+                  "petIds": {
+                    "minItems": 1,
+                    "maxItems": 10,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "maxLength": 100
+                    }
+                  },
+                  "message": {
+                    "nullable": true,
+                    "type": "string",
+                    "maxLength": 500
+                  }
+                },
+                "required": [
+                  "sitterId",
+                  "service",
+                  "from",
+                  "to",
+                  "petIds",
+                  "message"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "tags": [
+          "Bookings"
+        ]
+      }
+    },
+    "/v1/me/bookings/{id}": {
+      "get": {
+        "operationId": "booking",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "role": {
+                      "type": "string",
+                      "enum": [
+                        "owner",
+                        "sitter"
+                      ]
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "requested",
+                        "accepted",
+                        "declined",
+                        "cancelled",
+                        "expired",
+                        "completed"
+                      ]
+                    },
+                    "choices": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "enum": [
+                          "requested",
+                          "accepted",
+                          "declined",
+                          "cancelled"
+                        ]
+                      }
+                    },
+                    "service": {
+                      "type": "string",
+                      "enum": [
+                        "boarding",
+                        "visits",
+                        "walks"
+                      ]
+                    },
+                    "from": {
+                      "type": "string",
+                      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                    },
+                    "to": {
+                      "type": "string",
+                      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                    },
+                    "message": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "unitCents": {
+                      "type": "number"
+                    },
+                    "totalCents": {
+                      "type": "number"
+                    },
+                    "sitterId": {
+                      "type": "string"
+                    },
+                    "other": {
+                      "type": "object",
+                      "properties": {
+                        "firstName": {
+                          "type": "string"
+                        },
+                        "lastInitial": {
+                          "type": "string"
+                        },
+                        "city": {
+                          "type": "string"
+                        },
+                        "photo": {
+                          "nullable": true,
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "firstName",
+                        "lastInitial",
+                        "city",
+                        "photo"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "pets": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "name": {
+                            "type": "string"
+                          },
+                          "species": {
+                            "type": "string",
+                            "enum": [
+                              "dog",
+                              "cat",
+                              "other"
+                            ]
+                          },
+                          "size": {
+                            "nullable": true,
+                            "type": "string",
+                            "enum": [
+                              "small",
+                              "medium",
+                              "large",
+                              null
+                            ]
+                          },
+                          "birthYear": {
+                            "nullable": true,
+                            "type": "number"
+                          },
+                          "notes": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "photo": {
+                            "nullable": true,
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "name",
+                          "species",
+                          "size",
+                          "birthYear",
+                          "notes",
+                          "photo"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "role",
+                    "status",
+                    "choices",
+                    "service",
+                    "from",
+                    "to",
+                    "message",
+                    "unitCents",
+                    "totalCents",
+                    "sitterId",
+                    "other",
+                    "pets"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "tags": [
+          "Bookings"
+        ]
+      }
+    },
+    "/v1/me/bookings/{id}/status": {
+      "put": {
+        "operationId": "answerBooking",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "accepted",
+                      "declined",
+                      "cancelled"
+                    ]
+                  }
+                },
+                "required": [
+                  "status"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "tags": [
+          "Bookings"
         ]
       }
     },

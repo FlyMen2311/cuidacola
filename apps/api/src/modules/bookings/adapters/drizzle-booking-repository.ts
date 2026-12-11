@@ -1,0 +1,134 @@
+import { Inject, Injectable } from '@nestjs/common';
+import { and, asc, count, eq, gt, inArray, isNotNull, lt, ne, or, sql } from 'drizzle-orm';
+import { DATABASE, type Database } from '../../../database/database.module.js';
+import { booking, pet, profile, user } from '../../../database/schema.js';
+import { type BookingRecord, BookingRepository } from '../application/booking-repository.port.js';
+import { type Booking, MAX_PENDING, type Status } from '../domain/booking.js';
+import { today } from '../domain/dates.js';
+import { toBooking } from './booking-columns.js';
+
+type Transaction = Parameters<Parameters<Database['transaction']>[0]>[0];
+
+const takingPart = (userId: string) =>
+  or(eq(booking.ownerId, userId), eq(booking.sitterId, userId));
+
+/** One at a time for anything that depends on what else this person has booked. */
+const lock = (tx: Transaction, userId: string) =>
+  tx.select({ id: user.id }).from(user).where(eq(user.id, userId)).for('update');
+
+@Injectable()
+export class DrizzleBookingRepository extends BookingRepository {
+  constructor(@Inject(DATABASE) private readonly db: Database) {
+    super();
+  }
+
+  add(wanted: Booking) {
+    return this.db.transaction(async (tx) => {
+      await lock(tx, wanted.ownerId);
+      const pending = and(
+        eq(booking.ownerId, wanted.ownerId),
+        eq(booking.status, 'requested'),
+        // Expired requests no longer count.
+        sql`${booking.fromDate} >= ${today()}`,
+      );
+      const [same] = await tx
+        .select({ id: booking.id })
+        .from(booking)
+        .where(
+          and(
+            pending,
+            eq(booking.sitterId, wanted.sitterId),
+            eq(booking.service, wanted.service),
+            lt(booking.fromDate, sql`${wanted.to}::date + 1`),
+            gt(booking.toDate, sql`${wanted.from}::date - 1`),
+          ),
+        )
+        .limit(1);
+      if (same) return 'DUPLICATE_REQUEST' as const;
+      const [had] = await tx.select({ total: count() }).from(booking).where(pending);
+      if ((had?.total ?? 0) >= MAX_PENDING) return 'TOO_MANY_PENDING' as const;
+
+      const { from, to, ...rest } = wanted;
+      await tx.insert(booking).values({ ...rest, fromDate: from, toDate: to });
+      return 'ADDED' as const;
+    });
+  }
+
+  list(userId: string): Promise<BookingRecord[]> {
+    return this.read(userId);
+  }
+
+  async find(userId: string, id: string): Promise<BookingRecord | null> {
+    return (await this.read(userId, id))[0] ?? null;
+  }
+
+  private async read(userId: string, id?: string): Promise<BookingRecord[]> {
+    const other = sql`case when ${booking.ownerId} = ${userId} then ${booking.sitterId} else ${booking.ownerId} end`;
+    const rows = await this.db
+      .select({
+        booking,
+        other: {
+          firstName: profile.firstName,
+          lastName: profile.lastName,
+          city: profile.city,
+          photoKey: profile.photoKey,
+        },
+      })
+      .from(booking)
+      .innerJoin(profile, eq(profile.userId, other))
+      .where(and(takingPart(userId), id ? eq(booking.id, id) : undefined))
+      .orderBy(asc(booking.fromDate), asc(booking.createdAt), asc(booking.id));
+
+    const found = rows.map((row) => ({ ...toBooking(row.booking), other: row.other }));
+    const petIds = found.flatMap((one) => one.pets.map((booked) => booked.id));
+    const photos = petIds.length
+      ? await this.db
+          .select({ id: pet.id, ownerId: pet.userId, photoKey: pet.photoKey })
+          .from(pet)
+          .where(and(inArray(pet.id, petIds), isNotNull(pet.photoKey)))
+      : [];
+    return found.map((one) => ({
+      ...one,
+      petPhotos: Object.fromEntries(
+        photos
+          .filter((photo) => one.pets.some((booked) => booked.id === photo.id))
+          .map((photo) => [photo.id, photo.photoKey as string]),
+      ),
+    }));
+  }
+
+  change<Refusal extends string>(
+    userId: string,
+    id: string,
+    decide: (booking: Booking, accepted: Booking[]) => { status: Status } | Refusal,
+  ): Promise<Booking | Refusal | 'NOT_FOUND'> {
+    return this.db.transaction(async (tx) => {
+      const mine = and(eq(booking.id, id), takingPart(userId));
+      const [seen] = await tx.select({ sitterId: booking.sitterId }).from(booking).where(mine);
+      if (!seen) return 'NOT_FOUND';
+      // The sitter first, always: the same order everywhere avoids deadlocks.
+      await lock(tx, seen.sitterId);
+      const [row] = await tx.select().from(booking).where(mine).for('update');
+      if (!row) return 'NOT_FOUND';
+      const accepted = await tx
+        .select()
+        .from(booking)
+        .where(
+          and(
+            eq(booking.sitterId, row.sitterId),
+            eq(booking.status, 'accepted'),
+            ne(booking.id, id),
+          ),
+        );
+
+      const current = toBooking(row);
+      const decided = decide(current, accepted.map(toBooking));
+      if (typeof decided === 'string') return decided;
+      await tx
+        .update(booking)
+        .set({ status: decided.status, updatedAt: sql`now()` })
+        .where(eq(booking.id, id));
+      return { ...current, status: decided.status };
+    });
+  }
+}

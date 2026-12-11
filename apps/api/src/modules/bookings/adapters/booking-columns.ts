@@ -1,0 +1,17 @@
+import { booking } from '../../../database/schema.js';
+import type { Service } from '../../sitters/domain/sitter-offer.js';
+import type { BookedPet, Booking, Status } from '../domain/booking.js';
+
+export const toBooking = (row: typeof booking.$inferSelect): Booking => ({
+  id: row.id,
+  ownerId: row.ownerId,
+  sitterId: row.sitterId,
+  service: row.service as Service,
+  from: row.fromDate,
+  to: row.toDate,
+  status: row.status as Status,
+  pets: row.pets as BookedPet[],
+  message: row.message,
+  unitCents: row.unitCents,
+  totalCents: row.totalCents,
+});

@@ -30,13 +30,18 @@ export class MyDataController {
   async exportData(@CurrentUser() user: SessionUser): Promise<z.input<typeof exportResponse>> {
     const data = await this.myData.export(user.id);
     if (!data) throw new NotFoundException();
-    const { photoKey, pets, ...rest } = data;
+    const { photoKey, pets, bookings, ...rest } = data;
     // Dates travel as text.
     return JSON.parse(
       JSON.stringify({
         ...rest,
         photo: photoKey && photoPath(photoKey),
         pets: pets.map(shownPet),
+        // Without the other person's account id.
+        bookings: bookings.map(({ ownerId, sitterId, ...one }) => ({
+          ...one,
+          role: ownerId === user.id ? 'owner' : 'sitter',
+        })),
       }),
     );
   }

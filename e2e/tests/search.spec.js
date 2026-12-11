@@ -8,8 +8,23 @@ const PICTURE = Buffer.from(
   'base64',
 );
 
+async function confirmationFor(request, email) {
+  let link;
+  await expect
+    .poll(async () => {
+      const found = await request.get(`${MAIL}/search`, { params: { query: `to:${email}` } });
+      const [message] = (await found.json()).messages;
+      if (!message) return undefined;
+      const body = await (await request.get(`${MAIL}/message/${message.ID}`)).json();
+      link = body.Text.match(/https?:\/\/\S+/)?.[0];
+      return link;
+    })
+    .toBeTruthy();
+  return link;
+}
+
 /** A sitter ready to be found, set up through the API. */
-async function sitter(request, firstName) {
+async function sitter(request, firstName, weekdays = [6, 7]) {
   const email = `e2e-found-${Date.now()}@example.com`;
   const created = await request.post(`${API}/auth/sign-up/email`, {
     headers: { origin },
@@ -23,17 +38,7 @@ async function sitter(request, firstName) {
   });
   expect(created.ok()).toBe(true);
 
-  let link;
-  await expect
-    .poll(async () => {
-      const found = await request.get(`${MAIL}/search`, { params: { query: `to:${email}` } });
-      const [message] = (await found.json()).messages;
-      if (!message) return undefined;
-      const body = await (await request.get(`${MAIL}/message/${message.ID}`)).json();
-      link = body.Text.match(/https?:\/\/\S+/)?.[0];
-      return link;
-    })
-    .toBeTruthy();
+  const link = await confirmationFor(request, email);
   // Confirming leaves this request context signed in.
   await request.get(link, { maxRedirects: 0 });
 
@@ -59,7 +64,7 @@ async function sitter(request, firstName) {
     pets: ['dog'],
     dogSizes: ['medium'],
     maxPets: 2,
-    weekdays: [6, 7],
+    weekdays,
   });
 }
 
@@ -84,4 +89,62 @@ test('find a sitter nearby without an account', async ({ page, playwright }) => 
   // The address of a profile works on its own.
   await page.reload();
   await expect(page.getByText('Sábado, Domingo')).toBeVisible();
+});
+
+test('ask a sitter for a walk, and have it accepted', async ({ page, playwright }) => {
+  const name = `Rosa${Date.now().toString(36)}`;
+  const theirs = await playwright.request.newContext();
+  await sitter(theirs, name, [1, 2, 3, 4, 5, 6, 7]);
+
+  // The owner signs up through the API too; the screens for that have their own journey.
+  const email = `e2e-owner-${Date.now()}@example.com`;
+  const password = `clave-de-duena-${Date.now()}`;
+  await page.request.post(`${API}/auth/sign-up/email`, {
+    headers: { origin },
+    data: { email, password, name: 'Nora', isAdult: true, acceptTerms: true },
+  });
+  await page.request.get(await confirmationFor(page.request, email), { maxRedirects: 0 });
+  const mine = { headers: { origin } };
+  await page.request.put(`${API}/me/profile`, {
+    ...mine,
+    data: {
+      firstName: 'Nora',
+      lastName: 'Gil',
+      postalCode: '46006',
+      city: 'Valencia',
+      phone: null,
+    },
+  });
+  await page.request.post(`${API}/me/pets`, {
+    ...mine,
+    data: { name: 'Kira', species: 'dog', size: 'medium', birthYear: null, notes: null },
+  });
+
+  await page.goto('/search');
+  await page.getByRole('button', { name: `${name} S.` }).click();
+  await page.getByRole('button', { name: 'Pedir reserva' }).click();
+  await page.getByRole('button', { name: 'Enviar solicitud' }).click();
+  await expect(page.getByText('Elige las fechas')).toBeVisible();
+  // Next month, so that the day is ahead whenever this runs.
+  await page.getByRole('button', { name: 'Mes siguiente' }).click();
+  await page.getByRole('button', { name: /, 10 de / }).click();
+  await expect(page.getByText('Total: 9,50 €')).toBeVisible();
+  await page.getByRole('button', { name: 'Enviar solicitud' }).click();
+  await expect(page.getByText('Pendiente', { exact: true })).toBeVisible();
+  const url = page.url();
+
+  const list = await (await theirs.get(`${API}/me/bookings`)).json();
+  const accepted = await theirs.put(`${API}/me/bookings/${list.bookings[0].id}/status`, {
+    headers: { origin },
+    data: { status: 'accepted' },
+  });
+  expect(accepted.status()).toBe(204);
+  await theirs.dispose();
+
+  // The address in the emails works on its own.
+  await page.goto(url);
+  await expect(page.getByText('Aceptada', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Cancelar reserva' }).click();
+  await page.getByRole('button', { name: 'Sí, cancelar' }).click();
+  await expect(page.getByText('Cancelada', { exact: true })).toBeVisible();
 });

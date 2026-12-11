@@ -92,7 +92,19 @@
     "species": "Elige qué es",
     "size": "Elige el tamaño",
     "birthYear": "Escribe un año válido",
-    "unknownPostalCode": "No encontramos ese código postal"
+    "unknownPostalCode": "No encontramos ese código postal",
+    "bookingDates": "Esas fechas no valen",
+    "bookingService": "Ya no ofrece ese servicio",
+    "bookingDays": "Algún día no está disponible",
+    "bookingPet": "No admite una de esas mascotas",
+    "bookingTooMany": "Son más animales de los que admite a la vez",
+    "bookingDuplicate": "Ya tienes una solicitud pendiente para esos días",
+    "bookingPending": "Tienes demasiadas solicitudes pendientes",
+    "bookingNoRoom": "No queda sitio en esas fechas",
+    "bookingChanged": "La reserva ha cambiado. Revisa su estado.",
+    "bookingSitterGone": "Ese perfil ya no está disponible",
+    "bookingNoPet": "Elige al menos una mascota",
+    "bookingNoDates": "Elige las fechas"
   },
   "profile": {
     "welcome": "Hola, {{name}}",
@@ -144,7 +156,7 @@
       "visits": "Visita a domicilio",
       "walks": "Paseo"
     },
-    "priceHint": "En euros. Déjalo vacío si no lo ofreces.",
+    "priceHint": "En euros, por animal. Déjalo vacío si no lo ofreces.",
     "pets": "Animales que cuidas",
     "pet": {
       "dog": "Perros",
@@ -247,12 +259,54 @@
     "distance_one": "A {{count}} km",
     "distance_other": "A {{count}} km",
     "gone": "Este perfil ya no está",
-    "bookingSoon": "Pronto podrás reservar desde aquí.",
     "facts": {
       "pets": "Animales que cuida",
       "dogSizes": "Tamaño de los perros",
       "maxPets": "Animales a la vez",
       "weekdays": "Días disponibles"
     }
+  },
+  "bookings": {
+    "title": "Mis reservas",
+    "one": "Reserva",
+    "empty": "Aún no tienes reservas.",
+    "waiting_one": "{{count}} solicitud por responder",
+    "waiting_other": "{{count}} solicitudes por responder",
+    "ask": "Pedir reserva",
+    "askTo": "Reservar con {{name}}",
+    "noPets": "Para reservar necesitas una mascota que esta persona admita. Añádela o revisa su ficha.",
+    "pickNights": "Entrada y salida",
+    "pickDays": "Días (toca el primero y el último)",
+    "previousMonth": "Mes anterior",
+    "nextMonth": "Mes siguiente",
+    "forWhom": "Para quién",
+    "message": "Mensaje (opcional)",
+    "messageHint": "Preséntate y cuenta lo que haga falta.",
+    "nights_one": "{{count}} noche",
+    "nights_other": "{{count}} noches",
+    "days_one": "{{count}} día",
+    "days_other": "{{count}} días",
+    "animals_one": "{{count}} animal",
+    "animals_other": "{{count}} animales",
+    "total": "Total: {{amount}}",
+    "noCharge": "Todavía no se cobra nada desde la app.",
+    "send": "Enviar solicitud",
+    "status": {
+      "requested": "Pendiente",
+      "accepted": "Aceptada",
+      "declined": "Rechazada",
+      "cancelled": "Cancelada",
+      "expired": "Caducada",
+      "completed": "Terminada"
+    },
+    "as": {
+      "owner": "Pides",
+      "sitter": "Cuidas"
+    },
+    "accept": "Aceptar",
+    "decline": "Rechazar",
+    "cancel": "Cancelar reserva",
+    "confirmCancel": "Sí, cancelar",
+    "keep": "No cancelar"
   }
 }
