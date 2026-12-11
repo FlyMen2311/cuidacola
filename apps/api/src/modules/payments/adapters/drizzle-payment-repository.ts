@@ -1,0 +1,56 @@
+import { Inject, Injectable } from '@nestjs/common';
+import { and, eq } from 'drizzle-orm';
+import { DATABASE, type Database } from '../../../database/database.module.js';
+import { booking, payment } from '../../../database/schema.js';
+import { toBooking } from '../../bookings/adapters/booking-columns.js';
+import { type HeldPayment, PaymentRepository } from '../application/payment-repository.port.js';
+import type { Payment, PaymentStatus } from '../domain/payment.js';
+
+const toPayment = (row: typeof payment.$inferSelect): Payment => ({
+  ...row,
+  status: row.status as PaymentStatus,
+});
+
+@Injectable()
+export class DrizzlePaymentRepository extends PaymentRepository {
+  constructor(@Inject(DATABASE) private readonly db: Database) {
+    super();
+  }
+
+  async find(bookingId: string) {
+    const [row] = await this.db.select().from(payment).where(eq(payment.bookingId, bookingId));
+    return row ? toPayment(row) : null;
+  }
+
+  async add(one: Payment) {
+    const added = await this.db
+      .insert(payment)
+      .values(one)
+      .onConflictDoNothing()
+      .returning({ id: payment.bookingId });
+    return added.length > 0 ? ('ADDED' as const) : ('ALREADY_PAID' as const);
+  }
+
+  async close(bookingId: string, status: 'released' | 'refunded') {
+    const closed = await this.db
+      .update(payment)
+      .set({ status, updatedAt: new Date() })
+      .where(and(eq(payment.bookingId, bookingId), eq(payment.status, 'held')))
+      .returning({ id: payment.bookingId });
+    return closed.length > 0;
+  }
+
+  async held(bookingId?: string): Promise<HeldPayment[]> {
+    const rows = await this.db
+      .select({ payment, booking })
+      .from(payment)
+      .innerJoin(booking, eq(booking.id, payment.bookingId))
+      .where(
+        and(eq(payment.status, 'held'), bookingId ? eq(payment.bookingId, bookingId) : undefined),
+      );
+    return rows.map((row) => ({
+      payment: toPayment(row.payment),
+      booking: toBooking(row.booking),
+    }));
+  }
+}

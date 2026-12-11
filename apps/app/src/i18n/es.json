@@ -108,7 +108,8 @@
     "reviewNoRating": "Elige de 1 a 5 estrellas",
     "reviewClosed": "Ya no se puede valorar esta reserva",
     "reportNoReason": "Elige un motivo",
-    "alreadyReported": "Ya habías denunciado esta reserva"
+    "alreadyReported": "Ya habías denunciado esta reserva",
+    "paymentClosed": "Esta reserva ya no se puede pagar"
   },
   "profile": {
     "welcome": "Hola, {{name}}",
@@ -361,6 +362,24 @@
       "harassment": "Trato abusivo",
       "fraud": "Intento de estafa o de pagar fuera",
       "other": "Otro motivo"
+    }
+  },
+  "payments": {
+    "title": "Pago",
+    "pay": "Pagar {{amount}}",
+    "heldNote": "El dinero queda retenido y se entrega al cuidador cuando termine el cuidado. Si se cancela antes, se devuelve entero.",
+    "simulated": "Pagos de prueba: de momento no se cobra dinero real.",
+    "owner": {
+      "unpaid": "Paga para dejar la reserva asegurada: {{amount}}.",
+      "held": "Pagado: {{amount}} retenidos hasta que termine el cuidado.",
+      "released": "Cuidado terminado: {{amount}} entregados al cuidador.",
+      "refunded": "Reserva cancelada: te hemos devuelto {{amount}}."
+    },
+    "sitter": {
+      "unpaid": "Cuando el dueño pague, recibirás {{amount}}.",
+      "held": "El dueño ha pagado: recibirás {{amount}} al terminar el cuidado.",
+      "released": "Entregados: {{amount}}, ya son tuyos.",
+      "refunded": "Reserva cancelada: se ha devuelto el pago al dueño."
     }
   }
 }

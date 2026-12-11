@@ -11,6 +11,7 @@ import { answer, type Booking, useBooking } from '../../features/bookings/api';
 import { period } from '../../features/bookings/calendar';
 import { StatusTag } from '../../features/bookings/status';
 import { photoUrl } from '../../features/media/photo';
+import { PaymentSection } from '../../features/payments/payment-section';
 import { PetPicture } from '../../features/pets/pet-picture';
 import { SignedIn } from '../../features/profile/signed-in';
 import { ReportSection } from '../../features/reports/report-section';
@@ -106,6 +107,8 @@ function Detail({ booking, reload }: { booking: Booking; reload: () => Promise<v
         }
         onPress={() => router.push({ pathname: '/chat', params: { booking: booking.id } })}
       />
+      <PaymentSection id={booking.id} role={booking.role} />
+
       <ReportSection id={booking.id} />
 
       <ReviewSection id={booking.id} role={booking.role} done={booking.status === 'completed'} />

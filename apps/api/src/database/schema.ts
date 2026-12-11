@@ -228,3 +228,16 @@ export const report = pgTable(
     index('report_subject_idx').on(table.subjectId),
   ],
 );
+
+export const payment = pgTable('payment', {
+  bookingId: text('booking_id')
+    .primaryKey()
+    .references(() => booking.id, { onDelete: 'cascade' }),
+  // held, then released to the sitter or refunded to the owner.
+  status: text('status').notNull(),
+  amountCents: integer('amount_cents').notNull(),
+  feeCents: integer('fee_cents').notNull(),
+  payoutCents: integer('payout_cents').notNull(),
+  reference: text('reference').notNull(),
+  ...stamps,
+});

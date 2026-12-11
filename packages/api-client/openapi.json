@@ -3142,6 +3142,102 @@
         ]
       }
     },
+    "/v1/me/bookings/{id}/payment": {
+      "get": {
+        "operationId": "bookingPayment",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "simulated": {
+                      "type": "boolean"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "unpaid",
+                        "held",
+                        "released",
+                        "refunded"
+                      ]
+                    },
+                    "amountCents": {
+                      "type": "number"
+                    },
+                    "feeCents": {
+                      "type": "number"
+                    },
+                    "payoutCents": {
+                      "type": "number"
+                    },
+                    "canPay": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "simulated",
+                    "status",
+                    "amountCents",
+                    "feeCents",
+                    "payoutCents",
+                    "canPay"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "tags": [
+          "Payments"
+        ]
+      },
+      "post": {
+        "operationId": "payBooking",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "tags": [
+          "Payments"
+        ]
+      }
+    },
     "/v1/health": {
       "get": {
         "operationId": "get",

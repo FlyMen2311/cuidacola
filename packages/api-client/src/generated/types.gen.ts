@@ -810,6 +810,43 @@ export type ReportBookingResponses = {
 
 export type ReportBookingResponse = ReportBookingResponses[keyof ReportBookingResponses];
 
+export type BookingPaymentData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/me/bookings/{id}/payment';
+};
+
+export type BookingPaymentResponses = {
+    200: {
+        simulated: boolean;
+        status: 'unpaid' | 'held' | 'released' | 'refunded';
+        amountCents: number;
+        feeCents: number;
+        payoutCents: number;
+        canPay: boolean;
+    };
+};
+
+export type BookingPaymentResponse = BookingPaymentResponses[keyof BookingPaymentResponses];
+
+export type PayBookingData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/me/bookings/{id}/payment';
+};
+
+export type PayBookingResponses = {
+    204: void;
+};
+
+export type PayBookingResponse = PayBookingResponses[keyof PayBookingResponses];
+
 export type GetData = {
     body?: never;
     path?: never;
