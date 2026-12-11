@@ -57,6 +57,10 @@ Sin microservicios, colas externas, caché ni dependencias nuevas hasta que una 
 ### X. Reproducible
 Versiones fijadas (`mise.toml`, lockfile, etiquetas de imagen). Todo el entorno arranca con `compose.yaml`.
 
+### XI. La causa, no el síntoma
+Todo fallo se reproduce, se identifica su causa y se corrige ahí, añadiendo la protección (test, regla o
+comprobación) que impide que vuelva. Silenciar, reintentar o rodear un error no es corregirlo.
+
 ## Puertas de calidad (antes de integrar en `main`)
 Formato y lint, tipos, reglas de arquitectura, tests y build de imágenes en verde. Revisión de seguridad
 en las specs que tocan identidad, dinero o datos personales.
@@ -73,4 +77,4 @@ Documentación y specs en español. Código, nombres y commits en inglés.
 La constitución prevalece. Enmendarla requiere un commit propio, motivo y subida de versión
 (mayor: se quita o cambia un principio; menor: se añade; parche: redacción).
 
-**Versión**: 1.1.0 | **Ratificada**: 2026-12-11 | **Última enmienda**: 2026-12-11
+**Versión**: 1.2.0 | **Ratificada**: 2026-12-11 | **Última enmienda**: 2026-12-11
