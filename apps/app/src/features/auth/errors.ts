@@ -4,6 +4,7 @@ const byCode: Record<string, string> = {
   INVALID_EMAIL_OR_PASSWORD: 'credentials',
   EMAIL_NOT_VERIFIED: 'unverified',
   PASSWORD_COMPROMISED: 'compromised',
+  PASSWORD_CHECK_UNAVAILABLE: 'passwordCheck',
   TERMS_NOT_ACCEPTED: 'acceptTerms',
   NOT_ADULT: 'isAdult',
 };

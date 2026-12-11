@@ -69,6 +69,7 @@
     "acceptTerms": "Tienes que aceptar los términos",
     "credentials": "Correo o contraseña incorrectos",
     "unverified": "Aún no has confirmado tu correo. Te acabamos de enviar un enlace nuevo.",
+    "passwordCheck": "No hemos podido comprobar tu contraseña. Inténtalo de nuevo en un momento.",
     "compromised": "Esa contraseña aparece en filtraciones conocidas. Elige otra.",
     "tooMany": "Demasiados intentos. Espera un minuto.",
     "offline": "No hay conexión. Inténtalo de nuevo.",
