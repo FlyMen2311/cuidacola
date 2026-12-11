@@ -15,7 +15,7 @@ import { photoUrl } from '../../features/media/photo';
 import { SignedIn } from '../../features/profile/signed-in';
 
 export default function Bookings() {
-  return <SignedIn>{() => <List />}</SignedIn>;
+  return <SignedIn back={null}>{() => <List />}</SignedIn>;
 }
 
 const alive = ['requested', 'accepted'];

@@ -22,7 +22,7 @@ export default function Account() {
   const { intent } = useLocalSearchParams<{ intent?: string }>();
 
   return (
-    <SignedIn>
+    <SignedIn back={null}>
       {(me, reload) =>
         me.profile && me.preview ? (
           <MyProfile
