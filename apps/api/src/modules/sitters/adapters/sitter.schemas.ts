@@ -9,7 +9,7 @@ import {
   PETS,
   SERVICES,
 } from '../domain/sitter-offer.js';
-import { DEFAULT_RADIUS_KM, RADII_KM } from '../domain/sitter-search.js';
+import { DEFAULT_RADIUS_KM, RADII_KM, SORTS } from '../domain/sitter-search.js';
 
 const price = z.number().int().min(MIN_PRICE_CENTS).max(MAX_PRICE_CENTS).nullable();
 const pets = z.array(z.enum(PETS));
@@ -45,6 +45,7 @@ export const publicSitterResponse = offerResponse.extend({
   lastInitial: z.string(),
   city: z.string(),
   photo: z.string().nullable(),
+  rating: z.object({ average: z.number(), count: z.number() }).nullable(),
 });
 
 // Everything in a query string arrives as text.
@@ -58,6 +59,7 @@ export const searchQuery = z.strictObject({
   pet: z.enum(PETS).optional(),
   dogSize: z.enum(DOG_SIZES).optional(),
   maxPriceCents: z.coerce.number().int().min(MIN_PRICE_CENTS).max(MAX_PRICE_CENTS).optional(),
+  sort: z.enum(SORTS).default('best'),
   page: z.coerce.number().int().min(1).max(500).default(1),
 });
 
@@ -73,6 +75,7 @@ export const searchResponse = z.object({
         photo: true,
         prices: true,
         pets: true,
+        rating: true,
       })
       .extend({ distanceKm: z.number() }),
   ),

@@ -665,6 +665,44 @@
                         "additionalProperties": false
                       }
                     },
+                    "reviews": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "bookingId": {
+                            "type": "string"
+                          },
+                          "direction": {
+                            "type": "string"
+                          },
+                          "rating": {
+                            "type": "number"
+                          },
+                          "comment": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "createdAt": {
+                            "type": "string",
+                            "format": "date-time",
+                            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                          },
+                          "written": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "bookingId",
+                          "direction",
+                          "rating",
+                          "comment",
+                          "createdAt",
+                          "written"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
                     "bookings": {
                       "type": "array",
                       "items": {
@@ -865,6 +903,7 @@
                     "photo",
                     "sitterOffer",
                     "pets",
+                    "reviews",
                     "bookings",
                     "signInMethods",
                     "sessions"
@@ -1284,6 +1323,19 @@
             }
           },
           {
+            "name": "sort",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "enum": [
+                "best",
+                "distance",
+                "rating"
+              ],
+              "type": "string"
+            }
+          },
+          {
             "name": "page",
             "required": false,
             "in": "query",
@@ -1361,6 +1413,23 @@
                               ]
                             }
                           },
+                          "rating": {
+                            "nullable": true,
+                            "type": "object",
+                            "properties": {
+                              "average": {
+                                "type": "number"
+                              },
+                              "count": {
+                                "type": "number"
+                              }
+                            },
+                            "required": [
+                              "average",
+                              "count"
+                            ],
+                            "additionalProperties": false
+                          },
                           "distanceKm": {
                             "type": "number"
                           }
@@ -1373,6 +1442,7 @@
                           "photo",
                           "prices",
                           "pets",
+                          "rating",
                           "distanceKm"
                         ],
                         "additionalProperties": false
@@ -1487,6 +1557,23 @@
                     "photo": {
                       "nullable": true,
                       "type": "string"
+                    },
+                    "rating": {
+                      "nullable": true,
+                      "type": "object",
+                      "properties": {
+                        "average": {
+                          "type": "number"
+                        },
+                        "count": {
+                          "type": "number"
+                        }
+                      },
+                      "required": [
+                        "average",
+                        "count"
+                      ],
+                      "additionalProperties": false
                     }
                   },
                   "required": [
@@ -1500,7 +1587,8 @@
                     "firstName",
                     "lastInitial",
                     "city",
-                    "photo"
+                    "photo",
+                    "rating"
                   ],
                   "additionalProperties": false
                 }
@@ -2713,6 +2801,253 @@
         ],
         "tags": [
           "Chat"
+        ]
+      }
+    },
+    "/v1/me/bookings/{id}/review": {
+      "get": {
+        "operationId": "bookingReview",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "canReview": {
+                      "type": "boolean"
+                    },
+                    "mine": {
+                      "nullable": true,
+                      "type": "object",
+                      "properties": {
+                        "rating": {
+                          "type": "number"
+                        },
+                        "comment": {
+                          "nullable": true,
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "rating",
+                        "comment"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "theirs": {
+                      "nullable": true,
+                      "type": "object",
+                      "properties": {
+                        "rating": {
+                          "type": "number"
+                        },
+                        "comment": {
+                          "nullable": true,
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "rating",
+                        "comment"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "about": {
+                      "nullable": true,
+                      "type": "object",
+                      "properties": {
+                        "average": {
+                          "type": "number"
+                        },
+                        "count": {
+                          "type": "number"
+                        }
+                      },
+                      "required": [
+                        "average",
+                        "count"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "canReview",
+                    "mine",
+                    "theirs",
+                    "about"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "tags": [
+          "Reviews"
+        ]
+      },
+      "post": {
+        "operationId": "writeReview",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "rating": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 5
+                  },
+                  "comment": {
+                    "nullable": true,
+                    "type": "string",
+                    "maxLength": 1000
+                  }
+                },
+                "required": [
+                  "rating",
+                  "comment"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "tags": [
+          "Reviews"
+        ]
+      }
+    },
+    "/v1/sitters/{id}/reviews": {
+      "get": {
+        "operationId": "sitterReviews",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "rating": {
+                      "nullable": true,
+                      "type": "object",
+                      "properties": {
+                        "average": {
+                          "type": "number"
+                        },
+                        "count": {
+                          "type": "number"
+                        }
+                      },
+                      "required": [
+                        "average",
+                        "count"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "hasMore": {
+                      "type": "boolean"
+                    },
+                    "reviews": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "rating": {
+                            "type": "number"
+                          },
+                          "comment": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "author": {
+                            "type": "string"
+                          },
+                          "writtenAt": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "rating",
+                          "comment",
+                          "author",
+                          "writtenAt"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "rating",
+                    "hasMore",
+                    "reviews"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Reviews"
         ]
       }
     },

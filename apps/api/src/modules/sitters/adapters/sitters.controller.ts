@@ -22,7 +22,7 @@ import {
 import { photoPath } from '../../media/adapters/photo-path.js';
 import { Sitters } from '../application/sitters.js';
 import { DOG_SIZES, PETS, SERVICES } from '../domain/sitter-offer.js';
-import { RADII_KM } from '../domain/sitter-search.js';
+import { RADII_KM, SORTS } from '../domain/sitter-search.js';
 import {
   myOfferResponse,
   offerBody,
@@ -69,6 +69,7 @@ export class SittersController {
   @ApiQuery({ name: 'pet', enum: [...PETS], required: false })
   @ApiQuery({ name: 'dogSize', enum: [...DOG_SIZES], required: false })
   @ApiQuery({ name: 'maxPriceCents', type: Number, required: false })
+  @ApiQuery({ name: 'sort', enum: [...SORTS], required: false })
   @ApiQuery({ name: 'page', type: Number, required: false })
   @ApiOkResponse({ standardSchema: searchResponse })
   async searchSitters(

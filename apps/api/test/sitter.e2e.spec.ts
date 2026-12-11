@@ -135,6 +135,7 @@ describe('sitter offer', () => {
       lastInitial: 'G',
       city: 'Valencia',
       photo: null,
+      rating: null,
     });
     expect(shown.body).not.toMatch(/publica@|612345678|46006|García/);
 

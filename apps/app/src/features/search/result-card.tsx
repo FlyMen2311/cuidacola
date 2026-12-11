@@ -6,6 +6,7 @@ import { PressableScale } from '../../components/motion';
 import { Avatar } from '../../components/ui/avatar';
 import { Text } from '../../components/ui/text';
 import { photoUrl } from '../media/photo';
+import { RatingTag } from '../reviews/stars';
 import { euros } from '../sitter/money';
 import type { Result } from './api';
 
@@ -32,6 +33,7 @@ export function ResultCard({ sitter }: { sitter: Result }) {
       <View className="flex-1 gap-1">
         <Text variant="title">{name}</Text>
         <Text className="text-sm">{`${sitter.city} · ${distance}`}</Text>
+        {sitter.rating ? <RatingTag rating={sitter.rating} /> : null}
         <View className="flex-row flex-wrap gap-x-3">
           {services.map((service) => {
             const cents = sitter.prices[service];

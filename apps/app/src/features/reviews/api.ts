@@ -1,0 +1,58 @@
+import {
+  type BookingReviewResponse,
+  bookingReview,
+  type SitterReviewsResponse,
+  sitterReviews,
+  writeReview,
+} from '@cuidacola/api-client';
+import { useFocusEffect } from 'expo-router';
+import { useCallback, useState } from 'react';
+
+// Configures the client before any call goes out.
+import '../profile/api';
+
+export type BookingReview = BookingReviewResponse;
+export type SitterReviews = SitterReviewsResponse;
+
+export async function sendReview(id: string, rating: number, comment: string | null) {
+  try {
+    const { response } = await writeReview({ path: { id }, body: { rating, comment } });
+    if (!response) return 'offline';
+    return response.ok ? null : response.status === 409 ? 'reviewClosed' : 'unknown';
+  } catch {
+    return 'offline';
+  }
+}
+
+/** The review state of a booking, read again every time the screen comes back into view. */
+export function useBookingReview(id: string) {
+  const [state, setState] = useState<BookingReview | null>(null);
+  const reload = useCallback(async () => {
+    try {
+      const { data } = await bookingReview({ path: { id } });
+      // A failed reload keeps what is on screen; the booking itself shows the connection error.
+      if (data) setState(data);
+    } catch {
+      // Same.
+    }
+  }, [id]);
+  useFocusEffect(
+    useCallback(() => {
+      reload();
+    }, [reload]),
+  );
+  return { state, reload };
+}
+
+/** The first page of what clients say about a sitter. */
+export function useSitterReviews(id: string) {
+  const [state, setState] = useState<SitterReviews | null>(null);
+  useFocusEffect(
+    useCallback(() => {
+      sitterReviews({ path: { id } })
+        .then(({ data }) => data && setState(data))
+        .catch(() => undefined);
+    }, [id]),
+  );
+  return state;
+}

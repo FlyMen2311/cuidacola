@@ -10,7 +10,7 @@
 | 006 | Reservas                 | Solicitud, aceptación, estados, calendario                          | Hecha     |
 | 007 | Chat y avisos            | Mensajes y notificaciones push                                      | Hecha     |
 | 008 | Pagos retenidos          | Stripe Connect, liberación, reembolsos, comisión                    | Pendiente |
-| 009 | Valoraciones y ranking   | Reseñas mutuas y orden de cuidadores                                | Pendiente |
+| 009 | Valoraciones y ranking   | Reseñas mutuas y orden de cuidadores                                | Hecha     |
 | 010 | Cancelaciones y disputas | Políticas y panel de administración                                 | Pendiente |
 | 011 | Confianza y seguridad    | Verificación de identidad, reportes, moderación                     | Pendiente |
 | 012 | Lanzamiento              | Tiendas, observabilidad, copias de seguridad, legal                 | Pendiente |

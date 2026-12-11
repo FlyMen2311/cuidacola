@@ -19,6 +19,7 @@ import { searchSchema } from '../features/search/schema';
 const services = ['', 'boarding', 'visits', 'walks'] as const;
 const pets = ['', 'dog', 'cat', 'other'] as const;
 const sizes = ['', 'small', 'medium', 'large'] as const;
+const sorts = ['best', 'distance', 'rating'] as const;
 const radii = ['5', '10', '25', '50'] as const;
 
 type Found = { query: Query; sitters: Result[]; hasMore: boolean };
@@ -39,6 +40,7 @@ export default function Search() {
       pet: '' as const,
       dogSize: '' as const,
       radiusKm: '25' as const,
+      sort: 'best' as const,
       maxPrice: '',
     },
   });
@@ -134,6 +136,13 @@ export default function Search() {
             name="radiusKm"
             label={t('search.radius')}
             options={radii.map((value) => ({ value, label: `${value} km` }))}
+          />
+          <ChipGroup
+            single
+            control={control}
+            name="sort"
+            label={t('search.sortLabel')}
+            options={sorts.map((value) => ({ value, label: t(`search.sort.${value}`) }))}
           />
           {service ? (
             <TextField

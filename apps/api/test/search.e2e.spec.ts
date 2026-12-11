@@ -95,6 +95,7 @@ describe('sitter search', () => {
       'pets',
       'photo',
       'prices',
+      'rating',
     ]);
     expect(first).toMatchObject({ lastInitial: 'S', distanceKm: 0 });
   });

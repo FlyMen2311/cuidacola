@@ -17,12 +17,14 @@ export const searchSchema = z
     pet: optional(['dog', 'cat', 'other']),
     dogSize: optional(['small', 'medium', 'large']),
     radiusKm: z.enum(['5', '10', '25', '50']),
+    sort: z.enum(['best', 'distance', 'rating']),
     maxPrice: price,
   })
-  .transform(({ postalCode, service, pet, dogSize, radiusKm, maxPrice }) => {
+  .transform(({ postalCode, service, pet, dogSize, radiusKm, sort, maxPrice }) => {
     const query: SearchSittersData['query'] = {
       postalCode,
       radiusKm: Number(radiusKm) as 5 | 10 | 25 | 50,
+      sort,
     };
     if (service) query.service = service;
     if (pet) query.pet = pet;

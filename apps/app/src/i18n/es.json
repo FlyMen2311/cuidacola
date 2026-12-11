@@ -104,7 +104,9 @@
     "bookingChanged": "La reserva ha cambiado. Revisa su estado.",
     "bookingSitterGone": "Ese perfil ya no está disponible",
     "bookingNoPet": "Elige al menos una mascota",
-    "bookingNoDates": "Elige las fechas"
+    "bookingNoDates": "Elige las fechas",
+    "reviewNoRating": "Elige de 1 a 5 estrellas",
+    "reviewClosed": "Ya no se puede valorar esta reserva"
   },
   "profile": {
     "welcome": "Hola, {{name}}",
@@ -264,6 +266,12 @@
       "dogSizes": "Tamaño de los perros",
       "maxPets": "Animales a la vez",
       "weekdays": "Días disponibles"
+    },
+    "sortLabel": "Ordenar por",
+    "sort": {
+      "best": "Recomendados",
+      "distance": "Más cercanos",
+      "rating": "Mejor valorados"
     }
   },
   "bookings": {
@@ -320,5 +328,22 @@
     "write": "Escribe un mensaje",
     "send": "Enviar",
     "closed": "Esta conversación ya está cerrada."
+  },
+  "reviews": {
+    "title": "Valoraciones",
+    "none": "Sin valoraciones todavía",
+    "summary": "Nota media {{average}} sobre 5, con {{count}} valoraciones",
+    "stars_one": "{{count}} estrella",
+    "stars_other": "{{count}} estrellas",
+    "ofSitter": "Valoración del cuidador",
+    "ofOwner": "Valoración de quien pide",
+    "askOwner": "¿Qué tal ha ido el cuidado?",
+    "askSitter": "¿Qué tal ha ido con esta persona?",
+    "comment": "Comentario (opcional)",
+    "send": "Enviar valoración",
+    "blind": "No se verá hasta que valoréis los dos o pasen 14 días, y no se puede cambiar.",
+    "yours": "Tu valoración",
+    "theirs": "Su valoración",
+    "waiting": "Se mostrará su valoración cuando también valore, o pasados 14 días."
   }
 }

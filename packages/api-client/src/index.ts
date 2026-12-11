@@ -4,6 +4,7 @@ export {
   addPet,
   answerBooking,
   booking,
+  bookingReview,
   deleteAccount,
   exportData,
   listBookings,
@@ -23,7 +24,9 @@ export {
   searchSitters,
   sendMessage,
   setSitter,
+  sitterReviews,
   updatePet,
   uploadPhoto,
+  writeReview,
 } from './generated/sdk.gen';
 export type * from './generated/types.gen';
