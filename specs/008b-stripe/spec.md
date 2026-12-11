@@ -120,9 +120,13 @@ tarjeta propio dentro de la app.
 ## Cuestiones abiertas
 
 1. FR-009: confirmar plazos con Stripe antes de lanzar.
-2. Comisiones de Stripe: salen del 15 % de la plataforma y **no se devuelven al reembolsar**, así que
-   cada cancelación cuesta dinero. Páginas regionales de Stripe citan 1,4 % + 0,10 € por tarjeta del
-   EEE y, en Connect, 2 € por cuenta activa al mes más 0,25 % + 0,10 € por transferencia; sin
-   confirmar para España. Comprobar que el margen aguanta en reservas pequeñas.
+2. Comisiones de Stripe (cifras de `stripe.com/es/pricing` y `stripe.com/es/connect/pricing`, leídas el
+   2026-12-11): tarjeta estándar del EEE 1,5 % + 0,25 €; Bizum 1,5 % + 0,25 €; SEPA 0,35 € fijos. Con
+   «tú gestionas las tarifas», Connect añade 2 € por cuenta activa al mes (activa = recibe una
+   transferencia a su banco ese mes) y 0,25 % + 0,10 € por transferencia al banco. Las comisiones del
+   cobro **no se devuelven al reembolsar**, así que cada cancelación cuesta dinero a la plataforma.
+   Pendiente de confirmar con Stripe: si «Stripe gestiona las tarifas» se puede usar con cuentas
+   Express y cobros y transferencias separados (así las cuotas de Connect las pagarían las cuentas
+   conectadas) y si Bizum funciona con ese esquema. Medidas posibles en la 010 y la 012.
 3. Los webhooks necesitan URL pública. En local se usará la CLI de Stripe; para el sandbox alojado
    se decide en la 012.
