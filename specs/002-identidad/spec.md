@@ -2,7 +2,7 @@
 
 **Rama**: `002-identity` · **Fecha**: 2026-12-11 · **Estado**: aprobada (2026-12-11)
 
-**Objetivo**: que una persona entre en Huellas en menos de un minuto y tenga un perfil en el que otros puedan confiar.
+**Objetivo**: que una persona entre en Cuidacola en menos de un minuto y tenga un perfil en el que otros puedan confiar.
 
 ## Historias de usuario
 
