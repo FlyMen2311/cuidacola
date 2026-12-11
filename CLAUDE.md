@@ -9,3 +9,4 @@ Architecture and stack: `docs/arquitectura.md`. Spec order: `docs/roadmap.md`.
 - Toolchain via mise; verify with `pnpm check`.
 - Add Expo packages with `pnpm exec expo install` inside `apps/app`; read `apps/app/AGENTS.md`.
 - Styles use Tailwind classes (Uniwind) with tokens from `packages/design-tokens/theme.css`.
+- After changing an endpoint or its schema, run `pnpm api:generate`; CI fails on a stale client.

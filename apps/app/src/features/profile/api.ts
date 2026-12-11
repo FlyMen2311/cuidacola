@@ -1,0 +1,58 @@
+import {
+  client,
+  type MeResponse,
+  me,
+  type SaveProfileData,
+  saveProfile,
+  setSitter,
+} from '@cuidacola/api-client';
+import { useFocusEffect } from 'expo-router';
+import { useCallback, useState } from 'react';
+import { Platform } from 'react-native';
+
+import { sessionCookie } from '../auth/client';
+
+client.setConfig({
+  baseUrl: process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:3000',
+  credentials: Platform.OS === 'web' ? 'include' : 'omit',
+});
+client.interceptors.request.use(async (request) => {
+  const cookie = Platform.OS === 'web' ? undefined : await sessionCookie();
+  if (cookie) request.headers.set('cookie', cookie);
+  return request;
+});
+
+export type Me = MeResponse;
+export type ProfileInput = SaveProfileData['body'];
+
+/** The translation key of what went wrong, or the data. */
+type Result<T> = { data: T } | { failure: 'offline' | 'unknown' };
+
+async function request<T>(
+  call: () => Promise<{ data?: T; response?: Response }>,
+): Promise<Result<T>> {
+  try {
+    const { data, response } = await call();
+    if (data !== undefined) return { data };
+    return { failure: response ? 'unknown' : 'offline' };
+  } catch {
+    return { failure: 'offline' };
+  }
+}
+
+export const updateProfile = (body: ProfileInput) => request(() => saveProfile({ body }));
+export const updateSitter = (enabled: boolean) => request(() => setSitter({ body: { enabled } }));
+
+/** My account and profile, read again every time the screen comes back into view. */
+export function useMe() {
+  const [state, setState] = useState<Result<Me> | null>(null);
+  const reload = useCallback(async () => {
+    setState(await request(() => me()));
+  }, []);
+  useFocusEffect(
+    useCallback(() => {
+      reload();
+    }, [reload]),
+  );
+  return { state, reload };
+}

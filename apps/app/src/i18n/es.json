@@ -43,13 +43,19 @@
     "again": "Pedir otro enlace"
   },
   "account": {
-    "title": "Hola, {{name}}",
-    "subtitle": "Tu cuenta está activa.",
+    "title": "Tu perfil",
     "signOut": "Cerrar sesión",
-    "unavailable": "No podemos cargar tu cuenta"
+    "unavailable": "No podemos cargar tu cuenta",
+    "edit": "Editar perfil",
+    "preview": "Así te ven los demás",
+    "privacy": "Tu correo, teléfono y código postal nunca se muestran.",
+    "sitter": "Quiero cuidar mascotas",
+    "sitterOff": "Actívalo para ofrecer cuidados",
+    "sitterOn": "Activado. Pronto podrás poner tus precios."
   },
   "common": {
-    "back": "Volver al inicio",
+    "back": "Volver",
+    "home": "Volver al inicio",
     "goToSignIn": "Ir a entrar",
     "loading": "Cargando",
     "retry": "Reintentar"
@@ -66,6 +72,23 @@
     "tooMany": "Demasiados intentos. Espera un minuto.",
     "offline": "No hay conexión. Inténtalo de nuevo.",
     "linkExpired": "El enlace ha caducado. Entra y te enviaremos otro.",
-    "unknown": "Algo ha fallado. Inténtalo de nuevo."
+    "unknown": "Algo ha fallado. Inténtalo de nuevo.",
+    "postalCode": "Escribe un código postal español, de 5 cifras",
+    "phone": "Ese teléfono no parece válido",
+    "tooLong": "Es demasiado largo"
+  },
+  "profile": {
+    "welcome": "Hola, {{name}}",
+    "welcomeSubtitle": "Falta poco: dinos quién eres y por dónde andas.",
+    "edit": "Editar perfil",
+    "firstName": "Nombre",
+    "lastName": "Apellidos",
+    "lastNameHint": "Los demás solo ven la inicial",
+    "postalCode": "Código postal",
+    "city": "Municipio",
+    "phone": "Teléfono (opcional)",
+    "phoneHint": "No se muestra a nadie",
+    "sitter": "Quiero cuidar mascotas",
+    "save": "Guardar"
   }
 }

@@ -57,12 +57,31 @@ test('sign up, confirm the email, and sign in again', async ({ page, request }) 
   await page.getByRole('button', { name: 'Crear cuenta' }).click();
   await expect(page.getByText('Revisa tu correo')).toBeVisible();
 
+  // A new account completes its profile before anything else.
   await page.goto(await linkSentTo(request, email, 'Confirma tu correo'));
   await expect(page.getByText('Hola, Ana')).toBeVisible();
+  await page.getByRole('button', { name: 'Guardar' }).click();
+  await expect(page.getByText('Este campo es obligatorio').first()).toBeVisible();
 
-  // The session survives a reload.
+  await page.getByLabel('Apellidos').fill('García');
+  await page.getByLabel('Código postal').fill('46006');
+  await page.getByLabel('Municipio').fill('Valencia');
+  await page.getByRole('button', { name: 'Guardar' }).click();
+  await expect(page.getByText('Ana G. · Valencia')).toBeVisible();
+
+  const sitter = page.getByRole('switch', { name: 'Quiero cuidar mascotas' });
+  await expect(sitter).not.toBeChecked();
+  await sitter.click();
+  await expect(sitter).toBeChecked();
+
+  // The session and the choice survive a reload.
   await page.reload();
-  await expect(page.getByText('Hola, Ana')).toBeVisible();
+  await expect(sitter).toBeChecked();
+
+  await page.getByRole('button', { name: 'Editar perfil' }).click();
+  await page.getByLabel('Municipio').fill('Paterna');
+  await page.getByRole('button', { name: 'Guardar' }).click();
+  await expect(page.getByText('Ana G. · Paterna')).toBeVisible();
 
   await page.getByRole('button', { name: 'Cerrar sesión' }).click();
   await page.goto('/account');
@@ -71,7 +90,7 @@ test('sign up, confirm the email, and sign in again', async ({ page, request }) 
   await page.getByLabel('Correo electrónico').fill(email);
   await page.getByLabel('Contraseña', { exact: true }).fill(password);
   await page.getByRole('button', { name: 'Entrar' }).click();
-  await expect(page.getByText('Hola, Ana')).toBeVisible();
+  await expect(page.getByText('Ana G. · Paterna')).toBeVisible();
 });
 
 test('recover a forgotten password', async ({ page, request }) => {
@@ -106,4 +125,25 @@ test('links with parameters load cleanly', async ({ page }) => {
   await expect(page.getByText('El enlace ha caducado')).toBeVisible();
   await page.goto('/reset-password');
   await expect(page.getByRole('button', { name: /enlace/i })).toBeVisible();
+});
+
+test('someone who wants to look after pets starts with that mode on', async ({ page, request }) => {
+  const email = `e2e-sitter-${Date.now()}@example.com`;
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Quiero cuidar mascotas' }).click();
+  await page.getByLabel('Tu nombre').fill('Leo');
+  await page.getByLabel('Correo electrónico').fill(email);
+  await page.getByLabel('Contraseña', { exact: true }).fill(`clave-de-cuidador-${Date.now()}`);
+  await page.getByRole('checkbox', { name: /mayor de 18/ }).click();
+  await page.getByRole('checkbox', { name: /términos/ }).click();
+  await page.getByRole('button', { name: 'Crear cuenta' }).click();
+  await expect(page.getByText('Revisa tu correo')).toBeVisible();
+
+  await page.goto(await linkSentTo(request, email, 'Confirma tu correo'));
+  await expect(page.getByRole('checkbox', { name: 'Quiero cuidar mascotas' })).toBeChecked();
+  await page.getByLabel('Apellidos').fill('Ruiz');
+  await page.getByLabel('Código postal').fill('28004');
+  await page.getByLabel('Municipio').fill('Madrid');
+  await page.getByRole('button', { name: 'Guardar' }).click();
+  await expect(page.getByRole('switch', { name: 'Quiero cuidar mascotas' })).toBeChecked();
 });

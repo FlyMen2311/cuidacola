@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
@@ -16,6 +16,7 @@ import { useSubmit } from '../../features/auth/use-submit';
 export default function SignUp() {
   const { t } = useTranslation();
   const router = useRouter();
+  const { intent } = useLocalSearchParams<{ intent?: string }>();
   const { error, submit } = useSubmit();
   const [sentTo, setSentTo] = useState<string | null>(null);
   const { control, handleSubmit, formState } = useForm({
@@ -25,7 +26,7 @@ export default function SignUp() {
 
   const send = handleSubmit((values) =>
     submit(
-      () => signUp(values),
+      () => signUp(values, intent === 'sitter' ? intent : undefined),
       () => setSentTo(values.email),
     ),
   );
