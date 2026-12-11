@@ -14,6 +14,7 @@ const button = tv({
     variant: {
       primary: { base: 'bg-forest', label: 'text-surface' },
       ghost: { base: 'bg-transparent', label: 'text-forest' },
+      danger: { base: 'bg-danger', label: 'text-surface' },
     },
   },
   defaultVariants: { variant: 'primary' },

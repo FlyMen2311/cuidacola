@@ -4,6 +4,19 @@ export type ClientOptions = {
     baseUrl: string;
 };
 
+export type DeleteAccountData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/v1/me';
+};
+
+export type DeleteAccountResponses = {
+    204: void;
+};
+
+export type DeleteAccountResponse = DeleteAccountResponses[keyof DeleteAccountResponses];
+
 export type MeData = {
     body?: never;
     path?: never;
@@ -104,6 +117,47 @@ export type PublicProfileResponses = {
 };
 
 export type PublicProfileResponse = PublicProfileResponses[keyof PublicProfileResponses];
+
+export type ExportDataData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/v1/me/export';
+};
+
+export type ExportDataResponses = {
+    200: {
+        account: {
+            name: string;
+            email: string;
+            emailVerified: boolean;
+            createdAt: string;
+            termsVersion: string;
+            termsAcceptedAt: string;
+            adultConfirmedAt: string;
+        };
+        profile: {
+            firstName: string;
+            lastName: string;
+            postalCode: string;
+            city: string;
+            phone: string | null;
+            sitterEnabled: boolean;
+        } | null;
+        signInMethods: Array<{
+            provider: string;
+            createdAt: string;
+        }>;
+        sessions: Array<{
+            ipAddress: string | null;
+            userAgent: string | null;
+            createdAt: string;
+            expiresAt: string;
+        }>;
+    };
+};
+
+export type ExportDataResponse = ExportDataResponses[keyof ExportDataResponses];
 
 export type GetData = {
     body?: never;

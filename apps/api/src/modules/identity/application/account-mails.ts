@@ -17,3 +17,9 @@ export const existingAccountMail = (to: string): Mail => ({
   subject: 'Ya tienes cuenta en Cuidacola',
   text: 'Alguien ha intentado registrarse con tu correo. Si has sido tú, inicia sesión o recupera tu contraseña.',
 });
+
+export const accountDeletedMail = (to: string): Mail => ({
+  to,
+  subject: 'Tu cuenta de Cuidacola se ha borrado',
+  text: 'Hemos borrado tu cuenta y tus datos personales, como pediste. Si no has sido tú, responde a este correo.',
+});

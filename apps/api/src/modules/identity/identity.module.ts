@@ -19,6 +19,6 @@ export { AUTH };
       inject: [DATABASE, Mailer],
     },
   ],
-  exports: [AUTH, SessionGuard],
+  exports: [AUTH, SessionGuard, Mailer],
 })
 export class IdentityModule {}

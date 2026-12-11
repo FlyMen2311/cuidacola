@@ -92,6 +92,7 @@ function MyProfile({ email, profile, preview, reload }: Props) {
         />
       </View>
 
+      <Button variant="ghost" label={t('account.data')} onPress={() => router.push('/data')} />
       <Button
         variant="ghost"
         label={t('account.signOut')}

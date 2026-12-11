@@ -45,3 +45,27 @@ export const meResponse = z.object({
   /** What others see of this profile. */
   preview: publicProfileResponse.nullable(),
 });
+
+const date = z.iso.datetime();
+
+export const exportResponse = z.object({
+  account: z.object({
+    name: z.string(),
+    email: z.string(),
+    emailVerified: z.boolean(),
+    createdAt: date,
+    termsVersion: z.string(),
+    termsAcceptedAt: date,
+    adultConfirmedAt: date,
+  }),
+  profile: profileResponse.nullable(),
+  signInMethods: z.array(z.object({ provider: z.string(), createdAt: date })),
+  sessions: z.array(
+    z.object({
+      ipAddress: z.string().nullable(),
+      userAgent: z.string().nullable(),
+      createdAt: date,
+      expiresAt: date,
+    }),
+  ),
+});

@@ -17,6 +17,8 @@ const schema = z.object({
   SMTP_URL: z.url().default('smtp://localhost:1025'),
   MAIL_FROM: z.string().default('Cuidacola <hola@cuidacola.local>'),
   PASSWORD_BREACH_CHECK: z.stringbool().default(true),
+  // Only the browser journeys turn this off: they sign in many times from one address.
+  AUTH_RATE_LIMIT: z.stringbool().default(true),
 });
 
 export type Env = z.infer<typeof schema>;

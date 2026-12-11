@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { GetData, GetResponses, MeData, MeResponses, PublicProfileData, PublicProfileResponses, SaveProfileData, SaveProfileResponses, SetSitterData, SetSitterResponses } from './types.gen';
+import type { DeleteAccountData, DeleteAccountResponses, ExportDataData, ExportDataResponses, GetData, GetResponses, MeData, MeResponses, PublicProfileData, PublicProfileResponses, SaveProfileData, SaveProfileResponses, SetSitterData, SetSitterResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -17,6 +17,16 @@ export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends 
      */
     meta?: keyof ClientMeta extends never ? Record<string, unknown> : ClientMeta;
 };
+
+export const deleteAccount = <ThrowOnError extends boolean = false>(options?: Options<DeleteAccountData, ThrowOnError>): RequestResult<DeleteAccountResponses, unknown, ThrowOnError> => (options?.client ?? client).delete<DeleteAccountResponses, unknown, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'better-auth.session_token',
+            type: 'apiKey'
+        }],
+    url: '/v1/me',
+    ...options
+});
 
 export const me = <ThrowOnError extends boolean = false>(options?: Options<MeData, ThrowOnError>): RequestResult<MeResponses, unknown, ThrowOnError> => (options?.client ?? client).get<MeResponses, unknown, ThrowOnError>({
     security: [{
@@ -57,5 +67,15 @@ export const setSitter = <ThrowOnError extends boolean = false>(options: Options
 });
 
 export const publicProfile = <ThrowOnError extends boolean = false>(options: Options<PublicProfileData, ThrowOnError>): RequestResult<PublicProfileResponses, unknown, ThrowOnError> => (options.client ?? client).get<PublicProfileResponses, unknown, ThrowOnError>({ url: '/v1/profiles/{id}', ...options });
+
+export const exportData = <ThrowOnError extends boolean = false>(options?: Options<ExportDataData, ThrowOnError>): RequestResult<ExportDataResponses, unknown, ThrowOnError> => (options?.client ?? client).get<ExportDataResponses, unknown, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'better-auth.session_token',
+            type: 'apiKey'
+        }],
+    url: '/v1/me/export',
+    ...options
+});
 
 export const get = <ThrowOnError extends boolean = false>(options?: Options<GetData, ThrowOnError>): RequestResult<GetResponses, unknown, ThrowOnError> => (options?.client ?? client).get<GetResponses, unknown, ThrowOnError>({ url: '/v1/health', ...options });

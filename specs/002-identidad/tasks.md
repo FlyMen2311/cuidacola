@@ -20,8 +20,8 @@
 
 ## PR 3: mis datos (US4)
 
-- [ ] T013 Tests de borrado y exportación
-- [ ] T014 Endpoints y pantalla de ajustes
+- [x] T013 Tests de borrado y exportación
+- [x] T014 Endpoints y pantalla de ajustes
 
 ## PR 4: foto
 
@@ -39,3 +39,4 @@
 - [ ] T020 Probar en un Android y un iPhone reales
 - [ ] T021 Poner tiempo límite a la consulta de contraseñas filtradas: el complemento de Better Auth no tiene y puede dejar colgado el registro o el cambio de contraseña
 - [ ] T022 En producción: limitar las peticiones también en la API propia, no solo en la de acceso
+- [ ] T023 Con reservas y pagos (007 en adelante): el borrado debe conservar lo que obligue la ley, sin más datos de los necesarios
