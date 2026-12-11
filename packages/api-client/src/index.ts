@@ -1,0 +1,4 @@
+// The generated code is the contract; regenerate it with `pnpm api:generate`.
+export { client } from './generated/client.gen';
+export { me, publicProfile, saveProfile, setSitter } from './generated/sdk.gen';
+export type * from './generated/types.gen';

@@ -17,14 +17,27 @@ export const authClient = createAuthClient({
 /** Absolute link back into the app, for the emails the server sends. */
 export const appLink = (path: string) => Linking.createURL(path);
 
-export function signUp(values: {
-  name: string;
-  email: string;
-  password: string;
-  isAdult: boolean;
-  acceptTerms: boolean;
-}) {
+/** The session cookie to send by hand on phones; browsers attach their own. */
+export async function sessionCookie(): Promise<string | undefined> {
+  // The method only exists where the Expo plugin is installed, which the types cannot express.
+  const native = authClient as unknown as { getCookie?: () => Promise<string> };
+  return native.getCookie?.();
+}
+
+export type Intent = 'sitter' | undefined;
+
+export function signUp(
+  values: {
+    name: string;
+    email: string;
+    password: string;
+    isAdult: boolean;
+    acceptTerms: boolean;
+  },
+  intent?: Intent,
+) {
   // The server also requires the consent flags, which the client types do not know about.
-  const body = { ...values, callbackURL: appLink('/account') };
+  const callbackURL = appLink(intent ? `/account?intent=${intent}` : '/account');
+  const body = { ...values, callbackURL };
   return authClient.signUp.email(body);
 }

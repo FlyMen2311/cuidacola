@@ -71,3 +71,14 @@ export const verification = pgTable(
   },
   (table) => [index('verification_identifier_idx').on(table.identifier)],
 );
+
+export const profile = pgTable('profile', {
+  userId: owner().primaryKey(),
+  firstName: text('first_name').notNull(),
+  lastName: text('last_name').notNull(),
+  postalCode: text('postal_code').notNull(),
+  city: text('city').notNull(),
+  phone: text('phone'),
+  sitterEnabled: boolean('sitter_enabled').notNull().default(false),
+  ...stamps,
+});

@@ -13,7 +13,8 @@
     "arch": "depcruise apps/api/src --config .dependency-cruiser.cjs",
     "test": "pnpm -r test",
     "build": "pnpm -r build",
-    "check": "pnpm lint && pnpm typecheck && pnpm arch && pnpm test && pnpm build"
+    "check": "pnpm lint && pnpm typecheck && pnpm arch && pnpm test && pnpm build",
+    "api:generate": "pnpm --filter api build && pnpm --filter @cuidacola/api-client generate"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.10",

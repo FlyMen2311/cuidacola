@@ -1,4 +1,4 @@
-import { useRouter } from 'expo-router';
+import { type Href, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, View } from 'react-native';
 import { Logo } from '../components/brand/logo';
@@ -14,7 +14,7 @@ export default function Home() {
   const { t } = useTranslation();
   const router = useRouter();
   const { data } = authClient.useSession();
-  const start = () => router.push(data ? '/account' : '/sign-up');
+  const start = (query = '') => router.push(`${data ? '/account' : '/sign-up'}${query}` as Href);
 
   return (
     <SafeArea className="flex-1 bg-forest md:bg-cream" edges={['top']} testID="screen">
@@ -47,8 +47,12 @@ export default function Home() {
           </Rise>
           <Rise order={4}>
             <View className="gap-2">
-              <Button label={t('home.owner')} onPress={start} />
-              <Button variant="ghost" label={t('home.sitter')} onPress={start} />
+              <Button label={t('home.owner')} onPress={() => start()} />
+              <Button
+                variant="ghost"
+                label={t('home.sitter')}
+                onPress={() => start('?intent=sitter')}
+              />
             </View>
           </Rise>
         </View>

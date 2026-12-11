@@ -13,10 +13,10 @@
 
 ## PR 2: perfil (US2, US3)
 
-- [ ] T009 Tests de dominio de la vista pública (SC-003)
-- [ ] T010 Módulo `profiles` y validación con Zod
-- [ ] T011 OpenAPI y `packages/api-client`, comprobado en CI
-- [ ] T012 Pantallas de alta de perfil, mi perfil y modo cuidador (FR-002)
+- [x] T009 Tests de dominio de la vista pública (SC-003)
+- [x] T010 Módulo `profiles` y validación con Zod
+- [x] T011 OpenAPI y `packages/api-client`, comprobado en CI
+- [x] T012 Pantallas de alta de perfil, mi perfil y modo cuidador (FR-002)
 
 ## PR 3: mis datos (US4)
 
@@ -38,3 +38,4 @@
 - [ ] T019 En móvil, abrir la app ya con sesión desde el enlace de verificación (hoy hay que entrar a mano)
 - [ ] T020 Probar en un Android y un iPhone reales
 - [ ] T021 Poner tiempo límite a la consulta de contraseñas filtradas: el complemento de Better Auth no tiene y puede dejar colgado el registro o el cambio de contraseña
+- [ ] T022 En producción: limitar las peticiones también en la API propia, no solo en la de acceso

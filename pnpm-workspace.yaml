@@ -10,6 +10,8 @@ allowBuilds:
   cpu-features: false
   ssh2: false
   protobufjs: false
+  # Install telemetry of swagger-ui; nothing to build.
+  "@scarf/scarf": false
 minimumReleaseAgeExclude:
   - "@playwright/test@1.66.0"
   - playwright-core@1.66.0

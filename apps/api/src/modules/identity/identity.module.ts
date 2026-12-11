@@ -2,13 +2,16 @@ import { Module } from '@nestjs/common';
 import { env } from '../../config/env.js';
 import { DATABASE, type Database } from '../../database/database.module.js';
 import { createAuth } from './adapters/auth.js';
+import { SessionGuard } from './adapters/session.guard.js';
 import { SmtpMailer } from './adapters/smtp-mailer.js';
 import { Mailer } from './application/mailer.port.js';
+import { AUTH } from './auth.token.js';
 
-export const AUTH = Symbol('AUTH');
+export { AUTH };
 
 @Module({
   providers: [
+    SessionGuard,
     { provide: Mailer, useClass: SmtpMailer },
     {
       provide: AUTH,
@@ -16,6 +19,6 @@ export const AUTH = Symbol('AUTH');
       inject: [DATABASE, Mailer],
     },
   ],
-  exports: [AUTH],
+  exports: [AUTH, SessionGuard],
 })
 export class IdentityModule {}

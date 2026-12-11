@@ -1,4 +1,4 @@
-import { useRouter } from 'expo-router';
+import { type Href, useRouter } from 'expo-router';
 import ChevronLeft from 'lucide-react-native/icons/chevron-left';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -13,11 +13,13 @@ type Props = {
   subtitle?: string;
   error?: string | null;
   art?: ReactNode;
+  /** Where the back button leads; the welcome screen by default. */
+  back?: Href;
   children: ReactNode;
 };
 
 /** Layout shared by the form screens: one title, one column, errors in one place. */
-export function Screen({ title, subtitle, error, art, children }: Props) {
+export function Screen({ title, subtitle, error, art, back = '/', children }: Props) {
   const { t } = useTranslation();
   const router = useRouter();
   const ink = useThemeColor('ink');
@@ -35,8 +37,8 @@ export function Screen({ title, subtitle, error, art, children }: Props) {
           <View className="flex-row">
             <PressableScale
               accessibilityRole="button"
-              accessibilityLabel={t('common.back')}
-              onPress={() => router.replace('/')}
+              accessibilityLabel={t(back === '/' ? 'common.home' : 'common.back')}
+              onPress={() => router.replace(back)}
               className="h-11 w-11 items-center justify-center rounded-full bg-surface shadow-sm"
             >
               <ChevronLeft size={22} color={ink} />

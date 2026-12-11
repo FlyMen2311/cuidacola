@@ -4,6 +4,7 @@
   "main": "expo-router/entry",
   "dependencies": {
     "@better-auth/expo": "~1.7.30",
+    "@cuidacola/api-client": "workspace:*",
     "@cuidacola/design-tokens": "workspace:*",
     "@expo-google-fonts/plus-jakarta-sans": "^0.4.2",
     "@expo/metro-runtime": "~58.0.19",

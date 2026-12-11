@@ -1,0 +1,47 @@
+import { Inject, Injectable } from '@nestjs/common';
+import { eq, sql } from 'drizzle-orm';
+import { DATABASE, type Database } from '../../../database/database.module.js';
+import { profile } from '../../../database/schema.js';
+import { ProfileRepository } from '../application/profile-repository.port.js';
+import type { Profile, ProfileData } from '../domain/profile.js';
+
+const columns = {
+  userId: profile.userId,
+  firstName: profile.firstName,
+  lastName: profile.lastName,
+  postalCode: profile.postalCode,
+  city: profile.city,
+  phone: profile.phone,
+  sitterEnabled: profile.sitterEnabled,
+};
+
+@Injectable()
+export class DrizzleProfileRepository extends ProfileRepository {
+  constructor(@Inject(DATABASE) private readonly db: Database) {
+    super();
+  }
+
+  async find(userId: string): Promise<Profile | null> {
+    const [row] = await this.db.select(columns).from(profile).where(eq(profile.userId, userId));
+    return row ?? null;
+  }
+
+  async save(userId: string, data: ProfileData): Promise<Profile> {
+    const [row] = await this.db
+      .insert(profile)
+      .values({ userId, ...data })
+      .onConflictDoUpdate({ target: profile.userId, set: { ...data, updatedAt: sql`now()` } })
+      .returning(columns);
+    if (!row) throw new Error('Saving a profile returned no row');
+    return row;
+  }
+
+  async setSitter(userId: string, enabled: boolean): Promise<Profile | null> {
+    const [row] = await this.db
+      .update(profile)
+      .set({ sitterEnabled: enabled, updatedAt: sql`now()` })
+      .where(eq(profile.userId, userId))
+      .returning(columns);
+    return row ?? null;
+  }
+}
