@@ -312,7 +312,7 @@
     "animals_one": "{{count}} animal",
     "animals_other": "{{count}} animales",
     "total": "Total: {{amount}}",
-    "noCharge": "Todavía no se cobra nada desde la app.",
+    "noCharge": "No pagas nada hasta que el cuidador acepte.",
     "send": "Enviar solicitud",
     "status": {
       "requested": "Pendiente",
