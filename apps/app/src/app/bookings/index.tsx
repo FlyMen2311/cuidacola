@@ -68,6 +68,11 @@ function Card({ booking }: { booking: Booking }) {
           {`${t(`bookings.as.${booking.role}`)} · ${t(`sitter.${booking.service}`)} · ${period(booking.from, booking.to)}`}
         </Text>
         <StatusTag status={booking.status} />
+        {booking.unread ? (
+          <Text className="text-sm font-semibold text-ink">
+            {t('chat.unread', { count: booking.unread })}
+          </Text>
+        ) : null}
       </View>
     </PressableScale>
   );

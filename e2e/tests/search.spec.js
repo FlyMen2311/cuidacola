@@ -134,6 +134,18 @@ test('ask a sitter for a walk, and have it accepted', async ({ page, playwright 
   const url = page.url();
 
   const list = await (await theirs.get(`${API}/me/bookings`)).json();
+  await page.getByRole('button', { name: `Escribir a ${name}` }).click();
+  await page.getByLabel('Escribe un mensaje').fill('¿A qué hora te viene bien?');
+  await page.getByRole('button', { name: 'Enviar' }).click();
+  await expect(page.getByText('¿A qué hora te viene bien?')).toBeVisible();
+  // The answer shows up by itself, without reloading.
+  const answered = await theirs.post(`${API}/me/bookings/${list.bookings[0].id}/messages`, {
+    headers: { origin },
+    data: { body: 'A las seis.' },
+  });
+  expect(answered.status()).toBe(201);
+  await expect(page.getByText('A las seis.')).toBeVisible({ timeout: 10_000 });
+
   const accepted = await theirs.put(`${API}/me/bookings/${list.bookings[0].id}/status`, {
     headers: { origin },
     data: { status: 'accepted' },

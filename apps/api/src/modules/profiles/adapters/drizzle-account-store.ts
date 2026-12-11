@@ -1,9 +1,10 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { eq, or } from 'drizzle-orm';
+import { asc, eq, inArray, or } from 'drizzle-orm';
 import { DATABASE, type Database } from '../../../database/database.module.js';
 import {
   account,
   booking,
+  chatMessage,
   pet,
   profile,
   session,
@@ -73,6 +74,18 @@ export class DrizzleAccountStore extends AccountStore {
       .select()
       .from(booking)
       .where(or(eq(booking.ownerId, userId), eq(booking.sitterId, userId)));
+    const chat = booked.length
+      ? await this.db
+          .select()
+          .from(chatMessage)
+          .where(
+            inArray(
+              chatMessage.bookingId,
+              booked.map((one) => one.id),
+            ),
+          )
+          .orderBy(asc(chatMessage.sentAt))
+      : [];
     const { photoKey = null, ...shown } = details ?? {};
     return {
       account: owner,
@@ -84,6 +97,7 @@ export class DrizzleAccountStore extends AccountStore {
       bookings: booked.map(toBooking).map((one) => ({
         ...one,
         pets: one.ownerId === userId ? one.pets : [],
+        chat: chat.filter((message) => message.bookingId === one.id),
       })),
       signInMethods,
       sessions,

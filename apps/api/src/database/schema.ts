@@ -1,3 +1,4 @@
+import { sql } from 'drizzle-orm';
 import {
   boolean,
   customType,
@@ -157,10 +158,28 @@ export const booking = pgTable(
     message: text('message'),
     unitCents: integer('unit_cents').notNull(),
     totalCents: integer('total_cents').notNull(),
+    // Up to when each side has read the chat.
+    ownerReadAt: time('owner_read_at'),
+    sitterReadAt: time('sitter_read_at'),
     ...stamps,
   },
   (table) => [
     index('booking_owner_idx').on(table.ownerId),
     index('booking_sitter_idx').on(table.sitterId),
   ],
+);
+
+export const chatMessage = pgTable(
+  'chat_message',
+  {
+    id: text('id').primaryKey(),
+    bookingId: text('booking_id')
+      .notNull()
+      .references(() => booking.id, { onDelete: 'cascade' }),
+    senderId: party('sender_id'),
+    body: text('body').notNull(),
+    // The moment of saving, not of the start of the transaction, which may have waited.
+    sentAt: time('sent_at').notNull().default(sql`clock_timestamp()`),
+  },
+  (table) => [index('chat_message_booking_idx').on(table.bookingId, table.sentAt)],
 );

@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { bookingResponse } from '../../bookings/adapters/booking.schemas.js';
+import { bookingResponse, chatMessageResponse } from '../../bookings/adapters/booking.schemas.js';
 import { STATUSES } from '../../bookings/domain/booking.js';
 import { petResponse } from '../../pets/adapters/pet.schemas.js';
 import { offerResponse } from '../../sitters/adapters/sitter.schemas.js';
@@ -82,6 +82,7 @@ export const exportResponse = z.object({
       })
       .extend({
         status: z.enum(STATUSES),
+        chat: z.array(chatMessageResponse),
         pets: z.array(bookingResponse.shape.pets.element.omit({ photo: true })),
       }),
   ),

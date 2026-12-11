@@ -10,6 +10,8 @@ export interface Person {
 export interface BookingRecord extends Booking {
   /** The other side, as the person asking sees them. */
   other: Person;
+  /** Messages of the other side not read yet. */
+  unread: number;
   /** Current photos of the booked pets that still have one. */
   petPhotos: Record<string, string>;
 }

@@ -715,6 +715,33 @@
                               "cancelled"
                             ]
                           },
+                          "chat": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string"
+                                },
+                                "mine": {
+                                  "type": "boolean"
+                                },
+                                "body": {
+                                  "type": "string"
+                                },
+                                "sentAt": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "mine",
+                                "body",
+                                "sentAt"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
                           "pets": {
                             "type": "array",
                             "items": {
@@ -771,6 +798,7 @@
                           "unitCents",
                           "totalCents",
                           "status",
+                          "chat",
                           "pets"
                         ],
                         "additionalProperties": false
@@ -2032,6 +2060,9 @@
                           "sitterId": {
                             "type": "string"
                           },
+                          "unread": {
+                            "type": "number"
+                          },
                           "other": {
                             "type": "object",
                             "properties": {
@@ -2120,6 +2151,7 @@
                           "unitCents",
                           "totalCents",
                           "sitterId",
+                          "unread",
                           "other",
                           "pets"
                         ],
@@ -2318,6 +2350,9 @@
                     "sitterId": {
                       "type": "string"
                     },
+                    "unread": {
+                      "type": "number"
+                    },
                     "other": {
                       "type": "object",
                       "properties": {
@@ -2406,6 +2441,7 @@
                     "unitCents",
                     "totalCents",
                     "sitterId",
+                    "unread",
                     "other",
                     "pets"
                   ],
@@ -2474,6 +2510,209 @@
         ],
         "tags": [
           "Bookings"
+        ]
+      }
+    },
+    "/v1/me/bookings/{id}/messages": {
+      "get": {
+        "operationId": "listMessages",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "after",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "open": {
+                      "type": "boolean"
+                    },
+                    "messages": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "mine": {
+                            "type": "boolean"
+                          },
+                          "body": {
+                            "type": "string"
+                          },
+                          "sentAt": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "mine",
+                          "body",
+                          "sentAt"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "open",
+                    "messages"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "tags": [
+          "Chat"
+        ]
+      },
+      "post": {
+        "operationId": "sendMessage",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "body": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000
+                  }
+                },
+                "required": [
+                  "body"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "mine": {
+                      "type": "boolean"
+                    },
+                    "body": {
+                      "type": "string"
+                    },
+                    "sentAt": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "mine",
+                    "body",
+                    "sentAt"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "tags": [
+          "Chat"
+        ]
+      }
+    },
+    "/v1/me/bookings/{id}/messages/read": {
+      "put": {
+        "operationId": "markRead",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "upTo": {
+                    "type": "string",
+                    "maxLength": 100
+                  }
+                },
+                "required": [
+                  "upTo"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "tags": [
+          "Chat"
         ]
       }
     },

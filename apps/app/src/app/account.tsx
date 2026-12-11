@@ -157,20 +157,25 @@ function MyProfile({ photo, email, profile, preview, reload }: Props) {
   );
 }
 
-/** Says how many requests are waiting for an answer, so none goes unnoticed. */
+/** Says what is waiting, so that no request or message goes unnoticed. */
 function BookingsButton() {
   const { t } = useTranslation();
   const router = useRouter();
   const { state } = useBookings();
-  const waiting =
-    state && 'data' in state
-      ? state.data.bookings.filter((one) => one.choices.includes('accepted')).length
-      : 0;
+  const all = state && 'data' in state ? state.data.bookings : [];
+  const waiting = all.filter((one) => one.choices.includes('accepted')).length;
+  const unread = all.reduce((total, one) => total + one.unread, 0);
+
+  const label = waiting
+    ? t('bookings.waiting', { count: waiting })
+    : unread
+      ? t('chat.unread', { count: unread })
+      : t('bookings.title');
 
   return (
     <Button
-      variant={waiting ? 'accent' : 'primary'}
-      label={waiting ? t('bookings.waiting', { count: waiting }) : t('bookings.title')}
+      variant={waiting || unread ? 'accent' : 'primary'}
+      label={label}
       onPress={() => router.push('/bookings')}
     />
   );

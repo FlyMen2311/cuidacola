@@ -205,4 +205,79 @@ describe('bookings', () => {
     expect((await ana.call('DELETE', '')).statusCode).toBe(204);
     expect((await vera.call('GET', '/bookings')).json()).toEqual({ bookings: [] });
   });
+
+  describe('chat', () => {
+    const say = (who: Person, id: string, body: string) =>
+      who.call('POST', `/bookings/${id}/messages`, { body });
+    const read = async (who: Person, id: string, after = '') =>
+      (await who.call('GET', `/bookings/${id}/messages${after && `?after=${after}`}`)).json();
+    const unread = async (who: Person, id: string) =>
+      (await who.call('GET', `/bookings/${id}`)).json().unread;
+    const mails = (who: Person) =>
+      mailsTo(who).filter((mail) => mail.subject.includes('mensaje')).length;
+
+    async function conversation() {
+      const [vera, ana] = [await sitter('Vera'), await owner('Ana')];
+      const { id } = (await ask(ana, vera)).json();
+      return { vera, ana, id };
+    }
+
+    it('passes messages in order, counting the unread and mailing only the first', async () => {
+      const { vera, ana, id } = await conversation();
+      expect((await say(ana, id, '  ¿Tienes jardín?  ')).statusCode).toBe(201);
+      await say(ana, id, 'Toby es muy bueno');
+      expect(await unread(vera, id)).toBe(2);
+      expect(await unread(ana, id)).toBe(0);
+      await vi.waitFor(() => expect(mails(vera)).toBe(1));
+      expect(JSON.stringify(mailsTo(vera))).not.toContain('jardín');
+
+      const { messages, open } = await read(vera, id);
+      expect(open).toBe(true);
+      expect(messages).toMatchObject([
+        { mine: false, body: '¿Tienes jardín?' },
+        { mine: false, body: 'Toby es muy bueno' },
+      ]);
+      const upTo = messages[0].id;
+      await vera.call('PUT', `/bookings/${id}/messages/read`, { upTo });
+      expect(await unread(vera, id)).toBe(1);
+      await vera.call('PUT', `/bookings/${id}/messages/read`, { upTo: messages[1].id });
+      expect(await unread(vera, id)).toBe(0);
+      // Reading an older one again does not bring the newer back.
+      await vera.call('PUT', `/bookings/${id}/messages/read`, { upTo });
+      expect(await unread(vera, id)).toBe(0);
+
+      expect((await read(vera, id, upTo)).messages).toHaveLength(1);
+      await say(ana, id, 'Otra cosa');
+      await vi.waitFor(() => expect(mails(vera)).toBe(2));
+    });
+
+    it('is closed to everyone else and once the booking is off', async () => {
+      const { vera, ana, id } = await conversation();
+      const eva = await owner('Eva');
+      expect((await say(eva, id, 'hola')).statusCode).toBe(404);
+      expect((await eva.call('GET', `/bookings/${id}/messages`)).statusCode).toBe(404);
+      expect((await say(ana, id, '   ')).statusCode).toBe(422);
+      await say(ana, id, 'Hola');
+      await answer(vera, id, 'declined');
+      expect((await say(ana, id, '¿Seguro?')).statusCode).toBe(409);
+      expect(await read(ana, id)).toMatchObject({ open: false, messages: [{ body: 'Hola' }] });
+    });
+
+    it('slows down someone writing without stopping', async () => {
+      const { ana, id } = await conversation();
+      const all = await Promise.all(Array.from({ length: 23 }, () => say(ana, id, 'eh')));
+      expect(all.filter((one) => one.statusCode === 201)).toHaveLength(20);
+      expect(all.filter((one) => one.statusCode === 429)).toHaveLength(3);
+    });
+
+    it('is part of the data of both and goes with the account', async () => {
+      const { vera, ana, id } = await conversation();
+      await say(ana, id, 'Hola');
+      const theirs = (await vera.call('GET', '/export')).json();
+      expect(theirs.bookings[0].chat).toMatchObject([{ mine: false, body: 'Hola' }]);
+      await ana.call('DELETE', '');
+      const left = await sql.query('select count(*) from chat_message where booking_id = $1', [id]);
+      expect(left.rows[0].count).toBe('0');
+    });
+  });
 });

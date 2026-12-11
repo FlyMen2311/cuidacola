@@ -3,6 +3,7 @@ import { photoPath } from '../../media/adapters/photo-path.js';
 import { DOG_SIZES, PETS, SERVICES } from '../../sitters/domain/sitter-offer.js';
 import type { Bookings } from '../application/bookings.js';
 import { MAX_MESSAGE, STATUSES, shownStatus } from '../domain/booking.js';
+import { type ChatMessage, MAX_CHAT_LENGTH } from '../domain/chat.js';
 import { today } from '../domain/dates.js';
 
 const day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
@@ -33,6 +34,7 @@ export const bookingResponse = z.object({
   unitCents: z.number(),
   totalCents: z.number(),
   sitterId: z.string(),
+  unread: z.number(),
   other: z.object({
     firstName: z.string(),
     lastInitial: z.string(),
@@ -68,6 +70,7 @@ export const shownBooking = (one: Viewed): z.infer<typeof bookingResponse> => ({
   unitCents: one.unitCents,
   totalCents: one.totalCents,
   sitterId: one.sitterId,
+  unread: one.unread,
   other: {
     firstName: one.other.firstName,
     lastInitial: ([...one.other.lastName][0] ?? '').toLocaleUpperCase('es'),
@@ -78,4 +81,26 @@ export const shownBooking = (one: Viewed): z.infer<typeof bookingResponse> => ({
     const key = one.petPhotos[id];
     return { ...booked, photo: key ? photoPath(key) : null };
   }),
+});
+
+export const chatBody = z.strictObject({ body: z.string().trim().min(1).max(MAX_CHAT_LENGTH) });
+export const readBody = z.strictObject({ upTo: z.string().max(100) });
+
+export const chatMessageResponse = z.object({
+  id: z.string(),
+  mine: z.boolean(),
+  body: z.string(),
+  sentAt: z.string(),
+});
+
+export const chatResponse = z.object({
+  open: z.boolean(),
+  messages: z.array(chatMessageResponse),
+});
+
+export const shownMessage = (userId: string, { id, senderId, body, sentAt }: ChatMessage) => ({
+  id,
+  mine: senderId === userId,
+  body,
+  sentAt: sentAt.toISOString(),
 });

@@ -308,5 +308,17 @@
     "cancel": "Cancelar reserva",
     "confirmCancel": "Sí, cancelar",
     "keep": "No cancelar"
+  },
+  "chat": {
+    "title": "Chat",
+    "open": "Escribir a {{name}}",
+    "openUnread_one": "Leer {{count}} mensaje nuevo",
+    "openUnread_other": "Leer {{count}} mensajes nuevos",
+    "unread_one": "{{count}} mensaje sin leer",
+    "unread_other": "{{count}} mensajes sin leer",
+    "empty": "Saluda y poneos de acuerdo.",
+    "write": "Escribe un mensaje",
+    "send": "Enviar",
+    "closed": "Esta conversación ya está cerrada."
   }
 }
