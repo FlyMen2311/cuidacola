@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { offerResponse } from '../../sitters/adapters/sitter.schemas.js';
 import { normalizePhone } from '../domain/profile.js';
 
 const text = (max: number) => z.string().trim().min(1).max(max);
@@ -67,6 +68,7 @@ export const exportResponse = z.object({
   }),
   profile: profileResponse.nullable(),
   photo: z.string().nullable(),
+  sitterOffer: offerResponse.nullable(),
   signInMethods: z.array(z.object({ provider: z.string(), createdAt: date })),
   sessions: z.array(
     z.object({

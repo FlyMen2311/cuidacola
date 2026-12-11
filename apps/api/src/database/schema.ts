@@ -1,4 +1,12 @@
-import { boolean, index, pgTable, text, timestamp, uniqueIndex } from 'drizzle-orm/pg-core';
+import {
+  boolean,
+  index,
+  integer,
+  pgTable,
+  text,
+  timestamp,
+  uniqueIndex,
+} from 'drizzle-orm/pg-core';
 
 const time = (name: string) => timestamp(name, { withTimezone: true });
 const stamps = {
@@ -81,5 +89,18 @@ export const profile = pgTable('profile', {
   phone: text('phone'),
   sitterEnabled: boolean('sitter_enabled').notNull().default(false),
   photoKey: text('photo_key'),
+  ...stamps,
+});
+
+export const sitterOffer = pgTable('sitter_offer', {
+  userId: owner().primaryKey(),
+  description: text('description').notNull(),
+  boardingCents: integer('boarding_cents'),
+  visitCents: integer('visit_cents'),
+  walkCents: integer('walk_cents'),
+  pets: text('pets').array().notNull(),
+  dogSizes: text('dog_sizes').array().notNull(),
+  maxPets: integer('max_pets').notNull(),
+  weekdays: integer('weekdays').array().notNull(),
   ...stamps,
 });

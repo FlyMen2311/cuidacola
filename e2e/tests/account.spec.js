@@ -87,7 +87,18 @@ test('sign up, confirm the email, and sign in again', async ({ page, request }) 
   await page.getByRole('button', { name: 'Quitar foto' }).click();
   await expect(page.getByRole('button', { name: 'Añadir foto' })).toBeVisible();
 
-  // The session and the choice survive a reload.
+  await page.getByRole('button', { name: 'Completar mi oferta' }).click();
+  await page.getByRole('button', { name: 'Guardar mi oferta' }).click();
+  await expect(page.getByText('Pon precio al menos a un servicio')).toBeVisible();
+  await page.getByLabel('Sobre ti').fill('Tengo un patio grande y paso las tardes en casa.');
+  await page.getByLabel('Alojamiento, por noche').fill('18');
+  await page.getByLabel('Paseo').fill('9,50');
+  await page.getByRole('checkbox', { name: 'Perros' }).click();
+  await page.getByRole('checkbox', { name: 'Medianos' }).click();
+  await page.getByRole('checkbox', { name: 'Sábado' }).click();
+  await page.getByRole('button', { name: 'Guardar mi oferta' }).click();
+  await expect(page.getByText('9,50 €')).toBeVisible();
+
   await page.reload();
   await expect(sitter).toBeChecked();
 

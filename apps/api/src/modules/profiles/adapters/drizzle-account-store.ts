@@ -1,7 +1,15 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { eq } from 'drizzle-orm';
 import { DATABASE, type Database } from '../../../database/database.module.js';
-import { account, profile, session, user, verification } from '../../../database/schema.js';
+import {
+  account,
+  profile,
+  session,
+  sitterOffer,
+  user,
+  verification,
+} from '../../../database/schema.js';
+import { toOffer } from '../../sitters/adapters/offer-row.js';
 import { AccountStore, type PersonalData } from '../application/account-store.port.js';
 
 @Injectable()
@@ -52,11 +60,16 @@ export class DrizzleAccountStore extends AccountStore {
       .from(session)
       .where(eq(session.userId, userId));
 
+    const [offered] = await this.db
+      .select()
+      .from(sitterOffer)
+      .where(eq(sitterOffer.userId, userId));
     const { photoKey = null, ...shown } = details ?? {};
     return {
       account: owner,
       profile: details ? (shown as PersonalData['profile']) : null,
       photoKey,
+      sitterOffer: offered ? toOffer(offered) : null,
       signInMethods,
       sessions,
     };

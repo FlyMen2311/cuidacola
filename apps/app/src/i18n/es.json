@@ -78,7 +78,14 @@
     "phone": "Ese teléfono no parece válido",
     "tooLong": "Es demasiado largo",
     "photoTooBig": "Esa foto pesa demasiado. El máximo son 5 MB.",
-    "photoUnreadable": "No podemos usar ese archivo. Elige una foto JPG, PNG o WebP."
+    "photoUnreadable": "No podemos usar ese archivo. Elige una foto JPG, PNG o WebP.",
+    "descriptionShort": "Cuenta un poco más: al menos 40 letras",
+    "price": "Escribe un precio entre 1 y 500 €",
+    "noService": "Pon precio al menos a un servicio",
+    "pets": "Elige al menos un animal",
+    "dogSizes": "Elige qué tamaños aceptas",
+    "maxPets": "Escribe un número del 1 al 10",
+    "weekdays": "Elige al menos un día"
   },
   "profile": {
     "welcome": "Hola, {{name}}",
@@ -118,6 +125,54 @@
     "walks": "Paseos",
     "join": "Quiero ser cuidador",
     "activeTitle": "Eres cuidador",
-    "activeBody": "Muy pronto pondrás tus servicios, precios y disponibilidad."
+    "activeBody": "Esto es lo que verá quien busque cuidador."
+  },
+  "offer": {
+    "title": "Tu oferta",
+    "subtitle": "Lo que verá quien busque cuidador.",
+    "description": "Sobre ti",
+    "descriptionHint": "Tu experiencia, tu casa, cómo cuidas. Mínimo 40 letras.",
+    "price": {
+      "boarding": "Alojamiento, por noche",
+      "visits": "Visita a domicilio",
+      "walks": "Paseo"
+    },
+    "priceHint": "En euros. Déjalo vacío si no lo ofreces.",
+    "pets": "Animales que cuidas",
+    "pet": {
+      "dog": "Perros",
+      "cat": "Gatos",
+      "other": "Otros"
+    },
+    "dogSizes": "Tamaño de los perros",
+    "size": {
+      "small": "Pequeños",
+      "medium": "Medianos",
+      "large": "Grandes"
+    },
+    "maxPets": "Animales a la vez",
+    "weekdays": "Días que puedes",
+    "dayShort": {
+      "1": "L",
+      "2": "M",
+      "3": "X",
+      "4": "J",
+      "5": "V",
+      "6": "S",
+      "7": "D"
+    },
+    "day": {
+      "1": "Lunes",
+      "2": "Martes",
+      "3": "Miércoles",
+      "4": "Jueves",
+      "5": "Viernes",
+      "6": "Sábado",
+      "7": "Domingo"
+    },
+    "save": "Guardar mi oferta",
+    "complete": "Completar mi oferta",
+    "edit": "Editar mi oferta",
+    "needsPhoto": "Añade una foto: hará falta para aparecer en las búsquedas."
   }
 }

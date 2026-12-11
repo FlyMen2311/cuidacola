@@ -7,7 +7,8 @@ import { useThemeColor } from '../../hooks/use-theme-color';
 import { Text } from './text';
 
 type Props<T extends FieldValues> = {
-  control: Control<T>;
+  // The third type is what validation turns the values into, which a field does not care about.
+  control: Control<T, unknown, FieldValues>;
   name: FieldPath<T>;
   label: string;
 };
