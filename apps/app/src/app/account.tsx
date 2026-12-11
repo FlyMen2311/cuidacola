@@ -10,6 +10,7 @@ import { Text } from '../components/ui/text';
 import { authClient } from '../features/auth/client';
 import { type Me, updateSitter } from '../features/profile/api';
 import { SignedIn } from '../features/profile/signed-in';
+import { SitterCard } from '../features/profile/sitter-card';
 
 export default function Account() {
   const { intent } = useLocalSearchParams<{ intent?: string }>();
@@ -57,6 +58,20 @@ function MyProfile({ email, profile, preview, reload }: Props) {
 
   return (
     <Screen title={t('account.title')} error={failure && t(`errors.${failure}`)}>
+      <SitterCard
+        title={t(profile.sitterEnabled ? 'sitter.activeTitle' : 'sitter.title')}
+        body={t(profile.sitterEnabled ? 'sitter.activeBody' : 'sitter.body')}
+      >
+        {profile.sitterEnabled ? (
+          <View className="flex-row items-center justify-between gap-3">
+            <Text className="flex-1 font-semibold text-ink">{t('account.sitter')}</Text>
+            <Switch label={t('account.sitter')} value disabled={busy} onChange={toggle} />
+          </View>
+        ) : (
+          <Button label={t('sitter.join')} loading={busy} onPress={() => toggle(true)} />
+        )}
+      </SitterCard>
+
       <View className="gap-3 rounded-card bg-surface p-4 shadow-sm">
         <View className="flex-row items-center gap-4">
           <View className="h-16 w-16 items-center justify-center rounded-full bg-sun">
@@ -75,21 +90,6 @@ function MyProfile({ email, profile, preview, reload }: Props) {
         <Text className="text-sm">{t('account.preview')}</Text>
         <Text variant="title">{`${preview.firstName} ${preview.lastInitial}. · ${preview.city}`}</Text>
         <Text className="text-sm">{t('account.privacy')}</Text>
-      </View>
-
-      <View className="flex-row items-center gap-3 rounded-card bg-surface p-4 shadow-sm">
-        <View className="flex-1">
-          <Text className="font-semibold text-ink">{t('account.sitter')}</Text>
-          <Text className="text-sm">
-            {t(profile.sitterEnabled ? 'account.sitterOn' : 'account.sitterOff')}
-          </Text>
-        </View>
-        <Switch
-          label={t('account.sitter')}
-          value={profile.sitterEnabled}
-          disabled={busy}
-          onChange={toggle}
-        />
       </View>
 
       <Button variant="ghost" label={t('account.data')} onPress={() => router.push('/data')} />

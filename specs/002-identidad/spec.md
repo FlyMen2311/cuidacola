@@ -21,6 +21,7 @@
 ### 3. Dueña y cuidadora en la misma cuenta (P2)
 
 1. **Dada** una cuenta, **cuando** elige «Quiero cuidar», **entonces** activa ese modo sin registrarse de nuevo. El perfil de cuidador se completa en la spec 004.
+2. **Dada** una persona en la portada, en el alta del perfil o en su cuenta, **cuando** mira la pantalla, **entonces** la opción de hacerse cuidador se ve como un bloque propio, con los servicios que puede ofrecer.
 
 ### 4. Controlar mis datos (P1)
 

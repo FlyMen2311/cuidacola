@@ -2,8 +2,7 @@
   "home": {
     "title": "Tu mascota,\nen buenas manos",
     "subtitle": "Cuidadores cerca de ti. Pagas seguro y cobran al terminar.",
-    "owner": "Busco cuidador",
-    "sitter": "Quiero cuidar mascotas"
+    "owner": "Busco cuidador"
   },
   "fields": {
     "name": "Tu nombre",
@@ -49,9 +48,7 @@
     "edit": "Editar perfil",
     "preview": "Así te ven los demás",
     "privacy": "Tu correo, teléfono y código postal nunca se muestran.",
-    "sitter": "Quiero cuidar mascotas",
-    "sitterOff": "Actívalo para ofrecer cuidados",
-    "sitterOn": "Activado. Pronto podrás poner tus precios.",
+    "sitter": "Perfil de cuidador activo",
     "data": "Mis datos"
   },
   "common": {
@@ -107,5 +104,15 @@
     "title": "Cuenta borrada",
     "subtitle": "Hemos borrado tus datos y te hemos enviado un correo para confirmarlo.",
     "home": "Volver al inicio"
+  },
+  "sitter": {
+    "title": "Hazte cuidador",
+    "body": "Cuida mascotas cerca de ti y cobra por ello.",
+    "boarding": "Alojamiento",
+    "visits": "Visitas",
+    "walks": "Paseos",
+    "join": "Quiero ser cuidador",
+    "activeTitle": "Eres cuidador",
+    "activeBody": "Muy pronto pondrás tus servicios, precios y disponibilidad."
   }
 }
