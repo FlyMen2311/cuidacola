@@ -32,7 +32,7 @@ export function ReportSection({ id }: { id: string }) {
   };
 
   return (
-    <View className="gap-3 rounded-card bg-surface p-4 shadow-sm">
+    <View className="gap-3 rounded-card bg-surface p-4 shadow-card">
       <Text variant="title">{t('reports.title')}</Text>
       <View accessibilityRole="radiogroup" className="gap-2">
         {REASONS.map((one) => (

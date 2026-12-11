@@ -1,72 +1,56 @@
-import { type Href, useRouter } from 'expo-router';
-import ChevronLeft from 'lucide-react-native/icons/chevron-left';
+import type { Href } from 'expo-router';
 import type { ReactNode } from 'react';
-import { useTranslation } from 'react-i18next';
-import { KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
-import { useThemeColor } from '../hooks/use-theme-color';
-import { PressableScale, Rise } from './motion';
-import { SafeArea } from './ui/safe-area';
+import { View } from 'react-native';
+import { Rise } from './motion';
+import { Page } from './page';
 import { Text } from './ui/text';
 
 type Props = {
   title: string;
   subtitle?: string;
   error?: string | null;
+  /** A picture for the top of the page: it turns the header into a band of the brand colour. */
   art?: ReactNode;
   /** Where the back button leads; the welcome screen by default. */
   back?: Href | null;
   children: ReactNode;
 };
 
-/** Layout shared by the form screens: one title, one column, errors in one place. */
+/**
+ * Layout of the form screens (spec 013). With a picture the title sits on a green band, which
+ * welcomes the person on the entry screens; without one the header is compact, like the rest.
+ */
 export function Screen({ title, subtitle, error, art, back = '/', children }: Props) {
-  const { t } = useTranslation();
-  const router = useRouter();
-  const ink = useThemeColor('ink');
+  if (art) {
+    return (
+      <Page
+        back={back}
+        error={error}
+        hero={
+          <View className="w-full items-center gap-3 bg-forest px-6 pt-16 pb-14">
+            <View className="absolute -top-16 -right-10 h-56 w-56 rounded-full bg-forest-deep" />
+            <View className="absolute -bottom-20 -left-12 h-52 w-52 rounded-full bg-forest-deep" />
+            {art}
+            <Text variant="headline" accessibilityRole="header" className="text-center text-cream">
+              {title}
+            </Text>
+            {subtitle ? <Text className="text-center text-cream/80">{subtitle}</Text> : null}
+          </View>
+        }
+      >
+        <Rise>
+          <View className="gap-4">{children}</View>
+        </Rise>
+      </Page>
+    );
+  }
 
   return (
-    <SafeArea className="flex-1 bg-cream" edges={back === null ? ['top'] : undefined}>
-      <KeyboardAvoidingView
-        className="flex-1"
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-      >
-        <ScrollView
-          keyboardShouldPersistTaps="handled"
-          contentContainerClassName="w-full max-w-md grow self-center gap-4 p-5 md:justify-center"
-        >
-          <View className="flex-row">
-            {back === null ? null : (
-              <PressableScale
-                accessibilityRole="button"
-                accessibilityLabel={t(back === '/' ? 'common.home' : 'common.back')}
-                onPress={() => router.dismissTo(back)}
-                className="h-11 w-11 items-center justify-center rounded-full bg-surface shadow-sm"
-              >
-                <ChevronLeft size={22} color={ink} />
-              </PressableScale>
-            )}
-          </View>
-          <Rise>
-            <View className="gap-2">
-              {art}
-              <Text variant="headline" accessibilityRole="header">
-                {title}
-              </Text>
-              {subtitle ? <Text>{subtitle}</Text> : null}
-            </View>
-          </Rise>
-          {error ? (
-            <Rise>
-              <View accessibilityRole="alert" className="rounded-control bg-coral-soft p-4">
-                <Text className="text-ink">{error}</Text>
-              </View>
-            </Rise>
-          ) : null}
-          <Rise order={1}>
-            <View className="gap-4">{children}</View>
-          </Rise>
-        </ScrollView>
-      </KeyboardAvoidingView>
-    </SafeArea>
+    <Page back={back} title={title} error={error}>
+      {subtitle ? <Text>{subtitle}</Text> : null}
+      <Rise>
+        <View className="gap-4">{children}</View>
+      </Rise>
+    </Page>
   );
 }

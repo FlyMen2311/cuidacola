@@ -27,7 +27,7 @@ export function PaymentSection({ id, role }: { id: string; role: 'owner' | 'sitt
   const amount = euros(role === 'sitter' ? state.payoutCents : state.amountCents);
 
   return (
-    <View className="gap-3 rounded-card bg-surface p-4 shadow-sm">
+    <View className="gap-3 rounded-card bg-surface p-4 shadow-card">
       <Text variant="title">{t('payments.title')}</Text>
       <Text className="text-ink">{t(`payments.${role}.${state.status}`, { amount })}</Text>
       {state.canPay ? (

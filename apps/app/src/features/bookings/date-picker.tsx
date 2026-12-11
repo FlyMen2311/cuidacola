@@ -44,7 +44,7 @@ export function DatePicker({ value, rules, onChange }: Props) {
   );
 
   return (
-    <View className="gap-1 rounded-card bg-surface p-3 shadow-sm">
+    <View className="gap-1 rounded-card bg-surface p-3 shadow-card">
       <View className="flex-row items-center justify-between">
         {arrow(-1, ChevronLeft)}
         <Text variant="title">{monthName(month)}</Text>

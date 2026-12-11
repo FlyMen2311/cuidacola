@@ -63,12 +63,12 @@ function MyData({ email }: { email: string }) {
       subtitle={t('data.subtitle')}
       error={failure && t(`errors.${failure}`)}
     >
-      <View className="gap-3 rounded-card bg-surface p-4 shadow-sm">
+      <View className="gap-3 rounded-card bg-surface p-4 shadow-card">
         <Text>{t('data.downloadHint')}</Text>
         <Button label={t('data.download')} onPress={save} loading={downloading} />
       </View>
 
-      <View className="gap-3 rounded-card bg-surface p-4 shadow-sm">
+      <View className="gap-3 rounded-card bg-surface p-4 shadow-card">
         <Text>{t('data.deleteHint')}</Text>
         {confirming ? (
           <>

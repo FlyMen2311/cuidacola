@@ -198,7 +198,7 @@ export default function Search() {
       ) : null}
 
       {found?.sitters.length === 0 ? (
-        <View className="rounded-card bg-surface p-4 shadow-sm">
+        <View className="rounded-card bg-surface p-4 shadow-card">
           <Text>{t('search.none')}</Text>
         </View>
       ) : null}

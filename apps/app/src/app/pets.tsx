@@ -53,7 +53,7 @@ function PetCard({ pet }: { pet: Pet }) {
       accessibilityRole="button"
       accessibilityLabel={pet.name}
       onPress={() => router.push({ pathname: '/pet', params: { id: pet.id } })}
-      className="flex-row items-center gap-4 rounded-card bg-surface p-4 shadow-sm"
+      className="flex-row items-center gap-4 rounded-card bg-surface p-4 shadow-card"
     >
       <PetPicture pet={pet} />
       <View className="flex-1">

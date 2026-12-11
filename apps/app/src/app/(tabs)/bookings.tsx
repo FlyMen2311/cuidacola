@@ -5,6 +5,7 @@ import { ActivityIndicator, View } from 'react-native';
 import { PressableScale, Rise } from '../../components/motion';
 import { Screen } from '../../components/screen';
 import { Avatar } from '../../components/ui/avatar';
+import { Badge } from '../../components/ui/badge';
 import { Text } from '../../components/ui/text';
 import { type Booking, useBookings } from '../../features/bookings/api';
 import { period } from '../../features/bookings/calendar';
@@ -67,12 +68,12 @@ function Card({ booking }: { booking: Booking }) {
         <Text className="text-sm">
           {`${t(`bookings.as.${booking.role}`)} · ${t(`sitter.${booking.service}`)} · ${period(booking.from, booking.to)}`}
         </Text>
-        <StatusTag status={booking.status} />
-        {booking.unread ? (
-          <Text className="text-sm font-semibold text-ink">
-            {t('chat.unread', { count: booking.unread })}
-          </Text>
-        ) : null}
+        <View className="flex-row flex-wrap items-center gap-2">
+          <StatusTag status={booking.status} />
+          {booking.unread ? (
+            <Badge tone="coral" label={t('chat.unread', { count: booking.unread })} />
+          ) : null}
+        </View>
       </View>
     </PressableScale>
   );

@@ -8,9 +8,9 @@
 - [ ] T003 Componentes compartidos: botones por jerarquía, tarjetas, avatar con foto, valoración,
       insignias de confianza, esqueletos de carga, estados vacíos y de error.
 - [x] T004 Navegación inferior con insignia de mensajes: Explorar, Reservas y Cuenta. El chat no tiene pestaña propia porque cada conversación cuelga de una reserva; el aviso de no leídos va en Reservas.
-- [ ] T005 Recorrido principal: inicio, búsqueda, ficha, reservar, reserva y pago.
-- [ ] T006 Chat: bandeja, cabecera con confianza, tarjeta de reserva fija con su acción y burbujas.
-- [ ] T006b Resto: acceso, registro, perfil, cuenta, mascotas y valoraciones.
+- [x] T005 Recorrido principal (queda la pantalla de pago hasta fusionar la 008b): inicio, búsqueda, ficha, reservar, reserva y pago.
+- [x] T006 Chat (la bandeja es la lista de Reservas, con insignia de no leídos; no hay endpoint de último mensaje): bandeja, cabecera con confianza, tarjeta de reserva fija con su acción y burbujas.
+- [~] T006b Resto (hecho en `Screen`, falta revisar cada pantalla en 360 px y la web): acceso, registro, perfil, cuenta, mascotas y valoraciones.
 - [ ] T007 Movimiento: transiciones entre pantallas, retroalimentación táctil y celebración al
       confirmar, con «reducir movimiento».
 - [ ] T008 Revisión final: accesibilidad, 360 px, web pregenerada, rendimiento, `pnpm check`.
