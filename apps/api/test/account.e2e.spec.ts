@@ -105,6 +105,20 @@ describe('account with email', () => {
     expect(me.json().user).not.toHaveProperty('termsVersion');
   });
 
+  // A phone obeys a redirect by opening the browser, throwing the person out of the app.
+  it('signs in without asking the client to go anywhere', async () => {
+    await signUp('fina@example.com');
+    await verify('fina@example.com');
+    const login = await post('/sign-in/email', {
+      email: 'fina@example.com',
+      password,
+      callbackURL: 'cuidacola:///account',
+    });
+    expect(login.statusCode).toBe(200);
+    expect(login.json().redirect).toBe(false);
+    expect(login.json()).not.toHaveProperty('url');
+  });
+
   it.each([
     [{ acceptTerms: false }, 'TERMS_NOT_ACCEPTED'],
     [{ isAdult: false }, 'NOT_ADULT'],
