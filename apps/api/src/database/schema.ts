@@ -418,3 +418,12 @@ export const payment = pgTable('payment', {
   reference: text('reference').notNull(),
   ...stamps,
 });
+
+// The sitter's account at the payment provider: only its id, never bank or identity data.
+export const payoutAccount = pgTable('payout_account', {
+  userId: owner().primaryKey(),
+  stripeAccountId: text('stripe_account_id').notNull().unique(),
+  // Whether the provider says it can receive transfers and pay out to the bank.
+  active: boolean('active').notNull().default(false),
+  ...stamps,
+});
