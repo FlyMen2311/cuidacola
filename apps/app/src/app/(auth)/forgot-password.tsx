@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
+import { PetBadge } from '../../components/illustrations/pet-badge';
 import { Screen } from '../../components/screen';
 import { Button } from '../../components/ui/button';
 import { TextField } from '../../components/ui/text-field';
@@ -30,6 +31,7 @@ export default function ForgotPassword() {
 
   return (
     <Screen
+      art={<PetBadge kind="cat" size={72} tone="soft" />}
       title={t('forgot.title')}
       subtitle={sent ? t('forgot.sentBody') : t('forgot.subtitle')}
       error={error && t(`errors.${error}`)}

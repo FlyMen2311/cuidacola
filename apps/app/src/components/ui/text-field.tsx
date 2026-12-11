@@ -33,7 +33,7 @@ export function TextField<T extends FieldValues>({
             value={field.value}
             onChangeText={field.onChange}
             onBlur={field.onBlur}
-            className={`min-h-12 rounded-control border bg-surface px-4 font-body text-base text-ink ${
+            className={`min-h-13 rounded-2xl border bg-surface px-4 font-body text-base text-ink ${
               fieldState.error ? 'border-danger' : 'border-line'
             }`}
           />

@@ -1,5 +1,5 @@
 /* Single source of truth for the visual language. Change it here, it changes everywhere. */
-@theme {
+@theme static {
   --color-forest: #1f6f54;
   --color-forest-soft: #e3f0ea;
   --color-coral: #ff7a59;
@@ -19,4 +19,10 @@
   --font-body: "PlusJakartaSans_400Regular";
   --font-semibold: "PlusJakartaSans_600SemiBold";
   --font-heading: "PlusJakartaSans_800ExtraBold";
+}
+
+@theme static {
+  /* Warm highlights behind illustrations. `sun-light` is readable as text on `forest`. */
+  --color-sun-light: #ffe3a8;
+  --color-sun-soft: #fff0cc;
 }

@@ -9,6 +9,7 @@ import {
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { I18nextProvider } from 'react-i18next';
+import { Platform } from 'react-native';
 
 import { i18n } from '../i18n';
 
@@ -19,8 +20,9 @@ export default function Layout() {
     PlusJakartaSans_800ExtraBold,
   });
 
-  // The static web export renders before fonts arrive; do not block it on the server.
-  if (!loaded && !error && typeof window !== 'undefined') return null;
+  // Only native waits for the fonts. The web export is pre-rendered with the content in it,
+  // so the browser's first render has to produce that same content or hydration fails.
+  if (!loaded && !error && Platform.OS !== 'web') return null;
 
   return (
     <I18nextProvider i18n={i18n}>

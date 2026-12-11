@@ -20,3 +20,15 @@
 - Modo oscuro: previsto, no en el MVP.
 
 Formularios: borde `line` `#849089` y errores `danger` `#B3261E`, con contraste AA.
+
+## Marca, movimiento e ilustraciones
+
+- **Marca**: una cola que se curva formando una «C». El trazo vive en
+  `apps/app/src/components/brand/mark.ts`; los iconos se regeneran con `bash scripts/brand-icons.sh`.
+- **Movimiento**: usar `components/motion.tsx` (`Rise`, `Pop`, `Float`, `PressableScale`).
+  Respeta «reducir movimiento».
+- **Ilustraciones**: dibujos propios en `components/illustrations/`, para la marca y los
+  estados vacíos. Las personas se muestran con fotos reales.
+- **Web pregenerada**: el primer render del navegador debe ser igual al generado. Los colores
+  fuera de clases se piden con `useThemeColor`, y lo que dependa de la URL espera a
+  `useHydrated`. Los componentes de terceros no admiten clases sin `withUniwind`.
