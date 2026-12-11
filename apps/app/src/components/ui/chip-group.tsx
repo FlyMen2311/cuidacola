@@ -51,7 +51,7 @@ export function ChipGroup<T extends FieldValues>({
                     accessibilityState={{ checked: on }}
                     aria-checked={on}
                     onPress={() => toggle(option.value)}
-                    className={`min-h-11 min-w-11 items-center justify-center rounded-full border px-4 ${
+                    className={`min-h-12 min-w-12 items-center justify-center rounded-full border px-4 ${
                       on ? 'border-forest bg-forest' : 'border-line bg-surface'
                     }`}
                   >

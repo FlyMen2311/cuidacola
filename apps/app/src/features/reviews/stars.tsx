@@ -56,7 +56,7 @@ export function Stars({ value, onChange }: { value: number; onChange?: (value: n
             accessibilityState={{ checked: star === value }}
             aria-checked={star === value}
             onPress={() => onChange(star)}
-            className="h-11 w-11 items-center justify-center"
+            className="h-12 w-12 items-center justify-center"
           >
             {icon}
           </PressableScale>

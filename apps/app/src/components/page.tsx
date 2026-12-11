@@ -38,7 +38,7 @@ export function Page({ title, back = '/', hero, footer, error, children }: Props
         accessibilityRole="button"
         accessibilityLabel={t(back === '/' ? 'common.home' : 'common.back')}
         onPress={() => back && router.dismissTo(back)}
-        className="h-11 w-11 items-center justify-center rounded-full bg-surface shadow-card"
+        className="h-12 w-12 items-center justify-center rounded-full bg-surface shadow-card"
       >
         <ChevronLeft size={22} color={ink} />
       </PressableScale>

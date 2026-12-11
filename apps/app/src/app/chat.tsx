@@ -68,7 +68,7 @@ function Conversation({ id }: { id: string }) {
               accessibilityRole="button"
               accessibilityLabel={t('common.back')}
               onPress={() => router.dismissTo({ pathname: '/bookings/[id]', params: { id } })}
-              className="h-11 w-11 items-center justify-center rounded-full bg-mist"
+              className="h-12 w-12 items-center justify-center rounded-full bg-mist"
             >
               <ChevronLeft size={22} color={ink} />
             </PressableScale>
