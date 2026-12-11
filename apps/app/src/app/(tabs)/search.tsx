@@ -5,18 +5,18 @@ import { useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
-import { PressableScale, Rise, Skeleton } from '../components/motion';
-import { Page } from '../components/page';
-import { Button } from '../components/ui/button';
-import { ChipGroup } from '../components/ui/chip-group';
-import { Text } from '../components/ui/text';
-import { TextField } from '../components/ui/text-field';
-import { authClient } from '../features/auth/client';
-import { myPostalCode } from '../features/profile/api';
-import { findSitters, type Query, type Result } from '../features/search/api';
-import { ResultCard } from '../features/search/result-card';
-import { searchSchema } from '../features/search/schema';
-import { useThemeColor } from '../hooks/use-theme-color';
+import { PressableScale, Rise, Skeleton } from '../../components/motion';
+import { Page } from '../../components/page';
+import { Button } from '../../components/ui/button';
+import { ChipGroup } from '../../components/ui/chip-group';
+import { Text } from '../../components/ui/text';
+import { TextField } from '../../components/ui/text-field';
+import { authClient } from '../../features/auth/client';
+import { myPostalCode } from '../../features/profile/api';
+import { findSitters, type Query, type Result } from '../../features/search/api';
+import { ResultCard } from '../../features/search/result-card';
+import { searchSchema } from '../../features/search/schema';
+import { useThemeColor } from '../../hooks/use-theme-color';
 
 const services = ['', 'boarding', 'visits', 'walks'] as const;
 const pets = ['', 'dog', 'cat', 'other'] as const;
@@ -95,7 +95,7 @@ export default function Search() {
   const summary = [postal, t(`search.service.${serviceNow || 'any'}`), `${radius} km`].join(' · ');
 
   return (
-    <Page back="/" title={t('search.title')} error={failure && t(`errors.${failure}`)}>
+    <Page back={null} title={t('search.title')} error={failure && t(`errors.${failure}`)}>
       {found && !editing ? (
         <PressableScale
           accessibilityRole="button"

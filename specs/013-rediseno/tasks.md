@@ -7,7 +7,7 @@
   renderizadas y revisadas. **Se detiene aquí para que el producto apruebe.**
 - [ ] T003 Componentes compartidos: botones por jerarquía, tarjetas, avatar con foto, valoración,
       insignias de confianza, esqueletos de carga, estados vacíos y de error.
-- [ ] T004 Navegación inferior (Explorar, Reservas, Chat, Perfil) con insignia de mensajes.
+- [x] T004 Navegación inferior con insignia de mensajes: Explorar, Reservas y Cuenta. El chat no tiene pestaña propia porque cada conversación cuelga de una reserva; el aviso de no leídos va en Reservas.
 - [ ] T005 Recorrido principal: inicio, búsqueda, ficha, reservar, reserva y pago.
 - [ ] T006 Chat: bandeja, cabecera con confianza, tarjeta de reserva fija con su acción y burbujas.
 - [ ] T006b Resto: acceso, registro, perfil, cuenta, mascotas y valoraciones.

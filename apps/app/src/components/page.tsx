@@ -13,7 +13,7 @@ type Props = {
   /** A short title next to the back button; the page says the rest itself. */
   title?: string;
   /** Where the back button leads; the welcome screen by default. */
-  back?: Href;
+  back?: Href | null;
   /** Picture or colour at the top, edge to edge. */
   hero?: ReactNode;
   /** Fixed to the bottom, always in reach: the one thing to do on this page. */
@@ -32,19 +32,23 @@ export function Page({ title, back = '/', hero, footer, error, children }: Props
   const ink = useThemeColor('ink');
   const insets = useSafeAreaInsets();
 
-  const backButton = (
-    <PressableScale
-      accessibilityRole="button"
-      accessibilityLabel={t(back === '/' ? 'common.home' : 'common.back')}
-      onPress={() => router.dismissTo(back)}
-      className="h-11 w-11 items-center justify-center rounded-full bg-surface shadow-card"
-    >
-      <ChevronLeft size={22} color={ink} />
-    </PressableScale>
-  );
+  const backButton =
+    back === null ? null : (
+      <PressableScale
+        accessibilityRole="button"
+        accessibilityLabel={t(back === '/' ? 'common.home' : 'common.back')}
+        onPress={() => back && router.dismissTo(back)}
+        className="h-11 w-11 items-center justify-center rounded-full bg-surface shadow-card"
+      >
+        <ChevronLeft size={22} color={ink} />
+      </PressableScale>
+    );
 
   return (
-    <SafeArea className="flex-1 bg-cream" edges={hero ? ['bottom'] : undefined}>
+    <SafeArea
+      className="flex-1 bg-cream"
+      edges={hero ? ['bottom'] : back === null ? ['top'] : undefined}
+    >
       <KeyboardAvoidingView
         className="flex-1"
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
@@ -60,7 +64,7 @@ export function Page({ title, back = '/', hero, footer, error, children }: Props
           ) : null}
           <View className={`gap-4 px-5 ${hero ? '-mt-7 rounded-t-[28px] bg-cream pt-6' : 'pt-3'}`}>
             {hero ? null : (
-              <View className="h-12 flex-row items-center gap-3">
+              <View className="min-h-12 flex-row items-center gap-3">
                 {backButton}
                 {title ? (
                   <Text

@@ -30,7 +30,7 @@ function List() {
 
   return (
     <Screen
-      back="/account"
+      back={null}
       title={t('bookings.title')}
       subtitle={all?.length === 0 ? t('bookings.empty') : undefined}
       error={state && 'failure' in state ? t(`errors.${state.failure}`) : null}
@@ -55,7 +55,7 @@ function Card({ booking }: { booking: Booking }) {
       accessibilityRole="button"
       accessibilityLabel={name}
       onPress={() => router.push({ pathname: '/bookings/[id]', params: { id: booking.id } })}
-      className="flex-row gap-4 rounded-card bg-surface p-4 shadow-sm"
+      className="flex-row gap-4 rounded-card bg-surface p-4 shadow-card"
     >
       <Avatar
         size="md"

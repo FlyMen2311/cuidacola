@@ -399,5 +399,10 @@
       "released": "Entregados: {{amount}}, ya son tuyos.",
       "refunded": "Reserva cancelada: se ha devuelto el pago al dueño."
     }
+  },
+  "tabs": {
+    "explore": "Explorar",
+    "bookings": "Reservas",
+    "account": "Cuenta"
   }
 }

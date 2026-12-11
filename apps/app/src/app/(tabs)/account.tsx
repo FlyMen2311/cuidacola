@@ -4,18 +4,19 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
-import { Screen } from '../components/screen';
-import { Avatar } from '../components/ui/avatar';
-import { Button } from '../components/ui/button';
-import { Switch } from '../components/ui/switch';
-import { Text } from '../components/ui/text';
-import { authClient } from '../features/auth/client';
-import { useBookings } from '../features/bookings/api';
-import { choosePhoto, deletePhoto, photoUrl } from '../features/media/photo';
-import { type Me, updateSitter } from '../features/profile/api';
-import { SignedIn } from '../features/profile/signed-in';
-import { SitterCard } from '../features/profile/sitter-card';
-import { SitterSection } from '../features/sitter/sitter-section';
+import { Rise } from '../../components/motion';
+import { Page } from '../../components/page';
+import { Avatar } from '../../components/ui/avatar';
+import { Button } from '../../components/ui/button';
+import { Switch } from '../../components/ui/switch';
+import { Text } from '../../components/ui/text';
+import { authClient } from '../../features/auth/client';
+import { useBookings } from '../../features/bookings/api';
+import { choosePhoto, deletePhoto, photoUrl } from '../../features/media/photo';
+import { type Me, updateSitter } from '../../features/profile/api';
+import { SignedIn } from '../../features/profile/signed-in';
+import { SitterCard } from '../../features/profile/sitter-card';
+import { SitterSection } from '../../features/sitter/sitter-section';
 
 export default function Account() {
   const { intent } = useLocalSearchParams<{ intent?: string }>();
@@ -73,7 +74,51 @@ function MyProfile({ photo, email, profile, preview, reload }: Props) {
   };
 
   return (
-    <Screen title={t('account.title')} error={failure && t(`errors.${failure}`)}>
+    <Page back={null} title={t('account.title')} error={failure && t(`errors.${failure}`)}>
+      <Rise>
+        <View className="gap-3 rounded-card bg-surface p-4 shadow-card">
+          <View className="flex-row items-center gap-4">
+            <Avatar uri={photo && photoUrl(photo)} name={profile.firstName} />
+            <View className="flex-1">
+              <Text
+                variant="title"
+                numberOfLines={1}
+              >{`${profile.firstName} ${profile.lastName}`}</Text>
+              <Text className="text-sm">{`${profile.postalCode} ${profile.city}`}</Text>
+              <Text className="text-sm" numberOfLines={1}>
+                {email}
+              </Text>
+            </View>
+          </View>
+          <View className="flex-row flex-wrap gap-2">
+            <View className="min-w-36 flex-1">
+              <Button
+                variant="soft"
+                label={t(photo ? 'account.changePhoto' : 'account.addPhoto')}
+                loading={uploading}
+                onPress={() => changePhoto(() => choosePhoto('/v1/me/photo'))}
+              />
+            </View>
+            <View className="min-w-36 flex-1">
+              <Button
+                variant="soft"
+                label={t('account.edit')}
+                onPress={() => router.push('/profile')}
+              />
+            </View>
+          </View>
+          {photo ? (
+            <Button
+              variant="ghost"
+              label={t('account.removePhoto')}
+              onPress={() => changePhoto(() => deletePhoto(removePhoto))}
+            />
+          ) : null}
+        </View>
+      </Rise>
+
+      <BookingsButton />
+
       <SitterCard
         showServices={!profile.sitterEnabled}
         title={t(profile.sitterEnabled ? 'sitter.activeTitle' : 'sitter.title')}
@@ -90,43 +135,13 @@ function MyProfile({ photo, email, profile, preview, reload }: Props) {
         )}
       </SitterCard>
 
-      <BookingsButton />
-      <Button label={t('home.owner')} onPress={() => router.push('/search')} />
-
-      <View className="gap-2 rounded-card bg-surface p-4 shadow-sm">
+      <View className="gap-2 rounded-card bg-surface p-4 shadow-card">
         <Text variant="title">{t('pets.title')}</Text>
         <Text className="text-sm">{t('pets.hint')}</Text>
-        <Button label={t('pets.mine')} onPress={() => router.push('/pets')} />
+        <Button variant="soft" label={t('pets.mine')} onPress={() => router.push('/pets')} />
       </View>
 
-      <View className="gap-3 rounded-card bg-surface p-4 shadow-sm">
-        <View className="flex-row items-center gap-4">
-          <Avatar uri={photo && photoUrl(photo)} name={profile.firstName} />
-          <View className="flex-1">
-            <Text variant="title">{`${profile.firstName} ${profile.lastName}`}</Text>
-            <Text className="text-sm">{`${profile.postalCode} ${profile.city}`}</Text>
-            <Text className="text-sm">{email}</Text>
-          </View>
-        </View>
-        <View className="flex-row flex-wrap justify-center">
-          <Button
-            variant="ghost"
-            label={t(photo ? 'account.changePhoto' : 'account.addPhoto')}
-            loading={uploading}
-            onPress={() => changePhoto(() => choosePhoto('/v1/me/photo'))}
-          />
-          {photo ? (
-            <Button
-              variant="ghost"
-              label={t('account.removePhoto')}
-              onPress={() => changePhoto(() => deletePhoto(removePhoto))}
-            />
-          ) : null}
-        </View>
-        <Button variant="ghost" label={t('account.edit')} onPress={() => router.push('/profile')} />
-      </View>
-
-      <View className="gap-1 rounded-card bg-surface p-4 shadow-sm">
+      <View className="gap-1 rounded-card bg-mist p-4">
         <Text className="text-sm">{t('account.preview')}</Text>
         <View className="flex-row items-center gap-3">
           <Avatar
@@ -153,7 +168,7 @@ function MyProfile({ photo, email, profile, preview, reload }: Props) {
           router.replace('/');
         }}
       />
-    </Screen>
+    </Page>
   );
 }
 
@@ -166,17 +181,11 @@ function BookingsButton() {
   const waiting = all.filter((one) => one.choices.includes('accepted')).length;
   const unread = all.reduce((total, one) => total + one.unread, 0);
 
+  // The tab bar already leads to the bookings; this only speaks up when something needs you.
+  if (!waiting && !unread) return null;
   const label = waiting
     ? t('bookings.waiting', { count: waiting })
-    : unread
-      ? t('chat.unread', { count: unread })
-      : t('bookings.title');
+    : t('chat.unread', { count: unread });
 
-  return (
-    <Button
-      variant={waiting || unread ? 'accent' : 'primary'}
-      label={label}
-      onPress={() => router.push('/bookings')}
-    />
-  );
+  return <Button variant="accent" label={label} onPress={() => router.push('/bookings')} />;
 }

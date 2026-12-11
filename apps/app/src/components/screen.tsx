@@ -14,7 +14,7 @@ type Props = {
   error?: string | null;
   art?: ReactNode;
   /** Where the back button leads; the welcome screen by default. */
-  back?: Href;
+  back?: Href | null;
   children: ReactNode;
 };
 
@@ -25,7 +25,7 @@ export function Screen({ title, subtitle, error, art, back = '/', children }: Pr
   const ink = useThemeColor('ink');
 
   return (
-    <SafeArea className="flex-1 bg-cream">
+    <SafeArea className="flex-1 bg-cream" edges={back === null ? ['top'] : undefined}>
       <KeyboardAvoidingView
         className="flex-1"
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
@@ -35,19 +35,21 @@ export function Screen({ title, subtitle, error, art, back = '/', children }: Pr
           contentContainerClassName="w-full max-w-md grow self-center gap-4 p-5 md:justify-center"
         >
           <View className="flex-row">
-            <PressableScale
-              accessibilityRole="button"
-              accessibilityLabel={t(back === '/' ? 'common.home' : 'common.back')}
-              onPress={() => router.dismissTo(back)}
-              className="h-11 w-11 items-center justify-center rounded-full bg-surface shadow-sm"
-            >
-              <ChevronLeft size={22} color={ink} />
-            </PressableScale>
+            {back === null ? null : (
+              <PressableScale
+                accessibilityRole="button"
+                accessibilityLabel={t(back === '/' ? 'common.home' : 'common.back')}
+                onPress={() => router.dismissTo(back)}
+                className="h-11 w-11 items-center justify-center rounded-full bg-surface shadow-sm"
+              >
+                <ChevronLeft size={22} color={ink} />
+              </PressableScale>
+            )}
           </View>
           <Rise>
             <View className="gap-2">
               {art}
-              <Text variant="display" accessibilityRole="header">
+              <Text variant="headline" accessibilityRole="header">
                 {title}
               </Text>
               {subtitle ? <Text>{subtitle}</Text> : null}
