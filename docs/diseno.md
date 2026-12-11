@@ -18,3 +18,5 @@
 - Fuente de verdad: `packages/design-tokens/theme.css`.
 - Navegación móvil prevista: Explorar · Reservas · Chat · Perfil. Una persona puede ser dueña y cuidadora.
 - Modo oscuro: previsto, no en el MVP.
+
+Formularios: borde `line` `#849089` y errores `danger` `#B3261E`, con contraste AA.

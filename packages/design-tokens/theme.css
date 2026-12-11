@@ -9,6 +9,9 @@
   --color-surface: #ffffff;
   --color-ink: #1f2a24;
   --color-muted: #5c6b63;
+  /* Form borders and errors: at least 3:1 and 4.5:1 against the backgrounds (WCAG AA). */
+  --color-line: #849089;
+  --color-danger: #b3261e;
 
   --radius-control: 12px;
   --radius-card: 24px;

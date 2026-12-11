@@ -1,5 +1,5 @@
 import type { LucideIcon } from 'lucide-react-native';
-import { View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { useCSSVariable } from 'uniwind';
 
@@ -11,6 +11,7 @@ type Props = {
   title: string;
   description: string;
   delay: number;
+  onPress: () => void;
 };
 
 const tones = {
@@ -18,12 +19,16 @@ const tones = {
   coral: { background: 'bg-coral-soft', color: '--color-coral' },
 };
 
-export function OptionCard({ icon: Icon, tone, title, description, delay }: Props) {
+export function OptionCard({ icon: Icon, tone, title, description, delay, onPress }: Props) {
   const color = useCSSVariable(tones[tone].color);
 
   return (
     <Animated.View entering={FadeInDown.delay(delay).springify()}>
-      <View className="gap-3 rounded-card bg-surface p-6 shadow-sm">
+      <Pressable
+        accessibilityRole="button"
+        onPress={onPress}
+        className="gap-3 rounded-card bg-surface p-6 shadow-sm active:opacity-80"
+      >
         <View
           className={`h-14 w-14 items-center justify-center rounded-control ${tones[tone].background}`}
         >
@@ -31,7 +36,7 @@ export function OptionCard({ icon: Icon, tone, title, description, delay }: Prop
         </View>
         <Text variant="title">{title}</Text>
         <Text>{description}</Text>
-      </View>
+      </Pressable>
     </Animated.View>
   );
 }

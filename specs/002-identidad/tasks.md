@@ -2,14 +2,14 @@
 
 ## PR 1: cuenta con email (US1)
 
-- [ ] T001 Drizzle, migraciones y servicio de migración en `compose.yaml`
-- [ ] T002 Testcontainers y primer test de integración
-- [ ] T003 Tests de registro, verificación, login, recuperación y respuesta que no revela cuentas
-- [ ] T004 Better Auth en `identity`, `Mailer` SMTP, límites y contraseñas filtradas
-- [ ] T005 Consentimientos y mayoría de edad (FR-003)
-- [ ] T006 i18n, componentes `Button`, `Input` y `FormField`
-- [ ] T007 Pantallas de entrar, registrarse y recuperar; sesión persistente; la portada navega
-- [ ] T008 Test de extremo a extremo web del registro (Playwright, leyendo el correo en Mailpit)
+- [x] T001 Drizzle, migraciones y servicio de migración en `compose.yaml`
+- [x] T002 Testcontainers y primer test de integración
+- [x] T003 Tests de registro, verificación, login, recuperación y respuesta que no revela cuentas
+- [x] T004 Better Auth en `identity`, `Mailer` SMTP, límites y contraseñas filtradas
+- [x] T005 Consentimientos y mayoría de edad (FR-003)
+- [x] T006 i18n, componentes `Button`, `Input` y `FormField`
+- [x] T007 Pantallas de entrar, registrarse y recuperar; sesión persistente; la portada navega
+- [x] T008 Test de extremo a extremo web del registro (Playwright, leyendo el correo en Mailpit)
 
 ## PR 2: perfil (US2, US3)
 
@@ -30,3 +30,10 @@
 ## PR 5: acceso social (bloqueada por credenciales)
 
 - [ ] T016 Google y Apple, vinculación solo con email verificado
+
+## Pendiente de la PR 1 antes de publicar
+
+- [ ] T017 Textos de términos y privacidad, y enlaces desde el registro (necesita asesor legal)
+- [ ] T018 En producción: confiar en la IP del proxy y guardar los límites de intentos en la base de datos
+- [ ] T019 En móvil, abrir la app ya con sesión desde el enlace de verificación (hoy hay que entrar a mano)
+- [ ] T020 Probar en un Android y un iPhone reales

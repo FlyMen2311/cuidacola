@@ -1,0 +1,74 @@
+import { zodResolver } from '@hookform/resolvers/zod';
+import { useRouter } from 'expo-router';
+import { useState } from 'react';
+import { useForm } from 'react-hook-form';
+import { useTranslation } from 'react-i18next';
+
+import { Screen } from '../../components/screen';
+import { Button } from '../../components/ui/button';
+import { Checkbox } from '../../components/ui/checkbox';
+import { TextField } from '../../components/ui/text-field';
+import { signUp } from '../../features/auth/client';
+import { signUpSchema } from '../../features/auth/schemas';
+import { useSubmit } from '../../features/auth/use-submit';
+
+export default function SignUp() {
+  const { t } = useTranslation();
+  const router = useRouter();
+  const { error, submit } = useSubmit();
+  const [sentTo, setSentTo] = useState<string | null>(null);
+  const { control, handleSubmit, formState } = useForm({
+    resolver: zodResolver(signUpSchema),
+    defaultValues: { name: '', email: '', password: '', isAdult: false, acceptTerms: false },
+  });
+
+  const send = handleSubmit((values) =>
+    submit(
+      () => signUp(values),
+      () => setSentTo(values.email),
+    ),
+  );
+
+  if (sentTo) {
+    return (
+      <Screen title={t('signUp.sentTitle')} subtitle={t('signUp.sentBody', { email: sentTo })}>
+        <Button label={t('common.goToSignIn')} onPress={() => router.replace('/sign-in')} />
+      </Screen>
+    );
+  }
+
+  return (
+    <Screen
+      title={t('signUp.title')}
+      subtitle={t('signUp.subtitle')}
+      error={error && t(`errors.${error}`)}
+    >
+      <TextField control={control} name="name" label={t('fields.name')} autoComplete="given-name" />
+      <TextField
+        control={control}
+        name="email"
+        label={t('fields.email')}
+        keyboardType="email-address"
+        autoCapitalize="none"
+        autoComplete="email"
+      />
+      <TextField
+        control={control}
+        name="password"
+        label={t('fields.password')}
+        hint={t('fields.passwordHint')}
+        secureTextEntry
+        autoComplete="new-password"
+        onSubmitEditing={() => send()}
+      />
+      <Checkbox control={control} name="isAdult" label={t('signUp.isAdult')} />
+      <Checkbox control={control} name="acceptTerms" label={t('signUp.acceptTerms')} />
+      <Button label={t('signUp.submit')} onPress={send} loading={formState.isSubmitting} />
+      <Button
+        variant="ghost"
+        label={t('signUp.haveAccount')}
+        onPress={() => router.replace('/sign-in')}
+      />
+    </Screen>
+  );
+}

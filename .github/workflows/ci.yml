@@ -27,5 +27,8 @@ jobs:
       - run: cp .env.example .env
       - run: docker compose up --build --wait
       - run: curl --fail http://localhost:3000/v1/health && curl --fail -o /dev/null http://localhost:8080/
+      - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
+      - run: pnpm install --frozen-lockfile --filter e2e...
+      - run: pnpm --filter e2e e2e
       - if: failure()
         run: docker compose logs

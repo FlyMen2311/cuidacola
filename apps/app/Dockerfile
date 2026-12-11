@@ -1,5 +1,7 @@
 FROM node:24-slim AS build
 RUN npm install -g pnpm@12.29.0
+# Dependency install scripts skip developer-only setup (git hooks) when they see CI.
+ENV CI=true
 WORKDIR /repo
 COPY . .
 RUN pnpm install --frozen-lockfile --filter app...

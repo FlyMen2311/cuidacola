@@ -1,19 +1,12 @@
-import { Injectable, type OnModuleDestroy } from '@nestjs/common';
-import pg from 'pg';
-import { env } from '../../../config/env.js';
+import { Inject, Injectable } from '@nestjs/common';
+import type pg from 'pg';
+import { PG_POOL } from '../../../database/database.module.js';
 import { DatabaseProbe } from '../application/database-probe.port.js';
 
 @Injectable()
-export class PostgresDatabaseProbe extends DatabaseProbe implements OnModuleDestroy {
-  private readonly pool = new pg.Pool({
-    connectionString: env().DATABASE_URL,
-    connectionTimeoutMillis: 2000,
-  });
-
-  constructor() {
+export class PostgresDatabaseProbe extends DatabaseProbe {
+  constructor(@Inject(PG_POOL) private readonly pool: pg.Pool) {
     super();
-    // An idle client losing its connection must not crash the process.
-    this.pool.on('error', () => {});
   }
 
   async isUp(): Promise<boolean> {
@@ -23,9 +16,5 @@ export class PostgresDatabaseProbe extends DatabaseProbe implements OnModuleDest
     } catch {
       return false;
     }
-  }
-
-  async onModuleDestroy(): Promise<void> {
-    await this.pool.end();
   }
 }
