@@ -2,11 +2,13 @@ import { accountDeletedMail } from '../../identity/application/account-mails.js'
 import type { Mailer } from '../../identity/application/mailer.port.js';
 import { isRecentSignIn } from '../domain/account.js';
 import type { AccountStore, PersonalData } from './account-store.port.js';
+import type { Photos } from './photos.js';
 
 export class MyData {
   constructor(
     private readonly store: AccountStore,
     private readonly mailer: Mailer,
+    private readonly photos: Pick<Photos, 'discard'>,
     private readonly reportError: (message: string) => void,
   ) {}
 
@@ -16,7 +18,8 @@ export class MyData {
 
   async delete(person: { id: string; email: string; signedInAt: Date }): Promise<boolean> {
     if (!isRecentSignIn(person.signedInAt, new Date())) return false;
-    await this.store.erase(person.id);
+    const { photoKey } = await this.store.erase(person.id);
+    await this.photos.discard(photoKey);
     // The account is gone either way; a mail server being down must not say otherwise.
     this.mailer
       .send(accountDeletedMail(person.email))

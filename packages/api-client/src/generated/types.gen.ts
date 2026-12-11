@@ -39,11 +39,13 @@ export type MeResponses = {
             phone: string | null;
             sitterEnabled: boolean;
         } | null;
+        photo: string | null;
         preview: {
             id: string;
             firstName: string;
             lastInitial: string;
             city: string;
+            photo: string | null;
         } | null;
     };
 };
@@ -113,10 +115,54 @@ export type PublicProfileResponses = {
         firstName: string;
         lastInitial: string;
         city: string;
+        photo: string | null;
     };
 };
 
 export type PublicProfileResponse = PublicProfileResponses[keyof PublicProfileResponses];
+
+export type RemovePhotoData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/v1/me/photo';
+};
+
+export type RemovePhotoResponses = {
+    204: void;
+};
+
+export type RemovePhotoResponse = RemovePhotoResponses[keyof RemovePhotoResponses];
+
+export type UploadPhotoData = {
+    body: Blob | File;
+    path?: never;
+    query?: never;
+    url: '/v1/me/photo';
+};
+
+export type UploadPhotoResponses = {
+    200: {
+        photo: string;
+    };
+};
+
+export type UploadPhotoResponse = UploadPhotoResponses[keyof UploadPhotoResponses];
+
+export type PhotoData = {
+    body?: never;
+    path: {
+        key: string;
+    };
+    query?: never;
+    url: '/v1/photos/{key}';
+};
+
+export type PhotoResponses = {
+    200: Blob | File;
+};
+
+export type PhotoResponse = PhotoResponses[keyof PhotoResponses];
 
 export type ExportDataData = {
     body?: never;
@@ -144,6 +190,7 @@ export type ExportDataResponses = {
             phone: string | null;
             sitterEnabled: boolean;
         } | null;
+        photo: string | null;
         signInMethods: Array<{
             provider: string;
             createdAt: string;

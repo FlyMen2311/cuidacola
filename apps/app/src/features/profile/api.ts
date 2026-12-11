@@ -14,8 +14,10 @@ import { Platform } from 'react-native';
 
 import { sessionCookie } from '../auth/client';
 
+export const API_URL = process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:3000';
+
 client.setConfig({
-  baseUrl: process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:3000',
+  baseUrl: API_URL,
   credentials: Platform.OS === 'web' ? 'include' : 'omit',
 });
 client.interceptors.request.use(async (request) => {

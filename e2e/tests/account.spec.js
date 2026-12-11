@@ -1,6 +1,11 @@
 import { expect, test } from '@playwright/test';
 
 const MAIL = 'http://localhost:8025/api/v1';
+// A tiny real picture, two pixels a side.
+const PICTURE = Buffer.from(
+  'iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAACXBIWXMAAAPoAAAD6AG1e1JrAAAAEklEQVQImWM40eZ1os2LAUIBAC6mBmFrE0fVAAAAAElFTkSuQmCC',
+  'base64',
+);
 
 // A page can look right and still be broken: no journey may leave an uncaught error behind.
 let pageErrors;
@@ -72,6 +77,15 @@ test('sign up, confirm the email, and sign in again', async ({ page, request }) 
   const sitter = page.getByRole('switch', { name: 'Perfil de cuidador activo' });
   await page.getByRole('button', { name: 'Quiero ser cuidador' }).click();
   await expect(sitter).toBeChecked();
+
+  const chooser = page.waitForEvent('filechooser');
+  await page.getByRole('button', { name: 'Añadir foto' }).click();
+  const served = page.waitForResponse(/\/v1\/photos\//);
+  await (await chooser).setFiles({ name: 'ana.png', mimeType: 'image/png', buffer: PICTURE });
+  expect((await served).headers()['content-type']).toBe('image/webp');
+  await expect(page.getByRole('button', { name: 'Cambiar foto' })).toBeVisible();
+  await page.getByRole('button', { name: 'Quitar foto' }).click();
+  await expect(page.getByRole('button', { name: 'Añadir foto' })).toBeVisible();
 
   // The session and the choice survive a reload.
   await page.reload();

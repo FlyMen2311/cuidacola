@@ -23,6 +23,11 @@ export const profileBody = z.strictObject({
 
 export const sitterBody = z.strictObject({ enabled: z.boolean() });
 
+/** Where a photo is served, relative to the API's address. */
+export const photoPath = (key: string) => `/v1/photos/${key}`;
+
+export const photoResponse = z.object({ photo: z.string() });
+
 export const profileResponse = z.object({
   firstName: z.string(),
   lastName: z.string(),
@@ -37,11 +42,13 @@ export const publicProfileResponse = z.object({
   firstName: z.string(),
   lastInitial: z.string(),
   city: z.string(),
+  photo: z.string().nullable(),
 });
 
 export const meResponse = z.object({
   account: z.object({ name: z.string(), email: z.string(), emailVerified: z.boolean() }),
   profile: profileResponse.nullable(),
+  photo: z.string().nullable(),
   /** What others see of this profile. */
   preview: publicProfileResponse.nullable(),
 });
@@ -59,6 +66,7 @@ export const exportResponse = z.object({
     adultConfirmedAt: date,
   }),
   profile: profileResponse.nullable(),
+  photo: z.string().nullable(),
   signInMethods: z.array(z.object({ provider: z.string(), createdAt: date })),
   sessions: z.array(
     z.object({

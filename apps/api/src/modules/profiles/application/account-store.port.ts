@@ -11,7 +11,8 @@ export interface PersonalData {
     termsAcceptedAt: Date;
     adultConfirmedAt: Date;
   };
-  profile: Omit<Profile, 'userId'> | null;
+  profile: Omit<Profile, 'userId' | 'photoKey'> | null;
+  photoKey: string | null;
   signInMethods: { provider: string; createdAt: Date }[];
   sessions: {
     ipAddress: string | null;
@@ -23,6 +24,6 @@ export interface PersonalData {
 
 export abstract class AccountStore {
   abstract read(userId: string): Promise<PersonalData | null>;
-  /** Removes the account and everything that hangs from it. */
-  abstract erase(userId: string): Promise<void>;
+  /** Removes the account and everything that hangs from it, and says which photo it had. */
+  abstract erase(userId: string): Promise<{ photoKey: string | null }>;
 }

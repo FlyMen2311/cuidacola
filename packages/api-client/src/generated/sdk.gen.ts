@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { DeleteAccountData, DeleteAccountResponses, ExportDataData, ExportDataResponses, GetData, GetResponses, MeData, MeResponses, PublicProfileData, PublicProfileResponses, SaveProfileData, SaveProfileResponses, SetSitterData, SetSitterResponses } from './types.gen';
+import type { DeleteAccountData, DeleteAccountResponses, ExportDataData, ExportDataResponses, GetData, GetResponses, MeData, MeResponses, PhotoData, PhotoResponses, PublicProfileData, PublicProfileResponses, RemovePhotoData, RemovePhotoResponses, SaveProfileData, SaveProfileResponses, SetSitterData, SetSitterResponses, UploadPhotoData, UploadPhotoResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -67,6 +67,33 @@ export const setSitter = <ThrowOnError extends boolean = false>(options: Options
 });
 
 export const publicProfile = <ThrowOnError extends boolean = false>(options: Options<PublicProfileData, ThrowOnError>): RequestResult<PublicProfileResponses, unknown, ThrowOnError> => (options.client ?? client).get<PublicProfileResponses, unknown, ThrowOnError>({ url: '/v1/profiles/{id}', ...options });
+
+export const removePhoto = <ThrowOnError extends boolean = false>(options?: Options<RemovePhotoData, ThrowOnError>): RequestResult<RemovePhotoResponses, unknown, ThrowOnError> => (options?.client ?? client).delete<RemovePhotoResponses, unknown, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'better-auth.session_token',
+            type: 'apiKey'
+        }],
+    url: '/v1/me/photo',
+    ...options
+});
+
+export const uploadPhoto = <ThrowOnError extends boolean = false>(options: Options<UploadPhotoData, ThrowOnError>): RequestResult<UploadPhotoResponses, unknown, ThrowOnError> => (options.client ?? client).put<UploadPhotoResponses, unknown, ThrowOnError>({
+    bodySerializer: null,
+    security: [{
+            in: 'cookie',
+            name: 'better-auth.session_token',
+            type: 'apiKey'
+        }],
+    url: '/v1/me/photo',
+    ...options,
+    headers: {
+        'Content-Type': 'image/jpeg',
+        ...options.headers
+    }
+});
+
+export const photo = <ThrowOnError extends boolean = false>(options: Options<PhotoData, ThrowOnError>): RequestResult<PhotoResponses, unknown, ThrowOnError> => (options.client ?? client).get<PhotoResponses, unknown, ThrowOnError>({ url: '/v1/photos/{key}', ...options });
 
 export const exportData = <ThrowOnError extends boolean = false>(options?: Options<ExportDataData, ThrowOnError>): RequestResult<ExportDataResponses, unknown, ThrowOnError> => (options?.client ?? client).get<ExportDataResponses, unknown, ThrowOnError>({
     security: [{

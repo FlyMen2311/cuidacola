@@ -6,6 +6,8 @@ export default defineConfig({
     include: ['src/**/*.spec.ts', 'test/**/*.spec.ts'],
     // Starting the database container takes longer than the default.
     hookTimeout: 120_000,
+    // Required settings; only the photo tests talk to a real store.
+    env: { S3_ACCESS_KEY: 'unused', S3_SECRET_KEY: 'unused' },
   },
   // esbuild-style transforms drop decorator metadata, which Nest DI needs.
   plugins: [swc.vite({ module: { type: 'es6' } })],

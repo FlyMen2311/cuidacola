@@ -4,11 +4,13 @@ import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
 import { Screen } from '../components/screen';
+import { Avatar } from '../components/ui/avatar';
 import { Button } from '../components/ui/button';
 import { Switch } from '../components/ui/switch';
 import { Text } from '../components/ui/text';
 import { authClient } from '../features/auth/client';
 import { type Me, updateSitter } from '../features/profile/api';
+import { choosePhoto, deletePhoto, photoUrl } from '../features/profile/photo';
 import { SignedIn } from '../features/profile/signed-in';
 import { SitterCard } from '../features/profile/sitter-card';
 
@@ -20,6 +22,7 @@ export default function Account() {
       {(me, reload) =>
         me.profile && me.preview ? (
           <MyProfile
+            photo={me.photo}
             email={me.account.email}
             profile={me.profile}
             preview={me.preview}
@@ -35,18 +38,28 @@ export default function Account() {
 }
 
 type Props = {
+  photo: string | null;
   email: string;
   profile: NonNullable<Me['profile']>;
   preview: NonNullable<Me['preview']>;
   reload: () => void;
 };
 
-function MyProfile({ email, profile, preview, reload }: Props) {
+function MyProfile({ photo, email, profile, preview, reload }: Props) {
   const { t } = useTranslation();
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [leaving, setLeaving] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
+
+  const [uploading, setUploading] = useState(false);
+
+  const changePhoto = async (change: () => Promise<string | null>) => {
+    setUploading(true);
+    setFailure(await change());
+    await reload();
+    setUploading(false);
+  };
 
   const toggle = async (enabled: boolean) => {
     setBusy(true);
@@ -74,21 +87,44 @@ function MyProfile({ email, profile, preview, reload }: Props) {
 
       <View className="gap-3 rounded-card bg-surface p-4 shadow-sm">
         <View className="flex-row items-center gap-4">
-          <View className="h-16 w-16 items-center justify-center rounded-full bg-sun">
-            <Text variant="title">{profile.firstName.charAt(0).toUpperCase()}</Text>
-          </View>
+          <Avatar uri={photo && photoUrl(photo)} name={profile.firstName} />
           <View className="flex-1">
             <Text variant="title">{`${profile.firstName} ${profile.lastName}`}</Text>
             <Text className="text-sm">{`${profile.postalCode} ${profile.city}`}</Text>
             <Text className="text-sm">{email}</Text>
           </View>
         </View>
+        <View className="flex-row flex-wrap justify-center">
+          <Button
+            variant="ghost"
+            label={t(photo ? 'account.changePhoto' : 'account.addPhoto')}
+            loading={uploading}
+            onPress={() => changePhoto(choosePhoto)}
+          />
+          {photo ? (
+            <Button
+              variant="ghost"
+              label={t('account.removePhoto')}
+              onPress={() => changePhoto(deletePhoto)}
+            />
+          ) : null}
+        </View>
         <Button variant="ghost" label={t('account.edit')} onPress={() => router.push('/profile')} />
       </View>
 
       <View className="gap-1 rounded-card bg-surface p-4 shadow-sm">
         <Text className="text-sm">{t('account.preview')}</Text>
-        <Text variant="title">{`${preview.firstName} ${preview.lastInitial}. · ${preview.city}`}</Text>
+        <View className="flex-row items-center gap-3">
+          <Avatar
+            size="md"
+            uri={preview.photo && photoUrl(preview.photo)}
+            name={preview.firstName}
+          />
+          <Text
+            variant="title"
+            className="flex-1"
+          >{`${preview.firstName} ${preview.lastInitial}. · ${preview.city}`}</Text>
+        </View>
         <Text className="text-sm">{t('account.privacy')}</Text>
       </View>
 

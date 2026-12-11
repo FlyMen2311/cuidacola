@@ -5,7 +5,9 @@ export {
   exportData,
   me,
   publicProfile,
+  removePhoto,
   saveProfile,
   setSitter,
+  uploadPhoto,
 } from './generated/sdk.gen';
 export type * from './generated/types.gen';

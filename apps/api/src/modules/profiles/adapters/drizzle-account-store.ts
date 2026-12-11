@@ -34,6 +34,7 @@ export class DrizzleAccountStore extends AccountStore {
         city: profile.city,
         phone: profile.phone,
         sitterEnabled: profile.sitterEnabled,
+        photoKey: profile.photoKey,
       })
       .from(profile)
       .where(eq(profile.userId, userId));
@@ -51,15 +52,28 @@ export class DrizzleAccountStore extends AccountStore {
       .from(session)
       .where(eq(session.userId, userId));
 
-    return { account: owner, profile: details ?? null, signInMethods, sessions };
+    const { photoKey = null, ...shown } = details ?? {};
+    return {
+      account: owner,
+      profile: details ? (shown as PersonalData['profile']) : null,
+      photoKey,
+      signInMethods,
+      sessions,
+    };
   }
 
-  async erase(userId: string): Promise<void> {
-    await this.db.transaction(async (tx) => {
+  async erase(userId: string): Promise<{ photoKey: string | null }> {
+    return this.db.transaction(async (tx) => {
+      const [had] = await tx
+        .select({ photoKey: profile.photoKey })
+        .from(profile)
+        .where(eq(profile.userId, userId))
+        .for('update');
       // Pending password-reset links point at the account without a foreign key.
       await tx.delete(verification).where(eq(verification.value, userId));
       // Sessions, sign-in methods and the profile go with it (cascade).
       await tx.delete(user).where(eq(user.id, userId));
+      return { photoKey: had?.photoKey ?? null };
     });
   }
 }

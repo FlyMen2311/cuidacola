@@ -9,6 +9,7 @@ const profile: Profile = {
   city: 'Valencia',
   phone: '+34612345678',
   sitterEnabled: false,
+  photoKey: null,
 };
 
 describe('public view (SC-003)', () => {
@@ -18,6 +19,7 @@ describe('public view (SC-003)', () => {
       firstName: 'Ana',
       lastInitial: 'G',
       city: 'Valencia',
+      photoKey: null,
     });
   });
 });

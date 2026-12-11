@@ -5,6 +5,7 @@ import { ProblemDetailsFilter } from './config/problem-details.filter.js';
 import type { Auth } from './modules/identity/adapters/auth.js';
 import { mountAuth } from './modules/identity/adapters/mount-auth.js';
 import { AUTH } from './modules/identity/identity.module.js';
+import { MAX_PHOTO_BYTES, PHOTO_TYPES } from './modules/profiles/domain/photo.js';
 
 /** HTTP setup shared by the real server and the tests, so tests exercise what ships. */
 export function configureApp(app: NestFastifyApplication): void {
@@ -15,6 +16,15 @@ export function configureApp(app: NestFastifyApplication): void {
     credentials: true,
     methods: ['GET', 'POST', 'PUT', 'DELETE'],
   });
+  // Pictures arrive as the raw body, with their own size limit.
+  app
+    .getHttpAdapter()
+    .getInstance()
+    .addContentTypeParser(
+      PHOTO_TYPES,
+      { parseAs: 'buffer', bodyLimit: MAX_PHOTO_BYTES },
+      (_request, body, done) => done(null, body),
+    );
   app.useGlobalFilters(new ProblemDetailsFilter());
   mountAuth(app, app.get<Auth>(AUTH), config.PUBLIC_API_URL);
 }
