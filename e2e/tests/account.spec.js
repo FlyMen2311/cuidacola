@@ -49,7 +49,7 @@ test('sign up, confirm the email, and sign in again', async ({ page, request }) 
   // Drawings get their colours, and the themed background reaches the screen.
   await expect(page.locator('[fill="undefined"], [stroke="undefined"]')).toHaveCount(0);
   await expect(page.getByTestId('screen')).toHaveCSS('background-color', 'rgb(31, 111, 84)');
-  await page.getByRole('button', { name: 'Busco cuidador' }).click();
+  await page.getByRole('button', { name: 'Entrar o crear cuenta' }).click();
 
   await page.getByLabel('Tu nombre').fill('Ana');
   await page.getByLabel('Correo electrónico').fill(email);

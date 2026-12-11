@@ -7,7 +7,9 @@ import {
   MIN_DESCRIPTION,
   MIN_PRICE_CENTS,
   PETS,
+  SERVICES,
 } from '../domain/sitter-offer.js';
+import { DEFAULT_RADIUS_KM, RADII_KM } from '../domain/sitter-search.js';
 
 const price = z.number().int().min(MIN_PRICE_CENTS).max(MAX_PRICE_CENTS).nullable();
 const pets = z.array(z.enum(PETS));
@@ -43,4 +45,35 @@ export const publicSitterResponse = offerResponse.extend({
   lastInitial: z.string(),
   city: z.string(),
   photo: z.string().nullable(),
+});
+
+// Everything in a query string arrives as text.
+export const searchQuery = z.strictObject({
+  postalCode: z.string().regex(/^\d{5}$/),
+  radiusKm: z.coerce
+    .number()
+    .refine((km) => (RADII_KM as readonly number[]).includes(km))
+    .default(DEFAULT_RADIUS_KM),
+  service: z.enum(SERVICES).optional(),
+  pet: z.enum(PETS).optional(),
+  dogSize: z.enum(DOG_SIZES).optional(),
+  maxPriceCents: z.coerce.number().int().min(MIN_PRICE_CENTS).max(MAX_PRICE_CENTS).optional(),
+  page: z.coerce.number().int().min(1).max(500).default(1),
+});
+
+export const searchResponse = z.object({
+  hasMore: z.boolean(),
+  sitters: z.array(
+    publicSitterResponse
+      .pick({
+        id: true,
+        firstName: true,
+        lastInitial: true,
+        city: true,
+        photo: true,
+        prices: true,
+        pets: true,
+      })
+      .extend({ distanceKm: z.number() }),
+  ),
 });

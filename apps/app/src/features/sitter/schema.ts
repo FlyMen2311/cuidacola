@@ -1,7 +1,8 @@
 import { z } from 'zod';
 
 // Messages are translation keys under `errors`. The server checks the same rules.
-const price = z
+/** "18", "9,50" → cents; empty → null. */
+export const price = z
   .string()
   .trim()
   .transform((typed, context) => {

@@ -6,7 +6,7 @@
 | 002 | Identidad y perfiles     | Registro (email, Google, Apple), perfil, borrado de cuenta, OpenAPI | En curso  |
 | 003 | Mascotas                 | Fichas de mascotas y fotos                                          | Hecha     |
 | 004 | Perfil de cuidador       | Servicios, precios, disponibilidad                                  | Hecha     |
-| 005 | Búsqueda                 | Cercanía, filtros, mapa, perfiles públicos con SSR                  | Pendiente |
+| 005 | Búsqueda                 | Cercanía, filtros, mapa, perfiles públicos con SSR                  | En curso  |
 | 006 | Reservas                 | Solicitud, aceptación, estados, calendario                          | Pendiente |
 | 007 | Chat y avisos            | Mensajes y notificaciones push                                      | Pendiente |
 | 008 | Pagos retenidos          | Stripe Connect, liberación, reembolsos, comisión                    | Pendiente |

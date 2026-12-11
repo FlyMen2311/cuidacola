@@ -1,4 +1,5 @@
 import type { SitterOffer } from '../domain/sitter-offer.js';
+import type { Found, SitterSearch } from '../domain/sitter-search.js';
 
 export interface Sitter {
   id: string;
@@ -14,4 +15,6 @@ export abstract class SitterRepository {
   /** Null when the person has no profile. */
   abstract find(userId: string): Promise<Sitter | null>;
   abstract save(userId: string, offer: SitterOffer): Promise<void>;
+  /** Listable sitters, nearest first. Null when the postal code does not exist. */
+  abstract search(search: SitterSearch, limit: number, offset: number): Promise<Found[] | null>;
 }

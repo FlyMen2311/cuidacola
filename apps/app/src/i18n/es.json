@@ -2,7 +2,9 @@
   "home": {
     "title": "Tu mascota,\nen buenas manos",
     "subtitle": "Cuidadores cerca de ti. Pagas seguro y cobran al terminar.",
-    "owner": "Busco cuidador"
+    "owner": "Busco cuidador",
+    "account": "Mi cuenta",
+    "enter": "Entrar o crear cuenta"
   },
   "fields": {
     "name": "Tu nombre",
@@ -89,7 +91,8 @@
     "weekdays": "Elige al menos un día",
     "species": "Elige qué es",
     "size": "Elige el tamaño",
-    "birthYear": "Escribe un año válido"
+    "birthYear": "Escribe un año válido",
+    "unknownPostalCode": "No encontramos ese código postal"
   },
   "profile": {
     "welcome": "Hola, {{name}}",
@@ -206,5 +209,50 @@
     "save": "Guardar mascota",
     "delete": "Borrar mascota",
     "confirmDelete": "Sí, borrar"
+  },
+  "search": {
+    "title": "Busca cuidador",
+    "postalCode": "Tu código postal",
+    "serviceLabel": "Qué necesitas",
+    "service": {
+      "any": "Todo",
+      "anyName": "Cualquier servicio",
+      "boarding": "Alojamiento",
+      "visits": "Visitas",
+      "walks": "Paseos"
+    },
+    "petLabel": "Para quién",
+    "pet": {
+      "any": "Todos",
+      "anyName": "Cualquier animal",
+      "dog": "Perro",
+      "cat": "Gato",
+      "other": "Otro"
+    },
+    "size": {
+      "any": "Cualquiera",
+      "anyName": "Cualquier tamaño",
+      "small": "Pequeño",
+      "medium": "Mediano",
+      "large": "Grande"
+    },
+    "radius": "Distancia máxima",
+    "maxPrice": "Precio máximo (€)",
+    "more": "Más filtros",
+    "fewer": "Menos filtros",
+    "go": "Buscar",
+    "none": "Nadie por aquí todavía con esas condiciones. Prueba con más distancia o menos filtros.",
+    "next": "Ver más",
+    "veryNear": "Muy cerca",
+    "distance_one": "A {{count}} km",
+    "distance_other": "A {{count}} km",
+    "gone": "Este perfil ya no está",
+    "bookingSoon": "Pronto podrás reservar desde aquí.",
+    "facts": {
+      "pets": "Animales que cuida",
+      "dogSizes": "Tamaño de los perros",
+      "maxPets": "Animales a la vez",
+      "weekdays": "Días disponibles"
+    }
   }
 }

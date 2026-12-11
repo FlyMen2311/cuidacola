@@ -1067,6 +1067,193 @@
         ]
       }
     },
+    "/v1/sitters": {
+      "get": {
+        "operationId": "searchSitters",
+        "parameters": [
+          {
+            "name": "postalCode",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{5}$"
+            }
+          },
+          {
+            "name": "radiusKm",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "enum": [
+                5,
+                10,
+                25,
+                50
+              ],
+              "type": "number"
+            }
+          },
+          {
+            "name": "service",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "enum": [
+                "boarding",
+                "visits",
+                "walks"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "pet",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "enum": [
+                "dog",
+                "cat",
+                "other"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "dogSize",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "enum": [
+                "small",
+                "medium",
+                "large"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "maxPriceCents",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 100,
+              "maximum": 50000
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": 1,
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 500
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "hasMore": {
+                      "type": "boolean"
+                    },
+                    "sitters": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "firstName": {
+                            "type": "string"
+                          },
+                          "lastInitial": {
+                            "type": "string"
+                          },
+                          "city": {
+                            "type": "string"
+                          },
+                          "photo": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "prices": {
+                            "type": "object",
+                            "properties": {
+                              "boarding": {
+                                "nullable": true,
+                                "type": "number"
+                              },
+                              "visits": {
+                                "nullable": true,
+                                "type": "number"
+                              },
+                              "walks": {
+                                "nullable": true,
+                                "type": "number"
+                              }
+                            },
+                            "required": [
+                              "boarding",
+                              "visits",
+                              "walks"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "pets": {
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "enum": [
+                                "dog",
+                                "cat",
+                                "other"
+                              ]
+                            }
+                          },
+                          "distanceKm": {
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "firstName",
+                          "lastInitial",
+                          "city",
+                          "photo",
+                          "prices",
+                          "pets",
+                          "distanceKm"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "hasMore",
+                    "sitters"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Sitters"
+        ]
+      }
+    },
     "/v1/sitters/{id}": {
       "get": {
         "operationId": "publicSitter",
