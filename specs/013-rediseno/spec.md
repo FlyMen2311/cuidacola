@@ -141,7 +141,31 @@ invitan a pagar fuera y complican la comisión), fotos y notificaciones push (sp
 Acceso y registro, perfil y cuenta, mascotas, reservar, chat, valoraciones y estados vacíos y de
 error, con el mismo sistema.
 
-### 6. Movimiento y detalle (P2)
+### 6. Movimiento y detalle (P1)
+
+La animación es parte del producto, no un añadido: tiene que sentirse cuidada y viva, como en las
+mejores apps, sin estorbar ni ralentizar. Catálogo mínimo:
+
+- **Logotipo vivo:** la cola de la «C» se dibuja al abrir la app y se mueve de forma sutil en la
+  pantalla de inicio y de carga.
+- **Entrada de pantallas:** los elementos aparecen escalonados con muelle, de arriba abajo.
+- **Tarjeta a ficha:** la foto del cuidador crece hasta su ficha (transición compartida), si la
+  prueba técnica de T002 la da por fiable.
+- **Pulsar:** los botones y tarjetas se hunden ligeramente y devuelven una vibración suave.
+- **Cargas:** esqueletos con brillo en lugar de pantallas en blanco.
+- **Estados:** las insignias, el contador de mensajes y el estado de la reserva cambian con una
+  pequeña animación, de modo que se note qué es nuevo.
+- **Celebraciones breves:** al confirmar el pago o la reserva, una animación de éxito con las
+  mascotas de la marca.
+- **Listas y barra inferior:** deslizar con inercia natural, y la pestaña activa se desliza de un
+  icono a otro.
+- **Mascotas ilustradas** con pequeños gestos (parpadeo, movimiento de cola) en los estados vacíos.
+
+Condiciones: 60 imágenes por segundo en un móvil de gama media, nada que dure más de unos
+400–600 ms salvo la del logotipo y las celebraciones, y todo se reduce o desaparece con «reducir
+movimiento» sin perder información.
+
+#### Detalle
 
 Transiciones entre pantallas, esqueletos de carga, retroalimentación táctil, celebración al
 confirmar, y comprobación en modo «reducir movimiento».
@@ -151,7 +175,8 @@ confirmar, y comprobación en modo «reducir movimiento».
 - Modo oscuro (sigue previsto, no en este MVP).
 - Cambiar textos, flujos, reglas o endpoints.
 - Rediseñar la página de pago de Stripe, que no es nuestra.
-- Nueva marca o nuevo logotipo.
+- Nueva marca o nuevo logotipo: **el logotipo actual se queda tal cual** (decisión del producto,
+  2026-12-11). Solo se le puede dar vida con movimiento, nunca cambiarlo.
 - Fotografía de stock: solo fotos reales de usuarios e ilustraciones propias.
 
 ## Cómo se entrega y se verifica
