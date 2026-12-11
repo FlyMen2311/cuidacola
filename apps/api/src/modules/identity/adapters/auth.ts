@@ -89,6 +89,15 @@ export function createAuth(config: Env, db: Database, mailer: Mailer) {
           });
         }
       }),
+      // Sign-in takes a callbackURL only for the verification email it may have to resend.
+      // The library also turns it into a redirect: a reload on the web, and on phones the
+      // browser opening on top of the app. The app moves to the next screen by itself.
+      after: createAuthMiddleware(async (ctx) => {
+        const result = ctx.context.returned as { redirect?: boolean; url?: string } | undefined;
+        if (ctx.path !== '/sign-in/email' || !result?.redirect) return;
+        const { url: _, ...rest } = result;
+        return ctx.json({ ...rest, redirect: false });
+      }),
     },
     databaseHooks: {
       user: {

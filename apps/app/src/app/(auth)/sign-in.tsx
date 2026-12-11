@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
@@ -17,6 +17,7 @@ export default function SignIn() {
   const router = useRouter();
   const params = useLocalSearchParams<{ expired?: string }>();
   const { error, submit } = useSubmit();
+  const session = authClient.useSession();
   const hydrated = useHydrated();
   const { control, handleSubmit, formState } = useForm({
     resolver: zodResolver(signInSchema),
@@ -26,10 +27,14 @@ export default function SignIn() {
   const send = handleSubmit((values) =>
     submit(
       () => authClient.signIn.email({ ...values, callbackURL: appLink('/account') }),
-      () => router.replace('/account'),
+      // The session arrives a moment after the answer; the redirect below waits for it.
+      () => {},
     ),
   );
   const shown = error ?? (hydrated && params.expired ? 'linkExpired' : null);
+
+  // Moving on before the session is known would bounce straight back here.
+  if (session.data) return <Redirect href="/account" />;
 
   return (
     <Screen
