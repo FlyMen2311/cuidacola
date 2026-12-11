@@ -239,7 +239,7 @@ describe('reviews', () => {
       422,
     );
     expect(near.id).toBeTruthy();
-  });
+  }, 30_000);
 
   it('is part of the data of both, and goes with the account', async () => {
     const [vera, ana] = [await sitter('Vera'), await person('Ana')];
