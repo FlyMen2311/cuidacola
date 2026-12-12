@@ -147,7 +147,7 @@ export function BookingDetail({
 
       {may('declined') ? (
         <Button
-          variant="ghost"
+          variant="critical"
           label={t('bookings.decline')}
           loading={busy === 'declined'}
           onPress={() => say('declined')}

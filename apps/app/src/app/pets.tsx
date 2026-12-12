@@ -15,7 +15,8 @@ import { noindex } from '../features/seo/site';
 export const generateMetadata = () => noindex('Mis mascotas');
 
 export default function Pets() {
-  return <SignedIn>{() => <PetList />}</SignedIn>;
+  const { t } = useTranslation();
+  return <SignedIn title={t('pets.title')}>{() => <PetList />}</SignedIn>;
 }
 
 function PetList() {

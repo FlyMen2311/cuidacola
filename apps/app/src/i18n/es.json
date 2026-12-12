@@ -179,6 +179,7 @@
     "activeTitle": "Eres cuidador",
     "activeBody": "Esto es lo que verá quien busque cuidador.",
     "from": "Desde",
+    "noCancellations": "Sin cancelaciones en el último año",
     "cancellations_one": "Cancelaciones del último año: {{cancelled}} de {{count}} reserva aceptada",
     "cancellations_other": "Cancelaciones del último año: {{cancelled}} de {{count}} reservas aceptadas"
   },

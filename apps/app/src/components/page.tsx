@@ -17,6 +17,13 @@ type Props = {
   back?: Href | null;
   /** Picture or colour at the top, edge to edge. */
   hero?: ReactNode;
+  /**
+   * The hero is for phones: from a desktop up it gives way to the compact header (back button and
+   * title), so that a form does not sit under a band that looks like a phone pasted on the page.
+   */
+  heroOnPhone?: boolean;
+  /** The line under the compact header of a desktop, when the hero (phones) carried it. */
+  intro?: string;
   /** Fixed to the bottom, always in reach: the one thing to do on this page. */
   footer?: ReactNode;
   /**
@@ -58,6 +65,8 @@ export function Page({
   title,
   back = '/',
   hero,
+  heroOnPhone,
+  intro,
   footer,
   aside,
   wide,
@@ -91,16 +100,18 @@ export function Page({
             {hero ? (
               <View
                 style={{ paddingTop: insets.top }}
-                className={`overflow-hidden bg-forest ${aside ? 'lg:rounded-card' : ''}`}
+                className={`overflow-hidden bg-forest ${aside ? 'lg:rounded-card' : ''} ${heroOnPhone ? 'lg:hidden' : ''}`}
               >
                 {hero}
               </View>
             ) : null}
             <View
-              className={`gap-4 px-5 ${hero ? '-mt-7 rounded-t-[28px] bg-cream pt-6' : 'pt-3'} ${columns ? 'lg:grid lg:grid-cols-2 lg:items-start lg:px-8' : ''}`}
+              className={`gap-4 px-5 ${hero ? `-mt-7 rounded-t-[28px] bg-cream pt-6 ${heroOnPhone ? 'lg:mt-0 lg:rounded-none lg:pt-3' : ''}` : 'pt-3'} ${columns ? 'lg:grid lg:grid-cols-2 lg:items-start lg:px-8' : ''}`}
             >
-              {hero ? null : (
-                <View className="min-h-12 flex-row items-center gap-3 lg:col-span-2">
+              {hero && !heroOnPhone ? null : (
+                <View
+                  className={`min-h-12 flex-row items-center gap-3 lg:col-span-2 ${hero ? 'hidden lg:flex' : ''}`}
+                >
                   {backButton}
                   {title ? (
                     <Text
@@ -114,6 +125,11 @@ export function Page({
                   ) : null}
                 </View>
               )}
+              {hero && heroOnPhone && intro ? (
+                <View className="hidden lg:flex">
+                  <Text>{intro}</Text>
+                </View>
+              ) : null}
               {error ? (
                 <Rise>
                   <View
@@ -139,7 +155,7 @@ export function Page({
           <View
             pointerEvents="box-none"
             style={{ top: insets.top + 12 }}
-            className="absolute inset-x-0 z-10 items-center"
+            className={`absolute inset-x-0 z-10 items-center ${heroOnPhone ? 'lg:hidden' : ''}`}
           >
             <View
               pointerEvents="box-none"

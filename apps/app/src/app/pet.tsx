@@ -151,7 +151,7 @@ function PetForm({ pet, reload }: { pet?: Pet; reload: () => Promise<void> }) {
       />
       <Button label={t('pets.save')} onPress={send} loading={formState.isSubmitting} />
       {pet && !confirming ? (
-        <Button variant="ghost" label={t('pets.delete')} onPress={() => setConfirming(true)} />
+        <Button variant="critical" label={t('pets.delete')} onPress={() => setConfirming(true)} />
       ) : null}
       {pet && confirming ? (
         <View className="gap-2">

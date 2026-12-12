@@ -22,10 +22,11 @@ import { SitterSection } from '../../features/sitter/sitter-section';
 export const generateMetadata = () => noindex('Mi cuenta');
 
 export default function Account() {
+  const { t } = useTranslation();
   const { intent } = useLocalSearchParams<{ intent?: string }>();
 
   return (
-    <SignedIn back={null}>
+    <SignedIn back={null} title={t('account.title')}>
       {(me, reload) =>
         me.profile && me.preview ? (
           <MyProfile
@@ -78,6 +79,8 @@ function MyProfile({ photo, email, profile, preview, reload }: Props) {
 
   return (
     <Page back={null} columns title={t('account.title')} error={failure && t(`errors.${failure}`)}>
+      <BookingsButton />
+
       <Rise>
         <View className="gap-3 rounded-card bg-surface p-4 shadow-card">
           <View className="flex-row items-center gap-4">
@@ -120,8 +123,6 @@ function MyProfile({ photo, email, profile, preview, reload }: Props) {
         </View>
       </Rise>
 
-      <BookingsButton />
-
       <SitterCard
         showServices={!profile.sitterEnabled}
         title={t(profile.sitterEnabled ? 'sitter.activeTitle' : 'sitter.title')}
@@ -160,17 +161,19 @@ function MyProfile({ photo, email, profile, preview, reload }: Props) {
         <Text className="text-sm">{t('account.privacy')}</Text>
       </View>
 
-      <Button variant="ghost" label={t('account.data')} onPress={() => router.push('/data')} />
-      <Button
-        variant="ghost"
-        label={t('account.signOut')}
-        loading={leaving}
-        onPress={async () => {
-          setLeaving(true);
-          await authClient.signOut();
-          router.replace('/');
-        }}
-      />
+      <View className="gap-2 lg:col-span-2 lg:flex-row lg:justify-center lg:gap-4">
+        <Button variant="ghost" label={t('account.data')} onPress={() => router.push('/data')} />
+        <Button
+          variant="ghost"
+          label={t('account.signOut')}
+          loading={leaving}
+          onPress={async () => {
+            setLeaving(true);
+            await authClient.signOut();
+            router.replace('/');
+          }}
+        />
+      </View>
     </Page>
   );
 }
@@ -190,5 +193,9 @@ function BookingsButton() {
     ? t('bookings.waiting', { count: waiting })
     : t('chat.unread', { count: unread });
 
-  return <Button variant="accent" label={label} onPress={() => router.push('/bookings')} />;
+  return (
+    <View className="lg:col-span-2">
+      <Button variant="accent" label={label} onPress={() => router.push('/bookings')} />
+    </View>
+  );
 }

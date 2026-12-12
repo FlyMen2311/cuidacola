@@ -14,9 +14,12 @@ import { useDesktop } from '../../hooks/use-desktop';
 export const generateMetadata = () => noindex('Mis reservas');
 
 export default function Bookings() {
+  const { t } = useTranslation();
   const desktop = useDesktop();
   return (
-    <SignedIn back={null}>{() => (desktop ? <Workspace selectedId={null} /> : <List />)}</SignedIn>
+    <SignedIn back={null} title={t('bookings.title')}>
+      {() => (desktop ? <Workspace selectedId={null} /> : <List />)}
+    </SignedIn>
   );
 }
 

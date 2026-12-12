@@ -7,7 +7,7 @@ import { Text } from './text';
 const badge = tv({
   slots: {
     base: 'flex-row items-center gap-1 self-start rounded-full px-3 py-1',
-    label: 'font-semibold text-xs',
+    label: 'font-semibold text-sm',
   },
   variants: {
     tone: {

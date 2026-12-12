@@ -8,3 +8,15 @@
     word-spacing: 0.12em;
   }
 }
+
+/* Keyboard focus: ink ring with a white halo, which shows on cream, on white and on the green bar.
+   The browser's own ring is the colour of the primary button and vanishes on it. */
+:focus-visible {
+  outline: 2px solid var(--color-ink) !important;
+  outline-offset: 2px !important;
+  box-shadow: 0 0 0 5px var(--color-surface) !important;
+}
+
+textarea {
+  resize: none;
+}

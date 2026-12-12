@@ -1,5 +1,6 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import type { GenerateMetadataFunction, LoaderFunction } from 'expo-server';
+import MapPin from 'lucide-react-native/icons/map-pin';
 import ShieldCheck from 'lucide-react-native/icons/shield-check';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -153,7 +154,7 @@ function Profile({ sitter }: { sitter: PublicSitter }) {
             {ask}
             <View className="flex-row items-center gap-2">
               <ShieldCheck size={16} color={forest} />
-              <Text className="flex-1 text-xs">{t('home.trust.held')}</Text>
+              <Text className="flex-1 text-sm">{t('home.trust.held')}</Text>
             </View>
           </>
         )
@@ -164,15 +165,31 @@ function Profile({ sitter }: { sitter: PublicSitter }) {
           <Text variant="headline" accessibilityRole="header">
             {`${sitter.firstName} ${sitter.lastInitial}.`}
           </Text>
-          <Text className="text-sm">{sitter.city}</Text>
-          <RatingTag rating={sitter.rating} />
+          <View className="flex-row flex-wrap items-center gap-x-4 gap-y-2">
+            <View className="flex-row items-center gap-1">
+              <MapPin size={16} color={forest} />
+              <Text className="text-sm">{sitter.city}</Text>
+            </View>
+            {sitter.rating ? (
+              <RatingTag rating={sitter.rating} />
+            ) : (
+              <Badge tone="sun" label={t('search.newSitter')} />
+            )}
+          </View>
           {sitter.cancellations.accepted > 0 ? (
-            <Text className="text-sm">
-              {t('sitter.cancellations', {
-                cancelled: sitter.cancellations.cancelled,
-                count: sitter.cancellations.accepted,
-              })}
-            </Text>
+            <View className="flex-row items-center gap-1">
+              {sitter.cancellations.cancelled === 0 ? (
+                <ShieldCheck size={16} color={forest} />
+              ) : null}
+              <Text className="flex-1 text-sm">
+                {sitter.cancellations.cancelled === 0
+                  ? t('sitter.noCancellations')
+                  : t('sitter.cancellations', {
+                      cancelled: sitter.cancellations.cancelled,
+                      count: sitter.cancellations.accepted,
+                    })}
+              </Text>
+            </View>
           ) : null}
         </View>
       </Rise>
