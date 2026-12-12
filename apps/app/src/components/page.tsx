@@ -24,6 +24,8 @@ type Props = {
    * while the page scrolls (spec 014). Phones keep the footer.
    */
   aside?: ReactNode;
+  /** Room for two columns of cards on a tablet (640 to 1023 px); a phone and a desktop are unaffected. */
+  wide?: boolean;
   error?: string | null;
   children: ReactNode;
 };
@@ -32,7 +34,7 @@ type Props = {
  * A page of the redesigned app (spec 013): a compact header instead of a giant title, content that
  * scrolls, and an optional bar at the bottom with the main action.
  */
-export function Page({ title, back = '/', hero, footer, aside, error, children }: Props) {
+export function Page({ title, back = '/', hero, footer, aside, wide, error, children }: Props) {
   const { t } = useTranslation();
   const router = useRouter();
   const ink = useThemeColor('ink');
@@ -61,7 +63,7 @@ export function Page({ title, back = '/', hero, footer, aside, error, children }
       >
         <ScrollView
           keyboardShouldPersistTaps="handled"
-          contentContainerClassName={`w-full max-w-md grow self-center pb-6 ${aside ? 'lg:max-w-5xl lg:flex-row lg:gap-8 lg:px-8 lg:pt-6' : 'lg:max-w-xl'}`}
+          contentContainerClassName={`w-full max-w-md grow self-center pb-6 ${aside ? 'lg:max-w-5xl lg:flex-row lg:gap-8 lg:px-8 lg:pt-6' : `${wide ? 'sm:max-w-3xl ' : ''}lg:max-w-xl`}`}
         >
           <View
             nativeID={MAIN_ID}

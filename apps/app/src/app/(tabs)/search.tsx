@@ -235,22 +235,26 @@ export default function Search() {
       {found?.sitters.length === 0 ? (
         <EmptyState kind="cat" title={t('search.noneTitle')} text={t('search.none')} />
       ) : null}
-      {found?.sitters.map((sitter, index) => (
-        <View
-          key={sitter.id}
-          onLayout={(event) => {
-            rows.current[sitter.id] = event.nativeEvent.layout.y;
-          }}
-        >
-          <Rise order={index % 5}>
-            <ResultCard
-              sitter={sitter}
-              active={desktop && pointed === sitter.id}
-              onHover={(over) => desktop && setPointed(over ? sitter.id : null)}
-            />
-          </Rise>
-        </View>
-      ))}
+      {/* Two columns on a tablet; the desktop has its own column and a phone has one. */}
+      <View className={desktop ? 'gap-4' : 'gap-4 sm:flex-row sm:flex-wrap'}>
+        {found?.sitters.map((sitter, index) => (
+          <View
+            key={sitter.id}
+            className={desktop ? '' : 'w-full sm:w-[48.5%]'}
+            onLayout={(event) => {
+              rows.current[sitter.id] = event.nativeEvent.layout.y;
+            }}
+          >
+            <Rise order={index % 5}>
+              <ResultCard
+                sitter={sitter}
+                active={desktop && pointed === sitter.id}
+                onHover={(over) => desktop && setPointed(over ? sitter.id : null)}
+              />
+            </Rise>
+          </View>
+        ))}
+      </View>
       {found?.hasMore ? (
         <Button
           variant="ghost"
@@ -315,7 +319,7 @@ export default function Search() {
   }
 
   return (
-    <Page back={null} title={t('search.title')} error={failure && t(`errors.${failure}`)}>
+    <Page back={null} wide title={t('search.title')} error={failure && t(`errors.${failure}`)}>
       {summaryPill}
       {canMap ? <ViewToggle value={view} onChange={setView} /> : null}
       {content}

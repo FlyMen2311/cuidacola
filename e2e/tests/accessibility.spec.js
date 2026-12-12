@@ -1,6 +1,8 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
+import { owner } from './helpers.js';
+
 /** What an automated audit can find at level A and AA of WCAG 2.1 (spec 014, FR-009). */
 async function audit(page) {
   const { violations } = await new AxeBuilder({ page })
@@ -54,3 +56,13 @@ for (const width of [720, 320]) {
     }
   });
 }
+
+test('the screens with a session have no accessibility violations', async ({ page }) => {
+  await owner(page.request);
+  for (const path of ['/account', '/pets', '/bookings', '/profile']) {
+    await page.goto(path);
+    await expect(page.locator('body')).toBeVisible();
+    await page.waitForTimeout(2000);
+    expect(await audit(page), path).toEqual([]);
+  }
+});
