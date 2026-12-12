@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Booking, Status } from '../../bookings/domain/booking.js';
-import { cancelledSplit, due, payable, returnable, split } from './payment.js';
+import { cancelledSplit, divide, due, payable, returnable, split } from './payment.js';
 
 const booking = (status: Status) => ({ status, from: '2027-03-10', to: '2027-03-12' }) as Booking;
 
@@ -74,5 +74,27 @@ describe('the money of a cancelled booking', () => {
 
   it('never gives back more than was paid', () => {
     expect(cancelledSplit(cancelled(5000), 1000).refundCents).toBe(1000);
+  });
+});
+
+describe('dividing held money', () => {
+  it('gives the owner what is decided and the sitter the rest minus the commission', () => {
+    expect(divide(1000, 0)).toMatchObject({ status: 'released', feeCents: 150, payoutCents: 850 });
+    expect(divide(1000, 1000)).toMatchObject({ status: 'refunded', payoutCents: 0, feeCents: 0 });
+    expect(divide(1000, 400)).toEqual({
+      status: 'partly_refunded',
+      refundCents: 400,
+      feeCents: 90,
+      payoutCents: 510,
+    });
+  });
+
+  it('never loses a cent and never gives back more than was paid', () => {
+    for (const refund of [0, 1, 333, 999, 1000]) {
+      const one = divide(1001, refund);
+      expect(one.refundCents + one.feeCents + one.payoutCents).toBe(1001);
+    }
+    expect(divide(1000, 5000).refundCents).toBe(1000);
+    expect(divide(1000, -5).refundCents).toBe(0);
   });
 });

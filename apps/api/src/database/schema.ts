@@ -52,6 +52,26 @@ export const dispute = pgTable('dispute', {
   ...stamps,
 });
 
+/**
+ * What was decided about the money of a disputed booking, by whom and why. Append-only: a trigger refuses
+ * to change or delete a row, and nothing here points at the booking or the person by a key that could
+ * remove it, so the record outlives the accounts it speaks about (spec 010, FR-010).
+ */
+export const disputeDecision = pgTable(
+  'dispute_decision',
+  {
+    id: text('id').primaryKey(),
+    bookingId: text('booking_id').notNull(),
+    decidedBy: text('decided_by').notNull(),
+    outcome: text('outcome').notNull(),
+    refundCents: integer('refund_cents').notNull(),
+    amountCents: integer('amount_cents').notNull(),
+    reason: text('reason').notNull(),
+    decidedAt: time('decided_at').notNull().defaultNow(),
+  },
+  (table) => [index('dispute_decision_booking_idx').on(table.bookingId)],
+);
+
 /** Who may use the administration panel. There is no screen to add someone: it is done in the database. */
 export const admin = pgTable('admin', {
   userId: text('user_id')

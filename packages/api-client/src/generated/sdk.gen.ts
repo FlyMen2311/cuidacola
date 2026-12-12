@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { AddPetData, AddPetResponses, AdminSessionData, AdminSessionErrors, AdminSessionResponses, AnswerBookingData, AnswerBookingResponses, BookingCancellationData, BookingCancellationResponses, BookingData, BookingDisputeData, BookingDisputeResponses, BookingPaymentData, BookingPaymentResponses, BookingResponses, BookingReviewData, BookingReviewResponses, DeleteAccountData, DeleteAccountResponses, ExportDataData, ExportDataResponses, GetData, GetResponses, ListBookingsData, ListBookingsResponses, ListMessagesData, ListMessagesResponses, ListPetsData, ListPetsResponses, MarkReadData, MarkReadResponses, MeData, MeResponses, MyOfferData, MyOfferResponses, OpenDisputeData, OpenDisputeResponses, PayBookingData, PayBookingResponses, PhotoData, PhotoResponses, PublicProfileData, PublicProfileResponses, PublicSitterData, PublicSitterResponses, RemovePetData, RemovePetPhotoData, RemovePetPhotoResponses, RemovePetResponses, RemovePhotoData, RemovePhotoResponses, ReportBookingData, ReportBookingResponses, RequestBookingData, RequestBookingResponses, RespondToDisputeData, RespondToDisputeResponses, SaveOfferData, SaveOfferResponses, SaveProfileData, SaveProfileResponses, SearchSittersData, SearchSittersResponses, SendMessageData, SendMessageResponses, SetSitterData, SetSitterResponses, SitemapData, SitemapResponses, SitterReviewsData, SitterReviewsResponses, UpdatePetData, UpdatePetResponses, UploadPetPhotoData, UploadPetPhotoResponses, UploadPhotoData, UploadPhotoResponses, WriteReviewData, WriteReviewResponses } from './types.gen';
+import type { AddPetData, AddPetResponses, AdminDisputeData, AdminDisputeResponses, AdminDisputesData, AdminDisputesResponses, AdminSessionData, AdminSessionErrors, AdminSessionResponses, AnswerBookingData, AnswerBookingResponses, BookingCancellationData, BookingCancellationResponses, BookingData, BookingDisputeData, BookingDisputeResponses, BookingPaymentData, BookingPaymentResponses, BookingResponses, BookingReviewData, BookingReviewResponses, DecideDisputeData, DecideDisputeResponses, DeleteAccountData, DeleteAccountResponses, ExportDataData, ExportDataResponses, GetData, GetResponses, ListBookingsData, ListBookingsResponses, ListMessagesData, ListMessagesResponses, ListPetsData, ListPetsResponses, MarkReadData, MarkReadResponses, MeData, MeResponses, MyOfferData, MyOfferResponses, OpenDisputeData, OpenDisputeResponses, PayBookingData, PayBookingResponses, PhotoData, PhotoResponses, PublicProfileData, PublicProfileResponses, PublicSitterData, PublicSitterResponses, RemovePetData, RemovePetPhotoData, RemovePetPhotoResponses, RemovePetResponses, RemovePhotoData, RemovePhotoResponses, ReportBookingData, ReportBookingResponses, RequestBookingData, RequestBookingResponses, RespondToDisputeData, RespondToDisputeResponses, SaveOfferData, SaveOfferResponses, SaveProfileData, SaveProfileResponses, SearchSittersData, SearchSittersResponses, SendMessageData, SendMessageResponses, SetSitterData, SetSitterResponses, SitemapData, SitemapResponses, SitterReviewsData, SitterReviewsResponses, UpdatePetData, UpdatePetResponses, UploadPetPhotoData, UploadPetPhotoResponses, UploadPhotoData, UploadPhotoResponses, WriteReviewData, WriteReviewResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -372,6 +372,40 @@ export const adminSession = <ThrowOnError extends boolean = false>(options?: Opt
         }],
     url: '/v1/admin/session',
     ...options
+});
+
+export const adminDisputes = <ThrowOnError extends boolean = false>(options?: Options<AdminDisputesData, ThrowOnError>): RequestResult<AdminDisputesResponses, unknown, ThrowOnError> => (options?.client ?? client).get<AdminDisputesResponses, unknown, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'better-auth.session_token',
+            type: 'apiKey'
+        }],
+    url: '/v1/admin/disputes',
+    ...options
+});
+
+export const adminDispute = <ThrowOnError extends boolean = false>(options: Options<AdminDisputeData, ThrowOnError>): RequestResult<AdminDisputeResponses, unknown, ThrowOnError> => (options.client ?? client).get<AdminDisputeResponses, unknown, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'better-auth.session_token',
+            type: 'apiKey'
+        }],
+    url: '/v1/admin/disputes/{id}',
+    ...options
+});
+
+export const decideDispute = <ThrowOnError extends boolean = false>(options: Options<DecideDisputeData, ThrowOnError>): RequestResult<DecideDisputeResponses, unknown, ThrowOnError> => (options.client ?? client).put<DecideDisputeResponses, unknown, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'better-auth.session_token',
+            type: 'apiKey'
+        }],
+    url: '/v1/admin/disputes/{id}/decision',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
 });
 
 export const bookingDispute = <ThrowOnError extends boolean = false>(options: Options<BookingDisputeData, ThrowOnError>): RequestResult<BookingDisputeResponses, unknown, ThrowOnError> => (options.client ?? client).get<BookingDisputeResponses, unknown, ThrowOnError>({

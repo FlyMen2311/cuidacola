@@ -925,6 +925,106 @@ export type AdminSessionResponses = {
 
 export type AdminSessionResponse = AdminSessionResponses[keyof AdminSessionResponses];
 
+export type AdminDisputesData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/v1/admin/disputes';
+};
+
+export type AdminDisputesResponses = {
+    200: {
+        disputes: Array<{
+            bookingId: string;
+            reason: 'no_show' | 'not_as_described' | 'animal_harm' | 'property_damage' | 'other';
+            openedBy: 'owner' | 'sitter';
+            openedAt: string;
+            respondBy: string;
+            amountCents: number;
+            ownerName: string;
+            sitterName: string;
+        }>;
+    };
+};
+
+export type AdminDisputesResponse = AdminDisputesResponses[keyof AdminDisputesResponses];
+
+export type AdminDisputeData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/admin/disputes/{id}';
+};
+
+export type AdminDisputeResponses = {
+    200: {
+        dispute: {
+            openedBy: 'owner' | 'sitter';
+            reason: 'no_show' | 'not_as_described' | 'animal_harm' | 'property_damage' | 'other';
+            description: string;
+            status: 'open' | 'resolved';
+            openedAt: string;
+            respondBy: string;
+            response: string | null;
+        };
+        booking: {
+            service: string;
+            from: string;
+            to: string;
+            status: string;
+            totalCents: number;
+            ownerName: string;
+            sitterName: string;
+        };
+        payment: {
+            status: string;
+            amountCents: number;
+            refundCents: number;
+            payoutCents: number;
+        } | null;
+        chat: Array<{
+            from: 'owner' | 'sitter';
+            body: string;
+            sentAt: string;
+        }>;
+        reports: Array<{
+            from: 'owner' | 'sitter';
+            reason: string;
+            details: string | null;
+        }>;
+        decisions: Array<{
+            outcome: 'release' | 'refund' | 'split';
+            refundCents: number;
+            amountCents: number;
+            reason: string;
+            decidedAt: string;
+        }>;
+    };
+};
+
+export type AdminDisputeResponse = AdminDisputeResponses[keyof AdminDisputeResponses];
+
+export type DecideDisputeData = {
+    body: {
+        outcome: 'release' | 'refund' | 'split';
+        refundCents?: number;
+        reason: string;
+    };
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/admin/disputes/{id}/decision';
+};
+
+export type DecideDisputeResponses = {
+    204: void;
+};
+
+export type DecideDisputeResponse = DecideDisputeResponses[keyof DecideDisputeResponses];
+
 export type BookingDisputeData = {
     body?: never;
     path: {
@@ -946,6 +1046,12 @@ export type BookingDisputeResponses = {
             openedAt: string;
             respondBy: string;
             response: string | null;
+        } | null;
+        decision: {
+            outcome: 'release' | 'refund' | 'split';
+            refundCents: number;
+            reason: string;
+            decidedAt: string;
         } | null;
     };
 };

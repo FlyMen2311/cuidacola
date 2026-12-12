@@ -278,4 +278,170 @@ describe('disputes', () => {
     ).toBe(422);
     expect((await seen(owner, id)).dispute).toBeNull();
   });
+
+  describe('deciding', () => {
+    const reason = 'Los mensajes del chat prueban lo que pasó.';
+    async function admin() {
+      const one = await person('Pablo');
+      await sql.query('insert into admin (user_id) values ($1)', [one.id]);
+      return one;
+    }
+    const decide = (who: Person, id: string, body: object) =>
+      who.call('PUT', `/admin/disputes/${id}/decision`, body);
+    const moneyOf = async (id: string) =>
+      (await sql.query('select * from payment where booking_id = $1', [id])).rows[0];
+    async function disputed() {
+      const found = await paidAndOver(1);
+      await found.owner.call('POST', `/me/bookings/${found.id}/messages`, {
+        body: 'Te espero a las cinco en la puerta.',
+      });
+      expect((await open(found.owner, found.id)).statusCode).toBe(204);
+      await respond(found.sitter, found.id);
+      return found;
+    }
+
+    it('shows the queue and the whole file to an administrator, and nothing to anybody else', async () => {
+      const { owner, id } = await disputed();
+      const boss = await admin();
+      const queue = (await boss.call('GET', '/admin/disputes')).json();
+      expect(queue.disputes.map((one: { bookingId: string }) => one.bookingId)).toContain(id);
+      const file = (await boss.call('GET', `/admin/disputes/${id}`)).json();
+      expect(file).toMatchObject({
+        dispute: {
+          reason: 'no_show',
+          openedBy: 'owner',
+          response: 'Yo estuve allí a la hora acordada.',
+        },
+        booking: { ownerName: 'Ana', sitterName: 'Vera', totalCents: 950 },
+        payment: { status: 'held', amountCents: 950 },
+        decisions: [],
+      });
+      expect(file.chat.at(-1)).toMatchObject({
+        from: 'owner',
+        body: 'Te espero a las cinco en la puerta.',
+      });
+      expect((await owner.call('GET', '/admin/disputes')).statusCode).toBe(404);
+      expect((await owner.call('GET', `/admin/disputes/${id}`)).statusCode).toBe(404);
+      expect((await decide(owner, id, { outcome: 'refund', reason })).statusCode).toBe(404);
+    });
+
+    it('gives it all to the sitter, all back to the owner, or shares it, and moves the money', async () => {
+      const boss = await admin();
+      const sitterWins = await disputed();
+      expect((await decide(boss, sitterWins.id, { outcome: 'release', reason })).statusCode).toBe(
+        204,
+      );
+      expect(await moneyOf(sitterWins.id)).toMatchObject({
+        status: 'released',
+        refund_cents: 0,
+        payout_cents: 807,
+      });
+
+      const ownerWins = await disputed();
+      expect((await decide(boss, ownerWins.id, { outcome: 'refund', reason })).statusCode).toBe(
+        204,
+      );
+      expect(await moneyOf(ownerWins.id)).toMatchObject({
+        status: 'refunded',
+        refund_cents: 950,
+        payout_cents: 0,
+        fee_cents: 0,
+      });
+
+      const shared = await disputed();
+      expect(
+        (await decide(boss, shared.id, { outcome: 'split', refundCents: 400, reason })).statusCode,
+      ).toBe(204);
+      const money = await moneyOf(shared.id);
+      expect(money).toMatchObject({ status: 'partly_refunded', refund_cents: 400 });
+      expect(money.refund_cents + money.fee_cents + money.payout_cents).toBe(950);
+    });
+
+    it('closes the dispute, tells both sides and shows them what was decided', async () => {
+      const boss = await admin();
+      const { owner, sitter, id } = await disputed();
+      inbox.length = 0;
+      await decide(boss, id, { outcome: 'split', refundCents: 400, reason });
+      await vi.waitFor(() => {
+        for (const who of [owner, sitter]) {
+          const mail = mailsTo(who).find((one) => one.subject.includes('decidido'));
+          expect(mail?.text).toContain(reason);
+        }
+      });
+      expect(mailsTo(owner).at(-1)?.text).toContain('Se te devuelven');
+      expect(mailsTo(sitter).at(-1)?.text).toContain('Recibirás');
+      const seenByOwner = await seen(owner, id);
+      expect(seenByOwner.dispute.status).toBe('resolved');
+      expect(seenByOwner.decision).toMatchObject({ outcome: 'split', refundCents: 400, reason });
+      expect(
+        (await boss.call('GET', '/admin/disputes'))
+          .json()
+          .disputes.map((one: { bookingId: string }) => one.bookingId),
+      ).not.toContain(id);
+    });
+
+    it('is decided once, and the money is never moved twice', async () => {
+      const boss = await admin();
+      const other = await admin();
+      const { id } = await disputed();
+      const results = await Promise.all([
+        decide(boss, id, { outcome: 'refund', reason }),
+        decide(other, id, { outcome: 'release', reason }),
+      ]);
+      expect(results.map((one) => one.statusCode).sort()).toEqual([204, 409]);
+      const { rows } = await sql.query(
+        'select count(*)::int as n from dispute_decision where booking_id = $1',
+        [id],
+      );
+      expect(rows[0].n).toBe(1);
+      expect((await decide(boss, id, { outcome: 'release', reason })).statusCode).toBe(409);
+    });
+
+    it('asks for a reason and for a split that gives each side something', async () => {
+      const boss = await admin();
+      const { id } = await disputed();
+      expect((await decide(boss, id, { outcome: 'refund', reason: 'porque sí' })).statusCode).toBe(
+        422,
+      );
+      for (const refundCents of [undefined, 950, 5000]) {
+        const result = await decide(boss, id, {
+          outcome: 'split',
+          reason,
+          ...(refundCents && { refundCents }),
+        });
+        expect(result.statusCode, String(refundCents)).toBe(422);
+      }
+      expect((await moneyOf(id)).status).toBe('held');
+      expect((await decide(boss, 'no-existe', { outcome: 'refund', reason })).statusCode).toBe(404);
+    });
+
+    it('does not let someone who took part in the booking decide it', async () => {
+      const { owner, id } = await disputed();
+      await sql.query('insert into admin (user_id) values ($1)', [owner.id]);
+      const result = await decide(owner, id, { outcome: 'refund', reason });
+      expect(result.statusCode).toBe(409);
+      expect(result.json().detail).toBe('CONFLICT_OF_INTEREST');
+      expect((await moneyOf(id)).status).toBe('held');
+    });
+
+    it('keeps the record for good: it cannot be changed or erased', async () => {
+      const boss = await admin();
+      const { id } = await disputed();
+      await decide(boss, id, { outcome: 'refund', reason });
+      await expect(
+        sql.query('update dispute_decision set reason = $2 where booking_id = $1', [id, 'otra']),
+      ).rejects.toThrow(/append-only/);
+      await expect(
+        sql.query('delete from dispute_decision where booking_id = $1', [id]),
+      ).rejects.toThrow(/append-only/);
+      await expect(sql.query('truncate dispute_decision')).rejects.toThrow(/append-only/);
+      // Not even by deleting the booking it is about.
+      await expect(sql.query('delete from booking where id = $1', [id])).resolves.toBeDefined();
+      const { rows } = await sql.query(
+        'select reason from dispute_decision where booking_id = $1',
+        [id],
+      );
+      expect(rows).toHaveLength(1);
+    });
+  });
 });

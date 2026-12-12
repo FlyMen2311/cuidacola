@@ -60,3 +60,40 @@ export function mayRespond(dispute: Dispute, role: Role, now: Date): boolean {
 
 export const respondBy = (openedAt: Date) =>
   new Date(openedAt.getTime() + RESPONSE_HOURS * 3_600_000);
+
+/** What an administrator decides about the money held: all to the sitter, all back, or shared. */
+export const OUTCOMES = ['release', 'refund', 'split'] as const;
+export type Outcome = (typeof OUTCOMES)[number];
+export const MIN_REASON = 20;
+export const MAX_REASON = 2000;
+
+export type DecisionProblem = 'REASON_TOO_SHORT' | 'BAD_AMOUNT';
+
+/**
+ * The share that goes back to the owner for a decision, or what is wrong with it. A split has to give
+ * each side something: an amount of nothing or of everything is one of the other two outcomes.
+ */
+export function refundOf(
+  outcome: Outcome,
+  amountCents: number,
+  requested: number | undefined,
+  reason: string,
+): number | DecisionProblem {
+  if (reason.trim().length < MIN_REASON) return 'REASON_TOO_SHORT';
+  if (outcome === 'release') return 0;
+  if (outcome === 'refund') return amountCents;
+  return requested !== undefined && requested > 0 && requested < amountCents
+    ? requested
+    : 'BAD_AMOUNT';
+}
+
+export interface Decision {
+  bookingId: string;
+  decidedBy: string;
+  outcome: Outcome;
+  refundCents: number;
+  /** What was held, as it was when it was decided. */
+  amountCents: number;
+  reason: string;
+  decidedAt: Date;
+}

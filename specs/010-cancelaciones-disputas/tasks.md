@@ -45,8 +45,18 @@
 - [ ] T005b Fotos de prueba (hasta 5, FR-007): privadas y con enlace que caduca. Las fotos de hoy son
       públicas por su dirección y se recortan como avatar, así que esto necesita su propio almacén y un
       tratamiento de imagen que no recorte; por eso se separa de T005.
-- [ ] T006 Resolver en el panel: vista de la reserva con chat, pagos y denuncias; decisión con importe y
-      motivo; registro inmutable; correos a las partes (FR-009, FR-010).
+- [x] T006 Decidir en el panel (solo escritorio): cola de disputas abiertas (la más antigua primero),
+      expediente con la reserva, el dinero, las dos versiones, las denuncias y el chat, y la decisión:
+      entregar todo al cuidador, devolver todo al dueño o repartir (en un reparto, más de 0 y menos del
+      total), siempre con un motivo de al menos 20 caracteres y una confirmación explícita. Cerrar la
+      disputa, mover el dinero y escribir el registro es un solo paso; con dos decisiones a la vez gana una
+      y la otra recibe 409. La comisión del 15 % solo se cobra sobre lo que se queda el cuidador. El
+      registro `dispute_decision` no se puede modificar, borrar ni vaciar (lo impone un trigger, también si
+      se borra la reserva), y las dos partes reciben un correo con la decisión y el motivo y la ven en su
+      reserva. Quien participa en la reserva no puede decidirla. Probado: unitarias del reparto y de la
+      regla, 7 de API (cola y expediente, los tres resultados con el dinero movido, correos y vista de las
+      partes, decisión única en carrera, validación, conflicto de intereses, registro inmutable) y a mano
+      en Chrome (cola, expediente, validación, confirmación, decisión, correos y registro en la base).
 - [ ] T007 Revisión por otra persona (FR-011) y comportamiento con cuenta borrada (FR-014).
 - [ ] T008 Revisión final: recorridos de navegador en móvil y escritorio, accesibilidad, y la política
       escrita en la ficha y el resumen de reserva.

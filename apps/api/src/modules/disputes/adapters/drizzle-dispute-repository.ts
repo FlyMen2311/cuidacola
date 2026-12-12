@@ -1,10 +1,23 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { and, eq, isNull, sql } from 'drizzle-orm';
+import { and, asc, eq, isNull, sql, TransactionRollbackError } from 'drizzle-orm';
+import { alias } from 'drizzle-orm/pg-core';
 import { DATABASE, type Database } from '../../../database/database.module.js';
-import { dispute } from '../../../database/schema.js';
+import {
+  booking,
+  chatMessage,
+  dispute,
+  disputeDecision,
+  payment,
+  profile,
+  report,
+} from '../../../database/schema.js';
 import type { Role } from '../../bookings/domain/booking.js';
-import { DisputeRepository } from '../application/dispute-repository.port.js';
-import type { Dispute, DisputeStatus, Reason } from '../domain/dispute.js';
+import {
+  type DisputeFile,
+  DisputeRepository,
+  type QueuedDispute,
+} from '../application/dispute-repository.port.js';
+import type { Decision, Dispute, DisputeStatus, Outcome, Reason } from '../domain/dispute.js';
 
 const toDispute = (row: typeof dispute.$inferSelect): Dispute => ({
   bookingId: row.bookingId,
@@ -22,6 +35,90 @@ const toDispute = (row: typeof dispute.$inferSelect): Dispute => ({
 export class DrizzleDisputeRepository extends DisputeRepository {
   constructor(@Inject(DATABASE) private readonly db: Database) {
     super();
+  }
+
+  async queue(): Promise<QueuedDispute[]> {
+    const owner = alias(profile, 'owner_profile');
+    const sitter = alias(profile, 'sitter_profile');
+    const rows = await this.db
+      .select({
+        dispute,
+        amountCents: payment.amountCents,
+        ownerName: owner.firstName,
+        sitterName: sitter.firstName,
+        ownerId: booking.ownerId,
+        sitterId: booking.sitterId,
+      })
+      .from(dispute)
+      .innerJoin(booking, eq(booking.id, dispute.bookingId))
+      .innerJoin(payment, eq(payment.bookingId, dispute.bookingId))
+      .innerJoin(owner, eq(owner.userId, booking.ownerId))
+      .innerJoin(sitter, eq(sitter.userId, booking.sitterId))
+      .where(eq(dispute.status, 'open'))
+      .orderBy(asc(dispute.createdAt));
+    return rows.map((row) => ({
+      bookingId: row.dispute.bookingId,
+      reason: row.dispute.reason as Reason,
+      openedBy: row.dispute.openedBy as Role,
+      openedAt: row.dispute.createdAt,
+      respondBy: row.dispute.respondBy,
+      amountCents: row.amountCents,
+      ownerName: row.ownerName,
+      sitterName: row.sitterName,
+    }));
+  }
+
+  async file(bookingId: string): Promise<DisputeFile | null> {
+    const found = await this.find(bookingId);
+    if (!found) return null;
+    const owner = alias(profile, 'owner_profile');
+    const sitter = alias(profile, 'sitter_profile');
+    const [one] = await this.db
+      .select({ booking, ownerName: owner.firstName, sitterName: sitter.firstName })
+      .from(booking)
+      .innerJoin(owner, eq(owner.userId, booking.ownerId))
+      .innerJoin(sitter, eq(sitter.userId, booking.sitterId))
+      .where(eq(booking.id, bookingId));
+    if (!one) return null;
+    const [money] = await this.db.select().from(payment).where(eq(payment.bookingId, bookingId));
+    const messages = await this.db
+      .select()
+      .from(chatMessage)
+      .where(eq(chatMessage.bookingId, bookingId))
+      .orderBy(asc(chatMessage.sentAt));
+    const reports = await this.db.select().from(report).where(eq(report.bookingId, bookingId));
+    const roleOf = (userId: string): Role => (userId === one.booking.ownerId ? 'owner' : 'sitter');
+    return {
+      dispute: found,
+      decisions: await this.decisions(bookingId),
+      booking: {
+        service: one.booking.service,
+        from: one.booking.fromDate,
+        to: one.booking.toDate,
+        status: one.booking.status,
+        totalCents: one.booking.totalCents,
+        ownerName: one.ownerName,
+        sitterName: one.sitterName,
+      },
+      payment: money
+        ? {
+            status: money.status,
+            amountCents: money.amountCents,
+            refundCents: money.refundCents,
+            payoutCents: money.payoutCents,
+          }
+        : null,
+      chat: messages.map((row) => ({
+        from: roleOf(row.senderId),
+        body: row.body,
+        sentAt: row.sentAt,
+      })),
+      reports: reports.map((row) => ({
+        from: roleOf(row.reporterId),
+        reason: row.reason,
+        details: row.details,
+      })),
+    };
   }
 
   async find(bookingId: string) {
@@ -56,5 +153,62 @@ export class DrizzleDisputeRepository extends DisputeRepository {
       )
       .returning({ id: dispute.bookingId });
     return written.length > 0;
+  }
+
+  async decisions(bookingId: string) {
+    const rows = await this.db
+      .select()
+      .from(disputeDecision)
+      .where(eq(disputeDecision.bookingId, bookingId))
+      .orderBy(asc(disputeDecision.decidedAt));
+    return rows.map(
+      (row): Decision => ({
+        bookingId: row.bookingId,
+        decidedBy: row.decidedBy,
+        outcome: row.outcome as Outcome,
+        refundCents: row.refundCents,
+        amountCents: row.amountCents,
+        reason: row.reason,
+        decidedAt: row.decidedAt,
+      }),
+    );
+  }
+
+  async resolve(
+    one: Decision,
+    money: {
+      status: 'released' | 'refunded' | 'partly_refunded';
+      feeCents: number;
+      payoutCents: number;
+    },
+  ) {
+    return this.db
+      .transaction(async (tx) => {
+        const closed = await tx
+          .update(dispute)
+          .set({ status: 'resolved', updatedAt: one.decidedAt })
+          .where(and(eq(dispute.bookingId, one.bookingId), eq(dispute.status, 'open')))
+          .returning({ id: dispute.bookingId });
+        if (closed.length === 0) return 'ALREADY_DECIDED' as const;
+        const moved = await tx
+          .update(payment)
+          .set({
+            status: money.status,
+            refundCents: one.refundCents,
+            feeCents: money.feeCents,
+            payoutCents: money.payoutCents,
+            updatedAt: one.decidedAt,
+          })
+          .where(and(eq(payment.bookingId, one.bookingId), eq(payment.status, 'held')))
+          .returning({ id: payment.bookingId });
+        if (moved.length === 0) return tx.rollback();
+        await tx.insert(disputeDecision).values({ id: crypto.randomUUID(), ...one });
+        return 'DECIDED' as const;
+      })
+      .catch((error: unknown) => {
+        // `rollback()` throws: the money was no longer held, and nothing was written.
+        if (error instanceof TransactionRollbackError) return 'NOT_HELD' as const;
+        throw error;
+      });
   }
 }

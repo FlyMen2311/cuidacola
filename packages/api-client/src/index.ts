@@ -2,6 +2,8 @@
 export { client } from './generated/client.gen';
 export {
   addPet,
+  adminDispute,
+  adminDisputes,
   adminSession,
   answerBooking,
   booking,
@@ -9,6 +11,7 @@ export {
   bookingDispute,
   bookingPayment,
   bookingReview,
+  decideDispute,
   deleteAccount,
   exportData,
   listBookings,

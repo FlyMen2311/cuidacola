@@ -3482,6 +3482,406 @@
         ]
       }
     },
+    "/v1/admin/disputes": {
+      "get": {
+        "operationId": "adminDisputes",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "disputes": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "bookingId": {
+                            "type": "string"
+                          },
+                          "reason": {
+                            "type": "string",
+                            "enum": [
+                              "no_show",
+                              "not_as_described",
+                              "animal_harm",
+                              "property_damage",
+                              "other"
+                            ]
+                          },
+                          "openedBy": {
+                            "type": "string",
+                            "enum": [
+                              "owner",
+                              "sitter"
+                            ]
+                          },
+                          "openedAt": {
+                            "type": "string"
+                          },
+                          "respondBy": {
+                            "type": "string"
+                          },
+                          "amountCents": {
+                            "type": "number"
+                          },
+                          "ownerName": {
+                            "type": "string"
+                          },
+                          "sitterName": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "bookingId",
+                          "reason",
+                          "openedBy",
+                          "openedAt",
+                          "respondBy",
+                          "amountCents",
+                          "ownerName",
+                          "sitterName"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "disputes"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "tags": [
+          "Admin"
+        ]
+      }
+    },
+    "/v1/admin/disputes/{id}": {
+      "get": {
+        "operationId": "adminDispute",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "dispute": {
+                      "type": "object",
+                      "properties": {
+                        "openedBy": {
+                          "type": "string",
+                          "enum": [
+                            "owner",
+                            "sitter"
+                          ]
+                        },
+                        "reason": {
+                          "type": "string",
+                          "enum": [
+                            "no_show",
+                            "not_as_described",
+                            "animal_harm",
+                            "property_damage",
+                            "other"
+                          ]
+                        },
+                        "description": {
+                          "type": "string"
+                        },
+                        "status": {
+                          "type": "string",
+                          "enum": [
+                            "open",
+                            "resolved"
+                          ]
+                        },
+                        "openedAt": {
+                          "type": "string"
+                        },
+                        "respondBy": {
+                          "type": "string"
+                        },
+                        "response": {
+                          "nullable": true,
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "openedBy",
+                        "reason",
+                        "description",
+                        "status",
+                        "openedAt",
+                        "respondBy",
+                        "response"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "booking": {
+                      "type": "object",
+                      "properties": {
+                        "service": {
+                          "type": "string"
+                        },
+                        "from": {
+                          "type": "string"
+                        },
+                        "to": {
+                          "type": "string"
+                        },
+                        "status": {
+                          "type": "string"
+                        },
+                        "totalCents": {
+                          "type": "number"
+                        },
+                        "ownerName": {
+                          "type": "string"
+                        },
+                        "sitterName": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "service",
+                        "from",
+                        "to",
+                        "status",
+                        "totalCents",
+                        "ownerName",
+                        "sitterName"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "payment": {
+                      "nullable": true,
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "type": "string"
+                        },
+                        "amountCents": {
+                          "type": "number"
+                        },
+                        "refundCents": {
+                          "type": "number"
+                        },
+                        "payoutCents": {
+                          "type": "number"
+                        }
+                      },
+                      "required": [
+                        "status",
+                        "amountCents",
+                        "refundCents",
+                        "payoutCents"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "chat": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "from": {
+                            "type": "string",
+                            "enum": [
+                              "owner",
+                              "sitter"
+                            ]
+                          },
+                          "body": {
+                            "type": "string"
+                          },
+                          "sentAt": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "from",
+                          "body",
+                          "sentAt"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "reports": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "from": {
+                            "type": "string",
+                            "enum": [
+                              "owner",
+                              "sitter"
+                            ]
+                          },
+                          "reason": {
+                            "type": "string"
+                          },
+                          "details": {
+                            "nullable": true,
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "from",
+                          "reason",
+                          "details"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "decisions": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "outcome": {
+                            "type": "string",
+                            "enum": [
+                              "release",
+                              "refund",
+                              "split"
+                            ]
+                          },
+                          "refundCents": {
+                            "type": "number"
+                          },
+                          "amountCents": {
+                            "type": "number"
+                          },
+                          "reason": {
+                            "type": "string"
+                          },
+                          "decidedAt": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "outcome",
+                          "refundCents",
+                          "amountCents",
+                          "reason",
+                          "decidedAt"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "dispute",
+                    "booking",
+                    "payment",
+                    "chat",
+                    "reports",
+                    "decisions"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "tags": [
+          "Admin"
+        ]
+      }
+    },
+    "/v1/admin/disputes/{id}/decision": {
+      "put": {
+        "operationId": "decideDispute",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "outcome": {
+                    "type": "string",
+                    "enum": [
+                      "release",
+                      "refund",
+                      "split"
+                    ]
+                  },
+                  "refundCents": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "exclusiveMinimum": true,
+                    "maximum": 9007199254740991
+                  },
+                  "reason": {
+                    "type": "string",
+                    "minLength": 20,
+                    "maxLength": 2000
+                  }
+                },
+                "required": [
+                  "outcome",
+                  "reason"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "tags": [
+          "Admin"
+        ]
+      }
+    },
     "/v1/me/bookings/{id}/dispute": {
       "get": {
         "operationId": "bookingDispute",
@@ -3557,12 +3957,43 @@
                         "response"
                       ],
                       "additionalProperties": false
+                    },
+                    "decision": {
+                      "nullable": true,
+                      "type": "object",
+                      "properties": {
+                        "outcome": {
+                          "type": "string",
+                          "enum": [
+                            "release",
+                            "refund",
+                            "split"
+                          ]
+                        },
+                        "refundCents": {
+                          "type": "number"
+                        },
+                        "reason": {
+                          "type": "string"
+                        },
+                        "decidedAt": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "outcome",
+                        "refundCents",
+                        "reason",
+                        "decidedAt"
+                      ],
+                      "additionalProperties": false
                     }
                   },
                   "required": [
                     "canOpen",
                     "canRespond",
-                    "dispute"
+                    "dispute",
+                    "decision"
                   ],
                   "additionalProperties": false
                 }

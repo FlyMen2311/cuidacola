@@ -41,13 +41,20 @@ export const due = (booking: Booking, now: string) =>
 export const returnable = (booking: Booking) => booking.status === 'cancelled';
 
 /**
+ * How held money is divided when someone decides it: the owner gets back `refundCents` and the sitter is
+ * paid the rest minus the commission, which is charged only on what stays with them. Nothing is lost.
+ */
+export function divide(amountCents: number, refundCents: number) {
+  const refund = Math.max(0, Math.min(refundCents, amountCents));
+  const status: PaymentStatus =
+    refund === amountCents ? 'refunded' : refund === 0 ? 'released' : 'partly_refunded';
+  return { status, refundCents: refund, ...split(amountCents - refund) };
+}
+
+/**
  * How a cancelled booking's money is divided: the owner gets back what the policy of the day of the
- * cancellation says, and the sitter is paid the rest minus the commission. A cancellation recorded
- * before there was a policy gave everything back.
+ * cancellation says. A cancellation recorded before there was a policy gave everything back.
  */
 export function cancelledSplit(booking: Booking, amountCents: number) {
-  const refundCents = Math.min(booking.cancellation?.refundCents ?? amountCents, amountCents);
-  const status: PaymentStatus =
-    refundCents === amountCents ? 'refunded' : refundCents === 0 ? 'released' : 'partly_refunded';
-  return { status, refundCents, ...split(amountCents - refundCents) };
+  return divide(amountCents, booking.cancellation?.refundCents ?? amountCents);
 }

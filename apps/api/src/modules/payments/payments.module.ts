@@ -14,7 +14,7 @@ const EVERY_MS = 5 * 60_000;
 @Module({
   imports: [IdentityModule, BookingsModule],
   controllers: [PaymentsController],
-  exports: [PaymentRepository],
+  exports: [PaymentRepository, PaymentGateway],
   providers: [
     { provide: PaymentRepository, useClass: DrizzlePaymentRepository },
     { provide: PaymentGateway, useClass: SimulatedPaymentGateway },

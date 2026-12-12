@@ -7,6 +7,9 @@ import type { Booking } from '../../bookings/domain/booking.js';
 import { Mailer } from '../../identity/application/mailer.port.js';
 import { DisputeNotifier } from '../application/dispute-notifier.port.js';
 
+const euros = (cents: number) =>
+  new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR' }).format(cents / 100);
+
 /** Madrid time, as everything else people read. */
 const spokenTime = (date: Date) =>
   new Intl.DateTimeFormat('es-ES', {
@@ -43,6 +46,23 @@ export class MailDisputeNotifier extends DisputeNotifier {
       userId,
       'La otra persona ha dado su versión de una disputa',
       'La otra persona ha respondido a la disputa que abriste. Una persona del equipo la revisará.',
+      `/bookings/${booking.id}`,
+    );
+  }
+
+  decided(userId: string, booking: Booking, one: Parameters<DisputeNotifier['decided']>[2]): void {
+    const result =
+      one.role === 'owner'
+        ? one.refundCents > 0
+          ? `Se te devuelven ${euros(one.refundCents)}.`
+          : 'No se te devuelve dinero.'
+        : one.payoutCents > 0
+          ? `Recibirás ${euros(one.payoutCents)} (después de la comisión).`
+          : 'No recibirás dinero por esta reserva.';
+    this.post(
+      userId,
+      'Se ha decidido una disputa sobre una reserva',
+      `Una persona del equipo ha revisado la disputa y ha decidido. ${result}\n\nMotivo: ${one.reason}`,
       `/bookings/${booking.id}`,
     );
   }

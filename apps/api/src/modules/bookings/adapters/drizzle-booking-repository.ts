@@ -72,6 +72,11 @@ export class DrizzleBookingRepository extends BookingRepository {
     return (await this.read(userId, id))[0] ?? null;
   }
 
+  async get(id: string): Promise<Booking | null> {
+    const [row] = await this.db.select().from(booking).where(eq(booking.id, id));
+    return row ? toBooking(row) : null;
+  }
+
   private async read(userId: string, id?: string): Promise<BookingRecord[]> {
     const other = sql`case when ${booking.ownerId} = ${userId} then ${booking.sitterId} else ${booking.ownerId} end`;
     const rows = await this.db

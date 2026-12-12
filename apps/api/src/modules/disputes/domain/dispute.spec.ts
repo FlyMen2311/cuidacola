@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import type { Booking } from '../../bookings/domain/booking.js';
-import { type Dispute, mayRespond, openProblem, respondBy } from './dispute.js';
+import { type Dispute, mayRespond, openProblem, refundOf, respondBy } from './dispute.js';
 
 const booking = { status: 'accepted', to: '2027-03-12' } as Pick<Booking, 'status' | 'to'>;
 const opened = new Date('2027-03-13T10:00:00Z');
@@ -51,5 +51,26 @@ describe('answering a dispute', () => {
     expect(mayRespond(dispute(), 'sitter', new Date('2027-03-15T10:00:01Z'))).toBe(false);
     expect(mayRespond(dispute({ response: 'No es así' }), 'sitter', during)).toBe(false);
     expect(mayRespond(dispute({ status: 'resolved' }), 'sitter', during)).toBe(false);
+  });
+});
+
+describe('deciding a dispute', () => {
+  const reason = 'Hay mensajes que prueban que sí estuvo.';
+
+  it('gives everything to one side or shares it', () => {
+    expect(refundOf('release', 1000, undefined, reason)).toBe(0);
+    expect(refundOf('refund', 1000, undefined, reason)).toBe(1000);
+    expect(refundOf('split', 1000, 400, reason)).toBe(400);
+  });
+
+  it('shares only a part that leaves something to each side', () => {
+    for (const amount of [undefined, 0, 1000, 1500, -3]) {
+      expect(refundOf('split', 1000, amount, reason), String(amount)).toBe('BAD_AMOUNT');
+    }
+  });
+
+  it('never without saying why', () => {
+    expect(refundOf('refund', 1000, undefined, 'porque sí')).toBe('REASON_TOO_SHORT');
+    expect(refundOf('release', 1000, undefined, '   '.repeat(20))).toBe('REASON_TOO_SHORT');
   });
 });

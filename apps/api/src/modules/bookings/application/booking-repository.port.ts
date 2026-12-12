@@ -28,6 +28,8 @@ export abstract class BookingRepository {
   /** Those the person takes part in, soonest first. */
   abstract list(userId: string): Promise<BookingRecord[]>;
   abstract find(userId: string, id: string): Promise<BookingRecord | null>;
+  /** Any booking, for whoever may look at all of them: an administrator deciding a dispute. */
+  abstract get(id: string): Promise<Booking | null>;
   /**
    * Changes the status with the sitter's calendar locked, so that two answers cannot cross.
    * `decide` sees the booking and what the sitter has already accepted.

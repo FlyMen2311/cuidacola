@@ -44,6 +44,12 @@ export class DisputesController {
     return {
       canOpen: found.canOpen,
       canRespond: found.canRespond,
+      decision: found.decision && {
+        outcome: found.decision.outcome,
+        refundCents: found.decision.refundCents,
+        reason: found.decision.reason,
+        decidedAt: found.decision.decidedAt.toISOString(),
+      },
       dispute: dispute && {
         byMe: dispute.openedBy === found.role,
         reason: dispute.reason,

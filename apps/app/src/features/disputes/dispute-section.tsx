@@ -5,6 +5,7 @@ import { TextInput, View } from 'react-native';
 import { PressableScale } from '../../components/motion';
 import { Button } from '../../components/ui/button';
 import { Text } from '../../components/ui/text';
+import { euros } from '../sitter/money';
 import { moment, REASONS, type Reason, sendDispute, sendResponse, useDispute } from './api';
 
 const MIN = 10;
@@ -101,6 +102,19 @@ export function DisputeSection({ id, onChanged }: { id: string; onChanged: () =>
         ) : null}
         {dispute.status === 'open' ? (
           <Text className="text-sm">{t('disputes.review')}</Text>
+        ) : state.decision ? (
+          <View className="gap-1 rounded-control bg-forest-soft p-3">
+            <Text className="text-sm font-semibold text-ink">{t('disputes.decision.title')}</Text>
+            <Text className="text-ink">{t(`disputes.decision.${state.decision.outcome}`)}</Text>
+            {state.decision.refundCents > 0 ? (
+              <Text className="text-ink">
+                {t('disputes.decision.refunded', { amount: euros(state.decision.refundCents) })}
+              </Text>
+            ) : null}
+            <Text className="text-sm text-ink">
+              {t('disputes.decision.why')}: {state.decision.reason}
+            </Text>
+          </View>
         ) : (
           <Text className="text-sm">{t('disputes.resolved')}</Text>
         )}

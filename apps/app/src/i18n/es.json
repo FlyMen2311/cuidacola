@@ -121,7 +121,15 @@
     "disputeTooShort": "Cuenta un poco más: mínimo 10 caracteres",
     "disputeNotAllowed": "Ya no se puede abrir una disputa sobre esta reserva",
     "disputeAlreadyOpen": "Ya hay una disputa abierta sobre esta reserva",
-    "disputeClosed": "Ya no puedes dar tu versión"
+    "disputeClosed": "Ya no puedes dar tu versión",
+    "decisionReason": "Escribe el motivo: mínimo 20 caracteres",
+    "decisionAmount": "En un reparto, lo que se devuelve tiene que ser más de 0 y menos del total",
+    "decisionAlready": "Otra persona ya ha decidido esta disputa",
+    "decisionInterest": "No puedes decidir una disputa de una reserva en la que participas",
+    "decisionNothingHeld": "El dinero ya no está retenido",
+    "disputeGone": "Esta disputa ya no existe",
+    "signInAgain": "Vuelve a entrar para seguir",
+    "decisionOutcome": "Elige qué se decide: entregar, devolver o repartir"
   },
   "profile": {
     "welcome": "Hola, {{name}}",
@@ -460,7 +468,38 @@
     "desktopTitle": "Ábrelo en un ordenador",
     "desktopText": "El panel de administración solo funciona en un navegador de escritorio.",
     "signInAgain": "Por seguridad, vuelve a introducir tu contraseña para entrar en el panel.",
-    "enter": "Entrar"
+    "enter": "Entrar",
+    "noDisputesTitle": "Nada que decidir",
+    "pick": "Elige una disputa de la lista para verla aquí.",
+    "answered": "Plazo de respuesta cumplido",
+    "waitingUntil": "Puede responder hasta el {{date}}",
+    "payment": "Dinero: {{amount}} ({{status}})",
+    "noPayment": "Sin pago registrado",
+    "paymentStatus": {
+      "held": "retenido",
+      "released": "entregado al cuidador",
+      "refunded": "devuelto al dueño",
+      "partly_refunded": "repartido"
+    },
+    "versionOf": "Versión de {{name}}",
+    "noVersion": "Todavía no ha dado su versión.",
+    "reports": "Denuncias en esta reserva",
+    "chat": "Chat de la reserva",
+    "noChat": "No hay mensajes.",
+    "decided": "Decidida",
+    "decide": "Decidir",
+    "outcome": {
+      "release": "Entregar todo al cuidador",
+      "refund": "Devolver todo al dueño",
+      "split": "Repartir"
+    },
+    "splitAmount": "Qué se devuelve al dueño, en euros (de {{total}})",
+    "reasonLabel": "Motivo de la decisión (mínimo 20 caracteres)",
+    "reasonHint": "El motivo lo leerán las dos partes y queda guardado para siempre: nadie puede cambiarlo ni borrarlo.",
+    "decideNow": "Decidir",
+    "confirm": "{{outcome}}. Al dueño se le devuelven {{refund}}. Esto no se puede deshacer. ¿Confirmas?",
+    "confirmYes": "Sí, decidir",
+    "confirmNo": "Todavía no"
   },
   "disputes": {
     "open": "Algo salió mal",
@@ -487,6 +526,14 @@
     "waiting": "La otra parte puede dar su versión hasta el {{date}}.",
     "noResponse": "No hubo respuesta a tiempo: se decidirá con lo que hay.",
     "review": "Una persona del equipo lo revisará. Mientras tanto, el dinero sigue retenido.",
-    "resolved": "Ya se ha decidido."
+    "resolved": "Ya se ha decidido.",
+    "decision": {
+      "title": "Decisión",
+      "release": "Se entrega todo al cuidador",
+      "refund": "Se devuelve todo al dueño",
+      "split": "El dinero se ha repartido",
+      "refunded": "Se devuelven {{amount}} al dueño",
+      "why": "Motivo"
+    }
   }
 }

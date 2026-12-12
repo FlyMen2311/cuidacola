@@ -1,19 +1,30 @@
 import type { BookingRepository } from '../../bookings/application/booking-repository.port.js';
 import type { Booking, Role } from '../../bookings/domain/booking.js';
 import { today } from '../../bookings/domain/dates.js';
+import type { PaymentGateway } from '../../payments/application/payment-gateway.port.js';
 import type { PaymentRepository } from '../../payments/application/payment-repository.port.js';
+import { divide } from '../../payments/domain/payment.js';
 import {
+  type DecisionProblem,
   type Dispute,
   mayRespond,
   type OpenRefusal,
+  type Outcome,
   openProblem,
   type Reason,
+  refundOf,
   respondBy,
 } from '../domain/dispute.js';
 import type { DisputeNotifier } from './dispute-notifier.port.js';
 import type { DisputeRepository } from './dispute-repository.port.js';
 
 export type DisputeRefusal = 'NOT_FOUND' | OpenRefusal | 'CANNOT_RESPOND';
+export type DecideRefusal =
+  | 'NOT_FOUND'
+  | 'CONFLICT_OF_INTEREST'
+  | 'ALREADY_DECIDED'
+  | 'NOTHING_HELD'
+  | DecisionProblem;
 
 const roleOf = (userId: string, booking: Booking): Role =>
   booking.ownerId === userId ? 'owner' : 'sitter';
@@ -25,6 +36,7 @@ export class Disputes {
     private readonly payments: PaymentRepository,
     private readonly repository: DisputeRepository,
     private readonly notifier: DisputeNotifier,
+    private readonly gateway: PaymentGateway,
   ) {}
 
   /** What this person sees of the dispute of a booking, and what they may do about it. */
@@ -37,6 +49,7 @@ export class Disputes {
     return {
       role,
       dispute,
+      decision: (await this.repository.decisions(bookingId)).at(-1) ?? null,
       canOpen: openProblem(booking, payment?.status ?? 'unpaid', dispute, today()) === null,
       canRespond: dispute !== null && mayRespond(dispute, role, new Date()),
     };
@@ -94,6 +107,67 @@ export class Disputes {
       userId === booking.ownerId ? booking.sitterId : booking.ownerId,
       booking,
     );
+    return null;
+  }
+
+  /** The open disputes, for whoever decides them. */
+  queue() {
+    return this.repository.queue();
+  }
+
+  /** The whole file of one dispute, or null when there is none. */
+  file(bookingId: string) {
+    return this.repository.file(bookingId);
+  }
+
+  /**
+   * An administrator decides who gets the money held for a disputed booking. The decision is written
+   * down with who made it and why, and both sides are told. Someone who took part in the booking cannot
+   * decide it.
+   */
+  async decide(
+    adminId: string,
+    bookingId: string,
+    said: { outcome: Outcome; refundCents?: number; reason: string },
+  ): Promise<DecideRefusal | null> {
+    const booking = await this.bookings.get(bookingId);
+    const dispute = await this.repository.find(bookingId);
+    if (!booking || !dispute) return 'NOT_FOUND';
+    if (adminId === booking.ownerId || adminId === booking.sitterId) return 'CONFLICT_OF_INTEREST';
+    if (dispute.status !== 'open') return 'ALREADY_DECIDED';
+    const held = await this.payments.find(bookingId);
+    if (held?.status !== 'held') return 'NOTHING_HELD';
+    const reason = said.reason.trim();
+    const refundCents = refundOf(said.outcome, held.amountCents, said.refundCents, reason);
+    if (typeof refundCents === 'string') return refundCents;
+
+    // The gateway is safe to repeat, so a failure after it is retried without paying twice.
+    const money = divide(held.amountCents, refundCents);
+    if (money.refundCents > 0) await this.gateway.refund(held.reference, money.refundCents);
+    if (money.payoutCents > 0) await this.gateway.release(held.reference, money.payoutCents);
+    const done = await this.repository.resolve(
+      {
+        bookingId,
+        decidedBy: adminId,
+        outcome: said.outcome,
+        refundCents: money.refundCents,
+        amountCents: held.amountCents,
+        reason,
+        decidedAt: new Date(),
+      },
+      money,
+    );
+    if (done === 'ALREADY_DECIDED') return 'ALREADY_DECIDED';
+    if (done === 'NOT_HELD') return 'NOTHING_HELD';
+    for (const role of ['owner', 'sitter'] as const) {
+      this.notifier.decided(role === 'owner' ? booking.ownerId : booking.sitterId, booking, {
+        outcome: said.outcome,
+        reason,
+        role,
+        refundCents: money.refundCents,
+        payoutCents: money.payoutCents,
+      });
+    }
     return null;
   }
 }
