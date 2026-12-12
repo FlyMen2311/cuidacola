@@ -21,7 +21,14 @@ import {
   type SessionUser,
 } from '../../identity/adapters/session.guard.js';
 import { Moderation } from '../application/moderation.js';
-import { reportFileResponse, reportQueueResponse, sanctionBody } from './moderation.schemas.js';
+import {
+  appealDecisionBody,
+  appealFileResponse,
+  appealQueueResponse,
+  reportFileResponse,
+  reportQueueResponse,
+  sanctionBody,
+} from './moderation.schemas.js';
 
 const validate = new StandardSchemaValidationPipe({
   errorHttpStatusCode: HttpStatus.UNPROCESSABLE_ENTITY,
@@ -93,5 +100,49 @@ export class ModerationController {
   @ApiNoContentResponse()
   async liftSuspension(@Param('id') id: string): Promise<void> {
     if (!(await this.moderation.lift(id))) throw new NotFoundException('NOT_FOUND');
+  }
+
+  /** The open appeals of suspended people, the oldest first. */
+  @Get('appeals')
+  @ApiOkResponse({ standardSchema: appealQueueResponse })
+  async adminAppeals(): Promise<z.infer<typeof appealQueueResponse>> {
+    const queue = await this.moderation.appealQueue();
+    return { appeals: queue.map((one) => ({ ...one, createdAt: one.createdAt.toISOString() })) };
+  }
+
+  @Get('appeals/:id')
+  @ApiOkResponse({ standardSchema: appealFileResponse })
+  async adminAppeal(
+    @CurrentUser() user: SessionUser,
+    @Param('id') id: string,
+  ): Promise<z.infer<typeof appealFileResponse>> {
+    const file = await this.moderation.appealFile(id, user.id);
+    if (!file) throw new NotFoundException('NOT_FOUND');
+    return {
+      ...file,
+      createdAt: file.createdAt.toISOString(),
+      until: file.until?.toISOString() ?? null,
+      decision: file.decision && {
+        ...file.decision,
+        decidedAt: file.decision.decidedAt.toISOString(),
+      },
+    };
+  }
+
+  /** Final: another administrator than the one who suspended, with a reason that is kept for good. */
+  @Put('appeals/:id/decision')
+  @HttpCode(204)
+  @ApiNoContentResponse()
+  async decideAppeal(
+    @CurrentUser() user: SessionUser,
+    @Param('id') id: string,
+    @Body({ schema: appealDecisionBody, pipes: [validate] })
+    body: z.output<typeof appealDecisionBody>,
+  ): Promise<void> {
+    const refusal = await this.moderation.decideAppeal(user.id, id, body.outcome, body.reason);
+    if (!refusal) return;
+    if (refusal === 'NOT_FOUND') throw new NotFoundException(refusal);
+    if (refusal === 'REASON_TOO_SHORT') throw new UnprocessableEntityException(refusal);
+    throw new ConflictException(refusal);
   }
 }

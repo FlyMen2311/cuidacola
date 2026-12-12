@@ -131,6 +131,32 @@ export const suspension = pgTable(
   (table) => [index('suspension_user_idx').on(table.userId)],
 );
 
+/** What a suspended person says about it, asked for through the link in the email they got. One per suspension. */
+export const appeal = pgTable(
+  'appeal',
+  {
+    id: text('id').primaryKey(),
+    suspensionId: text('suspension_id')
+      .notNull()
+      .references(() => suspension.id, { onDelete: 'cascade' }),
+    statement: text('statement').notNull(),
+    // 'open' until another administrator decides it; that decision is final.
+    status: text('status').notNull().default('open'),
+    ...stamps,
+  },
+  (table) => [uniqueIndex('appeal_one_per_suspension_idx').on(table.suspensionId)],
+);
+
+/** The decision about an appeal. Never edited or erased, and nothing points at the accounts. */
+export const appealDecision = pgTable('appeal_decision', {
+  id: text('id').primaryKey(),
+  appealId: text('appeal_id').notNull(),
+  decidedBy: text('decided_by').notNull(),
+  outcome: text('outcome').notNull(),
+  reason: text('reason').notNull(),
+  decidedAt: time('decided_at').notNull().defaultNow(),
+});
+
 /** Who may use the administration panel. There is no screen to add someone: it is done in the database. */
 export const admin = pgTable('admin', {
   userId: text('user_id')

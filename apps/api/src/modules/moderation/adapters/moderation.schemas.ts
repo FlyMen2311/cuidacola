@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { OUTCOMES } from '../domain/moderation.js';
+import { APPEAL_OUTCOMES, OUTCOMES } from '../domain/moderation.js';
 
 const role = z.enum(['owner', 'sitter']);
 
@@ -58,4 +58,52 @@ export const sanctionBody = z.strictObject({
   reason: z.string().max(2000),
   /** Only for a suspension; leave it out to suspend until it is lifted. */
   until: z.iso.datetime().nullable().optional(),
+});
+
+export const appealViewResponse = z.object({
+  reason: z.string(),
+  until: z.string().nullable(),
+  /** What they already said, if they asked. */
+  statement: z.string().nullable(),
+  /** Nothing left to ask: the review is done or the suspension is over. */
+  closed: z.boolean(),
+});
+
+export const appealBody = z.strictObject({ statement: z.string().max(2000) });
+
+export const appealQueueResponse = z.object({
+  appeals: z.array(
+    z.object({
+      id: z.string(),
+      subjectName: z.string(),
+      subjectCity: z.string(),
+      createdAt: z.string(),
+    }),
+  ),
+});
+
+export const appealFileResponse = z.object({
+  id: z.string(),
+  status: z.string(),
+  statement: z.string(),
+  createdAt: z.string(),
+  suspensionReason: z.string(),
+  until: z.string().nullable(),
+  /** The report that led to the suspension, to read it with all its context. */
+  reportId: z.string(),
+  subjectName: z.string(),
+  /** The person looking made the suspension, so another one has to review it. */
+  mine: z.boolean(),
+  decision: z
+    .object({
+      outcome: z.enum(APPEAL_OUTCOMES),
+      reason: z.string(),
+      decidedAt: z.string(),
+    })
+    .nullable(),
+});
+
+export const appealDecisionBody = z.strictObject({
+  outcome: z.enum(APPEAL_OUTCOMES),
+  reason: z.string().max(2000),
 });

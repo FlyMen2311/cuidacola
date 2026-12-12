@@ -1,8 +1,12 @@
 import {
+  type AdminAppealResponse,
+  type AdminAppealsResponse,
   type AdminDisputeResponse,
   type AdminDisputesResponse,
   type AdminReportResponse,
   type AdminReportsResponse,
+  adminAppeal,
+  adminAppeals,
   adminDispute,
   adminDisputes,
   adminReport,
@@ -10,6 +14,7 @@ import {
   adminSession,
   type DecideDisputeData,
   type DecideReportData,
+  decideAppeal,
   decideDispute,
   decideReport,
   liftSuspension,
@@ -166,6 +171,60 @@ export async function lift(suspensionId: string) {
     const { response } = await liftSuspension({ path: { id: suspensionId } });
     if (!response) return 'offline';
     return response.ok ? null : response.status === 403 ? 'signInAgain' : 'unknown';
+  } catch {
+    return 'offline';
+  }
+}
+
+export type QueuedAppeal = AdminAppealsResponse['appeals'][number];
+export type AppealFile = AdminAppealResponse;
+
+export function useAppealQueue() {
+  const [state, setState] = useState<Loaded<QueuedAppeal[]>>(null);
+  const reload = useCallback(async () => {
+    try {
+      const { data, response } = await adminAppeals();
+      if (response?.ok && data) return setState({ data: data.appeals });
+      setState({ failure: response?.status === 403 ? 'signInAgain' : 'offline' });
+    } catch {
+      setState({ failure: 'offline' });
+    }
+  }, []);
+  useEffect(() => {
+    reload();
+  }, [reload]);
+  return { state, reload };
+}
+
+export function useAppealFile(id: string) {
+  const [state, setState] = useState<Loaded<AppealFile>>(null);
+  const reload = useCallback(async () => {
+    try {
+      const { data, response } = await adminAppeal({ path: { id } });
+      if (response?.ok && data) return setState({ data });
+      setState({ failure: response?.status === 404 ? 'reportGone' : 'offline' });
+    } catch {
+      setState({ failure: 'offline' });
+    }
+  }, [id]);
+  useEffect(() => {
+    reload();
+  }, [reload]);
+  return { state, reload };
+}
+
+/** The translation key of why a decision was refused, or null when it went through. */
+export async function decideAboutAppeal(id: string, outcome: 'upheld' | 'lifted', reason: string) {
+  try {
+    const { response, error } = await decideAppeal({ path: { id }, body: { outcome, reason } });
+    if (!response) return 'offline';
+    if (response.ok) return null;
+    const detail = (error as { detail?: string } | undefined)?.detail;
+    if (response.status === 403) return 'signInAgain';
+    if (response.status === 422) return 'decisionReason';
+    if (detail === 'CONFLICT_OF_INTEREST') return 'decisionInterest';
+    if (detail === 'ALREADY_DECIDED') return 'decisionAlready';
+    return 'unknown';
   } catch {
     return 'offline';
   }
