@@ -78,7 +78,7 @@ export function DatePicker({ value, rules, onChange }: Props) {
                   }`}
                 >
                   <Text
-                    className={`${edge ? 'font-semibold text-surface' : 'text-ink'} ${open || on ? '' : 'opacity-25'}`}
+                    className={`${edge ? 'font-semibold text-surface' : 'text-ink'} ${open || on ? '' : 'opacity-40'}`}
                   >
                     {String(Number(day.slice(8)))}
                   </Text>
