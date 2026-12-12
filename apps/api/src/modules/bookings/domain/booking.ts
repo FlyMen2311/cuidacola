@@ -42,6 +42,8 @@ export interface Booking extends Stay {
   message: string | null;
   unitCents: number;
   totalCents: number;
+  /** Only when cancelled: who, on which day (Madrid) and what the policy gave back, as decided then. */
+  cancellation?: { by: Role; on: string; refundCents: number } | null;
 }
 
 /** The nights slept over, or the days with a visit or walk. */

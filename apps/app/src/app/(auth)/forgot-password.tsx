@@ -11,6 +11,9 @@ import { TextField } from '../../components/ui/text-field';
 import { appLink, authClient } from '../../features/auth/client';
 import { forgotSchema } from '../../features/auth/schemas';
 import { useSubmit } from '../../features/auth/use-submit';
+import { noindex } from '../../features/seo/site';
+
+export const generateMetadata = () => noindex('Recuperar contraseña');
 
 export default function ForgotPassword() {
   const { t } = useTranslation();
@@ -31,6 +34,7 @@ export default function ForgotPassword() {
 
   return (
     <Screen
+      split
       art={<PetBadge kind="cat" size={72} tone="soft" />}
       title={t('forgot.title')}
       subtitle={sent ? t('forgot.sentBody') : t('forgot.subtitle')}

@@ -38,7 +38,7 @@ export function ReviewSection({
   };
 
   return (
-    <View className="gap-3 rounded-card bg-surface p-4 shadow-sm">
+    <View className="gap-3 rounded-card bg-surface p-4 shadow-card">
       <Text variant="title">{t('reviews.title')}</Text>
       {about ? (
         <View className="gap-1">

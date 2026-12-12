@@ -161,6 +161,80 @@ describe('bookings', () => {
     expect(list).toMatchObject([{ id, status: 'cancelled', choices: [] }]);
   });
 
+  const publicPage = async (id: string) =>
+    (await app.inject({ method: 'GET', url: `/v1/sitters/${id}` })).json();
+
+  it('counts what a sitter cancels, refunds the owner and tells them where to look next', async () => {
+    const [vera, ana] = [await sitter('Vera'), await owner('Ana')];
+    const kept = (await ask(ana, vera, { service: 'walks', to: from })).json().id;
+    const dropped = (await ask(ana, vera, { from: addDays(from, 5), to: addDays(from, 8) })).json()
+      .id;
+    await answer(vera, kept, 'accepted');
+    await answer(vera, dropped, 'accepted');
+    expect(await publicPage(vera.id)).toMatchObject({
+      cancellations: { cancelled: 0, accepted: 2 },
+    });
+
+    expect((await answer(vera, dropped, 'cancelled')).statusCode).toBe(204);
+    expect(await publicPage(vera.id)).toMatchObject({
+      cancellations: { cancelled: 1, accepted: 2 },
+    });
+    // The owner is told, with everything coming back and a link to the same kind of search.
+    await vi.waitFor(() => expect(mailsTo(ana).at(-1)?.text).toContain('Te devolvemos todo'));
+    expect(mailsTo(ana).at(-1)?.text).toContain('/search?service=boarding&pet=dog');
+    const mine = (await ana.call('GET', `/bookings/${dropped}`)).json();
+    expect(mine).toMatchObject({ status: 'cancelled', cancelledBy: 'sitter' });
+
+    // Cancelled by the owner it is not the sitter's doing, and a pending one never counted.
+    const pending = (
+      await ask(ana, vera, { from: addDays(from, 20), to: addDays(from, 22) })
+    ).json().id;
+    await answer(ana, pending, 'cancelled');
+    expect(await publicPage(vera.id)).toMatchObject({
+      cancellations: { cancelled: 1, accepted: 2 },
+    });
+  });
+
+  it('puts behind in the search the sitter with three cancellations in 90 days', async () => {
+    const [first, second, ana] = [await sitter('Vera'), await sitter('Pau'), await owner('Ana')];
+    const around = async (sort: string) =>
+      (
+        await app.inject({
+          method: 'GET',
+          url: `/v1/sitters?postalCode=46006&radiusKm=5&sort=${sort}&pet=dog`,
+        })
+      )
+        .json()
+        .sitters.map((one: { id: string }) => one.id)
+        .filter((id: string) => id === first.id || id === second.id);
+    // Same place and no reviews: the one saved last goes first.
+    expect(await around('best')).toEqual([second.id, first.id]);
+
+    const cancelled = async (days: number) =>
+      sql.query(
+        `insert into booking (id, owner_id, sitter_id, service, from_date, to_date, status, pets, unit_cents,
+           total_cents, cancelled_by, cancelled_on, refund_cents)
+         values ($1, $2, $3, 'walks', $4, $4, 'cancelled', '[]', 950, 950, 'sitter',
+           (now() at time zone 'Europe/Madrid')::date - $5::int, 950)`,
+        [crypto.randomUUID(), ana.id, second.id, addDays(today(), 30), days],
+      );
+    await cancelled(1);
+    await cancelled(40);
+    expect(await around('best')).toEqual([second.id, first.id]);
+    await cancelled(89);
+    expect(await around('best')).toEqual([first.id, second.id]);
+    expect(await around('rating')).toEqual([first.id, second.id]);
+    // Whoever asks for plain distance gets plain distance.
+    expect(await around('distance')).toEqual([second.id, first.id]);
+
+    // The window rolls: a cancellation older than 90 days stops counting.
+    await sql.query(
+      `update booking set cancelled_on = cancelled_on - 10 where sitter_id = $1 and cancelled_on = (now() at time zone 'Europe/Madrid')::date - 89`,
+      [second.id],
+    );
+    expect(await around('best')).toEqual([second.id, first.id]);
+  });
+
   it('does not exist for anyone else', async () => {
     const [vera, ana, eva] = [await sitter('Vera'), await owner('Ana'), await owner('Eva')];
     const { id } = (await ask(ana, vera)).json();

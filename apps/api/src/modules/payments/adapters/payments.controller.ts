@@ -16,15 +16,15 @@ import {
   type SessionUser,
 } from '../../identity/adapters/session.guard.js';
 import { Payments } from '../application/payments.js';
-import { paymentResponse } from './payment.schemas.js';
+import { cancellationResponse, paymentResponse } from './payment.schemas.js';
 
-@Controller('me/bookings/:id/payment')
+@Controller('me/bookings/:id')
 @UseGuards(SessionGuard)
 @ApiCookieAuth()
 export class PaymentsController {
   constructor(private readonly payments: Payments) {}
 
-  @Get()
+  @Get('payment')
   @ApiOkResponse({ standardSchema: paymentResponse })
   async bookingPayment(
     @CurrentUser() user: SessionUser,
@@ -35,7 +35,18 @@ export class PaymentsController {
     return found;
   }
 
-  @Post()
+  @Get('cancellation')
+  @ApiOkResponse({ standardSchema: cancellationResponse })
+  async bookingCancellation(
+    @CurrentUser() user: SessionUser,
+    @Param('id') id: string,
+  ): Promise<z.infer<typeof cancellationResponse>> {
+    const found = await this.payments.cancellation(user.id, id);
+    if (!found) throw new NotFoundException('NOT_FOUND');
+    return found;
+  }
+
+  @Post('payment')
   @HttpCode(204)
   @ApiNoContentResponse()
   async payBooking(@CurrentUser() user: SessionUser, @Param('id') id: string): Promise<void> {

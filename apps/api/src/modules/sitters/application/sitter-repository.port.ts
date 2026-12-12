@@ -16,7 +16,15 @@ export abstract class SitterRepository {
   abstract find(userId: string): Promise<Sitter | null>;
   /** What clients say of them, as far as it may be seen already. */
   abstract rating(userId: string): Promise<{ average: number; count: number } | null>;
+  /**
+   * Over the last year: the accepted bookings of this sitter (including those they then cancelled)
+   * and how many of those they cancelled. A booking the owner cancelled after accepting is not counted:
+   * it cannot be told from one cancelled while pending, and it is not the sitter's doing either way.
+   */
+  abstract cancellations(userId: string): Promise<{ cancelled: number; accepted: number }>;
   abstract save(userId: string, offer: SitterOffer): Promise<void>;
+  /** Who has a public page, most recently changed first. */
+  abstract listPublic(limit: number): Promise<{ id: string; updatedAt: Date }[]>;
   /** Listable sitters, nearest first. Null when the postal code does not exist. */
   abstract search(search: SitterSearch, limit: number, offset: number): Promise<Found[] | null>;
 }

@@ -40,7 +40,11 @@ export function ChipGroup<T extends FieldValues>({
         return (
           <View className="gap-2">
             <Text variant="label">{label}</Text>
-            <View className="flex-row flex-wrap gap-2">
+            <View
+              accessibilityRole={single ? 'radiogroup' : 'group'}
+              accessibilityLabel={label}
+              className="flex-row flex-wrap gap-2"
+            >
               {options.map((option) => {
                 const on = chosen.includes(option.value);
                 return (
@@ -51,8 +55,8 @@ export function ChipGroup<T extends FieldValues>({
                     accessibilityState={{ checked: on }}
                     aria-checked={on}
                     onPress={() => toggle(option.value)}
-                    className={`min-h-11 min-w-11 items-center justify-center rounded-full border px-4 ${
-                      on ? 'border-forest bg-forest' : 'border-line bg-surface'
+                    className={`min-h-12 min-w-12 items-center justify-center rounded-full border px-4 ${
+                      on ? 'border-forest bg-forest' : 'border-line bg-surface hover:bg-forest-soft'
                     }`}
                   >
                     <Text className={`font-semibold ${on ? 'text-surface' : 'text-ink'}`}>

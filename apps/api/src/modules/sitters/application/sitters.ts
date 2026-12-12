@@ -1,3 +1,4 @@
+import { type Area, type Noise, sitterArea } from '../domain/sitter-area.js';
 import { type OfferProblem, offerProblem, type SitterOffer, tidy } from '../domain/sitter-offer.js';
 import { PAGE_SIZE, type SitterSearch } from '../domain/sitter-search.js';
 import type { SitterRepository } from './sitter-repository.port.js';
@@ -11,6 +12,8 @@ export interface PublicSitter extends SitterOffer {
   city: string;
   photoKey: string | null;
   rating: { average: number; count: number } | null;
+  /** The last year: of the bookings this sitter accepted, how many they cancelled. */
+  cancellations: { cancelled: number; accepted: number };
 }
 
 export type SearchRefusal = 'UNKNOWN_POSTAL_CODE' | 'PRICE_NEEDS_SERVICE';
@@ -18,7 +21,11 @@ export type SearchRefusal = 'UNKNOWN_POSTAL_CODE' | 'PRICE_NEEDS_SERVICE';
 const initial = (lastName: string) => ([...lastName][0] ?? '').toLocaleUpperCase('es');
 
 export class Sitters {
-  constructor(private readonly repository: SitterRepository) {}
+  constructor(
+    private readonly repository: SitterRepository,
+    /** Decides where the map draws each sitter; see `sitterArea`. */
+    private readonly noise: Noise,
+  ) {}
 
   async myOffer(userId: string): Promise<SitterOffer | null> {
     return (await this.repository.find(userId))?.offer ?? null;
@@ -46,6 +53,7 @@ export class Sitters {
       city: sitter.city,
       photoKey: sitter.photoKey,
       rating: await this.repository.rating(userId),
+      cancellations: await this.repository.cancellations(userId),
       description,
       prices,
       pets,
@@ -53,6 +61,11 @@ export class Sitters {
       maxPets,
       weekdays,
     };
+  }
+
+  /** For the sitemap: who has a public page and when it last changed. Ids only, nothing else. */
+  listPublic(limit: number) {
+    return this.repository.listPublic(limit);
   }
 
   /** Same rule as the public page: only what is named here gets out. */
@@ -76,6 +89,7 @@ export class Sitters {
         city: one.city,
         photoKey: one.photoKey,
         distanceKm: Math.round(one.meters / 1000),
+        area: sitterArea(this.noise, one) satisfies Area,
         prices: one.prices,
         pets: one.pets,
         rating: one.rating,

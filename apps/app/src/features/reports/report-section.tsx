@@ -32,7 +32,7 @@ export function ReportSection({ id }: { id: string }) {
   };
 
   return (
-    <View className="gap-3 rounded-card bg-surface p-4 shadow-sm">
+    <View className="gap-3 rounded-card bg-surface p-4 shadow-card">
       <Text variant="title">{t('reports.title')}</Text>
       <View accessibilityRole="radiogroup" className="gap-2">
         {REASONS.map((one) => (
@@ -42,7 +42,7 @@ export function ReportSection({ id }: { id: string }) {
             accessibilityState={{ checked: one === reason }}
             aria-checked={one === reason}
             onPress={() => setReason(one)}
-            className={`min-h-11 justify-center rounded-2xl border px-4 py-2 ${
+            className={`min-h-12 justify-center rounded-2xl border px-4 py-2 ${
               one === reason ? 'border-forest bg-forest-soft' : 'border-line bg-surface'
             }`}
           >

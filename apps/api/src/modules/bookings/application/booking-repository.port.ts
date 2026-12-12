@@ -16,12 +16,20 @@ export interface BookingRecord extends Booking {
   petPhotos: Record<string, string>;
 }
 
+/** The new status, and for a cancellation what was decided at that moment. */
+export interface Decision {
+  status: Status;
+  cancellation?: NonNullable<Booking['cancellation']>;
+}
+
 export abstract class BookingRepository {
   /** Refuses a second pending request for the same days, and too many pending ones. */
   abstract add(booking: Booking): Promise<'ADDED' | 'DUPLICATE_REQUEST' | 'TOO_MANY_PENDING'>;
   /** Those the person takes part in, soonest first. */
   abstract list(userId: string): Promise<BookingRecord[]>;
   abstract find(userId: string, id: string): Promise<BookingRecord | null>;
+  /** Any booking, for whoever may look at all of them: an administrator deciding a dispute. */
+  abstract get(id: string): Promise<Booking | null>;
   /**
    * Changes the status with the sitter's calendar locked, so that two answers cannot cross.
    * `decide` sees the booking and what the sitter has already accepted.
@@ -29,6 +37,6 @@ export abstract class BookingRepository {
   abstract change<Refusal extends string>(
     userId: string,
     id: string,
-    decide: (booking: Booking, accepted: Booking[]) => { status: Status } | Refusal,
+    decide: (booking: Booking, accepted: Booking[]) => Decision | Refusal,
   ): Promise<Booking | Refusal | 'NOT_FOUND'>;
 }

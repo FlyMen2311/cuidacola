@@ -13,8 +13,11 @@ import { type Me, updateProfile, updateSitter } from '../features/profile/api';
 import { profileSchema } from '../features/profile/schema';
 import { SignedIn } from '../features/profile/signed-in';
 import { SitterCard } from '../features/profile/sitter-card';
+import { noindex } from '../features/seo/site';
 
 /** Completes the profile of a new account, and edits it afterwards. */
+export const generateMetadata = () => noindex('Mi perfil');
+
 export default function Profile() {
   return <SignedIn>{(me) => <ProfileForm me={me} />}</SignedIn>;
 }

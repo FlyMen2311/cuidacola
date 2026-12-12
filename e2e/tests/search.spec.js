@@ -1,75 +1,9 @@
 import { expect, test } from '@playwright/test';
-
-const API = 'http://localhost:3000/v1';
-const MAIL = 'http://localhost:8025/api/v1';
-const origin = 'http://localhost:8080';
-const PICTURE = Buffer.from(
-  'iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAACXBIWXMAAAPoAAAD6AG1e1JrAAAAEklEQVQImWM40eZ1os2LAUIBAC6mBmFrE0fVAAAAAElFTkSuQmCC',
-  'base64',
-);
-
-async function confirmationFor(request, email) {
-  let link;
-  await expect
-    .poll(async () => {
-      const found = await request.get(`${MAIL}/search`, { params: { query: `to:${email}` } });
-      const [message] = (await found.json()).messages;
-      if (!message) return undefined;
-      const body = await (await request.get(`${MAIL}/message/${message.ID}`)).json();
-      link = body.Text.match(/https?:\/\/\S+/)?.[0];
-      return link;
-    })
-    .toBeTruthy();
-  return link;
-}
-
-/** A sitter ready to be found, set up through the API. */
-async function sitter(request, firstName, weekdays = [6, 7]) {
-  const email = `e2e-found-${Date.now()}@example.com`;
-  const created = await request.post(`${API}/auth/sign-up/email`, {
-    headers: { origin },
-    data: {
-      email,
-      password: `clave-de-vecina-${Date.now()}`,
-      name: firstName,
-      isAdult: true,
-      acceptTerms: true,
-    },
-  });
-  expect(created.ok()).toBe(true);
-
-  const link = await confirmationFor(request, email);
-  // Confirming leaves this request context signed in.
-  await request.get(link, { maxRedirects: 0 });
-
-  const put = async (path, data, headers = {}) => {
-    const response = await request.put(`${API}/me${path}`, {
-      headers: { origin, ...headers },
-      data,
-    });
-    expect(response.ok(), `${path}: ${response.status()}`).toBe(true);
-  };
-  await put('/profile', {
-    firstName,
-    lastName: 'Soler',
-    postalCode: '46006',
-    city: 'Valencia',
-    phone: null,
-  });
-  await put('/sitter', { enabled: true });
-  await put('/photo', PICTURE, { 'content-type': 'image/png' });
-  await put('/sitter-offer', {
-    description: 'Vivo junto al parque y saco a pasear a los perros cada tarde.',
-    prices: { boarding: null, visits: null, walks: 950 },
-    pets: ['dog'],
-    dogSizes: ['medium'],
-    maxPets: 2,
-    weekdays,
-  });
-}
+import { API, confirmationFor, origin, sitter } from './helpers.js';
+import { unique } from './unique.js';
 
 test('find a sitter nearby without an account', async ({ page, playwright }) => {
-  const name = `Lola${Date.now().toString(36)}`;
+  const name = `Lola${unique()}`;
   const theirs = await playwright.request.newContext();
   await sitter(theirs, name);
   await theirs.dispose();
@@ -84,21 +18,132 @@ test('find a sitter nearby without an account', async ({ page, playwright }) => 
   await page.getByRole('button', { name: 'Buscar' }).click();
   await page.getByRole('button', { name: `${name} S.` }).click();
   await expect(page.getByText('Vivo junto al parque')).toBeVisible();
-  await expect(page.getByText('9,50 €', { exact: true })).toBeVisible();
+  // The price shows twice: in the header, as "from", and in the row of the service.
+  await expect(page.getByText('9,50 €', { exact: true }).filter({ visible: true })).toHaveCount(2);
 
   // The address of a profile works on its own.
   await page.reload();
   await expect(page.getByText('Sábado y Domingo')).toBeVisible();
 });
 
-test('ask a sitter for a walk, and have it accepted', async ({ page, playwright }) => {
-  const name = `Rosa${Date.now().toString(36)}`;
+test('see the results on a map and go back to the list', async ({ page, playwright }, testInfo) => {
+  const desktop = testInfo.project.name === 'desktop-web';
+  const name = `Mapa${unique()}`;
+  const theirs = await playwright.request.newContext();
+  await sitter(theirs, name);
+  await theirs.dispose();
+
+  // The base map comes from a third party: the journey must not depend on it being up.
+  await page.route('https://tiles.openfreemap.org/**', (route) =>
+    route.request().url().endsWith('/positron')
+      ? route.fulfill({
+          json: {
+            version: 8,
+            sources: {},
+            layers: [{ id: 'bg', type: 'background', paint: { 'background-color': '#eeeeee' } }],
+          },
+        })
+      : route.fulfill({ status: 404, body: '' }),
+  );
+  const errors = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  // MapLibre reports a worker that cannot start only in the console, and then draws nothing.
+  page.on('console', (message) => {
+    if (message.type() === 'error' && /worker/i.test(message.text())) errors.push(message.text());
+  });
+
+  await page.goto('/search');
+  // On a desktop the layout settles right after the page loads, and that can drop what was typed.
+  await expect(async () => {
+    await page.getByLabel('Tu código postal').fill('46006');
+    await page.getByRole('button', { name: 'Buscar' }).click();
+    await expect(page.getByRole('button', { name: `${name} S.` })).toBeVisible({ timeout: 2000 });
+  }).toPass();
+
+  // A desktop shows the list and the map together; a phone switches between them.
+  if (!desktop) await page.getByRole('radio', { name: 'Mapa' }).click();
+  await expect(page.locator('.maplibregl-canvas')).toBeVisible();
+  // Moving the map offers to search what is in view; touching nothing offers nothing.
+  const here = page.getByRole('button', { name: 'Buscar en esta zona' });
+  await expect(here).toHaveCount(0);
+  const canvas = page.locator('.maplibregl-canvas');
+  const box = await canvas.boundingBox();
+  const middle = { x: box.x + box.width / 2, y: box.y + box.height / 3 };
+  await page.mouse.move(middle.x, middle.y);
+  await page.mouse.down();
+  await page.mouse.move(middle.x + 40, middle.y + 10, { steps: 6 });
+  await page.mouse.up();
+  await expect(here).toBeVisible();
+  await here.click();
+  // The summary now speaks of the map and not of the postal code, and the sitter is still there.
+  await expect(page.getByText(/Zona del mapa · Todo · \d+ km/)).toBeVisible();
+  await expect(page.getByRole('button', { name: `${name} S.` })).toBeVisible();
+  await expect(here).toHaveCount(0);
+  // The card of the sitter over the map opens their page, like the list does.
+  await page.getByRole('button', { name: `${name} S.` }).click();
+  await expect(page.getByText('Vivo junto al parque')).toBeVisible();
+
+  await page.goBack();
+  if (!desktop) {
+    await page.getByRole('radio', { name: 'Lista' }).click();
+    await expect(page.locator('.maplibregl-canvas')).toHaveCount(0);
+  }
+  expect(errors).toEqual([]);
+});
+
+test('search and open a sitter with only the keyboard', async ({ page, playwright }, testInfo) => {
+  test.skip(testInfo.project.name !== 'desktop-web', 'a keyboard journey is for a desktop');
+  const name = `Teclado${unique()}`;
+  const theirs = await playwright.request.newContext();
+  await sitter(theirs, name);
+  await theirs.dispose();
+
+  /** Presses Tab until what has focus is described by `label`, or fails after a few dozen tries. */
+  const tabTo = async (label) => {
+    for (let step = 0; step < 40; step++) {
+      await page.keyboard.press('Tab');
+      const now = await page.evaluate(() => {
+        const element = document.activeElement;
+        return element?.getAttribute('aria-label') ?? element?.textContent ?? '';
+      });
+      if (now.includes(label)) return;
+    }
+    throw new Error(`The keyboard never reached "${label}"`);
+  };
+
+  await page.goto('/search');
+  await expect(page.getByLabel('Tu código postal')).toBeVisible();
+  // The first stop is the way past the navigation, and it shows itself.
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('link', { name: 'Saltar al contenido' })).toBeVisible();
+  await page.keyboard.press('Enter');
+
+  // The layout settles right after the page loads, so the journey may need a second go.
+  await expect(async () => {
+    await tabTo('Tu código postal');
+    await page.keyboard.type('46006');
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('button', { name: `${name} S.` })).toBeVisible({ timeout: 2000 });
+  }).toPass();
+
+  // A keyboard sees where it is: the focused card has a ring.
+  await tabTo(`${name} S.`);
+  await expect(page.getByRole('button', { name: `${name} S.` })).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(page.getByText('Vivo junto al parque')).toBeVisible();
+  // ...and can get to the booking from the column beside the profile.
+  await tabTo('Pedir reserva');
+  await expect(page.getByRole('button', { name: 'Pedir reserva' }).first()).toBeFocused();
+});
+
+test('ask a sitter for a walk, and have it accepted', async ({ page, playwright }, testInfo) => {
+  const name = `Rosa${unique()}`;
   const theirs = await playwright.request.newContext();
   await sitter(theirs, name, [1, 2, 3, 4, 5, 6, 7]);
 
   // The owner signs up through the API too; the screens for that have their own journey.
-  const email = `e2e-owner-${Date.now()}@example.com`;
-  const password = `clave-de-duena-${Date.now()}`;
+  const email = `e2e-owner-${unique()}@example.com`;
+  const password = `clave-de-duena-${unique()}`;
   await page.request.post(`${API}/auth/sign-up/email`, {
     headers: { origin },
     data: { email, password, name: 'Nora', isAdult: true, acceptTerms: true },
@@ -128,9 +173,10 @@ test('ask a sitter for a walk, and have it accepted', async ({ page, playwright 
   // Next month, so that the day is ahead whenever this runs.
   await page.getByRole('button', { name: 'Mes siguiente' }).click();
   await page.getByRole('button', { name: /, 10 de / }).click();
-  await expect(page.getByText('Total: 9,50 €')).toBeVisible();
+  await expect(page.getByText('Total: 9,50 €').filter({ visible: true })).toBeVisible();
   await page.getByRole('button', { name: 'Enviar solicitud' }).click();
-  await expect(page.getByText('Pendiente', { exact: true })).toBeVisible();
+  // On a desktop the list of bookings is beside it, with the same status.
+  await expect(page.getByText('Pendiente', { exact: true }).first()).toBeVisible();
   const url = page.url();
 
   const list = await (await theirs.get(`${API}/me/bookings`)).json();
@@ -145,6 +191,14 @@ test('ask a sitter for a walk, and have it accepted', async ({ page, playwright 
   });
   expect(answered.status()).toBe(201);
   await expect(page.getByText('A las seis.')).toBeVisible({ timeout: 10_000 });
+  // On a desktop the whole booking is beside the conversation; on a phone it is one tap away.
+  const beside = page.getByRole('button', { name: 'Cancelar reserva' });
+  if (testInfo.project.name === 'desktop-web') {
+    await expect(beside).toBeVisible();
+    await page.screenshot({ path: 'test-results/chat-desktop.png' });
+  } else {
+    await expect(beside).toHaveCount(0);
+  }
 
   const accepted = await theirs.put(`${API}/me/bookings/${list.bookings[0].id}/status`, {
     headers: { origin },
@@ -155,8 +209,104 @@ test('ask a sitter for a walk, and have it accepted', async ({ page, playwright 
 
   // The address in the emails works on its own.
   await page.goto(url);
-  await expect(page.getByText('Aceptada', { exact: true })).toBeVisible();
+  await expect(page.getByText('Aceptada', { exact: true }).first()).toBeVisible();
+  await page.getByRole('button', { name: 'Pagar 9,50 €' }).click();
+  await expect(page.getByText('Pagado: 9,50 € retenidos')).toBeVisible();
+
+  // Cancelling says what happens to the money before it is done: the day is far ahead, so all of it.
   await page.getByRole('button', { name: 'Cancelar reserva' }).click();
+  await expect(page.getByText('Te devolvemos todo: 9,50 €.')).toBeVisible();
+  await expect(page.getByText(/Hasta el .* \(incluido\) te devolveríamos lo mismo/)).toBeVisible();
   await page.getByRole('button', { name: 'Sí, cancelar' }).click();
-  await expect(page.getByText('Cancelada', { exact: true })).toBeVisible();
+  await expect(page.getByText('Cancelada', { exact: true }).first()).toBeVisible();
+  await expect(page.getByText('Cancelada por el dueño')).toBeVisible();
+  await expect(page.getByText('Reserva cancelada: te hemos devuelto 9,50 €.')).toBeVisible();
+});
+
+test('when the sitter cancels, the owner is told and can look for another', async ({
+  page,
+  playwright,
+}) => {
+  const name = `Lola${unique()}`;
+  const theirs = await playwright.request.newContext();
+  await sitter(theirs, name, [1, 2, 3, 4, 5, 6, 7]);
+  const email = `e2e-owner-${unique()}@example.com`;
+  const password = `clave-de-duena-${unique()}`;
+  await page.request.post(`${API}/auth/sign-up/email`, {
+    headers: { origin },
+    data: { email, password, name: 'Nora', isAdult: true, acceptTerms: true },
+  });
+  await page.request.get(await confirmationFor(page.request, email), { maxRedirects: 0 });
+  const mine = { headers: { origin } };
+  await page.request.put(`${API}/me/profile`, {
+    ...mine,
+    data: {
+      firstName: 'Nora',
+      lastName: 'Gil',
+      postalCode: '46006',
+      city: 'Valencia',
+      phone: null,
+    },
+  });
+  const dog = (
+    await (
+      await page.request.post(`${API}/me/pets`, {
+        ...mine,
+        data: { name: 'Kira', species: 'dog', size: 'medium', birthYear: null, notes: null },
+      })
+    ).json()
+  ).id;
+  const found = await (
+    await page.request.get(`${API}/sitters`, { params: { postalCode: '46006', radiusKm: 50 } })
+  ).json();
+  const day = new Date(Date.now() + 20 * 86_400_000).toISOString().slice(0, 10);
+  const asked = await page.request.post(`${API}/me/bookings`, {
+    ...mine,
+    data: {
+      sitterId: found.sitters.find((one) => one.firstName === name).id,
+      service: 'walks',
+      from: day,
+      to: day,
+      petIds: [dog],
+      message: null,
+    },
+  });
+  const { id } = await asked.json();
+  for (const status of ['accepted', 'cancelled']) {
+    const done = await theirs.put(`${API}/me/bookings/${id}/status`, {
+      headers: { origin },
+      data: { status },
+    });
+    expect(done.status()).toBe(204);
+  }
+  await theirs.dispose();
+
+  await page.goto(`/bookings/${id}`);
+  await expect(page.getByText('Cancelada por el cuidador')).toBeVisible();
+  // The search runs by itself with their own postal code and what they were looking for, and the form
+  // folds into a summary of it: the request shows that nothing was lost on the way.
+  const lookedFor = page.waitForRequest(
+    (request) => /\/sitters\?/.test(request.url()) && /service=walks/.test(request.url()),
+    { timeout: 8000 },
+  );
+  await page.getByRole('button', { name: 'Buscar otro cuidador' }).click();
+  expect((await lookedFor).url()).toContain('pet=dog');
+  await expect(page.getByRole('button', { name: /46006 · Paseos/ })).toBeVisible();
+});
+
+test('the administration panel is not there for anyone else', async ({ page }) => {
+  const email = `e2e-plain-${unique()}@example.com`;
+  const password = `clave-de-persona-${unique()}`;
+  await page.request.post(`${API}/auth/sign-up/email`, {
+    headers: { origin },
+    data: { email, password, name: 'Nora', isAdult: true, acceptTerms: true },
+  });
+  await page.request.get(await confirmationFor(page.request, email), { maxRedirects: 0 });
+  const api = await page.request.get(`${API}/admin/session`);
+  expect(api.status()).toBe(404);
+
+  // The screen sends them home without saying that there is a panel, on a phone or a desktop.
+  await page.goto('/admin');
+  await expect(page).not.toHaveURL(/\/admin/);
+  await expect(page.getByText(/administración|ordenador/i)).toHaveCount(0);
 });

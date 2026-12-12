@@ -16,7 +16,7 @@ export function Switch({ label, value, onChange, disabled = false }: Props) {
       aria-checked={value}
       disabled={disabled}
       onPress={() => onChange(!value)}
-      className="h-11 justify-center"
+      className="h-12 justify-center"
     >
       <View
         className={`h-8 w-14 justify-center rounded-full p-1 ${value ? 'bg-forest' : 'bg-line'}`}

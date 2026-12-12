@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test';
 
+import { unique } from './unique.js';
+
 const MAIL = 'http://localhost:8025/api/v1';
 // A tiny real picture, two pixels a side.
 const PICTURE = Buffer.from(
@@ -34,9 +36,9 @@ async function linkSentTo(request, email, subject) {
   return link;
 }
 
-test('sign up, confirm the email, and sign in again', async ({ page, request }) => {
-  const email = `e2e-${Date.now()}@example.com`;
-  const password = `clave-de-prueba-${Date.now()}`;
+test('sign up, confirm the email, and sign in again', async ({ page, request }, testInfo) => {
+  const email = `e2e-${unique()}@example.com`;
+  const password = `clave-de-prueba-${unique()}`;
 
   await page.goto('/');
   // The page must arrive styled and in the right language.
@@ -48,7 +50,12 @@ test('sign up, confirm the email, and sign in again', async ({ page, request }) 
   );
   // Drawings get their colours, and the themed background reaches the screen.
   await expect(page.locator('[fill="undefined"], [stroke="undefined"]')).toHaveCount(0);
-  await expect(page.getByTestId('screen')).toHaveCSS('background-color', 'rgb(31, 111, 84)');
+  // A phone gets the green welcome; from tablet width up the screen is cream (`md:bg-cream`).
+  const green = testInfo.project.name === 'mobile-web';
+  await expect(page.getByTestId('screen')).toHaveCSS(
+    'background-color',
+    green ? 'rgb(31, 111, 84)' : 'rgb(251, 247, 242)',
+  );
   await page.getByRole('button', { name: 'Entrar o crear cuenta' }).click();
 
   await page.getByLabel('Tu nombre').fill('Ana');
@@ -60,7 +67,7 @@ test('sign up, confirm the email, and sign in again', async ({ page, request }) 
   await page.getByRole('checkbox', { name: /mayor de 18/ }).click();
   await page.getByRole('checkbox', { name: /términos/ }).click();
   await page.getByRole('button', { name: 'Crear cuenta' }).click();
-  await expect(page.getByText('Revisa tu correo')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Revisa tu correo' })).toBeVisible();
 
   // A new account completes its profile before anything else.
   await page.goto(await linkSentTo(request, email, 'Confirma tu correo'));
@@ -116,7 +123,7 @@ test('sign up, confirm the email, and sign in again', async ({ page, request }) 
   await page.getByRole('button', { name: 'Toby' }).click();
   await page.getByRole('button', { name: 'Borrar mascota' }).click();
   await page.getByRole('button', { name: 'Sí, borrar' }).click();
-  await expect(page.getByText('Aún no has añadido ninguna.')).toBeVisible();
+  await expect(page.getByText('Aún no tienes mascotas')).toBeVisible();
   await page.goto('/account');
 
   // The session and the choice survive a reload.
@@ -130,7 +137,7 @@ test('sign up, confirm the email, and sign in again', async ({ page, request }) 
 
   await page.getByRole('button', { name: 'Cerrar sesión' }).click();
   await page.goto('/account');
-  await expect(page.getByText('Hola de nuevo')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Hola de nuevo' })).toBeVisible();
 
   await page.getByLabel('Correo electrónico').fill(email);
   await page.getByLabel('Contraseña', { exact: true }).fill(password);
@@ -139,8 +146,8 @@ test('sign up, confirm the email, and sign in again', async ({ page, request }) 
 });
 
 test('recover a forgotten password', async ({ page, request }) => {
-  const email = `e2e-reset-${Date.now()}@example.com`;
-  const password = `clave-nueva-${Date.now()}`;
+  const email = `e2e-reset-${unique()}@example.com`;
+  const password = `clave-nueva-${unique()}`;
   const created = await request.post('http://localhost:3000/v1/auth/sign-up/email', {
     headers: { origin: 'http://localhost:8080' },
     data: { email, password: `${password}-vieja`, name: 'Eva', isAdult: true, acceptTerms: true },
@@ -152,7 +159,7 @@ test('recover a forgotten password', async ({ page, request }) => {
   await page.goto('/forgot-password');
   await page.getByLabel('Correo electrónico').fill(email);
   await page.getByRole('button', { name: 'Enviar enlace' }).click();
-  await expect(page.getByText(/recibirás un enlace/)).toBeVisible();
+  await expect(page.getByText(/recibirás un enlace/).filter({ visible: true })).toBeVisible();
 
   await page.goto(await linkSentTo(request, email, 'Cambia tu contraseña'));
   await page.getByLabel('Contraseña nueva', { exact: true }).fill(password);
@@ -173,16 +180,16 @@ test('links with parameters load cleanly', async ({ page }) => {
 });
 
 test('someone who wants to look after pets starts with that mode on', async ({ page, request }) => {
-  const email = `e2e-sitter-${Date.now()}@example.com`;
+  const email = `e2e-sitter-${unique()}@example.com`;
   await page.goto('/');
   await page.getByRole('button', { name: 'Quiero ser cuidador' }).click();
   await page.getByLabel('Tu nombre').fill('Leo');
   await page.getByLabel('Correo electrónico').fill(email);
-  await page.getByLabel('Contraseña', { exact: true }).fill(`clave-de-cuidador-${Date.now()}`);
+  await page.getByLabel('Contraseña', { exact: true }).fill(`clave-de-cuidador-${unique()}`);
   await page.getByRole('checkbox', { name: /mayor de 18/ }).click();
   await page.getByRole('checkbox', { name: /términos/ }).click();
   await page.getByRole('button', { name: 'Crear cuenta' }).click();
-  await expect(page.getByText('Revisa tu correo')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Revisa tu correo' })).toBeVisible();
 
   await page.goto(await linkSentTo(request, email, 'Confirma tu correo'));
   await expect(page.getByRole('checkbox', { name: 'Quiero cuidar mascotas' })).toBeChecked();
@@ -194,8 +201,8 @@ test('someone who wants to look after pets starts with that mode on', async ({ p
 });
 
 test('download my data and delete the account', async ({ page, request }) => {
-  const email = `e2e-delete-${Date.now()}@example.com`;
-  const password = `clave-para-borrar-${Date.now()}`;
+  const email = `e2e-delete-${unique()}@example.com`;
+  const password = `clave-para-borrar-${unique()}`;
   const created = await request.post('http://localhost:3000/v1/auth/sign-up/email', {
     headers: { origin: 'http://localhost:8080' },
     data: {
@@ -228,10 +235,10 @@ test('download my data and delete the account', async ({ page, request }) => {
 
   await page.getByLabel('Contraseña', { exact: true }).fill(password);
   await page.getByRole('button', { name: 'Borrar definitivamente' }).click();
-  await expect(page.getByText('Cuenta borrada')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Cuenta borrada' })).toBeVisible();
 
   await page.goto('/account');
-  await expect(page.getByText('Hola de nuevo')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Hola de nuevo' })).toBeVisible();
   await page.getByLabel('Correo electrónico').fill(email);
   await page.getByLabel('Contraseña', { exact: true }).fill(password);
   await page.getByRole('button', { name: 'Entrar' }).click();

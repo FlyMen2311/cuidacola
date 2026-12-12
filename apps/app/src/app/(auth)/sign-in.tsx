@@ -11,7 +11,10 @@ import { appLink, authClient } from '../../features/auth/client';
 import { nextPath } from '../../features/auth/next';
 import { signInSchema } from '../../features/auth/schemas';
 import { useSubmit } from '../../features/auth/use-submit';
+import { page } from '../../features/seo/site';
 import { useHydrated } from '../../hooks/use-hydrated';
+
+export const generateMetadata = () => page('Entrar');
 
 export default function SignIn() {
   const { t } = useTranslation();
@@ -43,6 +46,7 @@ export default function SignIn() {
 
   return (
     <Screen
+      split
       art={<PetBadge kind="cat" size={72} tone="coral" />}
       title={t('signIn.title')}
       subtitle={t('signIn.subtitle')}

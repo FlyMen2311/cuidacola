@@ -4,7 +4,18 @@
     "subtitle": "Cuidadores cerca de ti. Pagas seguro y cobran al terminar.",
     "owner": "Busco cuidador",
     "account": "Mi cuenta",
-    "enter": "Entrar o crear cuenta"
+    "enter": "Entrar o crear cuenta",
+    "trust": {
+      "held": "Pago retenido hasta que termine el cuidado",
+      "reviews": "Reseñas de cuidados reales",
+      "near": "Cuidadores cerca de ti"
+    },
+    "how": {
+      "title": "Cómo funciona",
+      "search": "Busca cuidadores cerca de ti y mira sus reseñas.",
+      "book": "Pide la reserva y paga: el dinero queda retenido.",
+      "care": "Tu mascota recibe el cuidado y el cuidador cobra al terminar."
+    }
   },
   "fields": {
     "name": "Tu nombre",
@@ -57,6 +68,7 @@
     "removePhoto": "Quitar foto"
   },
   "common": {
+    "skip": "Saltar al contenido",
     "back": "Volver",
     "home": "Volver al inicio",
     "goToSignIn": "Ir a entrar",
@@ -109,7 +121,23 @@
     "reviewClosed": "Ya no se puede valorar esta reserva",
     "reportNoReason": "Elige un motivo",
     "alreadyReported": "Ya habías denunciado esta reserva",
-    "paymentClosed": "Esta reserva ya no se puede pagar"
+    "paymentClosed": "Esta reserva ya no se puede pagar",
+    "refundChanged": "El importe de la devolución ha cambiado. Revísalo y vuelve a confirmar",
+    "disputeNoReason": "Elige el motivo",
+    "disputeTooShort": "Cuenta un poco más: mínimo 10 caracteres",
+    "disputeNotAllowed": "Ya no se puede abrir una disputa sobre esta reserva",
+    "disputeAlreadyOpen": "Ya hay una disputa abierta sobre esta reserva",
+    "disputeClosed": "Ya no puedes dar tu versión",
+    "decisionReason": "Escribe el motivo: mínimo 20 caracteres",
+    "decisionAmount": "En un reparto, lo que se devuelve tiene que ser más de 0 y menos del total",
+    "decisionAlready": "Otra persona ya ha decidido esta disputa",
+    "decisionInterest": "No puedes decidir una disputa de una reserva en la que participas",
+    "decisionNothingHeld": "El dinero ya no está retenido",
+    "disputeGone": "Esta disputa ya no existe",
+    "signInAgain": "Vuelve a entrar para seguir",
+    "decisionOutcome": "Elige qué se decide: entregar, devolver o repartir",
+    "reviewNotAllowed": "Ya no se puede pedir una revisión de esta disputa",
+    "moneyHeld": "No puedes borrar la cuenta mientras haya dinero retenido en una de tus reservas. Cuando se entregue, se devuelva o se resuelva la disputa, podrás hacerlo."
   },
   "profile": {
     "welcome": "Hola, {{name}}",
@@ -149,7 +177,10 @@
     "walks": "Paseos",
     "join": "Quiero ser cuidador",
     "activeTitle": "Eres cuidador",
-    "activeBody": "Esto es lo que verá quien busque cuidador."
+    "activeBody": "Esto es lo que verá quien busque cuidador.",
+    "from": "Desde",
+    "cancellations_one": "Cancelaciones del último año: {{cancelled}} de {{count}} reserva aceptada",
+    "cancellations_other": "Cancelaciones del último año: {{cancelled}} de {{count}} reservas aceptadas"
   },
   "offer": {
     "title": "Tu oferta",
@@ -203,7 +234,7 @@
     "title": "Tus mascotas",
     "hint": "Descríbelas una vez y úsalas en cada reserva.",
     "mine": "Mis mascotas",
-    "empty": "Aún no has añadido ninguna.",
+    "empty": "Descríbelas una vez y úsalas en cada reserva.",
     "add": "Añadir mascota",
     "name": "Nombre",
     "kind": "Qué es",
@@ -225,7 +256,8 @@
     "notesHint": "Comida, medicinas, manías, miedos…",
     "save": "Guardar mascota",
     "delete": "Borrar mascota",
-    "confirmDelete": "Sí, borrar"
+    "confirmDelete": "Sí, borrar",
+    "emptyTitle": "Aún no tienes mascotas"
   },
   "search": {
     "title": "Busca cuidador",
@@ -261,6 +293,7 @@
     "none": "Nadie por aquí todavía con esas condiciones. Prueba con más distancia o menos filtros.",
     "next": "Ver más",
     "veryNear": "Muy cerca",
+    "newSitter": "Nuevo",
     "distance_one": "A {{count}} km",
     "distance_other": "A {{count}} km",
     "gone": "Este perfil ya no está",
@@ -268,7 +301,9 @@
       "pets": "Animales que cuida",
       "dogSizes": "Tamaño de los perros",
       "maxPets": "Animales a la vez",
-      "weekdays": "Días disponibles"
+      "weekdays": "Días disponibles",
+      "upTo": "Hasta {{count}} a la vez",
+      "everyDay": "Todos los días"
     },
     "sortLabel": "Ordenar por",
     "sort": {
@@ -276,12 +311,24 @@
       "distance": "Más cercanos",
       "rating": "Mejor valorados"
     },
-    "credit": "Códigos postales: datos de GeoNames (geonames.org), licencia CC BY 4.0."
+    "credit": "Códigos postales: datos de GeoNames (geonames.org), licencia CC BY 4.0.",
+    "from": "Desde {{price}}",
+    "change": "Cambiar",
+    "thisArea": "Buscar en esta zona",
+    "searching": "Buscando…",
+    "mapArea": "Zona del mapa",
+    "summaryAny": "Todo",
+    "noneTitle": "Nadie por aquí todavía",
+    "mapLabel": "Mapa de resultados",
+    "viewList": "Lista",
+    "viewMap": "Mapa",
+    "viewLabel": "Cómo ver los resultados"
   },
   "bookings": {
     "title": "Mis reservas",
+    "pick": "Elige una reserva de la lista para verla aquí.",
     "one": "Reserva",
-    "empty": "Aún no tienes reservas.",
+    "empty": "Cuando pidas o recibas una, la verás aquí.",
     "waiting_one": "{{count}} solicitud por responder",
     "waiting_other": "{{count}} solicitudes por responder",
     "ask": "Pedir reserva",
@@ -301,7 +348,7 @@
     "animals_one": "{{count}} animal",
     "animals_other": "{{count}} animales",
     "total": "Total: {{amount}}",
-    "noCharge": "Todavía no se cobra nada desde la app.",
+    "noCharge": "No pagas nada hasta que el cuidador acepte.",
     "send": "Enviar solicitud",
     "status": {
       "requested": "Pendiente",
@@ -319,7 +366,20 @@
     "decline": "Rechazar",
     "cancel": "Cancelar reserva",
     "confirmCancel": "Sí, cancelar",
-    "keep": "No cancelar"
+    "keep": "No cancelar",
+    "nextPay": "Falta el pago para asegurar la reserva",
+    "nextWait": "Esperando a que el cuidador responda",
+    "nextAccept": "Responde a esta solicitud",
+    "nextDone": "Todo listo",
+    "sentTitle": "¡Solicitud enviada!",
+    "sentBody": "Te avisaremos en cuanto responda. Mientras, puedes escribirle por el chat.",
+    "emptyTitle": "Aún no tienes reservas",
+    "explore": "Buscar cuidador",
+    "cancelledBy": {
+      "owner": "Cancelada por el dueño",
+      "sitter": "Cancelada por el cuidador"
+    },
+    "findAnother": "Buscar otro cuidador"
   },
   "chat": {
     "title": "Chat",
@@ -331,7 +391,9 @@
     "empty": "Saluda y poneos de acuerdo.",
     "write": "Escribe un mensaje…",
     "send": "Enviar",
-    "closed": "Esta conversación ya está cerrada."
+    "closed": "Esta conversación ya está cerrada.",
+    "pay": "Pagar {{amount}}",
+    "safe": "Habla y paga dentro de la app: así la reserva queda protegida."
   },
   "reviews": {
     "title": "Valoraciones",
@@ -368,19 +430,131 @@
   "payments": {
     "title": "Pago",
     "pay": "Pagar {{amount}}",
-    "heldNote": "El dinero queda retenido y se entrega al cuidador cuando termine el cuidado. Si se cancela antes, se devuelve entero.",
+    "heldNote": "El dinero queda retenido y se entrega al cuidador 2 días después de terminar el cuidado, para dar tiempo a reclamar. Si cancelas, te devolvemos todo con 7 días o más de margen, la mitad con 2 a 6 y nada con menos de 2.",
     "simulated": "Pagos de prueba: de momento no se cobra dinero real.",
     "owner": {
       "unpaid": "Paga para dejar la reserva asegurada: {{amount}}.",
-      "held": "Pagado: {{amount}} retenidos hasta que termine el cuidado.",
+      "held": "Pagado: {{amount}} retenidos hasta 2 días después de terminar el cuidado.",
       "released": "Cuidado terminado: {{amount}} entregados al cuidador.",
-      "refunded": "Reserva cancelada: te hemos devuelto {{amount}}."
+      "refunded": "Reserva cancelada: te hemos devuelto {{amount}}.",
+      "partly_refunded": "Reserva cancelada: te hemos devuelto {{refund}}. El resto es para el cuidador.",
+      "cancelledKept": "Reserva cancelada con menos de 2 días: los {{amount}} son para el cuidador.",
+      "frozen": "Hay una disputa abierta: {{amount}} retenidos hasta que se decida."
     },
     "sitter": {
       "unpaid": "Cuando el dueño pague, recibirás {{amount}}.",
-      "held": "El dueño ha pagado: recibirás {{amount}} al terminar el cuidado.",
+      "held": "El dueño ha pagado: recibirás {{amount}} 2 días después de terminar el cuidado.",
       "released": "Entregados: {{amount}}, ya son tuyos.",
-      "refunded": "Reserva cancelada: se ha devuelto el pago al dueño."
+      "refunded": "Reserva cancelada: se ha devuelto el pago al dueño.",
+      "partly_refunded": "Reserva cancelada por el dueño: recibirás {{amount}}, la parte que no se devolvió, menos la comisión.",
+      "cancelledKept": "Reserva cancelada por el dueño: recibes {{amount}}.",
+      "frozen": "Hay una disputa abierta: el dinero sigue retenido hasta que se decida."
     }
+  },
+  "tabs": {
+    "label": "Navegación principal",
+    "explore": "Explorar",
+    "bookings": "Reservas",
+    "account": "Cuenta"
+  },
+  "cancel": {
+    "title": "¿Cancelar esta reserva?",
+    "changed": "Ha empezado un día nuevo y el importe ha cambiado. Revísalo y vuelve a confirmar.",
+    "money": {
+      "unpaid": "Aún no hay pago, así que cancelar no cuesta nada.",
+      "all": "Te devolvemos todo: {{refund}}.",
+      "part": "Te devolvemos {{refund}} ({{percent}} %). El resto, {{kept}}, es para el cuidador.",
+      "none": "No te devolvemos nada: los {{kept}} son para el cuidador, porque faltan menos de 2 días.",
+      "sitter": "El dueño recupera todo el dinero: {{refund}}."
+    },
+    "until": "Hasta el {{date}} (incluido) te devolveríamos lo mismo. Después, menos."
+  },
+  "admin": {
+    "title": "Panel de administración",
+    "subtitle": "Aquí se revisan las disputas entre dueños y cuidadores.",
+    "disputes": "Disputas",
+    "noDisputes": "No hay disputas abiertas.",
+    "desktopTitle": "Ábrelo en un ordenador",
+    "desktopText": "El panel de administración solo funciona en un navegador de escritorio.",
+    "signInAgain": "Por seguridad, vuelve a introducir tu contraseña para entrar en el panel.",
+    "enter": "Entrar",
+    "noDisputesTitle": "Nada que decidir",
+    "pick": "Elige una disputa de la lista para verla aquí.",
+    "answered": "Plazo de respuesta cumplido",
+    "waitingUntil": "Puede responder hasta el {{date}}",
+    "payment": "Dinero: {{amount}} ({{status}})",
+    "noPayment": "Sin pago registrado",
+    "paymentStatus": {
+      "held": "retenido",
+      "released": "entregado al cuidador",
+      "refunded": "devuelto al dueño",
+      "partly_refunded": "repartido"
+    },
+    "versionOf": "Versión de {{name}}",
+    "noVersion": "Todavía no ha dado su versión.",
+    "reports": "Denuncias en esta reserva",
+    "chat": "Chat de la reserva",
+    "noChat": "No hay mensajes.",
+    "decided": "Decidida",
+    "decide": "Decidir",
+    "outcome": {
+      "release": "Entregar todo al cuidador",
+      "refund": "Devolver todo al dueño",
+      "split": "Repartir"
+    },
+    "splitAmount": "Qué se devuelve al dueño, en euros (de {{total}})",
+    "reasonLabel": "Motivo de la decisión (mínimo 20 caracteres)",
+    "reasonHint": "El motivo lo leerán las dos partes y queda guardado para siempre: nadie puede cambiarlo ni borrarlo.",
+    "decideNow": "Decidir",
+    "confirm": "{{outcome}}. Al dueño se le devuelven {{refund}}. Esto no se puede deshacer. ¿Confirmas?",
+    "confirmYes": "Sí, decidir",
+    "confirmNo": "Todavía no",
+    "review": "Revisión",
+    "isReview": "Es una revisión: la decide otra persona y es definitiva.",
+    "yourFirst": "La primera decisión la tomaste tú: la revisión la tiene que hacer otra persona del equipo.",
+    "appliesWhenOver": "Se aplicará cuando acabe el plazo de revisión, salvo que alguien la pida.",
+    "decisionRound1": "Primera decisión",
+    "decisionRound2": "Revisión (definitiva)"
+  },
+  "disputes": {
+    "open": "Algo salió mal",
+    "openTitle": "Abrir una disputa",
+    "intro": "El dinero queda retenido hasta que una persona del equipo lo revise. La otra parte podrá dar su versión durante 48 horas.",
+    "reason": {
+      "no_show": "No se presentó",
+      "not_as_described": "El cuidado fue distinto de lo acordado",
+      "animal_harm": "Daño o riesgo para el animal",
+      "property_damage": "Daños en la casa o en cosas",
+      "other": "Otro motivo"
+    },
+    "description": "Cuenta qué ha pasado (mínimo 10 caracteres)",
+    "send": "Abrir disputa",
+    "cancel": "Ahora no",
+    "title": "Disputa",
+    "byMe": "La abriste tú",
+    "byThem": "La ha abierto la otra parte",
+    "theirVersion": "Su versión",
+    "yourVersion": "Tu versión",
+    "yourVersionLabel": "Tu versión de lo ocurrido (mínimo 10 caracteres)",
+    "youMayRespond": "Puedes dar tu versión hasta el {{date}}. Si no, se decidirá con lo que haya.",
+    "respond": "Enviar mi versión",
+    "waiting": "La otra parte puede dar su versión hasta el {{date}}.",
+    "noResponse": "No hubo respuesta a tiempo: se decidirá con lo que hay.",
+    "review": "Una persona del equipo lo revisará. Mientras tanto, el dinero sigue retenido.",
+    "resolved": "Ya se ha decidido.",
+    "decision": {
+      "title": "Decisión",
+      "release": "Se entrega todo al cuidador",
+      "refund": "Se devuelve todo al dueño",
+      "split": "El dinero se ha repartido",
+      "refunded": "Se devuelven {{amount}} al dueño",
+      "why": "Motivo",
+      "final": "Decisión definitiva",
+      "appliedOn": "Se aplicará el {{date}}, salvo que se pida una revisión.",
+      "inReview": "Otra persona del equipo lo está revisando. El dinero sigue retenido y su decisión será definitiva.",
+      "done": "Ya se ha aplicado."
+    },
+    "askReview": "Pedir una revisión",
+    "reviewHint": "Si no estás de acuerdo, puedes pedir una sola vez que otra persona del equipo lo vuelva a mirar. Su decisión será definitiva."
   }
 }

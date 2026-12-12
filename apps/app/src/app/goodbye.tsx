@@ -6,6 +6,9 @@ import { PetBadge } from '../components/illustrations/pet-badge';
 import { Screen } from '../components/screen';
 import { Button } from '../components/ui/button';
 import { authClient } from '../features/auth/client';
+import { noindex } from '../features/seo/site';
+
+export const generateMetadata = () => noindex('Hasta pronto');
 
 export default function Goodbye() {
   const { t } = useTranslation();
@@ -18,6 +21,7 @@ export default function Goodbye() {
 
   return (
     <Screen
+      split
       art={<PetBadge kind="cat" size={72} tone="soft" />}
       title={t('goodbye.title')}
       subtitle={t('goodbye.subtitle')}

@@ -32,6 +32,56 @@ export const user = pgTable('user', {
   ...stamps,
 });
 
+/**
+ * A complaint about the care of a booking, opened after it and before the money is handed over. While
+ * it exists the money stays held; deciding it is the administrators' work (spec 010).
+ */
+export const dispute = pgTable('dispute', {
+  bookingId: text('booking_id')
+    .primaryKey()
+    .references(() => booking.id, { onDelete: 'cascade' }),
+  openedBy: text('opened_by').notNull(),
+  reason: text('reason').notNull(),
+  description: text('description').notNull(),
+  // open, then resolved by an administrator.
+  status: text('status').notNull().default('open'),
+  // The other side may give their version until then.
+  respondBy: time('respond_by').notNull(),
+  response: text('response'),
+  respondedAt: time('responded_at'),
+  ...stamps,
+});
+
+/**
+ * What was decided about the money of a disputed booking, by whom and why. Append-only: a trigger refuses
+ * to change or delete a row, and nothing here points at the booking or the person by a key that could
+ * remove it, so the record outlives the accounts it speaks about (spec 010, FR-010).
+ */
+export const disputeDecision = pgTable(
+  'dispute_decision',
+  {
+    id: text('id').primaryKey(),
+    bookingId: text('booking_id').notNull(),
+    decidedBy: text('decided_by').notNull(),
+    // 1 for the first decision; 2 for the review by another person, which is final.
+    round: integer('round').notNull().default(1),
+    outcome: text('outcome').notNull(),
+    refundCents: integer('refund_cents').notNull(),
+    amountCents: integer('amount_cents').notNull(),
+    reason: text('reason').notNull(),
+    decidedAt: time('decided_at').notNull().defaultNow(),
+  },
+  (table) => [index('dispute_decision_booking_idx').on(table.bookingId)],
+);
+
+/** Who may use the administration panel. There is no screen to add someone: it is done in the database. */
+export const admin = pgTable('admin', {
+  userId: text('user_id')
+    .primaryKey()
+    .references(() => user.id, { onDelete: 'cascade' }),
+  ...stamps,
+});
+
 const owner = () =>
   text('user_id')
     .notNull()
@@ -159,6 +209,11 @@ export const booking = pgTable(
     message: text('message'),
     unitCents: integer('unit_cents').notNull(),
     totalCents: integer('total_cents').notNull(),
+    // Set when it is cancelled: who did it, the day in Madrid, and what goes back to the owner by the
+    // policy of that day (spec 010). Kept as it was decided, so a later change never moves it.
+    cancelledBy: text('cancelled_by'),
+    cancelledOn: date('cancelled_on'),
+    refundCents: integer('refund_cents'),
     // Up to when each side has read the chat.
     ownerReadAt: time('owner_read_at'),
     sitterReadAt: time('sitter_read_at'),
@@ -233,9 +288,11 @@ export const payment = pgTable('payment', {
   bookingId: text('booking_id')
     .primaryKey()
     .references(() => booking.id, { onDelete: 'cascade' }),
-  // held, then released to the sitter or refunded to the owner.
+  // held, then released to the sitter, refunded to the owner, or split when a cancellation is partial.
   status: text('status').notNull(),
   amountCents: integer('amount_cents').notNull(),
+  // What went back to the owner; the fee and the payout are of what stayed.
+  refundCents: integer('refund_cents').notNull().default(0),
   feeCents: integer('fee_cents').notNull(),
   payoutCents: integer('payout_cents').notNull(),
   reference: text('reference').notNull(),

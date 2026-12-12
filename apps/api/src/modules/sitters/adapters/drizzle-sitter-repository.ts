@@ -1,8 +1,9 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { and, asc, count, desc, eq, isNotNull, lte, type SQL, sql, sum } from 'drizzle-orm';
+import { and, asc, count, desc, eq, gt, isNotNull, lte, or, type SQL, sql, sum } from 'drizzle-orm';
 import { DATABASE, type Database } from '../../../database/database.module.js';
-import { visibleReview } from '../../../database/review-visibility.js';
+import { madridToday, visibleReview } from '../../../database/review-visibility.js';
 import { booking, postalArea, profile, review, sitterOffer } from '../../../database/schema.js';
+import { RECORD_DAYS, SITTER_PENALTY } from '../../bookings/domain/cancellation.js';
 import { PRIOR_MEAN, PRIOR_WEIGHT, ratingOf } from '../../reviews/domain/review.js';
 import { type Sitter, SitterRepository } from '../application/sitter-repository.port.js';
 import type { Service, SitterOffer } from '../domain/sitter-offer.js';
@@ -49,6 +50,39 @@ export class DrizzleSitterRepository extends SitterRepository {
     return row ? { ...row, offer: row.offer && toOffer(row.offer) } : null;
   }
 
+  async cancellations(userId: string) {
+    const [row] = await this.db
+      .select({
+        accepted: count(),
+        cancelled: sql<number>`count(*) filter (where ${booking.status} = 'cancelled')`.mapWith(
+          Number,
+        ),
+      })
+      .from(booking)
+      .where(
+        and(
+          eq(booking.sitterId, userId),
+          gt(booking.fromDate, sql`${madridToday} - ${RECORD_DAYS}::int`),
+          or(
+            eq(booking.status, 'accepted'),
+            and(eq(booking.status, 'cancelled'), eq(booking.cancelledBy, 'sitter')),
+          ),
+        ),
+      );
+    return { accepted: row?.accepted ?? 0, cancelled: row?.cancelled ?? 0 };
+  }
+
+  async listPublic(limit: number) {
+    // The same rule as the public page: the mode is on and there is an offer to show.
+    return this.db
+      .select({ id: profile.userId, updatedAt: sitterOffer.updatedAt })
+      .from(profile)
+      .innerJoin(sitterOffer, eq(sitterOffer.userId, profile.userId))
+      .where(eq(profile.sitterEnabled, true))
+      .orderBy(desc(sitterOffer.updatedAt), asc(profile.userId))
+      .limit(limit);
+  }
+
   async save(userId: string, offer: SitterOffer): Promise<void> {
     const values = toRow(offer);
     await this.db
@@ -61,13 +95,19 @@ export class DrizzleSitterRepository extends SitterRepository {
   }
 
   async search(search: SitterSearch, limit: number, offset: number): Promise<Found[] | null> {
-    const [origin] = await this.db
-      .select({ location: postalArea.location })
-      .from(postalArea)
-      .where(eq(postalArea.code, search.postalCode));
-    if (!origin) return null;
-
-    const here = sql`${origin.location}::geography`;
+    let here: SQL;
+    if ('postalCode' in search.origin) {
+      const [origin] = await this.db
+        .select({ location: postalArea.location })
+        .from(postalArea)
+        .where(eq(postalArea.code, search.origin.postalCode));
+      if (!origin) return null;
+      here = sql`${origin.location}::geography`;
+    } else {
+      // The point is not kept anywhere: it only shapes this one query (FR-006).
+      const { lat, lng } = search.origin;
+      here = sql`ST_SetSRID(ST_MakePoint(${lng}, ${lat}), 4326)::geography`;
+    }
     const meters = sql<number>`ST_Distance(${postalArea.location}, ${here})`.mapWith(Number);
     // What clients wrote about each sitter, as far as it may be seen already.
     const ratings = this.db
@@ -88,9 +128,15 @@ export class DrizzleSitterRepository extends SitterRepository {
     const prior = sql.raw((PRIOR_MEAN * PRIOR_WEIGHT).toFixed(4));
     const weight = sql.raw(String(PRIOR_WEIGHT));
     const smoothed = sql<number>`((${prior} + ${total}) / (${weight} + ${n}))::float8`;
+    // Three cancellations by the sitter in the last 90 days put them behind the rest, unless the person
+    // asked for plain distance. Numbers go in as text of the query: as parameters they would be taken as text.
+    const behind = sql<number>`(select count(*) >= ${sql.raw(String(SITTER_PENALTY.cancellations))}
+      from ${booking} b
+      where b.sitter_id = ${profile.userId} and b.status = 'cancelled' and b.cancelled_by = 'sitter'
+        and b.cancelled_on > ${madridToday} - ${sql.raw(String(SITTER_PENALTY.days))})::int`;
     const order = {
-      best: [desc(sql`${smoothed} - ${meters} / 10000`)],
-      rating: [desc(smoothed), asc(meters)],
+      best: [asc(behind), desc(sql`${smoothed} - ${meters} / 10000`)],
+      rating: [asc(behind), desc(smoothed), asc(meters)],
       distance: [asc(meters)],
     }[search.sort];
     const rows = await this.db
@@ -101,6 +147,9 @@ export class DrizzleSitterRepository extends SitterRepository {
         city: profile.city,
         photoKey: profile.photoKey,
         meters,
+        postalCode: postalArea.code,
+        lat: sql<number>`ST_Y(${postalArea.location}::geometry)`.mapWith(Number),
+        lng: sql<number>`ST_X(${postalArea.location}::geometry)`.mapWith(Number),
         reviews: n.mapWith(Number),
         reviewTotal: total.mapWith(Number),
         offer: sitterOffer,

@@ -3,10 +3,11 @@ import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, View } from 'react-native';
+import { View } from 'react-native';
 import { z } from 'zod';
 
-import { Screen } from '../components/screen';
+import { Page } from '../components/page';
+import { Loading } from '../components/states';
 import { Button } from '../components/ui/button';
 import { ChipGroup } from '../components/ui/chip-group';
 import { Text } from '../components/ui/text';
@@ -17,11 +18,14 @@ import { DatePicker } from '../features/bookings/date-picker';
 import { type Pet, usePets } from '../features/pets/api';
 import { SignedIn } from '../features/profile/signed-in';
 import { findSitter, type PublicSitter } from '../features/search/api';
+import { noindex } from '../features/seo/site';
 import { euros } from '../features/sitter/money';
 
 const services = ['boarding', 'visits', 'walks'] as const;
 
 /** Asking a sitter for care: what, when and for whom. */
+export const generateMetadata = () => noindex('Pedir reserva');
+
 export default function Book() {
   const { sitter } = useLocalSearchParams<{ sitter: string }>();
   return (
@@ -45,20 +49,21 @@ function Load({ id }: { id: string }) {
     const welcome = pets.data.pets.filter((pet) => takes(sitter.data, pet));
     if (welcome.length > 0) return <Form sitter={sitter.data} pets={welcome} />;
     return (
-      <Screen back={back} title={t('bookings.ask')} subtitle={t('bookings.noPets')}>
+      <Page back={back} title={t('bookings.ask')}>
+        <Text className="text-base">{t('bookings.noPets')}</Text>
         <Button label={t('pets.mine')} onPress={() => router.push('/pets')} />
-      </Screen>
+      </Page>
     );
   }
   const failure = [sitter, pets].find((one) => one && 'failure' in one);
   return (
-    <Screen
+    <Page
       back={back}
       title={t('bookings.ask')}
       error={failure && 'failure' in failure ? t(`errors.${failure.failure}`) : null}
     >
-      {failure ? null : <ActivityIndicator size="large" />}
-    </Screen>
+      {failure ? null : <Loading />}
+    </Page>
   );
 }
 
@@ -107,14 +112,37 @@ function Form({ sitter, pets }: { sitter: PublicSitter; pets: Pet[] }) {
       message: message.trim() || null,
     });
     if ('failure' in result) return setFailure(result.failure);
-    router.replace({ pathname: '/bookings/[id]', params: { id: result.data.id } });
+    router.replace({ pathname: '/bookings/[id]', params: { id: result.data.id, sent: '1' } });
   });
 
+  const ready = Boolean(stay) && petIds.length > 0;
+  // At the bottom of a phone, next to the form on a desktop.
+  const summary = (
+    <View className="gap-3">
+      {stay && ready ? (
+        <View className="flex-row items-end justify-between gap-3">
+          <View className="flex-1">
+            <Text className="text-sm" numberOfLines={1}>
+              {`${period(stay.from, stay.to)} · ${t(nights ? 'bookings.nights' : 'bookings.days', { count })} · ${t('bookings.animals', { count: petIds.length })}`}
+            </Text>
+            <Text variant="headline">
+              {t('bookings.total', { amount: euros(unit * count * petIds.length) })}
+            </Text>
+          </View>
+        </View>
+      ) : null}
+      <Button label={t('bookings.send')} onPress={send} loading={formState.isSubmitting} />
+      <Text className="text-center text-xs">{t('bookings.noCharge')}</Text>
+    </View>
+  );
+
   return (
-    <Screen
+    <Page
       back={{ pathname: '/sitters/[id]', params: { id: sitter.id } }}
       title={t('bookings.askTo', { name: sitter.firstName })}
       error={failure && t(`errors.${failure}`)}
+      footer={summary}
+      aside={summary}
     >
       <ChipGroup
         single
@@ -148,19 +176,6 @@ function Form({ sitter, pets }: { sitter: PublicSitter; pets: Pet[] }) {
         multiline
         maxLength={500}
       />
-      {stay && petIds.length > 0 ? (
-        <View className="gap-1 rounded-card bg-surface p-4 shadow-sm">
-          <Text className="text-ink">{period(stay.from, stay.to)}</Text>
-          <Text className="text-sm">
-            {`${euros(unit)} × ${t(nights ? 'bookings.nights' : 'bookings.days', { count })} × ${t('bookings.animals', { count: petIds.length })}`}
-          </Text>
-          <Text variant="title">
-            {t('bookings.total', { amount: euros(unit * count * petIds.length) })}
-          </Text>
-          <Text className="text-sm">{t('bookings.noCharge')}</Text>
-        </View>
-      ) : null}
-      <Button label={t('bookings.send')} onPress={send} loading={formState.isSubmitting} />
-    </Screen>
+    </Page>
   );
 }

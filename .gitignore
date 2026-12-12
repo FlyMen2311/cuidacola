@@ -10,5 +10,8 @@ expo-env.d.ts
 test-results/
 playwright-report/
 
+# Copied from maplibre-gl by apps/app/scripts/copy-map-worker.mjs
+/apps/app/public/maplibre-gl-worker.mjs
+
 # Installed from skills-lock.json (40 MB of assets); restore with `npx skills install`.
 .claude/skills/design-taste-frontend/

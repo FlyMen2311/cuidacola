@@ -29,7 +29,7 @@ export function Checkbox<T extends FieldValues>({ control, name, label }: Props<
             accessibilityState={{ checked: Boolean(field.value) }}
             aria-checked={Boolean(field.value)}
             onPress={() => field.onChange(!field.value)}
-            className="min-h-11 flex-row items-center gap-3"
+            className="min-h-12 flex-row items-center gap-3"
           >
             <View
               className={`h-6 w-6 items-center justify-center rounded-md border-2 border-forest ${

@@ -136,6 +136,7 @@ describe('sitter offer', () => {
       city: 'Valencia',
       photo: null,
       rating: null,
+      cancellations: { cancelled: 0, accepted: 0 },
     });
     expect(shown.body).not.toMatch(/publica@|612345678|46006|García/);
 

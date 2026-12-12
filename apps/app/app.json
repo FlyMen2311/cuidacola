@@ -7,7 +7,8 @@
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "com.cuidacola.app"
     },
     "android": {
       "adaptiveIcon": {
@@ -16,11 +17,12 @@
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "package": "com.cuidacola.app"
     },
     "web": {
       "favicon": "./assets/favicon.png",
-      "output": "static",
+      "output": "server",
       "bundler": "metro"
     },
     "scheme": "cuidacola",
@@ -37,7 +39,8 @@
           "cameraPermission": false,
           "microphonePermission": false
         }
-      ]
+      ],
+      "@maplibre/maplibre-react-native"
     ]
   }
 }

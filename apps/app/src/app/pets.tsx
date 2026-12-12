@@ -1,14 +1,18 @@
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, View } from 'react-native';
+import { View } from 'react-native';
 
 import { PressableScale, Rise } from '../components/motion';
 import { Screen } from '../components/screen';
+import { EmptyState, Loading } from '../components/states';
 import { Button } from '../components/ui/button';
 import { Text } from '../components/ui/text';
 import { type Pet, usePets } from '../features/pets/api';
 import { PetPicture } from '../features/pets/pet-picture';
 import { SignedIn } from '../features/profile/signed-in';
+import { noindex } from '../features/seo/site';
+
+export const generateMetadata = () => noindex('Mis mascotas');
 
 export default function Pets() {
   return <SignedIn>{() => <PetList />}</SignedIn>;
@@ -24,16 +28,28 @@ function PetList() {
     <Screen
       back="/account"
       title={t('pets.title')}
-      subtitle={pets?.length === 0 ? t('pets.empty') : undefined}
       error={state && 'failure' in state ? t(`errors.${state.failure}`) : null}
     >
-      {state ? null : <ActivityIndicator size="large" />}
+      {state ? null : <Loading rows={3} />}
+      {pets?.length === 0 ? (
+        <View className="lg:col-span-2">
+          <EmptyState
+            title={t('pets.emptyTitle')}
+            text={t('pets.empty')}
+            action={{ label: t('pets.add'), onPress: () => router.push('/pet') }}
+          />
+        </View>
+      ) : null}
       {pets?.map((pet, index) => (
         <Rise key={pet.id} order={index}>
           <PetCard pet={pet} />
         </Rise>
       ))}
-      {pets ? <Button label={t('pets.add')} onPress={() => router.push('/pet')} /> : null}
+      {pets?.length ? (
+        <View className="lg:col-span-2">
+          <Button label={t('pets.add')} onPress={() => router.push('/pet')} />
+        </View>
+      ) : null}
     </Screen>
   );
 }
@@ -51,9 +67,8 @@ function PetCard({ pet }: { pet: Pet }) {
   return (
     <PressableScale
       accessibilityRole="button"
-      accessibilityLabel={pet.name}
       onPress={() => router.push({ pathname: '/pet', params: { id: pet.id } })}
-      className="flex-row items-center gap-4 rounded-card bg-surface p-4 shadow-sm"
+      className="flex-row items-center gap-4 rounded-card bg-surface p-4 shadow-card"
     >
       <PetPicture pet={pet} />
       <View className="flex-1">

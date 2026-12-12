@@ -9,7 +9,10 @@ import {
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { I18nextProvider } from 'react-i18next';
-import { Platform } from 'react-native';
+import { Platform, View } from 'react-native';
+
+import { DesktopNav } from '../components/desktop-nav';
+import { SkipLink } from '../components/skip-link';
 
 import { i18n } from '../i18n';
 
@@ -26,7 +29,19 @@ export default function Layout() {
 
   return (
     <I18nextProvider i18n={i18n}>
-      <Stack screenOptions={{ headerShown: false }} />
+      <View className="flex-1">
+        <SkipLink />
+        <DesktopNav />
+        <View className="flex-1">
+          <Stack
+            screenOptions={{
+              headerShown: false,
+              animation: 'slide_from_right',
+              title: 'Cuidacola',
+            }}
+          />
+        </View>
+      </View>
       <StatusBar style="dark" />
     </I18nextProvider>
   );

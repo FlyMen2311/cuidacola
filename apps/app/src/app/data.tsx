@@ -15,6 +15,9 @@ import { signInSchema } from '../features/auth/schemas';
 import { eraseAccount, fetchMyData } from '../features/profile/api';
 import { download } from '../features/profile/download';
 import { SignedIn } from '../features/profile/signed-in';
+import { noindex } from '../features/seo/site';
+
+export const generateMetadata = () => noindex('Mis datos');
 
 export default function Data() {
   return <SignedIn>{(me) => <MyData email={me.account.email} />}</SignedIn>;
@@ -63,12 +66,12 @@ function MyData({ email }: { email: string }) {
       subtitle={t('data.subtitle')}
       error={failure && t(`errors.${failure}`)}
     >
-      <View className="gap-3 rounded-card bg-surface p-4 shadow-sm">
+      <View className="gap-3 rounded-card bg-surface p-4 shadow-card">
         <Text>{t('data.downloadHint')}</Text>
         <Button label={t('data.download')} onPress={save} loading={downloading} />
       </View>
 
-      <View className="gap-3 rounded-card bg-surface p-4 shadow-sm">
+      <View className="gap-3 rounded-card bg-surface p-4 shadow-card">
         <Text>{t('data.deleteHint')}</Text>
         {confirming ? (
           <>

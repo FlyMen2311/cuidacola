@@ -9,7 +9,7 @@ import {
 // Configures the client before any call goes out.
 import '../profile/api';
 
-export type Query = SearchSittersData['query'];
+export type Query = NonNullable<SearchSittersData['query']>;
 export type Result = SearchSittersResponse['sitters'][number];
 export type PublicSitter = PublicSitterResponse;
 

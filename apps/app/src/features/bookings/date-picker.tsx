@@ -37,14 +37,14 @@ export function DatePicker({ value, rules, onChange }: Props) {
       accessibilityLabel={t(step < 0 ? 'bookings.previousMonth' : 'bookings.nextMonth')}
       disabled={step < 0 && month <= first}
       onPress={() => setMonth(addMonths(month, step))}
-      className={`h-11 w-11 items-center justify-center ${step < 0 && month <= first ? 'opacity-30' : ''}`}
+      className={`h-12 w-12 items-center justify-center ${step < 0 && month <= first ? 'opacity-30' : ''}`}
     >
       <Icon size={22} color={ink} />
     </PressableScale>
   );
 
   return (
-    <View className="gap-1 rounded-card bg-surface p-3 shadow-sm">
+    <View className="gap-1 rounded-card bg-surface p-3 shadow-card">
       <View className="flex-row items-center justify-between">
         {arrow(-1, ChevronLeft)}
         <Text variant="title">{monthName(month)}</Text>
@@ -60,7 +60,7 @@ export function DatePicker({ value, rules, onChange }: Props) {
       {weeksOf(month).map((week) => (
         <View key={week.find(Boolean)} className="flex-row">
           {week.map((day, column) => {
-            if (!day) return <View key={days[column]} className="h-11 flex-1" />;
+            if (!day) return <View key={days[column]} className="h-12 flex-1" />;
             const open = canTap(day, value, rules);
             const on = inside(day);
             const edge = day === value.from || day === value.to;
@@ -73,7 +73,7 @@ export function DatePicker({ value, rules, onChange }: Props) {
                   accessibilityState={{ selected: on, disabled: !open }}
                   disabled={!open}
                   onPress={() => onChange(tap(day, value, rules))}
-                  className={`h-11 items-center justify-center rounded-full ${
+                  className={`h-12 items-center justify-center rounded-full ${
                     edge ? 'bg-forest' : on ? 'bg-sun' : ''
                   }`}
                 >

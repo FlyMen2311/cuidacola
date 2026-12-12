@@ -329,8 +329,10 @@ export type SaveOfferResponse = SaveOfferResponses[keyof SaveOfferResponses];
 export type SearchSittersData = {
     body?: never;
     path?: never;
-    query: {
-        postalCode: string;
+    query?: {
+        postalCode?: string;
+        lat?: number;
+        lng?: number;
         radiusKm?: 5 | 10 | 25 | 50;
         service?: 'boarding' | 'visits' | 'walks';
         pet?: 'dog' | 'cat' | 'other';
@@ -362,11 +364,34 @@ export type SearchSittersResponses = {
                 count: number;
             } | null;
             distanceKm: number;
+            area: {
+                lat: number;
+                lng: number;
+                radiusM: number;
+            };
         }>;
     };
 };
 
 export type SearchSittersResponse = SearchSittersResponses[keyof SearchSittersResponses];
+
+export type SitemapData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/v1/sitemap';
+};
+
+export type SitemapResponses = {
+    200: {
+        sitters: Array<{
+            id: string;
+            updatedAt: string;
+        }>;
+    };
+};
+
+export type SitemapResponse = SitemapResponses[keyof SitemapResponses];
 
 export type PublicSitterData = {
     body?: never;
@@ -398,6 +423,10 @@ export type PublicSitterResponses = {
             average: number;
             count: number;
         } | null;
+        cancellations: {
+            cancelled: number;
+            accepted: number;
+        };
     };
 };
 
@@ -550,6 +579,7 @@ export type ListBookingsResponses = {
             unitCents: number;
             totalCents: number;
             sitterId: string;
+            cancelledBy: 'owner' | 'sitter' | null;
             unread: number;
             other: {
                 firstName: string;
@@ -615,6 +645,7 @@ export type BookingResponses = {
         unitCents: number;
         totalCents: number;
         sitterId: string;
+        cancelledBy: 'owner' | 'sitter' | null;
         unread: number;
         other: {
             firstName: string;
@@ -638,6 +669,7 @@ export type BookingResponse = BookingResponses[keyof BookingResponses];
 export type AnswerBookingData = {
     body: {
         status: 'accepted' | 'declined' | 'cancelled';
+        expectedRefundCents?: number;
     };
     path: {
         id: string;
@@ -822,10 +854,12 @@ export type BookingPaymentData = {
 export type BookingPaymentResponses = {
     200: {
         simulated: boolean;
-        status: 'unpaid' | 'held' | 'released' | 'refunded';
+        status: 'unpaid' | 'held' | 'released' | 'refunded' | 'partly_refunded';
         amountCents: number;
+        refundCents: number;
         feeCents: number;
         payoutCents: number;
+        frozen: boolean;
         canPay: boolean;
     };
 };
@@ -846,6 +880,239 @@ export type PayBookingResponses = {
 };
 
 export type PayBookingResponse = PayBookingResponses[keyof PayBookingResponses];
+
+export type BookingCancellationData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/me/bookings/{id}/cancellation';
+};
+
+export type BookingCancellationResponses = {
+    200: {
+        canCancel: boolean;
+        paid: boolean;
+        refundCents: number;
+        keptCents: number;
+        percent: number;
+        holdsUntil: string | null;
+    };
+};
+
+export type BookingCancellationResponse = BookingCancellationResponses[keyof BookingCancellationResponses];
+
+export type AdminSessionData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/v1/admin/session';
+};
+
+export type AdminSessionErrors = {
+    /**
+     * Not an administrator
+     */
+    404: unknown;
+};
+
+export type AdminSessionResponses = {
+    200: {
+        admin: true;
+    };
+};
+
+export type AdminSessionResponse = AdminSessionResponses[keyof AdminSessionResponses];
+
+export type AdminDisputesData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/v1/admin/disputes';
+};
+
+export type AdminDisputesResponses = {
+    200: {
+        disputes: Array<{
+            bookingId: string;
+            reason: 'no_show' | 'not_as_described' | 'animal_harm' | 'property_damage' | 'other';
+            openedBy: 'owner' | 'sitter';
+            openedAt: string;
+            respondBy: string;
+            amountCents: number;
+            ownerName: string;
+            sitterName: string;
+            review: boolean;
+        }>;
+    };
+};
+
+export type AdminDisputesResponse = AdminDisputesResponses[keyof AdminDisputesResponses];
+
+export type AdminDisputeData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/admin/disputes/{id}';
+};
+
+export type AdminDisputeResponses = {
+    200: {
+        dispute: {
+            openedBy: 'owner' | 'sitter';
+            reason: 'no_show' | 'not_as_described' | 'animal_harm' | 'property_damage' | 'other';
+            description: string;
+            status: 'open' | 'decided' | 'review' | 'resolved';
+            openedAt: string;
+            respondBy: string;
+            response: string | null;
+        };
+        booking: {
+            service: string;
+            from: string;
+            to: string;
+            status: string;
+            totalCents: number;
+            ownerName: string;
+            sitterName: string;
+        };
+        payment: {
+            status: string;
+            amountCents: number;
+            refundCents: number;
+            payoutCents: number;
+        } | null;
+        chat: Array<{
+            from: 'owner' | 'sitter';
+            body: string;
+            sentAt: string;
+        }>;
+        reports: Array<{
+            from: 'owner' | 'sitter';
+            reason: string;
+            details: string | null;
+        }>;
+        decisions: Array<{
+            round: 1 | 2;
+            byMe: boolean;
+            outcome: 'release' | 'refund' | 'split';
+            refundCents: number;
+            amountCents: number;
+            reason: string;
+            decidedAt: string;
+        }>;
+    };
+};
+
+export type AdminDisputeResponse = AdminDisputeResponses[keyof AdminDisputeResponses];
+
+export type DecideDisputeData = {
+    body: {
+        outcome: 'release' | 'refund' | 'split';
+        refundCents?: number;
+        reason: string;
+    };
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/admin/disputes/{id}/decision';
+};
+
+export type DecideDisputeResponses = {
+    204: void;
+};
+
+export type DecideDisputeResponse = DecideDisputeResponses[keyof DecideDisputeResponses];
+
+export type BookingDisputeData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/me/bookings/{id}/dispute';
+};
+
+export type BookingDisputeResponses = {
+    200: {
+        canOpen: boolean;
+        canRespond: boolean;
+        dispute: {
+            byMe: boolean;
+            reason: 'no_show' | 'not_as_described' | 'animal_harm' | 'property_damage' | 'other';
+            description: string;
+            status: 'open' | 'decided' | 'review' | 'resolved';
+            openedAt: string;
+            respondBy: string;
+            response: string | null;
+        } | null;
+        canRequestReview: boolean;
+        reviewUntil: string | null;
+        decision: {
+            round: 1 | 2;
+            outcome: 'release' | 'refund' | 'split';
+            refundCents: number;
+            reason: string;
+            decidedAt: string;
+        } | null;
+    };
+};
+
+export type BookingDisputeResponse = BookingDisputeResponses[keyof BookingDisputeResponses];
+
+export type OpenDisputeData = {
+    body: {
+        reason: 'no_show' | 'not_as_described' | 'animal_harm' | 'property_damage' | 'other';
+        description: string;
+    };
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/me/bookings/{id}/dispute';
+};
+
+export type OpenDisputeResponses = {
+    204: void;
+};
+
+export type OpenDisputeResponse = OpenDisputeResponses[keyof OpenDisputeResponses];
+
+export type RespondToDisputeData = {
+    body: {
+        description: string;
+    };
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/me/bookings/{id}/dispute/response';
+};
+
+export type RespondToDisputeResponses = {
+    204: void;
+};
+
+export type RespondToDisputeResponse = RespondToDisputeResponses[keyof RespondToDisputeResponses];
+
+export type RequestReviewData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/me/bookings/{id}/dispute/review';
+};
+
+export type RequestReviewResponses = {
+    204: void;
+};
+
+export type RequestReviewResponse = RequestReviewResponses[keyof RequestReviewResponses];
 
 export type GetData = {
     body?: never;

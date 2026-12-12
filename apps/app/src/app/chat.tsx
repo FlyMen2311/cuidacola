@@ -4,7 +4,6 @@ import SendHorizontal from 'lucide-react-native/icons/send-horizontal';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
-  ActivityIndicator,
   KeyboardAvoidingView,
   Platform,
   ScrollView,
@@ -14,12 +13,25 @@ import {
 } from 'react-native';
 
 import { PressableScale } from '../components/motion';
+import { Loading } from '../components/states';
+import { Avatar } from '../components/ui/avatar';
+import { Badge } from '../components/ui/badge';
+import { Button } from '../components/ui/button';
 import { SafeArea } from '../components/ui/safe-area';
 import { Text } from '../components/ui/text';
 import { useBooking } from '../features/bookings/api';
+import { BookingDetail } from '../features/bookings/booking-detail';
+import { period } from '../features/bookings/calendar';
 import { type Message, useChat } from '../features/bookings/chat';
+import { photoUrl } from '../features/media/photo';
+import { useBookingPayment } from '../features/payments/api';
 import { SignedIn } from '../features/profile/signed-in';
+import { noindex } from '../features/seo/site';
+import { euros } from '../features/sitter/money';
+import { useDesktop } from '../hooks/use-desktop';
 import { useThemeColor } from '../hooks/use-theme-color';
+
+export const generateMetadata = () => noindex('Conversación');
 
 export default function ChatScreen() {
   const { booking } = useLocalSearchParams<{ booking: string }>();
@@ -31,14 +43,16 @@ function Conversation({ id }: { id: string }) {
   const router = useRouter();
   const ink = useThemeColor('ink');
   const surface = useThemeColor('surface');
-  const forest = useThemeColor('forest');
-  const { state } = useBooking(id);
+  const { state, reload } = useBooking(id);
+  const desktop = useDesktop();
   const { messages, open, failure, send } = useChat(id);
+  const { state: payment } = useBookingPayment(id);
   const [typed, setTyped] = useState('');
   const [sending, setSending] = useState(false);
   const list = useRef<ScrollViewInstance>(null);
 
-  const other = state && 'data' in state ? state.data.other : null;
+  const booking = state && 'data' in state ? state.data : null;
+  const other = booking?.other ?? null;
   const body = typed.trim();
 
   const submit = async () => {
@@ -50,72 +64,130 @@ function Conversation({ id }: { id: string }) {
 
   return (
     <SafeArea className="flex-1 bg-cream">
-      <KeyboardAvoidingView
-        className="w-full max-w-md flex-1 self-center"
-        behavior={Platform.OS === 'web' ? undefined : 'padding'}
-      >
-        <View className="flex-row items-center gap-3 p-5 pb-2">
-          <PressableScale
-            accessibilityRole="button"
-            accessibilityLabel={t('common.back')}
-            onPress={() => router.dismissTo({ pathname: '/bookings/[id]', params: { id } })}
-            className="h-11 w-11 items-center justify-center rounded-full bg-surface shadow-sm"
-          >
-            <ChevronLeft size={22} color={ink} />
-          </PressableScale>
-          <Text variant="title" accessibilityRole="header">
-            {other ? `${other.firstName} ${other.lastInitial}.` : t('chat.title')}
-          </Text>
-        </View>
-
-        <ScrollView
-          ref={list}
-          className="flex-1"
-          contentContainerClassName="grow justify-end gap-2 p-5"
-          keyboardShouldPersistTaps="handled"
-          // The newest message stays in sight.
-          onContentSizeChange={() => list.current?.scrollToEnd({ animated: false })}
+      {/* On a desktop the conversation has the whole booking beside it. */}
+      <View className="w-full flex-1 self-center lg:max-w-page lg:flex-row lg:gap-6 lg:px-6">
+        <KeyboardAvoidingView
+          className="w-full max-w-md flex-1 self-center lg:max-w-none lg:self-auto"
+          behavior={Platform.OS === 'web' ? undefined : 'padding'}
         >
-          {messages ? null : <ActivityIndicator size="large" color={forest} />}
-          {messages?.length === 0 ? (
-            <Text className="text-center text-sm">{t('chat.empty')}</Text>
-          ) : null}
-          {messages?.map((message) => (
-            <Bubble key={message.id} message={message} />
-          ))}
-        </ScrollView>
-
-        {failure ? (
-          <Text accessibilityRole="alert" className="px-5 text-sm text-danger">
-            {t(`errors.${failure}`)}
-          </Text>
-        ) : null}
-        {open ? (
-          <View className="flex-row items-end gap-2 p-4">
-            <TextInput
-              accessibilityLabel={t('chat.write')}
-              placeholder={t('chat.write')}
-              value={typed}
-              onChangeText={setTyped}
-              multiline
-              maxLength={2000}
-              className="max-h-32 min-h-13 flex-1 rounded-3xl border border-line bg-surface px-4 py-3 font-body text-base text-ink"
-            />
-            <PressableScale
-              accessibilityRole="button"
-              accessibilityLabel={t('chat.send')}
-              accessibilityState={{ disabled: !body || sending, busy: sending }}
-              disabled={!body || sending}
-              onPress={submit}
-              className={`h-13 w-13 items-center justify-center rounded-full bg-forest ${body ? '' : 'opacity-40'}`}
-            >
-              <SendHorizontal size={22} color={surface} />
-            </PressableScale>
+          <View className="gap-3 bg-surface px-5 pt-3 pb-3 shadow-card lg:mt-6 lg:rounded-card">
+            <View className="flex-row items-center gap-3">
+              <PressableScale
+                accessibilityRole="button"
+                accessibilityLabel={t('common.back')}
+                onPress={() => router.dismissTo({ pathname: '/bookings/[id]', params: { id } })}
+                className="h-12 w-12 items-center justify-center rounded-full bg-mist"
+              >
+                <ChevronLeft size={22} color={ink} />
+              </PressableScale>
+              {other ? (
+                <Avatar
+                  size="md"
+                  uri={other.photo && photoUrl(other.photo)}
+                  name={other.firstName}
+                />
+              ) : null}
+              <View className="flex-1">
+                <Text variant="title" accessibilityRole="header" numberOfLines={1}>
+                  {other ? `${other.firstName} ${other.lastInitial}.` : t('chat.title')}
+                </Text>
+                {other ? <Text className="text-sm">{other.city}</Text> : null}
+              </View>
+            </View>
+            {booking && !desktop ? (
+              <PressableScale
+                accessibilityRole="button"
+                accessibilityLabel={t('bookings.one')}
+                onPress={() => router.dismissTo({ pathname: '/bookings/[id]', params: { id } })}
+                className="gap-2 rounded-card bg-mist p-3"
+              >
+                <View className="flex-row items-center justify-between gap-2">
+                  <Text className="font-semibold text-ink" numberOfLines={1}>
+                    {`${t(`sitter.${booking.service}`)} · ${period(booking.from, booking.to)}`}
+                  </Text>
+                  <Text className="font-heading text-ink">{euros(booking.totalCents)}</Text>
+                </View>
+                <Badge
+                  tone={booking.status === 'accepted' ? 'forest' : 'sun'}
+                  label={t(`bookings.status.${booking.status}`)}
+                />
+                {booking.role === 'owner' && payment?.canPay ? (
+                  <Button
+                    label={t('chat.pay', { amount: euros(booking.totalCents) })}
+                    onPress={() => router.dismissTo({ pathname: '/bookings/[id]', params: { id } })}
+                  />
+                ) : null}
+              </PressableScale>
+            ) : null}
           </View>
-        ) : (
-          <Text className="p-5 text-center text-sm">{t('chat.closed')}</Text>
-        )}
-      </KeyboardAvoidingView>
+
+          <ScrollView
+            ref={list}
+            className="flex-1"
+            contentContainerClassName="grow justify-end gap-2 p-5"
+            keyboardShouldPersistTaps="handled"
+            // The newest message stays in sight.
+            onContentSizeChange={() => list.current?.scrollToEnd({ animated: false })}
+          >
+            {messages ? null : <Loading rows={3} />}
+            <View className="self-center rounded-full bg-sun-soft px-4 py-2">
+              <Text className="text-center text-xs text-ink">{t('chat.safe')}</Text>
+            </View>
+            {messages?.length === 0 ? (
+              <Text className="text-center text-sm">{t('chat.empty')}</Text>
+            ) : null}
+            {messages?.map((message) => (
+              <Bubble key={message.id} message={message} />
+            ))}
+          </ScrollView>
+
+          {failure ? (
+            <Text accessibilityRole="alert" className="px-5 text-sm text-danger">
+              {t(`errors.${failure}`)}
+            </Text>
+          ) : null}
+          {open ? (
+            <View className="flex-row items-end gap-2 p-4">
+              <TextInput
+                accessibilityLabel={t('chat.write')}
+                placeholder={t('chat.write')}
+                value={typed}
+                onChangeText={setTyped}
+                multiline
+                maxLength={2000}
+                // On a keyboard, Enter sends and Shift+Enter makes a new line.
+                onKeyPress={(event) => {
+                  const key = event.nativeEvent as unknown as { key: string; shiftKey?: boolean };
+                  if (Platform.OS === 'web' && key.key === 'Enter' && !key.shiftKey) {
+                    event.preventDefault();
+                    submit();
+                  }
+                }}
+                className="max-h-32 min-h-13 flex-1 resize-none rounded-3xl bg-surface px-4 py-3 font-body text-base text-ink shadow-card"
+              />
+              <PressableScale
+                accessibilityRole="button"
+                accessibilityLabel={t('chat.send')}
+                accessibilityState={{ disabled: !body || sending, busy: sending }}
+                disabled={!body || sending}
+                onPress={submit}
+                className={`h-13 w-13 items-center justify-center rounded-full bg-forest ${body ? '' : 'opacity-40'}`}
+              >
+                <SendHorizontal size={22} color={surface} />
+              </PressableScale>
+            </View>
+          ) : (
+            <Text className="p-5 text-center text-sm">{t('chat.closed')}</Text>
+          )}
+        </KeyboardAvoidingView>
+        {desktop && booking ? (
+          <View className="w-[400px] shrink-0">
+            <ScrollView contentContainerClassName="gap-4 py-6">
+              <BookingDetail inChat booking={booking} reload={reload} />
+            </ScrollView>
+          </View>
+        ) : null}
+      </View>
     </SafeArea>
   );
 }
@@ -131,7 +203,9 @@ function Bubble({ message }: { message: Message }) {
   return (
     <View
       className={`max-w-[85%] rounded-3xl px-4 py-2 ${
-        message.mine ? 'self-end bg-forest' : 'self-start bg-surface shadow-sm'
+        message.mine
+          ? 'self-end rounded-br-md bg-forest'
+          : 'self-start rounded-bl-md bg-surface shadow-card'
       }`}
     >
       <Text className={message.mine ? 'text-surface' : 'text-ink'}>{message.body}</Text>

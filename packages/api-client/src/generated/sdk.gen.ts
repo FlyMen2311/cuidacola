@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { AddPetData, AddPetResponses, AnswerBookingData, AnswerBookingResponses, BookingData, BookingPaymentData, BookingPaymentResponses, BookingResponses, BookingReviewData, BookingReviewResponses, DeleteAccountData, DeleteAccountResponses, ExportDataData, ExportDataResponses, GetData, GetResponses, ListBookingsData, ListBookingsResponses, ListMessagesData, ListMessagesResponses, ListPetsData, ListPetsResponses, MarkReadData, MarkReadResponses, MeData, MeResponses, MyOfferData, MyOfferResponses, PayBookingData, PayBookingResponses, PhotoData, PhotoResponses, PublicProfileData, PublicProfileResponses, PublicSitterData, PublicSitterResponses, RemovePetData, RemovePetPhotoData, RemovePetPhotoResponses, RemovePetResponses, RemovePhotoData, RemovePhotoResponses, ReportBookingData, ReportBookingResponses, RequestBookingData, RequestBookingResponses, SaveOfferData, SaveOfferResponses, SaveProfileData, SaveProfileResponses, SearchSittersData, SearchSittersResponses, SendMessageData, SendMessageResponses, SetSitterData, SetSitterResponses, SitterReviewsData, SitterReviewsResponses, UpdatePetData, UpdatePetResponses, UploadPetPhotoData, UploadPetPhotoResponses, UploadPhotoData, UploadPhotoResponses, WriteReviewData, WriteReviewResponses } from './types.gen';
+import type { AddPetData, AddPetResponses, AdminDisputeData, AdminDisputeResponses, AdminDisputesData, AdminDisputesResponses, AdminSessionData, AdminSessionErrors, AdminSessionResponses, AnswerBookingData, AnswerBookingResponses, BookingCancellationData, BookingCancellationResponses, BookingData, BookingDisputeData, BookingDisputeResponses, BookingPaymentData, BookingPaymentResponses, BookingResponses, BookingReviewData, BookingReviewResponses, DecideDisputeData, DecideDisputeResponses, DeleteAccountData, DeleteAccountResponses, ExportDataData, ExportDataResponses, GetData, GetResponses, ListBookingsData, ListBookingsResponses, ListMessagesData, ListMessagesResponses, ListPetsData, ListPetsResponses, MarkReadData, MarkReadResponses, MeData, MeResponses, MyOfferData, MyOfferResponses, OpenDisputeData, OpenDisputeResponses, PayBookingData, PayBookingResponses, PhotoData, PhotoResponses, PublicProfileData, PublicProfileResponses, PublicSitterData, PublicSitterResponses, RemovePetData, RemovePetPhotoData, RemovePetPhotoResponses, RemovePetResponses, RemovePhotoData, RemovePhotoResponses, ReportBookingData, ReportBookingResponses, RequestBookingData, RequestBookingResponses, RequestReviewData, RequestReviewResponses, RespondToDisputeData, RespondToDisputeResponses, SaveOfferData, SaveOfferResponses, SaveProfileData, SaveProfileResponses, SearchSittersData, SearchSittersResponses, SendMessageData, SendMessageResponses, SetSitterData, SetSitterResponses, SitemapData, SitemapResponses, SitterReviewsData, SitterReviewsResponses, UpdatePetData, UpdatePetResponses, UploadPetPhotoData, UploadPetPhotoResponses, UploadPhotoData, UploadPhotoResponses, WriteReviewData, WriteReviewResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -129,7 +129,9 @@ export const saveOffer = <ThrowOnError extends boolean = false>(options: Options
     }
 });
 
-export const searchSitters = <ThrowOnError extends boolean = false>(options: Options<SearchSittersData, ThrowOnError>): RequestResult<SearchSittersResponses, unknown, ThrowOnError> => (options.client ?? client).get<SearchSittersResponses, unknown, ThrowOnError>({ url: '/v1/sitters', ...options });
+export const searchSitters = <ThrowOnError extends boolean = false>(options?: Options<SearchSittersData, ThrowOnError>): RequestResult<SearchSittersResponses, unknown, ThrowOnError> => (options?.client ?? client).get<SearchSittersResponses, unknown, ThrowOnError>({ url: '/v1/sitters', ...options });
+
+export const sitemap = <ThrowOnError extends boolean = false>(options?: Options<SitemapData, ThrowOnError>): RequestResult<SitemapResponses, unknown, ThrowOnError> => (options?.client ?? client).get<SitemapResponses, unknown, ThrowOnError>({ url: '/v1/sitemap', ...options });
 
 export const publicSitter = <ThrowOnError extends boolean = false>(options: Options<PublicSitterData, ThrowOnError>): RequestResult<PublicSitterResponses, unknown, ThrowOnError> => (options.client ?? client).get<PublicSitterResponses, unknown, ThrowOnError>({ url: '/v1/sitters/{id}', ...options });
 
@@ -349,6 +351,108 @@ export const payBooking = <ThrowOnError extends boolean = false>(options: Option
             type: 'apiKey'
         }],
     url: '/v1/me/bookings/{id}/payment',
+    ...options
+});
+
+export const bookingCancellation = <ThrowOnError extends boolean = false>(options: Options<BookingCancellationData, ThrowOnError>): RequestResult<BookingCancellationResponses, unknown, ThrowOnError> => (options.client ?? client).get<BookingCancellationResponses, unknown, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'better-auth.session_token',
+            type: 'apiKey'
+        }],
+    url: '/v1/me/bookings/{id}/cancellation',
+    ...options
+});
+
+export const adminSession = <ThrowOnError extends boolean = false>(options?: Options<AdminSessionData, ThrowOnError>): RequestResult<AdminSessionResponses, AdminSessionErrors, ThrowOnError> => (options?.client ?? client).get<AdminSessionResponses, AdminSessionErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'better-auth.session_token',
+            type: 'apiKey'
+        }],
+    url: '/v1/admin/session',
+    ...options
+});
+
+export const adminDisputes = <ThrowOnError extends boolean = false>(options?: Options<AdminDisputesData, ThrowOnError>): RequestResult<AdminDisputesResponses, unknown, ThrowOnError> => (options?.client ?? client).get<AdminDisputesResponses, unknown, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'better-auth.session_token',
+            type: 'apiKey'
+        }],
+    url: '/v1/admin/disputes',
+    ...options
+});
+
+export const adminDispute = <ThrowOnError extends boolean = false>(options: Options<AdminDisputeData, ThrowOnError>): RequestResult<AdminDisputeResponses, unknown, ThrowOnError> => (options.client ?? client).get<AdminDisputeResponses, unknown, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'better-auth.session_token',
+            type: 'apiKey'
+        }],
+    url: '/v1/admin/disputes/{id}',
+    ...options
+});
+
+export const decideDispute = <ThrowOnError extends boolean = false>(options: Options<DecideDisputeData, ThrowOnError>): RequestResult<DecideDisputeResponses, unknown, ThrowOnError> => (options.client ?? client).put<DecideDisputeResponses, unknown, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'better-auth.session_token',
+            type: 'apiKey'
+        }],
+    url: '/v1/admin/disputes/{id}/decision',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+export const bookingDispute = <ThrowOnError extends boolean = false>(options: Options<BookingDisputeData, ThrowOnError>): RequestResult<BookingDisputeResponses, unknown, ThrowOnError> => (options.client ?? client).get<BookingDisputeResponses, unknown, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'better-auth.session_token',
+            type: 'apiKey'
+        }],
+    url: '/v1/me/bookings/{id}/dispute',
+    ...options
+});
+
+export const openDispute = <ThrowOnError extends boolean = false>(options: Options<OpenDisputeData, ThrowOnError>): RequestResult<OpenDisputeResponses, unknown, ThrowOnError> => (options.client ?? client).post<OpenDisputeResponses, unknown, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'better-auth.session_token',
+            type: 'apiKey'
+        }],
+    url: '/v1/me/bookings/{id}/dispute',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+export const respondToDispute = <ThrowOnError extends boolean = false>(options: Options<RespondToDisputeData, ThrowOnError>): RequestResult<RespondToDisputeResponses, unknown, ThrowOnError> => (options.client ?? client).put<RespondToDisputeResponses, unknown, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'better-auth.session_token',
+            type: 'apiKey'
+        }],
+    url: '/v1/me/bookings/{id}/dispute/response',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+export const requestReview = <ThrowOnError extends boolean = false>(options: Options<RequestReviewData, ThrowOnError>): RequestResult<RequestReviewResponses, unknown, ThrowOnError> => (options.client ?? client).put<RequestReviewResponses, unknown, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'better-auth.session_token',
+            type: 'apiKey'
+        }],
+    url: '/v1/me/bookings/{id}/dispute/review',
     ...options
 });
 
