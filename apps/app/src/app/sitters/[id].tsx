@@ -81,14 +81,15 @@ export default function SitterPage() {
   );
 }
 
+const listFormat = new Intl.ListFormat('es-ES');
+const reviewMonth = new Intl.DateTimeFormat('es-ES', { month: 'long', year: 'numeric' });
+
 function Profile({ sitter }: { sitter: PublicSitter }) {
   const { t } = useTranslation();
   const router = useRouter();
   const session = authClient.useSession();
   const forest = useThemeColor('forest');
-  const days = new Intl.ListFormat('es-ES').format(
-    sitter.weekdays.map((day) => t(`offer.day.${day}`)),
-  );
+  const days = listFormat.format(sitter.weekdays.map((day) => t(`offer.day.${day}`)));
   const offered = services.filter((service) => sitter.prices[service]);
   const cheapest = Math.min(...offered.map((service) => sitter.prices[service] ?? Infinity));
   const own = session.data?.user.id === sitter.id;
@@ -227,7 +228,7 @@ function Reviews({ id }: { id: string }) {
           <Stars value={one.rating} />
           {one.comment ? <Text className="text-ink">{one.comment}</Text> : null}
           <Text className="text-sm">
-            {`${one.author} · ${new Intl.DateTimeFormat('es-ES', { month: 'long', year: 'numeric' }).format(new Date(one.writtenAt))}`}
+            {`${one.author} · ${reviewMonth.format(new Date(one.writtenAt))}`}
           </Text>
         </View>
       ))}

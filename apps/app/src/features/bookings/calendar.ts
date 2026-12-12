@@ -11,8 +11,9 @@ export function addDays(day: string, days: number) {
 /** 1 is Monday. */
 export const weekday = (day: string) => at(day).getUTCDay() || 7;
 
-export const today = (now = new Date()) =>
-  new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid' }).format(now);
+const madridDay = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid' });
+
+export const today = (now = new Date()) => madridDay.format(now);
 
 export function addMonths(month: string, months: number) {
   const date = at(`${month}-01`);
@@ -76,14 +77,17 @@ export function countOf({ from, to }: { from: string; to: string }, nights: bool
   return nights ? days : days + 1;
 }
 
-const format = (day: string, options: Intl.DateTimeFormatOptions) =>
-  new Intl.DateTimeFormat('es-ES', { ...options, timeZone: 'UTC' }).format(at(day));
+// The calendar asks for a name per day on every render: these are built once.
+const formatter = (options: Intl.DateTimeFormatOptions) =>
+  new Intl.DateTimeFormat('es-ES', { ...options, timeZone: 'UTC' });
+const short = formatter({ day: 'numeric', month: 'short' });
+const long = formatter({ weekday: 'long', day: 'numeric', month: 'long' });
+const monthAndYear = formatter({ month: 'long', year: 'numeric' });
 
-export const shortDay = (day: string) => format(day, { day: 'numeric', month: 'short' });
-export const longDay = (day: string) =>
-  format(day, { weekday: 'long', day: 'numeric', month: 'long' });
+export const shortDay = (day: string) => short.format(at(day));
+export const longDay = (day: string) => long.format(at(day));
 export function monthName(month: string) {
-  const name = format(`${month}-01`, { month: 'long', year: 'numeric' });
+  const name = monthAndYear.format(at(`${month}-01`));
   return name.charAt(0).toUpperCase() + name.slice(1);
 }
 
