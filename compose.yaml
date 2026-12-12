@@ -55,6 +55,11 @@ services:
       PUBLIC_API_URL: http://localhost:3000
       WEB_ORIGINS: http://localhost:8080,http://localhost:8081
       AUTH_RATE_LIMIT: ${AUTH_RATE_LIMIT:-true}
+      API_RATE_LIMIT: ${API_RATE_LIMIT:-true}
+      API_RATE_LIMIT_PER_MINUTE: ${API_RATE_LIMIT_PER_MINUTE:-300}
+      # Empty here: nothing in front of the API. In production, what sits in front of it (see docs/instalacion.md).
+      TRUST_PROXY: ${TRUST_PROXY:-}
+      INTERNAL_API_KEY: ${INTERNAL_API_KEY:-}
       # Optional: with both, "Continuar con Google" works (see specs/002-identidad/google.md).
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
       GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
@@ -74,6 +79,7 @@ services:
       # The server renders the sitter pages with data, so it reaches the API by its own address.
       API_INTERNAL_URL: http://api:3000
       PUBLIC_SITE_URL: http://localhost:8080
+      INTERNAL_API_KEY: ${INTERNAL_API_KEY:-}
     ports: ["127.0.0.1:8080:8080"]
     depends_on:
       api: { condition: service_healthy }

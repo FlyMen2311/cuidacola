@@ -33,7 +33,11 @@ const API =
 const GONE = `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>No disponible · Cuidacola</title></head><body style="font-family:system-ui,sans-serif;background:#faf7f2;color:#1f2a24;display:grid;place-items:center;min-height:100vh;margin:0"><main style="text-align:center;padding:24px"><h1>Este cuidador ya no está disponible</h1><p><a href="/search" style="color:#1f6f54;font-weight:600">Buscar otro cuidador</a></p></main></body></html>`;
 app.get('/sitters/:id', async (request, response, next) => {
   try {
-    const found = await fetch(`${API}/v1/sitters/${encodeURIComponent(request.params.id)}`);
+    const found = await fetch(`${API}/v1/sitters/${encodeURIComponent(request.params.id)}`, {
+      headers: process.env.INTERNAL_API_KEY
+        ? { 'x-internal-key': process.env.INTERNAL_API_KEY }
+        : {},
+    });
     if (found.status === 404) {
       return response.status(404).set('X-Robots-Tag', 'noindex').type('html').send(GONE);
     }

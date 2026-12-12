@@ -23,6 +23,7 @@ import {
   ApiOkResponse,
 } from '@nestjs/swagger';
 import type { z } from 'zod';
+import { RateLimited } from '../../../rate-limit/rate-limit.guard.js';
 import {
   CurrentUser,
   SessionGuard,
@@ -131,6 +132,7 @@ export class DisputesController {
   }
 
   // The body is the picture itself, as with the profile photo.
+  @RateLimited(20)
   @Post('photos')
   @ApiConsumes(...PHOTO_TYPES)
   @ApiBody({ schema: binary })

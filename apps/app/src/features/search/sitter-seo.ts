@@ -11,7 +11,15 @@ const SERVER_API_URL = process.env.API_INTERNAL_URL ?? API_URL;
 /** Everything the first response needs about a sitter, or null when there is no such public sitter. */
 export async function loadSitter(id: string): Promise<PublicSitter | null> {
   try {
-    const { data } = await publicSitter({ path: { id }, baseUrl: SERVER_API_URL });
+    const { data } = await publicSitter({
+      path: { id },
+      baseUrl: SERVER_API_URL,
+      // Only set on the server (it is not a public variable): the API does not count these calls
+      // against the one address of the web server, which makes them for every visitor.
+      headers: process.env.INTERNAL_API_KEY
+        ? { 'x-internal-key': process.env.INTERNAL_API_KEY }
+        : {},
+    });
     return data ?? null;
   } catch {
     return null;

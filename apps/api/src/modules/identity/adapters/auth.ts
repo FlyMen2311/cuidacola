@@ -99,6 +99,8 @@ export function createAuth(config: Env, db: Database, mailer: Mailer) {
     },
     rateLimit: {
       enabled: config.AUTH_RATE_LIMIT,
+      // In the database, not in memory: it survives a restart and is shared by every copy of the API.
+      storage: 'database',
       window: 60,
       max: 100,
       customRules: {
