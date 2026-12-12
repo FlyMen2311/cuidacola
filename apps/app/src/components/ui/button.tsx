@@ -1,4 +1,5 @@
-import { ActivityIndicator } from 'react-native';
+import type { ReactNode } from 'react';
+import { ActivityIndicator, View } from 'react-native';
 import { tv, type VariantProps } from 'tailwind-variants';
 
 import { useThemeColor } from '../../hooks/use-theme-color';
@@ -20,6 +21,8 @@ const button = tv({
         label: 'text-forest',
       },
       soft: { base: 'bg-forest-soft hover:bg-mist', label: 'text-forest' },
+      // For a brand that brings its own mark (Google): white, with a fine edge, and the text in ink.
+      neutral: { base: 'border border-line bg-surface hover:bg-forest-soft', label: 'text-ink' },
       ghost: { base: 'bg-transparent hover:bg-forest-soft', label: 'text-forest' },
       danger: { base: 'bg-danger hover:opacity-90', label: 'text-surface' },
       // For the way out of something that cannot be undone: it asks for care, it does not shout.
@@ -33,18 +36,22 @@ type Props = VariantProps<typeof button> & {
   label: string;
   onPress: () => void;
   loading?: boolean;
+  /** A mark before the label; it says nothing the label does not, so it is hidden from screen readers. */
+  icon?: ReactNode;
 };
 
-export function Button({ label, onPress, loading = false, variant }: Props) {
+export function Button({ label, onPress, loading = false, variant, icon }: Props) {
   const styles = button({ variant });
   const spinner = useThemeColor(
     variant === 'ghost' || variant === 'secondary' || variant === 'soft'
       ? 'forest'
-      : variant === 'accent'
+      : variant === 'neutral'
         ? 'ink'
-        : variant === 'critical'
-          ? 'danger'
-          : 'surface',
+        : variant === 'accent'
+          ? 'ink'
+          : variant === 'critical'
+            ? 'danger'
+            : 'surface',
   );
 
   return (
@@ -59,7 +66,10 @@ export function Button({ label, onPress, loading = false, variant }: Props) {
       {loading ? (
         <ActivityIndicator color={spinner} />
       ) : (
-        <Text className={styles.label()}>{label}</Text>
+        <>
+          {icon ? <View className="mr-3">{icon}</View> : null}
+          <Text className={styles.label()}>{label}</Text>
+        </>
       )}
     </PressableScale>
   );

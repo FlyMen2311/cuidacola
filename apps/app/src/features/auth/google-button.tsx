@@ -5,6 +5,7 @@ import { View } from 'react-native';
 import { Button } from '../../components/ui/button';
 import { Text } from '../../components/ui/text';
 import { appLink, authClient, type Intent } from './client';
+import { GoogleMark } from './google-mark';
 
 /** Set where the server has Google credentials; without them the button would only fail. */
 export const googleOffered = process.env.EXPO_PUBLIC_GOOGLE_SIGN_IN === 'true';
@@ -45,7 +46,13 @@ export function GoogleButton({
 
   return (
     <View className="gap-3">
-      <Button variant="soft" label={t('auth.google')} onPress={go} loading={busy} />
+      <Button
+        variant="neutral"
+        icon={<GoogleMark />}
+        label={t('auth.google')}
+        onPress={go}
+        loading={busy}
+      />
       <View className="flex-row items-center gap-3">
         <View className="h-px flex-1 bg-line" />
         <Text className="text-sm">{t('auth.or')}</Text>

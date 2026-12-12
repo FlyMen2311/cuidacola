@@ -2,11 +2,16 @@ FROM node:24-slim AS build
 RUN npm install -g pnpm@12.29.0
 # Dependency install scripts skip developer-only setup (git hooks) when they see CI.
 ENV CI=true
+# The store lives in a cache that outlives the build, so packages are downloaded once.
+ENV npm_config_store_dir=/pnpm-store
 WORKDIR /repo
+# Dependencies come from the lockfile alone: a change in the code does not download them again.
+COPY pnpm-lock.yaml pnpm-workspace.yaml ./
+RUN --mount=type=cache,id=pnpm-store,target=/pnpm-store pnpm fetch
 COPY . .
-RUN pnpm install --frozen-lockfile --filter api...
+RUN --mount=type=cache,id=pnpm-store,target=/pnpm-store pnpm install --offline --frozen-lockfile --filter api...
 RUN pnpm --filter api build
-RUN pnpm --filter api --prod deploy --legacy /out && cp -r apps/api/dist apps/api/drizzle /out/
+RUN --mount=type=cache,id=pnpm-store,target=/pnpm-store pnpm --filter api --prod deploy --legacy /out && cp -r apps/api/dist apps/api/drizzle /out/
 
 FROM node:24-slim
 ENV NODE_ENV=production
