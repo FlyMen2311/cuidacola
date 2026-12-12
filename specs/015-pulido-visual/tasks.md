@@ -77,6 +77,12 @@ táctiles de menos de 40 px.
   precarga desde el HTML.
 - Corregido: la barra inferior pedía las reservas aunque no hubiera sesión (un 401 en la consola de cada visitante).
 - Accesibilidad 100, buenas prácticas 100 y SEO 100 en portada, búsqueda y ficha pública.
-- Límite conocido: el bloqueo del hilo principal sigue en 0,9–1,4 s con la CPU 4 veces más lenta (≈700 KB de JavaScript, con el mapa
-  incluido en todas las páginas). Candidato: cargar el mapa solo en la búsqueda. No se hace ahora.
+- Límite conocido: el bloqueo del hilo principal sigue en 0,9–1,4 s con la CPU 4 veces más lenta (≈3 MB de JavaScript sin
+  comprimir, 709 KB comprimidos). **Medido después (paquete con mapas de fuentes): el mapa no es la causa**, `maplibre-gl` ya es un
+  fragmento aparte que solo descarga la búsqueda (a las demás páginas solo llegan 9 KB de CSS). El peso común está en
+  `react-native-reanimated` (643 KB, 123 KB comprimidos), `zod` (528 KB, 95 KB), `expo-router` (460 KB), `react-native-web` (302 KB),
+  `react-dom` (203 KB) y `culori` (128 KB). Probado y descartado: quitar de `zod` las 64 traducciones de mensajes (−289 KB, −40 KB
+  comprimidos) no movió el TBT (1,07–1,15 s antes y después), así que no compensa el apaño en Metro. Lo único que podría mover la
+  aguja es prescindir de `reanimated` (animaciones de entrada, flotación, toques) o cambiar `zod` por `zod/mini` (reescribir
+  siete archivos de esquemas): trabajo grande de beneficio incierto; se aplaza hasta medir en un móvil real (002 T020).
 - Sin hacer: probar en un móvil real (002 T020) y el emulador de Android.
