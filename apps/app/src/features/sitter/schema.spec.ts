@@ -33,6 +33,6 @@ describe('sitter offer form', () => {
   });
 
   it('writes money the Spanish way', () => {
-    expect([euros(1800), euros(950)]).toEqual(['18 €', '9,50 €']);
+    expect([euros(1800), euros(950)]).toEqual(['18\u00a0€', '9,50\u00a0€']);
   });
 });
