@@ -120,7 +120,7 @@ export function Page({
                       variant="title"
                       accessibilityRole="header"
                       className="flex-1"
-                      numberOfLines={1}
+                      numberOfLines={2}
                     >
                       {title}
                     </Text>
