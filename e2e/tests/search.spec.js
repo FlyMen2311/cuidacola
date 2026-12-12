@@ -84,7 +84,8 @@ test('find a sitter nearby without an account', async ({ page, playwright }) => 
   await page.getByRole('button', { name: 'Buscar' }).click();
   await page.getByRole('button', { name: `${name} S.` }).click();
   await expect(page.getByText('Vivo junto al parque')).toBeVisible();
-  await expect(page.getByText('9,50 €', { exact: true })).toBeVisible();
+  // The price shows twice: in the header, as "from", and in the row of the service.
+  await expect(page.getByText('9,50 €', { exact: true })).toHaveCount(2);
 
   // The address of a profile works on its own.
   await page.reload();

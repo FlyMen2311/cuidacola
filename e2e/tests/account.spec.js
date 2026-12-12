@@ -116,7 +116,7 @@ test('sign up, confirm the email, and sign in again', async ({ page, request }) 
   await page.getByRole('button', { name: 'Toby' }).click();
   await page.getByRole('button', { name: 'Borrar mascota' }).click();
   await page.getByRole('button', { name: 'Sí, borrar' }).click();
-  await expect(page.getByText('Aún no has añadido ninguna.')).toBeVisible();
+  await expect(page.getByText('Aún no tienes mascotas')).toBeVisible();
   await page.goto('/account');
 
   // The session and the choice survive a reload.
