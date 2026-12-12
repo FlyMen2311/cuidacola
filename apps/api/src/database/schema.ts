@@ -304,6 +304,22 @@ export const report = pgTable(
   ],
 );
 
+/** Someone who does not want to deal with someone else: neither can ask the other for a booking. */
+export const block = pgTable(
+  'block',
+  {
+    // Its own id, so the person who blocked never needs the account id of the other.
+    id: text('id').primaryKey(),
+    blockerId: party('blocker_id'),
+    blockedId: party('blocked_id'),
+    createdAt: time('created_at').notNull().defaultNow(),
+  },
+  (table) => [
+    uniqueIndex('block_pair_idx').on(table.blockerId, table.blockedId),
+    index('block_blocked_idx').on(table.blockedId),
+  ],
+);
+
 export const payment = pgTable('payment', {
   bookingId: text('booking_id')
     .primaryKey()

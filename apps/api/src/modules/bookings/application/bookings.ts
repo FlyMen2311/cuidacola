@@ -1,3 +1,4 @@
+import type { Blocks } from '../../blocks/application/blocks.js';
 import type { PetRepository } from '../../pets/application/pet-repository.port.js';
 import type { SitterRepository } from '../../sitters/application/sitter-repository.port.js';
 import {
@@ -40,6 +41,7 @@ export class Bookings {
     private readonly sitters: SitterRepository,
     private readonly pets: PetRepository,
     private readonly notifier: BookingNotifier,
+    private readonly blocks: Blocks,
   ) {}
 
   async request(
@@ -53,6 +55,8 @@ export class Bookings {
     if (sitterId === ownerId || !sitter?.enabled || !sitter.offer || !sitter.photoKey) {
       return 'SITTER_NOT_FOUND';
     }
+    // Whoever blocked, or was blocked, finds the sitter just as unavailable (spec 011).
+    if (await this.blocks.between(ownerId, sitterId)) return 'SITTER_NOT_FOUND';
     const mine = await this.pets.list(ownerId);
     const pets = mine
       .filter((pet) => petIds.includes(pet.id))

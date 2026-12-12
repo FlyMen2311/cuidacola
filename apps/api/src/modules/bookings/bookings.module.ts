@@ -1,9 +1,12 @@
 import { Module } from '@nestjs/common';
+import { Blocks } from '../blocks/application/blocks.js';
+import { BlocksModule } from '../blocks/blocks.module.js';
 import { IdentityModule } from '../identity/identity.module.js';
 import { PetRepository } from '../pets/application/pet-repository.port.js';
 import { PetsModule } from '../pets/pets.module.js';
 import { SitterRepository } from '../sitters/application/sitter-repository.port.js';
 import { SittersModule } from '../sitters/sitters.module.js';
+import { BookingBlockController } from './adapters/booking-block.controller.js';
 import { BookingsController } from './adapters/bookings.controller.js';
 import { ChatController } from './adapters/chat.controller.js';
 import { DrizzleBookingRepository } from './adapters/drizzle-booking-repository.js';
@@ -16,8 +19,8 @@ import { Chat } from './application/chat.js';
 import { ChatRepository } from './application/chat-repository.port.js';
 
 @Module({
-  imports: [IdentityModule, PetsModule, SittersModule],
-  controllers: [BookingsController, ChatController],
+  imports: [IdentityModule, PetsModule, SittersModule, BlocksModule],
+  controllers: [BookingsController, ChatController, BookingBlockController],
   exports: [BookingRepository],
   providers: [
     { provide: BookingRepository, useClass: DrizzleBookingRepository },
@@ -36,8 +39,9 @@ import { ChatRepository } from './application/chat-repository.port.js';
         sitters: SitterRepository,
         pets: PetRepository,
         notifier: BookingNotifier,
-      ) => new Bookings(repository, sitters, pets, notifier),
-      inject: [BookingRepository, SitterRepository, PetRepository, BookingNotifier],
+        blocks: Blocks,
+      ) => new Bookings(repository, sitters, pets, notifier, blocks),
+      inject: [BookingRepository, SitterRepository, PetRepository, BookingNotifier, Blocks],
     },
   ],
 })

@@ -165,6 +165,11 @@ function MyProfile({ photo, email, profile, preview, reload }: Props) {
         <Button variant="ghost" label={t('account.data')} onPress={() => router.push('/data')} />
         <Button
           variant="ghost"
+          label={t('account.blocked')}
+          onPress={() => router.push('/blocked')}
+        />
+        <Button
+          variant="ghost"
           label={t('account.signOut')}
           loading={leaving}
           onPress={async () => {

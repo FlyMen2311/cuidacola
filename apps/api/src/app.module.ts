@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { DatabaseModule } from './database/database.module.js';
 import { AdminModule } from './modules/admin/admin.module.js';
+import { BlocksModule } from './modules/blocks/blocks.module.js';
 import { BookingsModule } from './modules/bookings/bookings.module.js';
 import { DisputesModule } from './modules/disputes/disputes.module.js';
 import { HealthModule } from './modules/health/health.module.js';
@@ -22,6 +23,7 @@ import { SittersModule } from './modules/sitters/sitters.module.js';
     BookingsModule,
     ReviewsModule,
     ReportsModule,
+    BlocksModule,
     PaymentsModule,
     AdminModule,
     DisputesModule,
