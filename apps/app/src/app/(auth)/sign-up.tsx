@@ -10,6 +10,7 @@ import { Button } from '../../components/ui/button';
 import { Checkbox } from '../../components/ui/checkbox';
 import { TextField } from '../../components/ui/text-field';
 import { signUp } from '../../features/auth/client';
+import { GoogleButton } from '../../features/auth/google-button';
 import { signUpSchema } from '../../features/auth/schemas';
 import { useSubmit } from '../../features/auth/use-submit';
 import { page } from '../../features/seo/site';
@@ -22,6 +23,8 @@ export default function SignUp() {
   const { intent } = useLocalSearchParams<{ intent?: string }>();
   const { error, submit } = useSubmit();
   const [sentTo, setSentTo] = useState<string | null>(null);
+  const [googleFailed, setGoogleFailed] = useState(false);
+  const shown = error ?? (googleFailed ? 'googleFailed' : null);
   const { control, handleSubmit, formState } = useForm({
     resolver: zodResolver(signUpSchema),
     defaultValues: { name: '', email: '', password: '', isAdult: false, acceptTerms: false },
@@ -53,8 +56,13 @@ export default function SignUp() {
       art={<PetBadge kind="dog" size={72} tone="sun" />}
       title={t('signUp.title')}
       subtitle={t('signUp.subtitle')}
-      error={error && t(`errors.${error}`)}
+      error={shown && t(`errors.${shown}`)}
     >
+      <GoogleButton
+        next="/account"
+        intent={intent === 'sitter' ? intent : undefined}
+        onFailure={() => setGoogleFailed(true)}
+      />
       <TextField control={control} name="name" label={t('fields.name')} autoComplete="given-name" />
       <TextField
         control={control}

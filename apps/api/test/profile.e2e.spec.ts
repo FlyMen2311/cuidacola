@@ -183,4 +183,35 @@ describe('profile', () => {
     expect(response.body).not.toMatch(/carla@|612345678|46006|García/);
     expect((await call('GET', '/profiles/nobody')).statusCode).toBe(404);
   });
+  describe('an account that has not consented yet (as one made with Google)', () => {
+    it('can see who it is and consent, and nothing else until then', async () => {
+      const cookie = await signedIn('luz@example.com');
+      await sql.query(
+        `update "user" set terms_version = null, terms_accepted_at = null, adult_confirmed_at = null where email = 'luz@example.com'`,
+      );
+
+      expect((await call('GET', '/me', cookie)).json().account.consented).toBe(false);
+      const blocked = await call('PUT', '/me/profile', cookie, details);
+      expect(blocked.statusCode).toBe(403);
+      expect(blocked.json().detail).toBe('CONSENT_REQUIRED');
+      expect((await call('GET', '/me/export', cookie)).statusCode).toBe(403);
+
+      const half = await call('PUT', '/me/consent', cookie, { acceptTerms: true, isAdult: false });
+      expect(half.statusCode).toBe(422);
+      expect((await call('GET', '/me', cookie)).json().account.consented).toBe(false);
+
+      const done = await call('PUT', '/me/consent', cookie, { acceptTerms: true, isAdult: true });
+      expect(done.statusCode).toBe(204);
+      expect((await call('GET', '/me', cookie)).json().account.consented).toBe(true);
+      expect((await call('PUT', '/me/profile', cookie, details)).statusCode).toBe(200);
+    });
+
+    it('is recorded with the terms version it accepted', async () => {
+      const { rows } = await sql.query(
+        `select terms_version, terms_accepted_at from "user" where email = 'luz@example.com'`,
+      );
+      expect(rows[0].terms_version).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      expect(rows[0].terms_accepted_at).toBeInstanceOf(Date);
+    });
+  });
 });

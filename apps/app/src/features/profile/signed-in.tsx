@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { Screen } from '../../components/screen';
 import { ErrorState, Loading } from '../../components/states';
 import { authClient } from '../auth/client';
+import { ConsentStep } from '../auth/consent-step';
 import { type Me, useMe } from './api';
 
 /**
@@ -50,6 +51,8 @@ function WithMe({
   const { state, reload } = useMe();
   if (!state) return <LoadingScreen back={back} title={title} />;
   if ('failure' in state) return <Unavailable failure={state.failure} retry={reload} back={back} />;
+  // An account made with Google has accepted nothing yet.
+  if (!state.data.account.consented) return <ConsentStep onDone={reload} />;
   return children(state.data, reload);
 }
 

@@ -23,6 +23,9 @@ const schema = z.object({
   S3_BUCKET: z.string().default('cuidacola'),
   S3_ACCESS_KEY: z.string().min(1),
   S3_SECRET_KEY: z.string().min(1),
+  // Sign in with Google is offered only when both are set and not empty (empty comes from compose).
+  GOOGLE_CLIENT_ID: z.string().optional(),
+  GOOGLE_CLIENT_SECRET: z.string().optional(),
   // Only the browser journeys turn this off: they sign in many times from one address.
   AUTH_RATE_LIMIT: z.stringbool().default(true),
 });

@@ -60,11 +60,25 @@ export function createAuth(config: Env, db: Database, mailer: Mailer) {
     database: drizzleAdapter(db, { provider: 'pg', schema }),
     user: {
       additionalFields: {
-        termsVersion: { type: 'string', input: false, returned: false },
-        termsAcceptedAt: { type: 'date', input: false, returned: false },
-        adultConfirmedAt: { type: 'date', input: false, returned: false },
+        termsVersion: { type: 'string', input: false, returned: false, required: false },
+        termsAcceptedAt: { type: 'date', input: false, returned: true, required: false },
+        adultConfirmedAt: { type: 'date', input: false, returned: false, required: false },
       },
     },
+    socialProviders:
+      config.GOOGLE_CLIENT_ID && config.GOOGLE_CLIENT_SECRET
+        ? {
+            google: {
+              clientId: config.GOOGLE_CLIENT_ID,
+              clientSecret: config.GOOGLE_CLIENT_SECRET,
+              // Always show the account chooser: on a shared device nobody gets in by accident.
+              prompt: 'select_account',
+            },
+          }
+        : {},
+    // An existing account is joined only if its email is verified (the default), so nobody can
+    // register someone else's address with a password and wait for them to arrive with Google.
+    account: { accountLinking: { enabled: true, requireLocalEmailVerified: true } },
     emailAndPassword: {
       enabled: true,
       minPasswordLength: 8,
@@ -125,16 +139,19 @@ export function createAuth(config: Env, db: Database, mailer: Mailer) {
     databaseHooks: {
       user: {
         create: {
-          before: async (user) => {
+          before: async (user, context) => {
             const now = new Date();
+            // The email form refused the sign-up without consent already. With Google nobody has
+            // consented yet: the account is made without it and asks for it on first use.
+            const consented = context?.path === '/sign-up/email';
             return {
               data: {
                 ...user,
                 // Never an arbitrary URL from the client: photos get their own upload (task T015).
                 image: null,
-                termsVersion: TERMS_VERSION,
-                termsAcceptedAt: now,
-                adultConfirmedAt: now,
+                termsVersion: consented ? TERMS_VERSION : null,
+                termsAcceptedAt: consented ? now : null,
+                adultConfirmedAt: consented ? now : null,
               },
             };
           },

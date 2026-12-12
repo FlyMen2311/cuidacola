@@ -45,7 +45,13 @@ export const publicProfileResponse = z.object({
 });
 
 export const meResponse = z.object({
-  account: z.object({ name: z.string(), email: z.string(), emailVerified: z.boolean() }),
+  account: z.object({
+    name: z.string(),
+    email: z.string(),
+    emailVerified: z.boolean(),
+    /** False for a new Google account until it accepts the terms and confirms its age. */
+    consented: z.boolean(),
+  }),
   profile: profileResponse.nullable(),
   photo: z.string().nullable(),
   /** What others see of this profile. */
@@ -54,15 +60,18 @@ export const meResponse = z.object({
 
 const date = z.iso.datetime();
 
+/** The two statements a person makes before using the service, the same as in the sign-up form. */
+export const consentBody = z.object({ acceptTerms: z.boolean(), isAdult: z.boolean() });
+
 export const exportResponse = z.object({
   account: z.object({
     name: z.string(),
     email: z.string(),
     emailVerified: z.boolean(),
     createdAt: date,
-    termsVersion: z.string(),
-    termsAcceptedAt: date,
-    adultConfirmedAt: date,
+    termsVersion: z.string().nullable(),
+    termsAcceptedAt: date.nullable(),
+    adultConfirmedAt: date.nullable(),
   }),
   profile: profileResponse.nullable(),
   photo: z.string().nullable(),

@@ -30,6 +30,7 @@ export type MeResponses = {
             name: string;
             email: string;
             emailVerified: boolean;
+            consented: boolean;
         };
         profile: {
             firstName: string;
@@ -51,6 +52,22 @@ export type MeResponses = {
 };
 
 export type MeResponse = MeResponses[keyof MeResponses];
+
+export type ConsentData = {
+    body: {
+        acceptTerms: boolean;
+        isAdult: boolean;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/me/consent';
+};
+
+export type ConsentResponses = {
+    204: void;
+};
+
+export type ConsentResponse = ConsentResponses[keyof ConsentResponses];
 
 export type SaveProfileData = {
     body: {
@@ -163,9 +180,9 @@ export type ExportDataResponses = {
             email: string;
             emailVerified: boolean;
             createdAt: string;
-            termsVersion: string;
-            termsAcceptedAt: string;
-            adultConfirmedAt: string;
+            termsVersion: string | null;
+            termsAcceptedAt: string | null;
+            adultConfirmedAt: string | null;
         };
         profile: {
             firstName: string;

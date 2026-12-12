@@ -1,5 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
+import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
@@ -8,6 +9,7 @@ import { Screen } from '../../components/screen';
 import { Button } from '../../components/ui/button';
 import { TextField } from '../../components/ui/text-field';
 import { appLink, authClient } from '../../features/auth/client';
+import { GoogleButton } from '../../features/auth/google-button';
 import { nextPath } from '../../features/auth/next';
 import { signInSchema } from '../../features/auth/schemas';
 import { useSubmit } from '../../features/auth/use-submit';
@@ -19,7 +21,7 @@ export const generateMetadata = () => page('Entrar');
 export default function SignIn() {
   const { t } = useTranslation();
   const router = useRouter();
-  const params = useLocalSearchParams<{ expired?: string; next?: string }>();
+  const params = useLocalSearchParams<{ expired?: string; next?: string; error?: string }>();
   const { error, submit } = useSubmit();
   const session = authClient.useSession();
   const hydrated = useHydrated();
@@ -39,7 +41,13 @@ export default function SignIn() {
       () => {},
     ),
   );
-  const shown = error ?? (hydrated && params.expired ? 'linkExpired' : null);
+  const [googleFailed, setGoogleFailed] = useState(false);
+  // Google sends them back here with a code when it did not work.
+  const fromGoogle = params.error === 'account_not_linked' ? 'notLinked' : 'googleFailed';
+  const shown =
+    error ??
+    (hydrated && params.expired ? 'linkExpired' : null) ??
+    (hydrated && (googleFailed || params.error) ? fromGoogle : null);
 
   // Moving on before the session is known would bounce straight back here.
   if (session.data) return <Redirect href={nextPath(params.next, '/account')} />;
@@ -52,6 +60,10 @@ export default function SignIn() {
       subtitle={t('signIn.subtitle')}
       error={shown && t(`errors.${shown}`)}
     >
+      <GoogleButton
+        next={String(nextPath(params.next, '/account'))}
+        onFailure={() => setGoogleFailed(true)}
+      />
       <TextField
         control={control}
         name="email"

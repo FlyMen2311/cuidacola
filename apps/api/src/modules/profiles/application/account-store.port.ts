@@ -10,9 +10,9 @@ export interface PersonalData {
     email: string;
     emailVerified: boolean;
     createdAt: Date;
-    termsVersion: string;
-    termsAcceptedAt: Date;
-    adultConfirmedAt: Date;
+    termsVersion: string | null;
+    termsAcceptedAt: Date | null;
+    adultConfirmedAt: Date | null;
   };
   profile: Omit<Profile, 'userId' | 'photoKey'> | null;
   photoKey: string | null;
@@ -47,6 +47,8 @@ export abstract class AccountStore {
    * Whether money of one of their bookings is still held, with or without a dispute: erasing the
    * account would take the payment and the dispute with it, and the money with nobody to give it to.
    */
+  /** Writes that they accepted the terms and confirmed their age, now. */
+  abstract recordConsent(userId: string, termsVersion: string, at: Date): Promise<void>;
   abstract holdsMoney(userId: string): Promise<boolean>;
   abstract erase(userId: string): Promise<{ photoKeys: (string | null)[] }>;
 }
