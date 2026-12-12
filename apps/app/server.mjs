@@ -46,6 +46,9 @@ app.get('/sitters/:id', async (request, response, next) => {
 app.use(compression());
 app.use(
   express.static(path.join(root, 'dist/client'), {
+    // The fonts and icons live under `.pnpm`, and a folder starting with a dot is ignored by default:
+    // without this they answer 404 and the whole web falls back to a system font.
+    dotfiles: 'allow',
     // Files in `_expo` carry a hash of their content in their name.
     setHeaders(response, file) {
       if (file.includes(`${path.sep}_expo${path.sep}`)) {
