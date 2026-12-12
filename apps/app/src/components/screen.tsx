@@ -16,6 +16,8 @@ type Props = {
   back?: Href | null;
   /** An entry screen: on a desktop the brand takes half the page and the form the other half. */
   split?: boolean;
+  /** Two columns of cards on a desktop, for a list of things. */
+  columns?: boolean;
   children: ReactNode;
 };
 
@@ -23,7 +25,16 @@ type Props = {
  * Layout of the form screens (spec 013). With a picture the title sits on a green band, which
  * welcomes the person on the entry screens; without one the header is compact, like the rest.
  */
-export function Screen({ title, subtitle, error, art, back = '/', split, children }: Props) {
+export function Screen({
+  title,
+  subtitle,
+  error,
+  art,
+  back = '/',
+  split,
+  columns,
+  children,
+}: Props) {
   if (art && split) {
     return (
       <AuthPage title={title} subtitle={subtitle} error={error} art={art} back={back}>
@@ -56,7 +67,7 @@ export function Screen({ title, subtitle, error, art, back = '/', split, childre
   }
 
   return (
-    <Page back={back} title={title} error={error}>
+    <Page back={back} title={title} error={error} columns={columns}>
       {subtitle ? <Text>{subtitle}</Text> : null}
       <Rise>
         <View className="gap-4">{children}</View>

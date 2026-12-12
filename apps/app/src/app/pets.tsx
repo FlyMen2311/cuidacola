@@ -32,18 +32,24 @@ function PetList() {
     >
       {state ? null : <Loading rows={3} />}
       {pets?.length === 0 ? (
-        <EmptyState
-          title={t('pets.emptyTitle')}
-          text={t('pets.empty')}
-          action={{ label: t('pets.add'), onPress: () => router.push('/pet') }}
-        />
+        <View className="lg:col-span-2">
+          <EmptyState
+            title={t('pets.emptyTitle')}
+            text={t('pets.empty')}
+            action={{ label: t('pets.add'), onPress: () => router.push('/pet') }}
+          />
+        </View>
       ) : null}
       {pets?.map((pet, index) => (
         <Rise key={pet.id} order={index}>
           <PetCard pet={pet} />
         </Rise>
       ))}
-      {pets?.length ? <Button label={t('pets.add')} onPress={() => router.push('/pet')} /> : null}
+      {pets?.length ? (
+        <View className="lg:col-span-2">
+          <Button label={t('pets.add')} onPress={() => router.push('/pet')} />
+        </View>
+      ) : null}
     </Screen>
   );
 }
