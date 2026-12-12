@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Image, View } from 'react-native';
+import Animated, { FadeIn } from 'react-native-reanimated';
 
 import { Text } from './text';
 
@@ -33,12 +34,16 @@ export function Avatar({ uri, name, size = 'lg', square = false }: Props) {
       className={`items-center justify-center overflow-hidden ${square ? 'rounded-card' : 'rounded-full'} ${shown ? 'bg-mist' : tintFor(name)} ${shape.box}`}
     >
       {shown ? (
-        <Image
-          source={{ uri }}
-          accessibilityLabel={name}
-          onError={() => setBroken(true)}
-          style={{ width: '100%', height: '100%' }}
-        />
+        // A short fade over the colour behind it. It starts on mounting, not on loading: the server
+        // renders this and a load that ends before the page takes over would never be heard.
+        <Animated.View entering={FadeIn.duration(260)} style={{ width: '100%', height: '100%' }}>
+          <Image
+            source={{ uri }}
+            accessibilityLabel={name}
+            onError={() => setBroken(true)}
+            style={{ width: '100%', height: '100%' }}
+          />
+        </Animated.View>
       ) : (
         <Text className={`font-heading text-ink ${shape.letter}`}>
           {name.charAt(0).toUpperCase()}

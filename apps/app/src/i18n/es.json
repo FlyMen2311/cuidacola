@@ -9,6 +9,12 @@
       "held": "Pago retenido hasta que termine el cuidado",
       "reviews": "Reseñas de cuidados reales",
       "near": "Cuidadores cerca de ti"
+    },
+    "how": {
+      "title": "Cómo funciona",
+      "search": "Busca cuidadores cerca de ti y mira sus reseñas.",
+      "book": "Pide la reserva y paga: el dinero queda retenido.",
+      "care": "Tu mascota recibe el cuidado y el cuidador cobra al terminar."
     }
   },
   "fields": {

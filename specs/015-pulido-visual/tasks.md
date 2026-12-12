@@ -12,6 +12,7 @@
   Hecho hasta ahora: la reserva fija lista precios y la garantía de pago, y la cabecera es más grande. Pendiente: galería de fotos y reseñas a la vista.
 - [~] T005 Portada: aprovechar el ancho (héroe con más presencia, cómo funciona, confianza).
   Hecho hasta ahora: la mitad de marca de la portada lleva círculos, mascotas y logo más grandes; la columna de acciones se centra. Pendiente: «cómo funciona».
+  Hecho: bloque «Cómo funciona» en tres pasos, solo desde escritorio (el móvil no cambia).
 - [ ] T006 Escala tipográfica, espaciado, radios y sombras como sistema; texto de lectura de 14 px o más.
 - [ ] T007 Barra de navegación (escritorio y móvil): estados, transiciones y detalles.
 - [~] T008 Cuenta, mascotas, reservas, chat y panel: repaso pantalla a pantalla con el mismo criterio.
@@ -19,5 +20,6 @@
   Pendiente: cuenta (más presencia), mascotas, chat y panel.
 - [ ] T009 Movimiento: entradas, transiciones entre pantallas y microinteracciones, con «reducir
       movimiento».
+      Hecho hasta ahora: las fotos aparecen con un fundido corto (entrada al montar, no al cargar: la web renderizada en servidor se perdería una carga que acabe antes de hidratar).
 - [ ] T010 Móvil: repaso completo en el emulador y en 360/390 px, con capturas de antes y después.
 - [ ] T011 Revisión final: recorridos de navegador, accesibilidad, rendimiento y capturas.

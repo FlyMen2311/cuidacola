@@ -80,6 +80,19 @@ export default function Home() {
             </View>
           </Rise>
           <Rise order={5}>
+            <View className="hidden gap-3 pt-2 lg:flex">
+              <Text variant="title">{t('home.how.title')}</Text>
+              {(['search', 'book', 'care'] as const).map((key, index) => (
+                <View key={key} className="flex-row items-center gap-3">
+                  <View className="h-8 w-8 items-center justify-center rounded-full bg-forest">
+                    <Text className="font-heading text-sm text-cream">{index + 1}</Text>
+                  </View>
+                  <Text className="flex-1 text-sm text-ink">{t(`home.how.${key}`)}</Text>
+                </View>
+              ))}
+            </View>
+          </Rise>
+          <Rise order={6}>
             <SitterCard title={t('sitter.title')} body={t('sitter.body')}>
               <Button
                 variant="accent"
