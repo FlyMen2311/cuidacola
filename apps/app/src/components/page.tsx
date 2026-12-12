@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useDesktop } from '../hooks/use-desktop';
 import { useThemeColor } from '../hooks/use-theme-color';
 import { PressableScale, Rise } from './motion';
 import { MAIN_ID } from './skip-link';
@@ -74,6 +75,7 @@ export function Page({
   error,
   children,
 }: Props) {
+  const desktop = useDesktop();
   const insets = useSafeAreaInsets();
 
   const backButton = <BackButton back={back} />;
@@ -97,7 +99,7 @@ export function Page({
             tabIndex={-1}
             className="w-full outline-none lg:flex-1"
           >
-            {hero ? (
+            {hero && !(heroOnPhone && desktop) ? (
               <View
                 style={{ paddingTop: insets.top }}
                 className={`overflow-hidden bg-forest ${aside ? 'lg:rounded-card' : ''} ${heroOnPhone ? 'lg:hidden' : ''}`}
@@ -108,7 +110,7 @@ export function Page({
             <View
               className={`gap-4 px-5 ${hero ? `-mt-7 rounded-t-[28px] bg-cream pt-6 ${heroOnPhone ? 'lg:mt-0 lg:rounded-none lg:pt-3' : ''}` : 'pt-3'} ${columns ? 'lg:grid lg:grid-cols-2 lg:items-start lg:px-8' : ''}`}
             >
-              {hero && !heroOnPhone ? null : (
+              {hero && !(heroOnPhone && desktop) ? null : (
                 <View
                   className={`min-h-12 flex-row items-center gap-3 lg:col-span-2 ${hero ? 'hidden lg:flex' : ''}`}
                 >
@@ -125,7 +127,7 @@ export function Page({
                   ) : null}
                 </View>
               )}
-              {hero && heroOnPhone && intro ? (
+              {hero && heroOnPhone && desktop && intro ? (
                 <View className="hidden lg:flex">
                   <Text>{intro}</Text>
                 </View>
