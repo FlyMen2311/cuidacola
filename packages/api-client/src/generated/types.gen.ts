@@ -765,6 +765,55 @@ export type MarkReadResponses = {
 
 export type MarkReadResponse = MarkReadResponses[keyof MarkReadResponses];
 
+export type BlockOtherData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/me/bookings/{id}/block';
+};
+
+export type BlockOtherResponses = {
+    204: void;
+};
+
+export type BlockOtherResponse = BlockOtherResponses[keyof BlockOtherResponses];
+
+export type BlockedPeopleData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/v1/me/blocks';
+};
+
+export type BlockedPeopleResponses = {
+    200: {
+        blocked: Array<{
+            id: string;
+            name: string;
+            blockedAt: string;
+        }>;
+    };
+};
+
+export type BlockedPeopleResponse = BlockedPeopleResponses[keyof BlockedPeopleResponses];
+
+export type UnblockPersonData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/me/blocks/{id}';
+};
+
+export type UnblockPersonResponses = {
+    204: void;
+};
+
+export type UnblockPersonResponse = UnblockPersonResponses[keyof UnblockPersonResponses];
+
 export type BookingReviewData = {
     body?: never;
     path: {

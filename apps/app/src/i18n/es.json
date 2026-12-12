@@ -65,7 +65,8 @@
     "data": "Mis datos",
     "addPhoto": "Añadir foto",
     "changePhoto": "Cambiar foto",
-    "removePhoto": "Quitar foto"
+    "removePhoto": "Quitar foto",
+    "blocked": "Personas bloqueadas"
   },
   "common": {
     "skip": "Saltar al contenido",
@@ -593,5 +594,17 @@
   "auth": {
     "google": "Continuar con Google",
     "or": "o con tu correo"
+  },
+  "blocks": {
+    "open": "Bloquear a {{name}}",
+    "title": "¿Bloquear a {{name}}?",
+    "explain": "No podréis pedir reservas el uno al otro. Las que ya tenéis siguen adelante. No le avisamos. Puedes deshacerlo cuando quieras desde Cuenta.",
+    "confirm": "Sí, bloquear",
+    "cancel": "Ahora no",
+    "done": "Has bloqueado a {{name}}. Puedes deshacerlo desde Cuenta.",
+    "listTitle": "Personas bloqueadas",
+    "listSubtitle": "No podéis pedir reservas el uno al otro.",
+    "none": "No has bloqueado a nadie.",
+    "undo": "Desbloquear"
   }
 }

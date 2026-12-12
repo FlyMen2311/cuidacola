@@ -8,6 +8,7 @@ import { Rise } from '../../components/motion';
 import { Avatar } from '../../components/ui/avatar';
 import { Button } from '../../components/ui/button';
 import { Text } from '../../components/ui/text';
+import { BlockSection } from '../blocks/block-section';
 import { DisputeSection } from '../disputes/dispute-section';
 import { photoUrl } from '../media/photo';
 import { PaymentSection } from '../payments/payment-section';
@@ -174,6 +175,7 @@ export function BookingDetail({
       ) : null}
       <DisputeSection id={booking.id} onChanged={() => setMoneyVersion((now) => now + 1)} />
       <ReportSection id={booking.id} />
+      <BlockSection bookingId={booking.id} name={booking.other.firstName} />
     </>
   );
 }
