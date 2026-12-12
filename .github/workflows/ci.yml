@@ -32,7 +32,7 @@ jobs:
       - run: docker compose up --build --wait
         # The browser journeys sign in many times from one address; API tests cover the limit.
         env: { AUTH_RATE_LIMIT: "false" }
-      - run: curl --fail http://localhost:3000/v1/health && curl --fail -o /dev/null http://localhost:8080/
+      - run: curl --fail http://localhost:3000/v1/health && curl --fail -o /dev/null http://localhost:8080/ && curl --fail http://localhost:8080/search | grep -q 'Busca cuidador'
       - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
       - run: pnpm install --frozen-lockfile --filter e2e...
       - run: pnpm --filter e2e e2e

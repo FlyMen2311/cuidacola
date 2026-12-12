@@ -2,19 +2,19 @@
 
 ## Stack
 
-| Capa                   | Elección                                                             | Por qué                                                   | Descartado                                                |
-| ---------------------- | -------------------------------------------------------------------- | --------------------------------------------------------- | --------------------------------------------------------- |
-| Apps web, iOS, Android | Expo SDK 58 (React Native 0.88) + Expo Router                        | Un solo código; el web admite SSR para SEO                | Flutter (web floja en SEO); Next.js + app aparte (dos UI) |
-| Estilos                | Tokens propios + `StyleSheet`                                        | Cero dependencias nativas, coherencia total               | Librerías de estilos: se reevalúa si molesta              |
-| API                    | NestJS 12 sobre Fastify, Node 24 LTS, TypeScript 6                   | Módulos e inyección de dependencias encajan con hexagonal | Hono (habría que montar la estructura a mano)             |
-| Contrato               | REST + OpenAPI, cliente generado                                     | Apps antiguas siguen funcionando                          | tRPC (acopla versiones de app y servidor)                 |
-| Datos                  | PostgreSQL 18 + PostGIS, Drizzle                                     | Búsqueda por cercanía; SQL tipado con geometría           | Prisma (PostGIS limitado)                                 |
-| Identidad              | Better Auth (email, Google, Apple)                                   | Datos en nuestra base, integración con Expo               | Clerk (coste y datos fuera)                               |
-| Pagos                  | Stripe Connect: cobros y transferencias separados                    | Retener y liberar al terminar el cuidado                  | Custodiar dinero (exige licencia de pagos)                |
-| Tareas diferidas       | pg-boss                                                              | Liberaciones y caducidades sin Redis                      | BullMQ                                                    |
-| Fotos                  | S3 compatible (Garage en local)                                      | MinIO está archivado                                      | MinIO                                                     |
-| Avisos / correo        | Expo Notifications / Mailpit en local                                |                                                           |                                                           |
-| Calidad                | Biome, Vitest, dependency-cruiser, Playwright (web), Maestro (móvil) |                                                           |                                                           |
+| Capa                   | Elección                                                             | Por qué                                                                       | Descartado                                                |
+| ---------------------- | -------------------------------------------------------------------- | ----------------------------------------------------------------------------- | --------------------------------------------------------- |
+| Apps web, iOS, Android | Expo SDK 58 (React Native 0.88) + Expo Router                        | Un solo código; el web se renderiza en servidor (Node, `server.mjs`) para SEO | Flutter (web floja en SEO); Next.js + app aparte (dos UI) |
+| Estilos                | Tokens propios + `StyleSheet`                                        | Cero dependencias nativas, coherencia total                                   | Librerías de estilos: se reevalúa si molesta              |
+| API                    | NestJS 12 sobre Fastify, Node 24 LTS, TypeScript 6                   | Módulos e inyección de dependencias encajan con hexagonal                     | Hono (habría que montar la estructura a mano)             |
+| Contrato               | REST + OpenAPI, cliente generado                                     | Apps antiguas siguen funcionando                                              | tRPC (acopla versiones de app y servidor)                 |
+| Datos                  | PostgreSQL 18 + PostGIS, Drizzle                                     | Búsqueda por cercanía; SQL tipado con geometría                               | Prisma (PostGIS limitado)                                 |
+| Identidad              | Better Auth (email, Google, Apple)                                   | Datos en nuestra base, integración con Expo                                   | Clerk (coste y datos fuera)                               |
+| Pagos                  | Stripe Connect: cobros y transferencias separados                    | Retener y liberar al terminar el cuidado                                      | Custodiar dinero (exige licencia de pagos)                |
+| Tareas diferidas       | pg-boss                                                              | Liberaciones y caducidades sin Redis                                          | BullMQ                                                    |
+| Fotos                  | S3 compatible (Garage en local)                                      | MinIO está archivado                                                          | MinIO                                                     |
+| Avisos / correo        | Expo Notifications / Mailpit en local                                |                                                                               |                                                           |
+| Calidad                | Biome, Vitest, dependency-cruiser, Playwright (web), Maestro (móvil) |                                                                               |                                                           |
 
 Drizzle, Better Auth, Stripe, pg-boss y almacenamiento entran con la spec que los necesite, no antes.
 TypeScript 7 existe, pero Expo y `@nestjs/swagger` todavía piden la 6.

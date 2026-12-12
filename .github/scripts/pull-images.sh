@@ -9,7 +9,6 @@ images=(
   dxflrs/garage:v2.6.0
   axllent/mailpit:v1.35.0
   testcontainers/ryuk:0.14.0
-  nginxinc/nginx-unprivileged:1.30-alpine
   node:24-slim
 )
 

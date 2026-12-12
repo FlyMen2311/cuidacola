@@ -19,10 +19,15 @@
       puede acotar la zona de un cuidador a algo menos de 1 km; la limitación de peticiones de la API
       es lo que lo frena, y no se devuelve nunca el código postal.
 - [ ] T005d Accesibilidad y rendimiento del mapa: lector de pantalla con voz, 60 fps en móvil real.
-- [ ] T006 Web con renderizado en servidor: `output: "server"`, contenedor Node con
-      `expo-server/adapter/express`, `compose.yaml`, healthcheck y CI; comprobar que todas las rutas
-      arrancan y el recorrido de navegador sigue pasando. **Es el cambio de mayor riesgo: se hace antes que
-  T007 y se prueba solo.**
+- [x] T006 Web con renderizado en servidor: `web.output: "server"`, `apps/app/server.mjs` (Express con
+      `expo-server/adapter/express`, compresión, cabeceras de seguridad, caché de un año para los
+      ficheros con hash, `/healthz`), imagen de Node en vez de nginx (`pnpm deploy --prod`, usuario
+      sin privilegios, 279 MB), `compose.yaml` y CI (la comprobación pide que `/search` ya traiga
+      «Busca cuidador» en el HTML). Todas las rutas responden 200, las que no existen 404, y los 31
+      recorridos de navegador pasan contra el servidor Node. No se registran las peticiones: un
+      enlace de restablecer contraseña lleva su token en la dirección. **Pendiente de T007:** el
+      título de cada pantalla y la ficha con sus datos en la primera respuesta (hoy el título es
+      «Cuidacola» en todas y la ficha se rellena en el cliente).
 - [ ] T007 Ficha pública indexable: `generateMetadata`, `schema.org`, 404 si no cumple FR-001, `noindex` en las
       pantallas con sesión (FR-011, FR-012).
 - [ ] T008 `/sitemap.xml` y `/robots.txt` (ruta de API del servidor; comprobar que Expo lo permite en modo

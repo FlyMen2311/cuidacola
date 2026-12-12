@@ -11,6 +11,7 @@
     "@hookform/resolvers": "^7.0.13",
     "@maplibre/maplibre-react-native": "^11.5.2",
     "better-auth": "~1.7.30",
+    "compression": "^1.8.2",
     "expo": "~58.1.2",
     "expo-constants": "~58.0.16",
     "expo-dev-client": "~58.0.22",
@@ -23,8 +24,10 @@
     "expo-network": "~58.0.6",
     "expo-router": "~58.0.35",
     "expo-secure-store": "~58.0.4",
+    "expo-server": "~58.1.1",
     "expo-status-bar": "~58.0.6",
     "expo-web-browser": "~58.1.0",
+    "express": "^5.3.0",
     "i18next": "^27.2.11",
     "lucide-react-native": "^1.89.0",
     "maplibre-gl": "^6.22.0",
@@ -46,6 +49,8 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@types/compression": "^1.8.1",
+    "@types/express": "^5.0.6",
     "@types/react": "~19.3.0",
     "typescript": "~6.0.3",
     "vitest": "^5.1.2"
@@ -58,7 +63,8 @@
     "typecheck": "tsc --noEmit",
     "build": "pnpm map-worker && expo export --platform web",
     "test": "vitest run",
-    "map-worker": "node scripts/copy-map-worker.mjs"
+    "map-worker": "node scripts/copy-map-worker.mjs",
+    "serve": "node server.mjs"
   },
   "private": true
 }

@@ -70,7 +70,7 @@ Los correos que envía la aplicación en local se leen en http://localhost:8025.
 
 ```bash
 cp .env.example .env              # si ya tienes .env, añade las variables nuevas del ejemplo
-docker compose up --build        # web :8080, API :3000, correo :8025
+docker compose up --build        # web :8080 (servidor Node con SSR), API :3000, correo :8025
 ```
 Para móvil, sin contenedor: `pnpm --filter app start` y escanear con Expo Go.
 Desde WSL2 el teléfono puede no ver el servidor; usa `pnpm --filter app start -- --tunnel`.

@@ -31,6 +31,3 @@ updates:
       # Odd Node versions never become LTS; changing major is a deliberate decision.
       - dependency-name: node
         update-types: ["version-update:semver-major"]
-      # 1.30 is nginx stable and odd minors are mainline: bump by hand on a new stable.
-      - dependency-name: nginxinc/nginx-unprivileged
-        update-types: ["version-update:semver-major", "version-update:semver-minor"]
