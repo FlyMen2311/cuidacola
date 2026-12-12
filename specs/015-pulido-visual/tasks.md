@@ -32,3 +32,17 @@
       Hecho hasta ahora: las fotos aparecen con un fundido corto (entrada al montar, no al cargar: la web renderizada en servidor se perdería una carga que acabe antes de hidratar).
 - [ ] T010 Móvil: repaso completo en el emulador y en 360/390 px, con capturas de antes y después.
 - [ ] T011 Revisión final: recorridos de navegador, accesibilidad, rendimiento y capturas.
+
+## Revisión renderizada (12 dic 2026, `main` tras #43 a #45)
+
+Recorrido de 14 pantallas a 390 y 1280 px, más la oferta del cuidador, la cuenta de cuidador y el mapa en móvil.
+
+- Bien: cuenta (aviso arriba, rejilla de dos columnas), editar perfil (cabecera compacta, un solo título), ficha del cuidador
+  (ciudad, «Nuevo», cancelaciones en positivo), reserva y chat (aviso de pagos de prueba legible), calendario, formularios
+  de mascota y de oferta, «Mis datos» (borrar cuenta en rojo discreto).
+- Flojo: mascotas en escritorio es una columna estrecha con mucho vacío; la ficha del cuidador sin reseñas deja la parte
+  inferior vacía (falta verla con reseñas); el correo largo se corta con «…» en la tarjeta de cuenta.
+- Límite conocido: en el mapa, el precio del cuidador seleccionado se dibuja siempre encima (a propósito) y puede tapar el
+  número de un grupo pegado a su punto.
+- Sin ver todavía: panel de administración, estados vacíos y de error, reseñas con datos, movimiento (T009), emulador
+  tras los últimos cambios.
