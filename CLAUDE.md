@@ -10,3 +10,20 @@ Architecture and stack: `docs/arquitectura.md`. Spec order: `docs/roadmap.md`.
 - Add Expo packages with `pnpm exec expo install` inside `apps/app`; read `apps/app/AGENTS.md`.
 - Styles use Tailwind classes (Uniwind) with tokens from `packages/design-tokens/theme.css`.
 - After changing an endpoint or its schema, run `pnpm api:generate`; CI fails on a stale client.
+
+## Skills
+
+The rules above, the constitution and the specs win over any skill (Superpowers says the same of itself).
+
+- Specs, plans and tasks live in `specs/NNN-name/`, in Spanish, as above. Do not write
+  `docs/superpowers/specs` or `docs/superpowers/plans`, and do not create git worktrees: branch as in `docs/git.md`.
+  From Superpowers use the method (test-driven development, systematic debugging, verification before
+  claiming something is done, code review), not its document flow.
+- `design-taste-frontend` (Taste Skill) is for marketing pages. Use it as a reference for the welcome screen and
+  the public sitter page only. Never arm its finish gate (`gate.mjs --start`) on the app: its rules (one section
+  per screen, a hero entrance, no captions, its own palettes and copy checks) do not fit app screens and would
+  fight the tokens in `packages/design-tokens/theme.css`. It must not copy assets or write a palette into the app.
+- The stack is Expo, not Next.js, and it runs on Docker Compose. Of the Vercel skills only
+  `vercel-react-native-skills`, `vercel-composition-patterns` and `web-design-guidelines` apply; ignore the
+  Next.js, deploy and Vercel CLI ones.
+- Remotion, Archify and video skills are not part of this project.
