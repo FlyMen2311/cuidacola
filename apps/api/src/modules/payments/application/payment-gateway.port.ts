@@ -4,5 +4,6 @@ export abstract class PaymentGateway {
   abstract readonly simulated: boolean;
   abstract hold(bookingId: string, amountCents: number): Promise<{ reference: string }>;
   abstract release(reference: string, payoutCents: number): Promise<void>;
-  abstract refund(reference: string): Promise<void>;
+  /** Gives back part of what was held, or all of it. */
+  abstract refund(reference: string, amountCents: number): Promise<void>;
 }

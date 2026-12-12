@@ -575,6 +575,7 @@ export type ListBookingsResponses = {
             unitCents: number;
             totalCents: number;
             sitterId: string;
+            cancelledBy: 'owner' | 'sitter' | null;
             unread: number;
             other: {
                 firstName: string;
@@ -640,6 +641,7 @@ export type BookingResponses = {
         unitCents: number;
         totalCents: number;
         sitterId: string;
+        cancelledBy: 'owner' | 'sitter' | null;
         unread: number;
         other: {
             firstName: string;
@@ -663,6 +665,7 @@ export type BookingResponse = BookingResponses[keyof BookingResponses];
 export type AnswerBookingData = {
     body: {
         status: 'accepted' | 'declined' | 'cancelled';
+        expectedRefundCents?: number;
     };
     path: {
         id: string;
@@ -847,8 +850,9 @@ export type BookingPaymentData = {
 export type BookingPaymentResponses = {
     200: {
         simulated: boolean;
-        status: 'unpaid' | 'held' | 'released' | 'refunded';
+        status: 'unpaid' | 'held' | 'released' | 'refunded' | 'partly_refunded';
         amountCents: number;
+        refundCents: number;
         feeCents: number;
         payoutCents: number;
         canPay: boolean;
@@ -871,6 +875,28 @@ export type PayBookingResponses = {
 };
 
 export type PayBookingResponse = PayBookingResponses[keyof PayBookingResponses];
+
+export type BookingCancellationData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/me/bookings/{id}/cancellation';
+};
+
+export type BookingCancellationResponses = {
+    200: {
+        canCancel: boolean;
+        paid: boolean;
+        refundCents: number;
+        keptCents: number;
+        percent: number;
+        holdsUntil: string | null;
+    };
+};
+
+export type BookingCancellationResponse = BookingCancellationResponses[keyof BookingCancellationResponses];
 
 export type GetData = {
     body?: never;

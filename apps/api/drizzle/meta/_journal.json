@@ -85,6 +85,13 @@
       "when": 1797018907689,
       "tag": "0011_clever_phil_sheldon",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1797066933757,
+      "tag": "0012_clumsy_bug",
+      "breakpoints": true
     }
   ]
 }

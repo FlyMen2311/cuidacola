@@ -31,10 +31,14 @@ export class DrizzlePaymentRepository extends PaymentRepository {
     return added.length > 0 ? ('ADDED' as const) : ('ALREADY_PAID' as const);
   }
 
-  async close(bookingId: string, status: 'released' | 'refunded') {
+  async close(
+    bookingId: string,
+    status: Exclude<PaymentStatus, 'held'>,
+    settled?: { refundCents: number; feeCents: number; payoutCents: number },
+  ) {
     const closed = await this.db
       .update(payment)
-      .set({ status, updatedAt: new Date() })
+      .set({ status, ...settled, updatedAt: new Date() })
       .where(and(eq(payment.bookingId, bookingId), eq(payment.status, 'held')))
       .returning({ id: payment.bookingId });
     return closed.length > 0;

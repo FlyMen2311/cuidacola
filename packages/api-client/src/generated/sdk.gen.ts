@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { AddPetData, AddPetResponses, AnswerBookingData, AnswerBookingResponses, BookingData, BookingPaymentData, BookingPaymentResponses, BookingResponses, BookingReviewData, BookingReviewResponses, DeleteAccountData, DeleteAccountResponses, ExportDataData, ExportDataResponses, GetData, GetResponses, ListBookingsData, ListBookingsResponses, ListMessagesData, ListMessagesResponses, ListPetsData, ListPetsResponses, MarkReadData, MarkReadResponses, MeData, MeResponses, MyOfferData, MyOfferResponses, PayBookingData, PayBookingResponses, PhotoData, PhotoResponses, PublicProfileData, PublicProfileResponses, PublicSitterData, PublicSitterResponses, RemovePetData, RemovePetPhotoData, RemovePetPhotoResponses, RemovePetResponses, RemovePhotoData, RemovePhotoResponses, ReportBookingData, ReportBookingResponses, RequestBookingData, RequestBookingResponses, SaveOfferData, SaveOfferResponses, SaveProfileData, SaveProfileResponses, SearchSittersData, SearchSittersResponses, SendMessageData, SendMessageResponses, SetSitterData, SetSitterResponses, SitemapData, SitemapResponses, SitterReviewsData, SitterReviewsResponses, UpdatePetData, UpdatePetResponses, UploadPetPhotoData, UploadPetPhotoResponses, UploadPhotoData, UploadPhotoResponses, WriteReviewData, WriteReviewResponses } from './types.gen';
+import type { AddPetData, AddPetResponses, AnswerBookingData, AnswerBookingResponses, BookingCancellationData, BookingCancellationResponses, BookingData, BookingPaymentData, BookingPaymentResponses, BookingResponses, BookingReviewData, BookingReviewResponses, DeleteAccountData, DeleteAccountResponses, ExportDataData, ExportDataResponses, GetData, GetResponses, ListBookingsData, ListBookingsResponses, ListMessagesData, ListMessagesResponses, ListPetsData, ListPetsResponses, MarkReadData, MarkReadResponses, MeData, MeResponses, MyOfferData, MyOfferResponses, PayBookingData, PayBookingResponses, PhotoData, PhotoResponses, PublicProfileData, PublicProfileResponses, PublicSitterData, PublicSitterResponses, RemovePetData, RemovePetPhotoData, RemovePetPhotoResponses, RemovePetResponses, RemovePhotoData, RemovePhotoResponses, ReportBookingData, ReportBookingResponses, RequestBookingData, RequestBookingResponses, SaveOfferData, SaveOfferResponses, SaveProfileData, SaveProfileResponses, SearchSittersData, SearchSittersResponses, SendMessageData, SendMessageResponses, SetSitterData, SetSitterResponses, SitemapData, SitemapResponses, SitterReviewsData, SitterReviewsResponses, UpdatePetData, UpdatePetResponses, UploadPetPhotoData, UploadPetPhotoResponses, UploadPhotoData, UploadPhotoResponses, WriteReviewData, WriteReviewResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -351,6 +351,16 @@ export const payBooking = <ThrowOnError extends boolean = false>(options: Option
             type: 'apiKey'
         }],
     url: '/v1/me/bookings/{id}/payment',
+    ...options
+});
+
+export const bookingCancellation = <ThrowOnError extends boolean = false>(options: Options<BookingCancellationData, ThrowOnError>): RequestResult<BookingCancellationResponses, unknown, ThrowOnError> => (options.client ?? client).get<BookingCancellationResponses, unknown, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'better-auth.session_token',
+            type: 'apiKey'
+        }],
+    url: '/v1/me/bookings/{id}/cancellation',
     ...options
 });
 

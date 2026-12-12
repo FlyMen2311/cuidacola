@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Booking, Status } from '../../bookings/domain/booking.js';
-import { due, payable, returnable, split } from './payment.js';
+import { cancelledSplit, due, payable, returnable, split } from './payment.js';
 
 const booking = (status: Status) => ({ status, from: '2027-03-10', to: '2027-03-12' }) as Booking;
 
@@ -27,5 +27,49 @@ describe('payment', () => {
     expect(due(booking('cancelled'), '2027-03-13')).toBe(false);
     expect(returnable(booking('cancelled'))).toBe(true);
     expect(returnable(booking('accepted'))).toBe(false);
+  });
+});
+
+describe('the money of a cancelled booking', () => {
+  const cancelled = (refundCents?: number) =>
+    ({
+      ...booking('cancelled'),
+      cancellation:
+        refundCents === undefined ? null : { by: 'owner', on: '2027-03-10', refundCents },
+    }) as Booking;
+
+  it('goes back whole when everything is refunded', () => {
+    expect(cancelledSplit(cancelled(1000), 1000)).toEqual({
+      status: 'refunded',
+      refundCents: 1000,
+      feeCents: 0,
+      payoutCents: 0,
+    });
+  });
+
+  it('is shared, with the commission only on what stays', () => {
+    expect(cancelledSplit(cancelled(500), 1000)).toEqual({
+      status: 'partly_refunded',
+      refundCents: 500,
+      feeCents: 75,
+      payoutCents: 425,
+    });
+  });
+
+  it("is all the sitter's when nothing goes back", () => {
+    expect(cancelledSplit(cancelled(0), 1000)).toEqual({
+      status: 'released',
+      refundCents: 0,
+      feeCents: 150,
+      payoutCents: 850,
+    });
+  });
+
+  it('gives everything back when the cancellation is older than the policy', () => {
+    expect(cancelledSplit(cancelled(), 1000).status).toBe('refunded');
+  });
+
+  it('never gives back more than was paid', () => {
+    expect(cancelledSplit(cancelled(5000), 1000).refundCents).toBe(1000);
   });
 });

@@ -159,6 +159,11 @@ export const booking = pgTable(
     message: text('message'),
     unitCents: integer('unit_cents').notNull(),
     totalCents: integer('total_cents').notNull(),
+    // Set when it is cancelled: who did it, the day in Madrid, and what goes back to the owner by the
+    // policy of that day (spec 010). Kept as it was decided, so a later change never moves it.
+    cancelledBy: text('cancelled_by'),
+    cancelledOn: date('cancelled_on'),
+    refundCents: integer('refund_cents'),
     // Up to when each side has read the chat.
     ownerReadAt: time('owner_read_at'),
     sitterReadAt: time('sitter_read_at'),
@@ -233,9 +238,11 @@ export const payment = pgTable('payment', {
   bookingId: text('booking_id')
     .primaryKey()
     .references(() => booking.id, { onDelete: 'cascade' }),
-  // held, then released to the sitter or refunded to the owner.
+  // held, then released to the sitter, refunded to the owner, or split when a cancellation is partial.
   status: text('status').notNull(),
   amountCents: integer('amount_cents').notNull(),
+  // What went back to the owner; the fee and the payout are of what stayed.
+  refundCents: integer('refund_cents').notNull().default(0),
   feeCents: integer('fee_cents').notNull(),
   payoutCents: integer('payout_cents').notNull(),
   reference: text('reference').notNull(),

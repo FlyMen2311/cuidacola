@@ -4,6 +4,7 @@ export {
   addPet,
   answerBooking,
   booking,
+  bookingCancellation,
   bookingPayment,
   bookingReview,
   deleteAccount,

@@ -2266,6 +2266,15 @@
                           "sitterId": {
                             "type": "string"
                           },
+                          "cancelledBy": {
+                            "nullable": true,
+                            "type": "string",
+                            "enum": [
+                              "owner",
+                              "sitter",
+                              null
+                            ]
+                          },
                           "unread": {
                             "type": "number"
                           },
@@ -2357,6 +2366,7 @@
                           "unitCents",
                           "totalCents",
                           "sitterId",
+                          "cancelledBy",
                           "unread",
                           "other",
                           "pets"
@@ -2556,6 +2566,15 @@
                     "sitterId": {
                       "type": "string"
                     },
+                    "cancelledBy": {
+                      "nullable": true,
+                      "type": "string",
+                      "enum": [
+                        "owner",
+                        "sitter",
+                        null
+                      ]
+                    },
                     "unread": {
                       "type": "number"
                     },
@@ -2647,6 +2666,7 @@
                     "unitCents",
                     "totalCents",
                     "sitterId",
+                    "cancelledBy",
                     "unread",
                     "other",
                     "pets"
@@ -2694,6 +2714,11 @@
                       "declined",
                       "cancelled"
                     ]
+                  },
+                  "expectedRefundCents": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
                   }
                 },
                 "required": [
@@ -3259,10 +3284,14 @@
                         "unpaid",
                         "held",
                         "released",
-                        "refunded"
+                        "refunded",
+                        "partly_refunded"
                       ]
                     },
                     "amountCents": {
+                      "type": "number"
+                    },
+                    "refundCents": {
                       "type": "number"
                     },
                     "feeCents": {
@@ -3279,6 +3308,7 @@
                     "simulated",
                     "status",
                     "amountCents",
+                    "refundCents",
                     "feeCents",
                     "payoutCents",
                     "canPay"
@@ -3313,6 +3343,71 @@
         "responses": {
           "204": {
             "description": ""
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "tags": [
+          "Payments"
+        ]
+      }
+    },
+    "/v1/me/bookings/{id}/cancellation": {
+      "get": {
+        "operationId": "bookingCancellation",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "canCancel": {
+                      "type": "boolean"
+                    },
+                    "paid": {
+                      "type": "boolean"
+                    },
+                    "refundCents": {
+                      "type": "number"
+                    },
+                    "keptCents": {
+                      "type": "number"
+                    },
+                    "percent": {
+                      "type": "number"
+                    },
+                    "holdsUntil": {
+                      "nullable": true,
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "canCancel",
+                    "paid",
+                    "refundCents",
+                    "keptCents",
+                    "percent",
+                    "holdsUntil"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
           }
         },
         "security": [

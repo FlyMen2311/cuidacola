@@ -2,8 +2,12 @@ import { Inject, Injectable } from '@nestjs/common';
 import { and, asc, count, eq, gt, inArray, isNotNull, lt, ne, or, sql } from 'drizzle-orm';
 import { DATABASE, type Database } from '../../../database/database.module.js';
 import { booking, chatMessage, pet, profile, user } from '../../../database/schema.js';
-import { type BookingRecord, BookingRepository } from '../application/booking-repository.port.js';
-import { type Booking, MAX_PENDING, type Status } from '../domain/booking.js';
+import {
+  type BookingRecord,
+  BookingRepository,
+  type Decision,
+} from '../application/booking-repository.port.js';
+import { type Booking, MAX_PENDING } from '../domain/booking.js';
 import { today } from '../domain/dates.js';
 import { toBooking } from './booking-columns.js';
 import { unreadBy } from './unread.js';
@@ -116,7 +120,7 @@ export class DrizzleBookingRepository extends BookingRepository {
   change<Refusal extends string>(
     userId: string,
     id: string,
-    decide: (booking: Booking, accepted: Booking[]) => { status: Status } | Refusal,
+    decide: (booking: Booking, accepted: Booking[]) => Decision | Refusal,
   ): Promise<Booking | Refusal | 'NOT_FOUND'> {
     return this.db.transaction(async (tx) => {
       const mine = and(eq(booking.id, id), takingPart(userId));
@@ -142,9 +146,15 @@ export class DrizzleBookingRepository extends BookingRepository {
       if (typeof decided === 'string') return decided;
       await tx
         .update(booking)
-        .set({ status: decided.status, updatedAt: sql`now()` })
+        .set({
+          status: decided.status,
+          cancelledBy: decided.cancellation?.by,
+          cancelledOn: decided.cancellation?.on,
+          refundCents: decided.cancellation?.refundCents,
+          updatedAt: sql`now()`,
+        })
         .where(eq(booking.id, id));
-      return { ...current, status: decided.status };
+      return { ...current, status: decided.status, cancellation: decided.cancellation ?? null };
     });
   }
 }

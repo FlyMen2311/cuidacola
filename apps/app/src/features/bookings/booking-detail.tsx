@@ -16,6 +16,7 @@ import { ReviewSection } from '../reviews/review-section';
 import { euros } from '../sitter/money';
 import { answer, type Booking } from './api';
 import { period } from './calendar';
+import { CancelSection } from './cancel-section';
 import { StatusTag } from './status';
 
 /** What there is to see and do about a booking, on a phone page or in the desktop panel. */
@@ -34,13 +35,11 @@ export function BookingDetail({
   const router = useRouter();
   const [failure, setFailure] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
-  const [confirming, setConfirming] = useState(false);
 
-  const say = async (status: 'accepted' | 'declined' | 'cancelled') => {
+  const say = async (status: 'accepted' | 'declined') => {
     setBusy(status);
     const result = await answer(booking.id, status);
     setFailure('failure' in result ? result.failure : null);
-    setConfirming(false);
     await reload();
     setBusy(null);
   };
@@ -71,6 +70,9 @@ export function BookingDetail({
             </Text>
             <Text className="text-sm">{booking.other.city}</Text>
             <StatusTag status={booking.status} />
+            {booking.cancelledBy ? (
+              <Text className="text-sm">{t(`bookings.cancelledBy.${booking.cancelledBy}`)}</Text>
+            ) : null}
           </View>
         </View>
       </Rise>
@@ -112,7 +114,11 @@ export function BookingDetail({
         </View>
       ))}
 
-      <PaymentSection id={booking.id} role={booking.role} />
+      <PaymentSection
+        id={booking.id}
+        role={booking.role}
+        cancelled={booking.status === 'cancelled'}
+      />
 
       {may('accepted') ? (
         <Button
@@ -143,19 +149,8 @@ export function BookingDetail({
           onPress={() => say('declined')}
         />
       ) : null}
-      {may('cancelled') && !confirming ? (
-        <Button variant="ghost" label={t('bookings.cancel')} onPress={() => setConfirming(true)} />
-      ) : null}
-      {may('cancelled') && confirming ? (
-        <View className="gap-2">
-          <Button
-            variant="danger"
-            label={t('bookings.confirmCancel')}
-            loading={busy === 'cancelled'}
-            onPress={() => say('cancelled')}
-          />
-          <Button variant="ghost" label={t('bookings.keep')} onPress={() => setConfirming(false)} />
-        </View>
+      {may('cancelled') ? (
+        <CancelSection booking={booking} onDone={reload} onFailure={setFailure} />
       ) : null}
       <ReportSection id={booking.id} />
     </>

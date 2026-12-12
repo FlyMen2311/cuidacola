@@ -46,6 +46,7 @@ const conflicts: BookingRefusal[] = [
   'TOO_MANY_PENDING',
   'NOT_ALLOWED',
   'NO_ROOM',
+  'REFUND_CHANGED',
 ];
 
 function refuse(reason: BookingRefusal): never {
@@ -96,7 +97,12 @@ export class BookingsController {
     @Param('id') id: string,
     @Body({ schema: statusBody, pipes: [validate] }) body: z.output<typeof statusBody>,
   ): Promise<void> {
-    const refusal = await this.bookings.setStatus(user.id, id, body.status);
+    const refusal = await this.bookings.setStatus(
+      user.id,
+      id,
+      body.status,
+      body.expectedRefundCents,
+    );
     if (refusal) refuse(refusal);
   }
 }

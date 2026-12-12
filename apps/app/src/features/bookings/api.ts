@@ -2,6 +2,7 @@ import {
   answerBooking,
   type BookingResponse,
   booking,
+  bookingCancellation,
   listBookings,
   type RequestBookingData,
   requestBooking,
@@ -25,6 +26,7 @@ const reasons: Record<string, string> = {
   TOO_MANY_PENDING: 'bookingPending',
   NO_ROOM: 'bookingNoRoom',
   NOT_ALLOWED: 'bookingChanged',
+  REFUND_CHANGED: 'refundChanged',
   SITTER_NOT_FOUND: 'bookingSitterGone',
 };
 
@@ -46,8 +48,15 @@ async function send<T>(
 
 export const askFor = (body: RequestBookingData['body']) => send(() => requestBooking({ body }));
 
-export const answer = (id: string, status: 'accepted' | 'declined' | 'cancelled') =>
-  send(() => answerBooking({ path: { id }, body: { status } }));
+/** `expectedRefundCents` is what was shown when asking to confirm a cancellation of money already paid. */
+export const answer = (
+  id: string,
+  status: 'accepted' | 'declined' | 'cancelled',
+  expectedRefundCents?: number,
+) => send(() => answerBooking({ path: { id }, body: { status, expectedRefundCents } }));
+
+/** What cancelling would do to the money, as of today. */
+export const readCancellation = (id: string) => send(() => bookingCancellation({ path: { id } }));
 
 /** Read again every time the screen comes back into view. */
 function useFresh<T>(read: () => Promise<Outcome<T>>) {

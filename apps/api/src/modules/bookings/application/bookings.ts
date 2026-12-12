@@ -11,6 +11,7 @@ import {
   type Status,
   type Stay,
 } from '../domain/booking.js';
+import { refundFor } from '../domain/cancellation.js';
 import { today } from '../domain/dates.js';
 import type { BookingNotifier } from './booking-notifier.port.js';
 import type { BookingRecord, BookingRepository } from './booking-repository.port.js';
@@ -30,6 +31,7 @@ export type BookingRefusal =
   | 'TOO_MANY_PENDING'
   | 'NOT_ALLOWED'
   | 'NO_ROOM'
+  | 'REFUND_CHANGED'
   | 'NOT_FOUND';
 
 export class Bookings {
@@ -87,7 +89,17 @@ export class Bookings {
     return record && this.view(userId, record);
   }
 
-  async setStatus(userId: string, id: string, status: Status): Promise<BookingRefusal | null> {
+  /**
+   * `expectedRefundCents` is what the person saw when they were asked to confirm a cancellation of
+   * paid money: if the policy has moved on since (a new day began), nothing happens and they are asked
+   * again, so what they are given back is always what they agreed to (spec 010, FR-004).
+   */
+  async setStatus(
+    userId: string,
+    id: string,
+    status: Status,
+    expectedRefundCents?: number,
+  ): Promise<BookingRefusal | null> {
     const found = await this.repository.find(userId, id);
     if (!found) return 'NOT_FOUND';
     const sitter = await this.sitters.find(found.sitterId);
@@ -101,7 +113,13 @@ export class Bookings {
           if (!sitter?.enabled || !sitter.offer) return 'NOT_ALLOWED';
           if (!hasRoom(booking, accepted, sitter.offer.maxPets)) return 'NO_ROOM';
         }
-        return { status };
+        if (status !== 'cancelled') return { status };
+        const on = today();
+        const { refundCents } = refundFor(booking, role, on);
+        if (expectedRefundCents !== undefined && expectedRefundCents !== refundCents) {
+          return 'REFUND_CHANGED';
+        }
+        return { status, cancellation: { by: role, on, refundCents } };
       },
     );
     if (typeof changed === 'string') return changed;

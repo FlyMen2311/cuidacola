@@ -115,7 +115,8 @@
     "reviewClosed": "Ya no se puede valorar esta reserva",
     "reportNoReason": "Elige un motivo",
     "alreadyReported": "Ya habías denunciado esta reserva",
-    "paymentClosed": "Esta reserva ya no se puede pagar"
+    "paymentClosed": "Esta reserva ya no se puede pagar",
+    "refundChanged": "El importe de la devolución ha cambiado. Revísalo y vuelve a confirmar"
   },
   "profile": {
     "welcome": "Hola, {{name}}",
@@ -349,7 +350,11 @@
     "sentTitle": "¡Solicitud enviada!",
     "sentBody": "Te avisaremos en cuanto responda. Mientras, puedes escribirle por el chat.",
     "emptyTitle": "Aún no tienes reservas",
-    "explore": "Buscar cuidador"
+    "explore": "Buscar cuidador",
+    "cancelledBy": {
+      "owner": "Cancelada por el dueño",
+      "sitter": "Cancelada por el cuidador"
+    }
   },
   "chat": {
     "title": "Chat",
@@ -400,19 +405,23 @@
   "payments": {
     "title": "Pago",
     "pay": "Pagar {{amount}}",
-    "heldNote": "El dinero queda retenido y se entrega al cuidador cuando termine el cuidado. Si se cancela antes, se devuelve entero.",
+    "heldNote": "El dinero queda retenido y se entrega al cuidador cuando termine el cuidado. Si cancelas, te devolvemos todo con 7 días o más de margen, la mitad con 2 a 6 y nada con menos de 2.",
     "simulated": "Pagos de prueba: de momento no se cobra dinero real.",
     "owner": {
       "unpaid": "Paga para dejar la reserva asegurada: {{amount}}.",
       "held": "Pagado: {{amount}} retenidos hasta que termine el cuidado.",
       "released": "Cuidado terminado: {{amount}} entregados al cuidador.",
-      "refunded": "Reserva cancelada: te hemos devuelto {{amount}}."
+      "refunded": "Reserva cancelada: te hemos devuelto {{amount}}.",
+      "partly_refunded": "Reserva cancelada: te hemos devuelto {{refund}}. El resto es para el cuidador.",
+      "cancelledKept": "Reserva cancelada con menos de 2 días: los {{amount}} son para el cuidador."
     },
     "sitter": {
       "unpaid": "Cuando el dueño pague, recibirás {{amount}}.",
       "held": "El dueño ha pagado: recibirás {{amount}} al terminar el cuidado.",
       "released": "Entregados: {{amount}}, ya son tuyos.",
-      "refunded": "Reserva cancelada: se ha devuelto el pago al dueño."
+      "refunded": "Reserva cancelada: se ha devuelto el pago al dueño.",
+      "partly_refunded": "Reserva cancelada por el dueño: recibirás {{amount}}, la parte que no se devolvió, menos la comisión.",
+      "cancelledKept": "Reserva cancelada por el dueño: recibes {{amount}}."
     }
   },
   "tabs": {
@@ -420,5 +429,17 @@
     "explore": "Explorar",
     "bookings": "Reservas",
     "account": "Cuenta"
+  },
+  "cancel": {
+    "title": "¿Cancelar esta reserva?",
+    "changed": "Ha empezado un día nuevo y el importe ha cambiado. Revísalo y vuelve a confirmar.",
+    "money": {
+      "unpaid": "Aún no hay pago, así que cancelar no cuesta nada.",
+      "all": "Te devolvemos todo: {{refund}}.",
+      "part": "Te devolvemos {{refund}} ({{percent}} %). El resto, {{kept}}, es para el cuidador.",
+      "none": "No te devolvemos nada: los {{kept}} son para el cuidador, porque faltan menos de 2 días.",
+      "sitter": "El dueño recupera todo el dinero: {{refund}}."
+    },
+    "until": "Hasta el {{date}} (incluido) te devolveríamos lo mismo. Después, menos."
   }
 }

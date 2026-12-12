@@ -19,6 +19,8 @@ export const bookingBody = z.strictObject({
 
 export const statusBody = z.strictObject({
   status: z.enum(['accepted', 'declined', 'cancelled']),
+  /** What the person saw they would get back, when cancelling money already paid. */
+  expectedRefundCents: z.number().int().min(0).optional(),
 });
 
 export const bookingResponse = z.object({
@@ -34,6 +36,8 @@ export const bookingResponse = z.object({
   unitCents: z.number(),
   totalCents: z.number(),
   sitterId: z.string(),
+  /** Who cancelled it, when it is. */
+  cancelledBy: z.enum(['owner', 'sitter']).nullable(),
   unread: z.number(),
   other: z.object({
     firstName: z.string(),
@@ -67,6 +71,7 @@ export const shownBooking = (one: Viewed): z.infer<typeof bookingResponse> => ({
   from: one.from,
   to: one.to,
   message: one.message,
+  cancelledBy: one.cancellation?.by ?? null,
   unitCents: one.unitCents,
   totalCents: one.totalCents,
   sitterId: one.sitterId,

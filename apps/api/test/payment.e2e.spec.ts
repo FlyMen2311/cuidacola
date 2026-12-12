@@ -169,18 +169,123 @@ describe('payments', () => {
     expect((await state(owner, id)).status).toBe('released');
   });
 
-  it('gives it all back when cancelled before it starts', async () => {
+  const cancel = (who: Person, id: string, expectedRefundCents?: number) =>
+    who.call('PUT', `/me/bookings/${id}/status`, { status: 'cancelled', expectedRefundCents });
+  const preview = async (who: Person, id: string) =>
+    (await who.call('GET', `/me/bookings/${id}/cancellation`)).json();
+
+  it('gives it all back to the owner who cancels a week or more ahead', async () => {
     const { owner, sitter, id } = await booked();
     await accept(sitter, id);
     await pay(owner, id);
-    expect(
-      (await owner.call('PUT', `/me/bookings/${id}/status`, { status: 'cancelled' })).statusCode,
-    ).toBe(204);
-    expect(await state(owner, id)).toMatchObject({ status: 'refunded', amountCents: 950 });
+    await moveTo(id, 10);
+    expect(await preview(owner, id)).toMatchObject({
+      canCancel: true,
+      paid: true,
+      refundCents: 950,
+      keptCents: 0,
+      percent: 100,
+      holdsUntil: addDays(today(), 3),
+    });
+    expect((await cancel(owner, id, 950)).statusCode).toBe(204);
+    expect(await state(owner, id)).toMatchObject({
+      status: 'refunded',
+      amountCents: 950,
+      refundCents: 950,
+      payoutCents: 0,
+    });
     expect((await pay(owner, id)).statusCode).toBe(409);
   });
 
+  it('gives back half, and pays the sitter the rest minus the commission, three days ahead', async () => {
+    const { owner, sitter, id } = await booked();
+    await accept(sitter, id);
+    await pay(owner, id);
+    expect(await preview(owner, id)).toMatchObject({
+      refundCents: 475,
+      keptCents: 475,
+      percent: 50,
+      holdsUntil: addDays(today(), 1),
+    });
+    expect((await cancel(owner, id, 475)).statusCode).toBe(204);
+    // 475 stays: 15 % of it (71) is the commission and 404 is for the sitter. Nothing is lost.
+    const seen = { status: 'partly_refunded', refundCents: 475, feeCents: 71, payoutCents: 404 };
+    expect(await state(owner, id)).toMatchObject(seen);
+    expect(await state(sitter, id)).toMatchObject(seen);
+    expect(475 + 71 + 404).toBe(950);
+  });
+
+  it('gives back nothing the day before, and the sitter is paid as if it had taken place', async () => {
+    const { owner, sitter, id } = await booked();
+    await accept(sitter, id);
+    await pay(owner, id);
+    await moveTo(id, 1);
+    expect(await preview(owner, id)).toMatchObject({ refundCents: 0, keptCents: 950, percent: 0 });
+    expect((await cancel(owner, id, 0)).statusCode).toBe(204);
+    expect(await state(owner, id)).toMatchObject({
+      status: 'released',
+      refundCents: 0,
+      payoutCents: 807,
+    });
+  });
+
+  it('always gives it all back when the sitter cancels, even the day before', async () => {
+    const { owner, sitter, id } = await booked();
+    await accept(sitter, id);
+    await pay(owner, id);
+    await moveTo(id, 1);
+    expect(await preview(sitter, id)).toMatchObject({ refundCents: 950, percent: 100 });
+    expect((await cancel(sitter, id)).statusCode).toBe(204);
+    expect(await state(owner, id)).toMatchObject({ status: 'refunded', refundCents: 950 });
+    const mine = (await owner.call('GET', '/me/bookings')).json().bookings;
+    expect(mine.find((one: { id: string }) => one.id === id)).toMatchObject({
+      status: 'cancelled',
+      cancelledBy: 'sitter',
+    });
+  });
+
+  it('does not cancel on a figure the owner did not see', async () => {
+    const { owner, sitter, id } = await booked();
+    await accept(sitter, id);
+    await pay(owner, id);
+    // They saw the 100 % of a week away; the policy of today gives half.
+    expect((await cancel(owner, id, 950)).statusCode).toBe(409);
+    expect((await owner.call('GET', '/me/bookings')).json().bookings[0].status).toBe('accepted');
+    expect(await state(owner, id)).toMatchObject({ status: 'held' });
+    expect((await cancel(owner, id, 475)).statusCode).toBe(204);
+  });
+
+  it('costs nothing to cancel what was not paid yet', async () => {
+    const { owner, sitter, id } = await booked();
+    await accept(sitter, id);
+    expect(await preview(owner, id)).toMatchObject({
+      canCancel: true,
+      paid: false,
+      refundCents: 0,
+    });
+    expect((await cancel(owner, id)).statusCode).toBe(204);
+    expect(await state(owner, id)).toMatchObject({ status: 'unpaid', refundCents: 0 });
+  });
+
+  it('keeps the share decided on the day it was cancelled', async () => {
+    const { owner, sitter, id } = await booked();
+    await accept(sitter, id);
+    await pay(owner, id);
+    expect((await cancel(owner, id)).statusCode).toBe(204);
+    await moveTo(id, 30);
+    expect(await state(owner, id)).toMatchObject({ status: 'partly_refunded', refundCents: 475 });
+  });
+
+  it('refuses a stranger the figures of a cancellation', async () => {
+    const { sitter, id } = await booked();
+    await accept(sitter, id);
+    const stranger = await person('Eva');
+    expect((await stranger.call('GET', `/me/bookings/${id}/cancellation`)).statusCode).toBe(404);
+  });
+
   it('settles from the timer path too, and only once', async () => {
+    // Other journeys leave cancellations waiting to be settled; this one counts only its own.
+    await app.get(Payments).settle();
     const { owner, sitter, id } = await booked();
     await accept(sitter, id);
     await pay(owner, id);

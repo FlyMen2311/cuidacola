@@ -210,7 +210,15 @@ test('ask a sitter for a walk, and have it accepted', async ({ page, playwright 
   // The address in the emails works on its own.
   await page.goto(url);
   await expect(page.getByText('Aceptada', { exact: true }).first()).toBeVisible();
+  await page.getByRole('button', { name: 'Pagar 9,50 €' }).click();
+  await expect(page.getByText('Pagado: 9,50 € retenidos')).toBeVisible();
+
+  // Cancelling says what happens to the money before it is done: the day is far ahead, so all of it.
   await page.getByRole('button', { name: 'Cancelar reserva' }).click();
+  await expect(page.getByText('Te devolvemos todo: 9,50 €.')).toBeVisible();
+  await expect(page.getByText(/Hasta el .* \(incluido\) te devolveríamos lo mismo/)).toBeVisible();
   await page.getByRole('button', { name: 'Sí, cancelar' }).click();
   await expect(page.getByText('Cancelada', { exact: true }).first()).toBeVisible();
+  await expect(page.getByText('Cancelada por el dueño')).toBeVisible();
+  await expect(page.getByText('Reserva cancelada: te hemos devuelto 9,50 €.')).toBeVisible();
 });
