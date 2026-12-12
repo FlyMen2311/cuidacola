@@ -22,7 +22,15 @@
       la ventana va corriendo día a día. El dueño recibe un correo con la devolución y un enlace a la
       búsqueda con el mismo servicio y tipo de mascota, y la reserva cancelada tiene el botón «Buscar otro
       cuidador». **Límite:** la búsqueda aún no filtra por fechas, así que el enlace no las lleva.
-- [ ] T004 Rol `admin` y sesión reciente; esqueleto del panel solo web (FR-012, FR-013).
+- [x] T004 Rol `admin` y esqueleto del panel: tabla `admin` (se da en base de datos, `docs/instalacion.md`),
+      guarda de la API que responde 404 a quien no es admin y 403 `SIGN_IN_AGAIN` si la sesión tiene más
+      de 5 minutos, y `/admin` solo en navegador de escritorio, con `noindex` y fuera del `robots.txt`.
+      La pantalla pide la contraseña otra vez cuando hace falta y manda a casa a quien no es admin sin
+      decir que existe (el aviso «solo en un ordenador» solo lo ve un admin). Probado: 5 pruebas de la API,
+      el recorrido de navegador del que no es admin, y a mano en Chrome con una cuenta admin real:
+      entrar, sesión antigua y volver a entrar. **Falta** (T006): el registro inmutable de decisiones y la
+      lista de disputas; hoy el panel solo dice que no hay ninguna. No hay enlace al panel en la
+      navegación: se entra por la dirección.
 - [ ] T005 Disputas: abrir (motivo, texto, fotos), congelar la entrega, respuesta de la otra parte en
       48 h (FR-006 a FR-008).
 - [ ] T006 Resolver en el panel: vista de la reserva con chat, pagos y denuncias; decisión con importe y

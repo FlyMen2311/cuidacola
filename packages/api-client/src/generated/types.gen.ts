@@ -902,6 +902,28 @@ export type BookingCancellationResponses = {
 
 export type BookingCancellationResponse = BookingCancellationResponses[keyof BookingCancellationResponses];
 
+export type AdminSessionData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/v1/admin/session';
+};
+
+export type AdminSessionErrors = {
+    /**
+     * Not an administrator
+     */
+    404: unknown;
+};
+
+export type AdminSessionResponses = {
+    200: {
+        admin: true;
+    };
+};
+
+export type AdminSessionResponse = AdminSessionResponses[keyof AdminSessionResponses];
+
 export type GetData = {
     body?: never;
     path?: never;

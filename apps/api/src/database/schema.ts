@@ -32,6 +32,14 @@ export const user = pgTable('user', {
   ...stamps,
 });
 
+/** Who may use the administration panel. There is no screen to add someone: it is done in the database. */
+export const admin = pgTable('admin', {
+  userId: text('user_id')
+    .primaryKey()
+    .references(() => user.id, { onDelete: 'cascade' }),
+  ...stamps,
+});
+
 const owner = () =>
   text('user_id')
     .notNull()

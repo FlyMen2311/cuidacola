@@ -52,7 +52,7 @@ test('public pages have a title of their own and the private ones stay out of th
   expect(await html('/search')).toContain('<title>Busca cuidador · Cuidacola</title>');
   expect(await html('/sign-in')).toContain('<title>Entrar · Cuidacola</title>');
   expect(await html('/')).toContain('Cuidadores de mascotas cerca de ti');
-  for (const path of ['/account', '/bookings', '/pets', '/profile', '/chat', '/book']) {
+  for (const path of ['/account', '/admin', '/bookings', '/pets', '/profile', '/chat', '/book']) {
     expect(await html(path), path).toMatch(/<meta name="robots" content="noindex, nofollow"/);
   }
   expect(await html('/search')).not.toContain('noindex');

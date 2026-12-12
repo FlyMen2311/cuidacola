@@ -29,6 +29,7 @@ describe('robots.txt', () => {
   it('keeps the screens that need an account out', () => {
     for (const path of [
       '/account',
+      '/admin',
       '/bookings',
       '/bookings/abc',
       '/book',

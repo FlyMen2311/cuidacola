@@ -19,6 +19,7 @@ export function sitemapXml(site: string, sitters: { id: string; updatedAt: strin
 /** Screens that need an account: not worth a visit from a crawler, and they say `noindex` anyway. */
 const PRIVATE = [
   '/account',
+  '/admin',
   '/bookings',
   '/book',
   '/chat',

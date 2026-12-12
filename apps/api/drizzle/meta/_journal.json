@@ -92,6 +92,13 @@
       "when": 1797066933757,
       "tag": "0012_clumsy_bug",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1797069429481,
+      "tag": "0013_thick_garia",
+      "breakpoints": true
     }
   ]
 }

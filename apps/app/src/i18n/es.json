@@ -444,5 +444,15 @@
       "sitter": "El dueño recupera todo el dinero: {{refund}}."
     },
     "until": "Hasta el {{date}} (incluido) te devolveríamos lo mismo. Después, menos."
+  },
+  "admin": {
+    "title": "Panel de administración",
+    "subtitle": "Aquí se revisan las disputas entre dueños y cuidadores.",
+    "disputes": "Disputas",
+    "noDisputes": "No hay disputas abiertas.",
+    "desktopTitle": "Ábrelo en un ordenador",
+    "desktopText": "El panel de administración solo funciona en un navegador de escritorio.",
+    "signInAgain": "Por seguridad, vuelve a introducir tu contraseña para entrar en el panel.",
+    "enter": "Entrar"
   }
 }

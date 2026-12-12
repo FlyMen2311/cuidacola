@@ -293,3 +293,20 @@ test('when the sitter cancels, the owner is told and can look for another', asyn
   expect((await lookedFor).url()).toContain('pet=dog');
   await expect(page.getByRole('button', { name: /46006 · Paseos/ })).toBeVisible();
 });
+
+test('the administration panel is not there for anyone else', async ({ page }) => {
+  const email = `e2e-plain-${unique()}@example.com`;
+  const password = `clave-de-persona-${unique()}`;
+  await page.request.post(`${API}/auth/sign-up/email`, {
+    headers: { origin },
+    data: { email, password, name: 'Nora', isAdult: true, acceptTerms: true },
+  });
+  await page.request.get(await confirmationFor(page.request, email), { maxRedirects: 0 });
+  const api = await page.request.get(`${API}/admin/session`);
+  expect(api.status()).toBe(404);
+
+  // The screen sends them home without saying that there is a panel, on a phone or a desktop.
+  await page.goto('/admin');
+  await expect(page).not.toHaveURL(/\/admin/);
+  await expect(page.getByText(/administración|ordenador/i)).toHaveCount(0);
+});

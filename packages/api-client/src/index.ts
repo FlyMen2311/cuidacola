@@ -2,6 +2,7 @@
 export { client } from './generated/client.gen';
 export {
   addPet,
+  adminSession,
   answerBooking,
   booking,
   bookingCancellation,

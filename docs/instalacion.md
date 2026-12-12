@@ -66,6 +66,19 @@ pnpm --filter e2e e2e      # navegador, contra la aplicación ya arrancada
 ```
 Los correos que envía la aplicación en local se leen en http://localhost:8025.
 
+## Dar el rol de administrador
+
+El panel de administración (spec 010) es solo para quien está en la tabla `admin`, y no hay pantalla para
+añadir a nadie: se hace en la base de datos. La persona se registra como cualquiera y después:
+
+```bash
+docker compose exec db sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c \
+  "insert into admin (user_id) select id from \"user\" where email = '"'"'persona@ejemplo.com'"'"'"'
+```
+
+Para quitarlo, `delete from admin where user_id = …`. El panel está en `/admin` (solo navegador de
+escritorio) y pide volver a introducir la contraseña si la sesión tiene más de 5 minutos.
+
 ## 3. Arrancar
 
 ```bash
