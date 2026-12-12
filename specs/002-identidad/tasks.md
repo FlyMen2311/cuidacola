@@ -39,7 +39,14 @@
 
 - [ ] T017 Textos de términos y privacidad, y enlaces desde el registro (necesita asesor legal)
 - [x] T018 En producción: confiar en la IP del proxy (`TRUST_PROXY`) y guardar los límites de intentos en la base de datos
-- [ ] T019 En móvil, abrir la app ya con sesión desde el enlace de verificación (hoy hay que entrar a mano)
+- [x] T019 En móvil, abrir la app ya con sesión desde el enlace de verificación (hoy hay que entrar a mano).
+      El navegador no puede pasar su cookie a la app, así que el servidor (plugin de Expo de Better Auth) devuelve a la
+      persona a `cuidacola:///account?cookie=…` y la app la guarda al abrirse (`+native-intent.tsx`, `adopt-session.ts`).
+      Seguridad: otra app o web puede abrir cualquier `cuidacola://`, y si se creyera esa cookie, una web podría meter a la
+      víctima en la cuenta del atacante. Por eso al registrarse la app guarda un código de un solo uso (1 hora) y mete
+      una copia en el enlace; solo se acepta la sesión de un enlace que lo devuelva (`session-link.ts`, con pruebas). Si se
+      verifica en otro aparato, o falla el almacén, se entra a mano como antes. Pendiente de probar en un móvil real
+      (T020: el redireccionamiento del navegador a un esquema propio varía) y del enlace universal, que pide un dominio.
 - [ ] T020 Probar en un Android y un iPhone reales (probado ya en un Android virtual; falta iPhone, que exige un Mac o un teléfono)
 - [x] T021 Poner tiempo límite a la consulta de contraseñas filtradas: el complemento de Better Auth no tiene y puede dejar colgado el registro o el cambio de contraseña
 - [x] T022 En producción: limitar las peticiones también en la API propia, no solo en la de acceso (por dirección, en la base de datos; más estricto en subidas y en el enlace de revisión)

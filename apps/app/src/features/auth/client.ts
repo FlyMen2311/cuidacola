@@ -1,8 +1,12 @@
 import { expoClient } from '@better-auth/expo/client';
 import { createAuthClient } from 'better-auth/react';
+import * as Crypto from 'expo-crypto';
 import * as Linking from 'expo-linking';
 import * as SecureStore from 'expo-secure-store';
 import { Platform } from 'react-native';
+
+import { secureStore } from './secure-store';
+import { rememberPendingLink } from './session-link';
 
 export const authClient = createAuthClient({
   baseURL: process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:3000',
@@ -26,7 +30,7 @@ export async function sessionCookie(): Promise<string | undefined> {
 
 export type Intent = 'sitter' | undefined;
 
-export function signUp(
+export async function signUp(
   values: {
     name: string;
     email: string;
@@ -37,7 +41,18 @@ export function signUp(
   intent?: Intent,
 ) {
   // The server also requires the consent flags, which the client types do not know about.
-  const callbackURL = appLink(intent ? `/account?intent=${intent}` : '/account');
+  const query: string[] = intent ? [`intent=${intent}`] : [];
+  if (Platform.OS !== 'web') {
+    // The link of the email brings the session back into this app only with this code (session-link.ts).
+    // If it cannot be kept, signing up still works; the person just signs in by hand afterwards.
+    const code = Crypto.randomUUID();
+    const kept = await rememberPendingLink(secureStore, code, Date.now()).then(
+      () => true,
+      () => false,
+    );
+    if (kept) query.push(`code=${code}`);
+  }
+  const callbackURL = appLink(query.length ? `/account?${query.join('&')}` : '/account');
   const body = { ...values, callbackURL };
   return authClient.signUp.email(body);
 }
