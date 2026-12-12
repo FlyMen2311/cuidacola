@@ -141,7 +141,10 @@
     "reviewNotAllowed": "Ya no se puede pedir una revisión de esta disputa",
     "moneyHeld": "No puedes borrar la cuenta mientras haya dinero retenido en una de tus reservas. Cuando se entregue, se devuelva o se resuelva la disputa, podrás hacerlo.",
     "googleFailed": "No hemos podido entrar con Google. Prueba otra vez o usa tu correo.",
-    "notLinked": "Ya hay una cuenta con ese correo sin verificar. Verifícalo desde el mensaje que te enviamos o entra con tu contraseña."
+    "notLinked": "Ya hay una cuenta con ese correo sin verificar. Verifícalo desde el mensaje que te enviamos o entra con tu contraseña.",
+    "reportGone": "Esa denuncia ya no existe.",
+    "sanctionDate": "La fecha de fin no es válida.",
+    "suspended": "Tu cuenta está suspendida. Te hemos enviado el motivo por correo."
   },
   "profile": {
     "welcome": "Hola, {{name}}",
@@ -507,7 +510,45 @@
     },
     "versionOf": "Versión de {{name}}",
     "noVersion": "Todavía no ha dado su versión.",
-    "reports": "Denuncias en esta reserva",
+    "reports": {
+      "title": "Denuncias",
+      "none": "No hay denuncias abiertas.",
+      "noneTitle": "Nada que revisar",
+      "pick": "Elige una denuncia de la lista para verla aquí.",
+      "priority": "Varias personas",
+      "reportedBy_one": "Denunciada por {{count}} persona",
+      "reportedBy_other": "Denunciada por {{count}} personas distintas",
+      "about": "{{from}} denuncia a {{about}}",
+      "whatHappened": "Lo que cuenta",
+      "noDetails": "No ha explicado más.",
+      "booking": "La reserva",
+      "none_chat": "Sin mensajes",
+      "decision": "Decisión",
+      "decided": "Decidido",
+      "outcome": {
+        "no_action": "Sin medidas",
+        "warning": "Aviso",
+        "suspension": "Suspender la cuenta"
+      },
+      "duration": "Hasta cuándo",
+      "days7": "7 días",
+      "days30": "30 días",
+      "days90": "90 días",
+      "open": "Hasta que se levante",
+      "reasonLabel": "Motivo (lo lee la persona sancionada)",
+      "reasonHint": "Mínimo 20 caracteres. Se guarda para siempre. En un aviso o una suspensión se le envía por correo, sin decir quién denunció.",
+      "confirm": "Vas a registrar: {{outcome}}. No se puede deshacer, salvo levantar una suspensión.",
+      "confirmYes": "Sí, registrar",
+      "confirmNo": "Revisar otra vez",
+      "now": "Registrar decisión",
+      "suspended": "Cuenta suspendida{{until}}",
+      "lift": "Levantar la suspensión",
+      "lifted": "Suspensión levantada",
+      "fromRole": {
+        "owner": "La hace un dueño",
+        "sitter": "La hace un cuidador"
+      }
+    },
     "chat": "Chat de la reserva",
     "noChat": "No hay mensajes.",
     "decided": "Decidida",
@@ -532,7 +573,9 @@
     "noPhotos": "Nadie ha añadido fotos.",
     "photoFrom": "Foto de {{name}}, a tamaño completo",
     "decisionRound1": "Primera decisión",
-    "decisionRound2": "Revisión (definitiva)"
+    "decisionRound2": "Revisión (definitiva)",
+    "tabDisputes": "Disputas",
+    "tabReports": "Denuncias"
   },
   "disputes": {
     "open": "Algo salió mal",

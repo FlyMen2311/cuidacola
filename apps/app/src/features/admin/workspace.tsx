@@ -14,6 +14,7 @@ import { period } from '../bookings/calendar';
 import { moment } from '../disputes/api';
 import { EvidenceGallery } from '../disputes/evidence';
 import { euros } from '../sitter/money';
+import { AdminTabs } from './admin-tabs';
 import { type DisputeFile, decide, type QueuedDispute, useFile, useQueue } from './api';
 
 /**
@@ -33,6 +34,7 @@ export function Workspace({ selectedId }: { selectedId: string | null }) {
           style={{ flexGrow: 0, flexShrink: 0 }}
           contentContainerClassName="gap-4 px-8 py-6"
         >
+          <AdminTabs current="disputes" />
           <Text variant="headline" accessibilityRole="header">
             {t('admin.disputes')}
           </Text>

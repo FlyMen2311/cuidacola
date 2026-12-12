@@ -1099,6 +1099,116 @@ export type DecideDisputeResponses = {
 
 export type DecideDisputeResponse = DecideDisputeResponses[keyof DecideDisputeResponses];
 
+export type AdminReportsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/v1/admin/reports';
+};
+
+export type AdminReportsResponses = {
+    200: {
+        reports: Array<{
+            id: string;
+            reason: string;
+            createdAt: string;
+            subjectName: string;
+            subjectCity: string;
+            bookingFrom: string;
+            from: 'owner' | 'sitter';
+            reporters: number;
+            priority: boolean;
+        }>;
+    };
+};
+
+export type AdminReportsResponse = AdminReportsResponses[keyof AdminReportsResponses];
+
+export type AdminReportData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/admin/reports/{id}';
+};
+
+export type AdminReportResponses = {
+    200: {
+        report: {
+            id: string;
+            reason: string;
+            details: string | null;
+            createdAt: string;
+            status: string;
+            from: 'owner' | 'sitter';
+            about: 'owner' | 'sitter';
+        };
+        booking: {
+            service: string;
+            from: string;
+            to: string;
+            status: string;
+            totalCents: number;
+            ownerName: string;
+            sitterName: string;
+        };
+        chat: Array<{
+            from: 'owner' | 'sitter';
+            body: string;
+            sentAt: string;
+        }>;
+        reporters: number;
+        decisions: Array<{
+            byMe: boolean;
+            outcome: 'no_action' | 'warning' | 'suspension';
+            reason: string;
+            suspendedUntil: string | null;
+            decidedAt: string;
+        }>;
+        suspension: {
+            id: string;
+            until: string | null;
+        } | null;
+    };
+};
+
+export type AdminReportResponse = AdminReportResponses[keyof AdminReportResponses];
+
+export type DecideReportData = {
+    body: {
+        outcome: 'no_action' | 'warning' | 'suspension';
+        reason: string;
+        until?: string | null;
+    };
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/admin/reports/{id}/decision';
+};
+
+export type DecideReportResponses = {
+    204: void;
+};
+
+export type DecideReportResponse = DecideReportResponses[keyof DecideReportResponses];
+
+export type LiftSuspensionData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/admin/suspensions/{id}/lift';
+};
+
+export type LiftSuspensionResponses = {
+    204: void;
+};
+
+export type LiftSuspensionResponse = LiftSuspensionResponses[keyof LiftSuspensionResponses];
+
 export type BookingDisputeData = {
     body?: never;
     path: {

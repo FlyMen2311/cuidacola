@@ -1,11 +1,18 @@
 import {
   type AdminDisputeResponse,
   type AdminDisputesResponse,
+  type AdminReportResponse,
+  type AdminReportsResponse,
   adminDispute,
   adminDisputes,
+  adminReport,
+  adminReports,
   adminSession,
   type DecideDisputeData,
+  type DecideReportData,
   decideDispute,
+  decideReport,
+  liftSuspension,
 } from '@cuidacola/api-client';
 import { useCallback, useEffect, useState } from 'react';
 
@@ -94,6 +101,71 @@ export async function decide(id: string, body: Decision) {
     if (detail === 'CONFLICT_OF_INTEREST') return 'decisionInterest';
     if (detail === 'NOTHING_HELD') return 'decisionNothingHeld';
     return 'unknown';
+  } catch {
+    return 'offline';
+  }
+}
+
+export type QueuedReport = AdminReportsResponse['reports'][number];
+export type ReportFile = AdminReportResponse;
+export type Sanction = DecideReportData['body'];
+
+/** The open reports, with whoever several people have reported first. */
+export function useReportQueue() {
+  const [state, setState] = useState<Loaded<QueuedReport[]>>(null);
+  const reload = useCallback(async () => {
+    try {
+      const { data, response } = await adminReports();
+      if (response?.ok && data) return setState({ data: data.reports });
+      setState({ failure: response?.status === 403 ? 'signInAgain' : 'offline' });
+    } catch {
+      setState({ failure: 'offline' });
+    }
+  }, []);
+  useEffect(() => {
+    reload();
+  }, [reload]);
+  return { state, reload };
+}
+
+export function useReportFile(id: string) {
+  const [state, setState] = useState<Loaded<ReportFile>>(null);
+  const reload = useCallback(async () => {
+    try {
+      const { data, response } = await adminReport({ path: { id } });
+      if (response?.ok && data) return setState({ data });
+      setState({ failure: response?.status === 404 ? 'reportGone' : 'offline' });
+    } catch {
+      setState({ failure: 'offline' });
+    }
+  }, [id]);
+  useEffect(() => {
+    reload();
+  }, [reload]);
+  return { state, reload };
+}
+
+/** The translation key of why a decision was refused, or null when it went through. */
+export async function decideAboutReport(id: string, body: Sanction) {
+  try {
+    const { response, error } = await decideReport({ path: { id }, body });
+    if (!response) return 'offline';
+    if (response.ok) return null;
+    const detail = (error as { detail?: string } | undefined)?.detail;
+    if (response.status === 403) return 'signInAgain';
+    if (response.status === 422) return detail === 'BAD_DATE' ? 'sanctionDate' : 'decisionReason';
+    if (detail === 'ALREADY_DECIDED') return 'decisionAlready';
+    return 'unknown';
+  } catch {
+    return 'offline';
+  }
+}
+
+export async function lift(suspensionId: string) {
+  try {
+    const { response } = await liftSuspension({ path: { id: suspensionId } });
+    if (!response) return 'offline';
+    return response.ok ? null : response.status === 403 ? 'signInAgain' : 'unknown';
   } catch {
     return 'offline';
   }
