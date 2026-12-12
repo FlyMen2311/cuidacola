@@ -57,6 +57,8 @@ export default function SignIn() {
         name="email"
         label={t('fields.email')}
         keyboardType="email-address"
+        autoCorrect={false}
+        spellCheck={false}
         autoCapitalize="none"
         autoComplete="email"
       />

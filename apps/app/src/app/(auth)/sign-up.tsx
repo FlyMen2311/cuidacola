@@ -61,6 +61,8 @@ export default function SignUp() {
         name="email"
         label={t('fields.email')}
         keyboardType="email-address"
+        autoCorrect={false}
+        spellCheck={false}
         autoCapitalize="none"
         autoComplete="email"
       />

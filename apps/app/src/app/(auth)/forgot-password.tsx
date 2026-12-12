@@ -47,6 +47,8 @@ export default function ForgotPassword() {
             name="email"
             label={t('fields.email')}
             keyboardType="email-address"
+            autoCorrect={false}
+            spellCheck={false}
             autoCapitalize="none"
             autoComplete="email"
             onSubmitEditing={() => send()}
