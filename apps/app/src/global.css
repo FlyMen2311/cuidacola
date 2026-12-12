@@ -1,3 +1,10 @@
 @import "tailwindcss";
 @import "uniwind";
 @import "../../../packages/design-tokens/theme.css";
+
+/* Plus Jakarta Sans sets its spaces tight at small sizes: "Tu nombre" reads as one word. */
+@layer base {
+  body {
+    word-spacing: 0.12em;
+  }
+}

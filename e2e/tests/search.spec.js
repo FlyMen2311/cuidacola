@@ -89,7 +89,7 @@ test('find a sitter nearby without an account', async ({ page, playwright }) => 
 
   // The address of a profile works on its own.
   await page.reload();
-  await expect(page.getByText('Sábado, Domingo')).toBeVisible();
+  await expect(page.getByText('Sábado y Domingo')).toBeVisible();
 });
 
 test('ask a sitter for a walk, and have it accepted', async ({ page, playwright }) => {
