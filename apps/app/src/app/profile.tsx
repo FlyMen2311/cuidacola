@@ -79,12 +79,7 @@ function ProfileForm({ me }: { me: Me }) {
         autoComplete="postal-code"
         maxLength={5}
       />
-      <TextField
-        control={control}
-        name="city"
-        label={t('profile.city')}
-        autoComplete="postal-address-locality"
-      />
+      <TextField control={control} name="city" label={t('profile.city')} />
       <TextField
         control={control}
         name="phone"
