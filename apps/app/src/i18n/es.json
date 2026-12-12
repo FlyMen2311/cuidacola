@@ -476,7 +476,12 @@
       "none": "No te devolvemos nada: los {{kept}} son para el cuidador, porque faltan menos de 2 días.",
       "sitter": "El dueño recupera todo el dinero: {{refund}}."
     },
-    "until": "Hasta el {{date}} (incluido) te devolveríamos lo mismo. Después, menos."
+    "until": "Hasta el {{date}} (incluido) te devolveríamos lo mismo. Después, menos.",
+    "policy": {
+      "title": "Si hay que cancelar",
+      "owner": "Tú recuperas todo con 7 días o más de margen, la mitad con 2 a 6 días y nada con menos de 2.",
+      "sitter": "Si cancela el cuidador, recuperas todo siempre."
+    }
   },
   "admin": {
     "title": "Panel de administración",

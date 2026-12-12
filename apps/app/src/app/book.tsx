@@ -14,6 +14,7 @@ import { Text } from '../components/ui/text';
 import { TextField } from '../components/ui/text-field';
 import { askFor } from '../features/bookings/api';
 import { chosen, countOf, period, type Range, today } from '../features/bookings/calendar';
+import { CancellationPolicy } from '../features/bookings/cancellation-policy';
 import { DatePicker } from '../features/bookings/date-picker';
 import { type Pet, usePets } from '../features/pets/api';
 import { SignedIn } from '../features/profile/signed-in';
@@ -142,7 +143,12 @@ function Form({ sitter, pets }: { sitter: PublicSitter; pets: Pet[] }) {
       title={t('bookings.askTo', { name: sitter.firstName })}
       error={failure && t(`errors.${failure}`)}
       footer={summary}
-      aside={summary}
+      aside={
+        <>
+          {summary}
+          <CancellationPolicy />
+        </>
+      }
     >
       <ChipGroup
         single
@@ -176,6 +182,7 @@ function Form({ sitter, pets }: { sitter: PublicSitter; pets: Pet[] }) {
         multiline
         maxLength={500}
       />
+      <CancellationPolicy className="lg:hidden" />
     </Page>
   );
 }
