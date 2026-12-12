@@ -375,6 +375,24 @@ export type SearchSittersResponses = {
 
 export type SearchSittersResponse = SearchSittersResponses[keyof SearchSittersResponses];
 
+export type SitemapData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/v1/sitemap';
+};
+
+export type SitemapResponses = {
+    200: {
+        sitters: Array<{
+            id: string;
+            updatedAt: string;
+        }>;
+    };
+};
+
+export type SitemapResponse = SitemapResponses[keyof SitemapResponses];
+
 export type PublicSitterData = {
     body?: never;
     path: {

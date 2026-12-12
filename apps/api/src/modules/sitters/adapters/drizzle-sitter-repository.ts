@@ -49,6 +49,17 @@ export class DrizzleSitterRepository extends SitterRepository {
     return row ? { ...row, offer: row.offer && toOffer(row.offer) } : null;
   }
 
+  async listPublic(limit: number) {
+    // The same rule as the public page: the mode is on and there is an offer to show.
+    return this.db
+      .select({ id: profile.userId, updatedAt: sitterOffer.updatedAt })
+      .from(profile)
+      .innerJoin(sitterOffer, eq(sitterOffer.userId, profile.userId))
+      .where(eq(profile.sitterEnabled, true))
+      .orderBy(desc(sitterOffer.updatedAt), asc(profile.userId))
+      .limit(limit);
+  }
+
   async save(userId: string, offer: SitterOffer): Promise<void> {
     const values = toRow(offer);
     await this.db

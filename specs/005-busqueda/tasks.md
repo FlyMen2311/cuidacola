@@ -37,5 +37,11 @@
       JavaScript (3 pruebas), sin errores de hidratación en Chrome y la app nativa sigue igual.
       **Límite:** `robots.txt` y el sitemap son T008; cada visita a una ficha hace 3 llamadas a la API
       (comprobación, metadatos y `loader`), que se pueden reducir con una caché corta si hace falta.
-- [ ] T008 `/sitemap.xml` y `/robots.txt` (ruta de API del servidor; comprobar que Expo lo permite en modo
-      servidor) y prueba de que lo que ve un rastreador sin JavaScript contiene la ficha.
+- [x] T008 `/sitemap.xml` y `/robots.txt` como rutas de API de Expo en el servidor Node (`+api.ts`;
+      Expo lo permite en modo servidor). El sitemap sale de `GET /v1/sitemap` (solo ids y fecha de
+      cambio de quien tiene página pública; 503 con `Retry-After` si la API no responde, nunca una lista
+      inventada). `robots.txt` deja fuera las pantallas con sesión y anuncia el sitemap. **Un fallo
+      evitado:** una regla `Disallow: /sitter` es un prefijo y habría cerrado todas las fichas
+      `/sitters/…`; ahora es `/sitter$` y una prueba lo impide. Probado: 4 unitarias, el recorrido de
+      navegador (sitemap real con el cuidador recién creado, sin datos privados) y las 3 que leen la
+      primera respuesta sin JavaScript.

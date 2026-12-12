@@ -22,7 +22,7 @@ import {
 import { photoPath } from '../../media/adapters/photo-path.js';
 import { Sitters } from '../application/sitters.js';
 import { DOG_SIZES, PETS, SERVICES } from '../domain/sitter-offer.js';
-import { RADII_KM, SORTS, snap } from '../domain/sitter-search.js';
+import { RADII_KM, SITEMAP_LIMIT, SORTS, snap } from '../domain/sitter-search.js';
 import {
   myOfferResponse,
   offerBody,
@@ -30,6 +30,7 @@ import {
   publicSitterResponse,
   searchQuery,
   searchResponse,
+  sitemapResponse,
 } from './sitter.schemas.js';
 
 const validate = new StandardSchemaValidationPipe({
@@ -87,6 +88,16 @@ export class SittersController {
         ...shown,
         photo: photoPath(photoKey),
       })),
+    };
+  }
+
+  /** What the web's sitemap lists: the ids of the public pages. The limit is the sitemap's own. */
+  @Get('sitemap')
+  @ApiOkResponse({ standardSchema: sitemapResponse })
+  async sitemap(): Promise<z.infer<typeof sitemapResponse>> {
+    const found = await this.sitters.listPublic(SITEMAP_LIMIT);
+    return {
+      sitters: found.map((one) => ({ id: one.id, updatedAt: one.updatedAt.toISOString() })),
     };
   }
 

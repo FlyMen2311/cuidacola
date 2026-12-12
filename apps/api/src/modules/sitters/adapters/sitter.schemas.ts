@@ -75,6 +75,10 @@ export const searchQuery = z
       (q.lat === undefined) === (q.lng === undefined),
   );
 
+export const sitemapResponse = z.object({
+  sitters: z.array(z.object({ id: z.string(), updatedAt: z.string() })),
+});
+
 export const searchResponse = z.object({
   hasMore: z.boolean(),
   sitters: z.array(

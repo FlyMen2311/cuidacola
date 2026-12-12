@@ -27,6 +27,7 @@ export {
   searchSitters,
   sendMessage,
   setSitter,
+  sitemap,
   sitterReviews,
   updatePet,
   uploadPhoto,

@@ -57,3 +57,35 @@ test('public pages have a title of their own and the private ones stay out of th
   }
   expect(await html('/search')).not.toContain('noindex');
 });
+
+test('the sitemap lists the public sitters and robots.txt announces it', async ({
+  page,
+  playwright,
+}) => {
+  const name = `Map${Date.now().toString(36)}`;
+  const theirs = await playwright.request.newContext({ javaScriptEnabled: true });
+  await sitter(theirs, name);
+  const list = await (
+    await theirs.get('http://localhost:3000/v1/sitters', {
+      params: { postalCode: '46006', radiusKm: 50 },
+    })
+  ).json();
+  const id = list.sitters.find((one) => one.firstName === name).id;
+  await theirs.dispose();
+
+  const sitemap = await page.request.get(`${SITE}/sitemap.xml`);
+  expect(sitemap.status()).toBe(200);
+  expect(sitemap.headers()['content-type']).toContain('application/xml');
+  const xml = await sitemap.text();
+  expect(xml).toContain(`<loc>${SITE}/sitters/${id}</loc>`);
+  expect(xml).toContain(`<loc>${SITE}/search</loc>`);
+  // Nothing private: addresses and dates only.
+  expect(xml).not.toMatch(/Soler|46006|@/);
+
+  const robots = await (await page.request.get(`${SITE}/robots.txt`)).text();
+  expect(robots).toContain(`Sitemap: ${SITE}/sitemap.xml`);
+  expect(robots).toContain('Disallow: /account');
+  // A rule is a prefix: the one for the screen of one's own offer must not close the public pages.
+  expect(robots).toContain('Disallow: /sitter$');
+  expect(robots).not.toMatch(/Disallow: \/sitters/);
+});

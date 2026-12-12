@@ -60,6 +60,11 @@ export class Sitters {
     };
   }
 
+  /** For the sitemap: who has a public page and when it last changed. Ids only, nothing else. */
+  listPublic(limit: number) {
+    return this.repository.listPublic(limit);
+  }
+
   /** Same rule as the public page: only what is named here gets out. */
   async search(search: SitterSearch) {
     if (search.maxPriceCents !== undefined && !search.service) {

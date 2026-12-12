@@ -3,6 +3,8 @@ import type { DogSize, Pet, Service, SitterOffer } from './sitter-offer.js';
 export const RADII_KM = [5, 10, 25, 50] as const;
 export const DEFAULT_RADIUS_KM = 25;
 export const PAGE_SIZE = 20;
+/** A sitemap lists at most 50,000 addresses; beyond that it needs an index of sitemaps. */
+export const SITEMAP_LIMIT = 50_000;
 /** Recommended mixes rating and distance; the others are what they say. */
 export const SORTS = ['best', 'distance', 'rating'] as const;
 export type Sort = (typeof SORTS)[number];

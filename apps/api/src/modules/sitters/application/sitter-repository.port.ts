@@ -17,6 +17,8 @@ export abstract class SitterRepository {
   /** What clients say of them, as far as it may be seen already. */
   abstract rating(userId: string): Promise<{ average: number; count: number } | null>;
   abstract save(userId: string, offer: SitterOffer): Promise<void>;
+  /** Who has a public page, most recently changed first. */
+  abstract listPublic(limit: number): Promise<{ id: string; updatedAt: Date }[]>;
   /** Listable sitters, nearest first. Null when the postal code does not exist. */
   abstract search(search: SitterSearch, limit: number, offset: number): Promise<Found[] | null>;
 }

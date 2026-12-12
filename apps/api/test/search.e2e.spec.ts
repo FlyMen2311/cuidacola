@@ -101,6 +101,20 @@ describe('sitter search', () => {
     expect(first).toMatchObject({ lastInitial: 'S', distanceKm: 0 });
   });
 
+  it('lists for the sitemap who has a public page, and nothing else about them', async () => {
+    const response = await app.inject({ method: 'GET', url: '/v1/sitemap' });
+    expect(response.statusCode).toBe(200);
+    const { sitters } = response.json();
+    const ids = sitters.map((one: { id: string }) => one.id);
+    // Whoever turned the mode off has no page; a missing photo only keeps them out of the search.
+    expect(ids).toEqual(expect.arrayContaining(['Vera', 'Pau', 'Carla', 'Marta', 'Sinfoto']));
+    expect(ids).not.toContain('Apagada');
+    for (const one of sitters) {
+      expect(Object.keys(one).sort()).toEqual(['id', 'updatedAt']);
+      expect(Number.isNaN(Date.parse(one.updatedAt))).toBe(false);
+    }
+  });
+
   describe('searching around a point on the map', () => {
     // The middle of Valencia, a long way from Madrid.
     it('finds who is near the point, without a postal code', async () => {
