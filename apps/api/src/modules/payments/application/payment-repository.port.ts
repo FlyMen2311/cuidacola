@@ -16,6 +16,8 @@ export abstract class PaymentRepository {
     status: Exclude<PaymentStatus, 'held'>,
     settled?: { refundCents: number; feeCents: number; payoutCents: number },
   ): Promise<boolean>;
-  /** Payments still held, with their booking. */
+  /** Whether a dispute holds the money of this booking back. */
+  abstract frozen(bookingId: string): Promise<boolean>;
+  /** Payments still held, with their booking: the money under dispute is not among them. */
   abstract held(bookingId?: string): Promise<HeldPayment[]>;
 }

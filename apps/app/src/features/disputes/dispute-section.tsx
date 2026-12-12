@@ -1,0 +1,151 @@
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { TextInput, View } from 'react-native';
+
+import { PressableScale } from '../../components/motion';
+import { Button } from '../../components/ui/button';
+import { Text } from '../../components/ui/text';
+import { moment, REASONS, type Reason, sendDispute, sendResponse, useDispute } from './api';
+
+const MIN = 10;
+const MAX = 2000;
+
+/**
+ * When the care went wrong: open a dispute, or give one's version of one the other side opened
+ * (spec 010). The money stays held while it is open; this block says so and says until when.
+ */
+export function DisputeSection({ id, onChanged }: { id: string; onChanged: () => void }) {
+  const { t } = useTranslation();
+  const { state, reload } = useDispute(id);
+  const [asking, setAsking] = useState(false);
+  const [reason, setReason] = useState<Reason | null>(null);
+  const [text, setText] = useState('');
+  const [failure, setFailure] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  if (!state) return null;
+  const { dispute } = state;
+
+  const done = async (failed: string | null) => {
+    setFailure(failed);
+    setBusy(false);
+    if (!failed) {
+      setAsking(false);
+      setText('');
+    }
+    await reload();
+    onChanged();
+  };
+  const open = async () => {
+    if (!reason) return setFailure('disputeNoReason');
+    if (text.trim().length < MIN) return setFailure('disputeTooShort');
+    setBusy(true);
+    await done(await sendDispute(id, reason, text.trim()));
+  };
+  const answer = async () => {
+    if (text.trim().length < MIN) return setFailure('disputeTooShort');
+    setBusy(true);
+    await done(await sendResponse(id, text.trim()));
+  };
+
+  const field = (label: string) => (
+    <TextInput
+      accessibilityLabel={label}
+      placeholder={label}
+      value={text}
+      onChangeText={setText}
+      multiline
+      maxLength={MAX}
+      textAlignVertical="top"
+      className="min-h-28 rounded-2xl border border-line bg-surface px-4 py-3 font-body text-base text-ink"
+    />
+  );
+  const problem = failure ? (
+    <Text accessibilityRole="alert" className="text-sm text-danger">
+      {t(`errors.${failure}`)}
+    </Text>
+  ) : null;
+
+  if (dispute) {
+    return (
+      <View className="gap-3 rounded-card bg-surface p-4 shadow-card">
+        <Text variant="title" accessibilityRole="header">
+          {t('disputes.title')}
+        </Text>
+        <Text className="text-sm">{t(dispute.byMe ? 'disputes.byMe' : 'disputes.byThem')}</Text>
+        <Text className="font-semibold text-ink">{t(`disputes.reason.${dispute.reason}`)}</Text>
+        <Text className="text-ink">{dispute.description}</Text>
+        {dispute.response ? (
+          <View className="gap-1 rounded-control bg-cream p-3">
+            <Text className="text-sm font-semibold text-ink">
+              {t(dispute.byMe ? 'disputes.theirVersion' : 'disputes.yourVersion')}
+            </Text>
+            <Text className="text-ink">{dispute.response}</Text>
+          </View>
+        ) : null}
+        {state.canRespond ? (
+          <>
+            <Text className="text-sm">
+              {t('disputes.youMayRespond', { date: moment(dispute.respondBy) })}
+            </Text>
+            {field(t('disputes.yourVersionLabel'))}
+            {problem}
+            <Button label={t('disputes.respond')} loading={busy} onPress={answer} />
+          </>
+        ) : !dispute.response && dispute.status === 'open' ? (
+          <Text className="text-sm">
+            {new Date(dispute.respondBy) > new Date()
+              ? t('disputes.waiting', { date: moment(dispute.respondBy) })
+              : t('disputes.noResponse')}
+          </Text>
+        ) : null}
+        {dispute.status === 'open' ? (
+          <Text className="text-sm">{t('disputes.review')}</Text>
+        ) : (
+          <Text className="text-sm">{t('disputes.resolved')}</Text>
+        )}
+      </View>
+    );
+  }
+
+  if (!state.canOpen) return null;
+  if (!asking) {
+    return <Button variant="ghost" label={t('disputes.open')} onPress={() => setAsking(true)} />;
+  }
+
+  return (
+    <View className="gap-3 rounded-card bg-surface p-4 shadow-card">
+      <Text variant="title" accessibilityRole="header">
+        {t('disputes.openTitle')}
+      </Text>
+      <Text className="text-sm">{t('disputes.intro')}</Text>
+      <View accessibilityRole="radiogroup" className="gap-2">
+        {REASONS.map((one) => (
+          <PressableScale
+            key={one}
+            accessibilityRole="radio"
+            accessibilityState={{ checked: one === reason }}
+            aria-checked={one === reason}
+            onPress={() => setReason(one)}
+            className={`min-h-12 justify-center rounded-2xl border px-4 py-2 ${
+              one === reason ? 'border-forest bg-forest-soft' : 'border-line bg-surface'
+            }`}
+          >
+            <Text className="text-ink">{t(`disputes.reason.${one}`)}</Text>
+          </PressableScale>
+        ))}
+      </View>
+      {field(t('disputes.description'))}
+      {problem}
+      <Button label={t('disputes.send')} loading={busy} onPress={open} />
+      <Button
+        variant="ghost"
+        label={t('disputes.cancel')}
+        onPress={() => {
+          setAsking(false);
+          setFailure(null);
+        }}
+      />
+    </View>
+  );
+}

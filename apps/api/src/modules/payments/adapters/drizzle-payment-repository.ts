@@ -1,7 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { and, eq } from 'drizzle-orm';
+import { and, eq, notExists, sql } from 'drizzle-orm';
 import { DATABASE, type Database } from '../../../database/database.module.js';
-import { booking, payment } from '../../../database/schema.js';
+import { booking, dispute, payment } from '../../../database/schema.js';
 import { toBooking } from '../../bookings/adapters/booking-columns.js';
 import { type HeldPayment, PaymentRepository } from '../application/payment-repository.port.js';
 import type { Payment, PaymentStatus } from '../domain/payment.js';
@@ -44,13 +44,31 @@ export class DrizzlePaymentRepository extends PaymentRepository {
     return closed.length > 0;
   }
 
+  async frozen(bookingId: string) {
+    const [row] = await this.db
+      .select({ id: dispute.bookingId })
+      .from(dispute)
+      .where(eq(dispute.bookingId, bookingId));
+    return Boolean(row);
+  }
+
   async held(bookingId?: string): Promise<HeldPayment[]> {
     const rows = await this.db
       .select({ payment, booking })
       .from(payment)
       .innerJoin(booking, eq(booking.id, payment.bookingId))
       .where(
-        and(eq(payment.status, 'held'), bookingId ? eq(payment.bookingId, bookingId) : undefined),
+        and(
+          eq(payment.status, 'held'),
+          bookingId ? eq(payment.bookingId, bookingId) : undefined,
+          // Money under dispute stays where it is until an administrator decides (spec 010, FR-006).
+          notExists(
+            this.db
+              .select({ one: sql`1` })
+              .from(dispute)
+              .where(eq(dispute.bookingId, payment.bookingId)),
+          ),
+        ),
       );
     return rows.map((row) => ({
       payment: toPayment(row.payment),

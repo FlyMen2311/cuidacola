@@ -1,4 +1,5 @@
-import { type Booking, shownStatus } from '../../bookings/domain/booking.js';
+import type { Booking } from '../../bookings/domain/booking.js';
+import { addDays } from '../../bookings/domain/dates.js';
 
 export const COMMISSION_PERCENT = 15;
 
@@ -26,8 +27,15 @@ export function split(totalCents: number) {
 export const payable = (booking: Booking, now: string) =>
   booking.status === 'accepted' && booking.from > now;
 
-/** Held money is handed over once the care has taken place. */
-export const due = (booking: Booking, now: string) => shownStatus(booking, now) === 'completed';
+/**
+ * Days after the last day of the care during which either side may open a dispute (spec 010, FR-006).
+ * The money is handed over only once they have passed, so that there is something left to decide about.
+ */
+export const CLAIM_DAYS = 2;
+
+/** Held money is handed over once the care has taken place and the time to complain is over. */
+export const due = (booking: Booking, now: string) =>
+  booking.status === 'accepted' && now > addDays(booking.to, CLAIM_DAYS);
 
 /** Held money goes back when the booking was cancelled. */
 export const returnable = (booking: Booking) => booking.status === 'cancelled';

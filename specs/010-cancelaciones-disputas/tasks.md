@@ -31,8 +31,20 @@
       entrar, sesión antigua y volver a entrar. **Falta** (T006): el registro inmutable de decisiones y la
       lista de disputas; hoy el panel solo dice que no hay ninguna. No hay enlace al panel en la
       navegación: se entra por la dirección.
-- [ ] T005 Disputas: abrir (motivo, texto, fotos), congelar la entrega, respuesta de la otra parte en
-      48 h (FR-006 a FR-008).
+- [x] T005 Disputas con texto: el dueño o el cuidador abre una disputa (motivo y texto de 10 a 2000
+      caracteres) en los 2 días siguientes a terminar el cuidado y con el dinero retenido; eso congela la
+      entrega, que se escribe en el mismo paso que comprueba que el dinero sigue retenido, para que entrega
+      y disputa no se crucen. La otra parte da su versión una vez en 48 h (después ya no) y ambas se ven
+      juntas; avisos por correo a las dos partes. La entrega del dinero pasa a ser **2 días después de
+      terminar** (la 008 la hacía al día siguiente; `docs/arquitectura.md` ya decía 48 h), que es lo que
+      deja tiempo para reclamar, y los textos de pago lo dicen. Probado: 4 unitarias del dominio, 7 de API
+      (ventana, dinero retenido, una por reserva y en carrera, respuesta única y a tiempo, plazo vencido,
+      validación) y a mano en Chrome con una reserva pagada y terminada (abrir, validación, estado, pago
+      retenido, correo). **Sin recorrido de navegador automático:** las pruebas de navegador no tienen
+      acceso a la base de datos y no pueden crear una reserva ya terminada; lo cubre la API.
+- [ ] T005b Fotos de prueba (hasta 5, FR-007): privadas y con enlace que caduca. Las fotos de hoy son
+      públicas por su dirección y se recortan como avatar, así que esto necesita su propio almacén y un
+      tratamiento de imagen que no recorte; por eso se separa de T005.
 - [ ] T006 Resolver en el panel: vista de la reserva con chat, pagos y denuncias; decisión con importe y
       motivo; registro inmutable; correos a las partes (FR-009, FR-010).
 - [ ] T007 Revisión por otra persona (FR-011) y comportamiento con cuenta borrada (FR-014).

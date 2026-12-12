@@ -23,7 +23,10 @@ describe('payment', () => {
 
   it('is handed over after the care, and returned when cancelled', () => {
     expect(due(booking('accepted'), '2027-03-12')).toBe(false);
-    expect(due(booking('accepted'), '2027-03-13')).toBe(true);
+    // The two days after the last one are for complaining; the money moves on the third.
+    expect(due(booking('accepted'), '2027-03-13')).toBe(false);
+    expect(due(booking('accepted'), '2027-03-14')).toBe(false);
+    expect(due(booking('accepted'), '2027-03-15')).toBe(true);
     expect(due(booking('cancelled'), '2027-03-13')).toBe(false);
     expect(returnable(booking('cancelled'))).toBe(true);
     expect(returnable(booking('accepted'))).toBe(false);

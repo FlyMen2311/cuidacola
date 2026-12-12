@@ -859,6 +859,7 @@ export type BookingPaymentResponses = {
         refundCents: number;
         feeCents: number;
         payoutCents: number;
+        frozen: boolean;
         canPay: boolean;
     };
 };
@@ -923,6 +924,68 @@ export type AdminSessionResponses = {
 };
 
 export type AdminSessionResponse = AdminSessionResponses[keyof AdminSessionResponses];
+
+export type BookingDisputeData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/me/bookings/{id}/dispute';
+};
+
+export type BookingDisputeResponses = {
+    200: {
+        canOpen: boolean;
+        canRespond: boolean;
+        dispute: {
+            byMe: boolean;
+            reason: 'no_show' | 'not_as_described' | 'animal_harm' | 'property_damage' | 'other';
+            description: string;
+            status: 'open' | 'resolved';
+            openedAt: string;
+            respondBy: string;
+            response: string | null;
+        } | null;
+    };
+};
+
+export type BookingDisputeResponse = BookingDisputeResponses[keyof BookingDisputeResponses];
+
+export type OpenDisputeData = {
+    body: {
+        reason: 'no_show' | 'not_as_described' | 'animal_harm' | 'property_damage' | 'other';
+        description: string;
+    };
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/me/bookings/{id}/dispute';
+};
+
+export type OpenDisputeResponses = {
+    204: void;
+};
+
+export type OpenDisputeResponse = OpenDisputeResponses[keyof OpenDisputeResponses];
+
+export type RespondToDisputeData = {
+    body: {
+        description: string;
+    };
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/me/bookings/{id}/dispute/response';
+};
+
+export type RespondToDisputeResponses = {
+    204: void;
+};
+
+export type RespondToDisputeResponse = RespondToDisputeResponses[keyof RespondToDisputeResponses];
 
 export type GetData = {
     body?: never;

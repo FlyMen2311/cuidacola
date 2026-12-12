@@ -3317,6 +3317,9 @@
                     "payoutCents": {
                       "type": "number"
                     },
+                    "frozen": {
+                      "type": "boolean"
+                    },
                     "canPay": {
                       "type": "boolean"
                     }
@@ -3328,6 +3331,7 @@
                     "refundCents",
                     "feeCents",
                     "payoutCents",
+                    "frozen",
                     "canPay"
                   ],
                   "additionalProperties": false
@@ -3475,6 +3479,211 @@
         ],
         "tags": [
           "Admin"
+        ]
+      }
+    },
+    "/v1/me/bookings/{id}/dispute": {
+      "get": {
+        "operationId": "bookingDispute",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "canOpen": {
+                      "type": "boolean"
+                    },
+                    "canRespond": {
+                      "type": "boolean"
+                    },
+                    "dispute": {
+                      "nullable": true,
+                      "type": "object",
+                      "properties": {
+                        "byMe": {
+                          "type": "boolean"
+                        },
+                        "reason": {
+                          "type": "string",
+                          "enum": [
+                            "no_show",
+                            "not_as_described",
+                            "animal_harm",
+                            "property_damage",
+                            "other"
+                          ]
+                        },
+                        "description": {
+                          "type": "string"
+                        },
+                        "status": {
+                          "type": "string",
+                          "enum": [
+                            "open",
+                            "resolved"
+                          ]
+                        },
+                        "openedAt": {
+                          "type": "string"
+                        },
+                        "respondBy": {
+                          "type": "string"
+                        },
+                        "response": {
+                          "nullable": true,
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "byMe",
+                        "reason",
+                        "description",
+                        "status",
+                        "openedAt",
+                        "respondBy",
+                        "response"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "canOpen",
+                    "canRespond",
+                    "dispute"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "tags": [
+          "Disputes"
+        ]
+      },
+      "post": {
+        "operationId": "openDispute",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "reason": {
+                    "type": "string",
+                    "enum": [
+                      "no_show",
+                      "not_as_described",
+                      "animal_harm",
+                      "property_damage",
+                      "other"
+                    ]
+                  },
+                  "description": {
+                    "type": "string",
+                    "minLength": 10,
+                    "maxLength": 2000
+                  }
+                },
+                "required": [
+                  "reason",
+                  "description"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "tags": [
+          "Disputes"
+        ]
+      }
+    },
+    "/v1/me/bookings/{id}/dispute/response": {
+      "put": {
+        "operationId": "respondToDispute",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "description": {
+                    "type": "string",
+                    "minLength": 10,
+                    "maxLength": 2000
+                  }
+                },
+                "required": [
+                  "description"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "tags": [
+          "Disputes"
         ]
       }
     },

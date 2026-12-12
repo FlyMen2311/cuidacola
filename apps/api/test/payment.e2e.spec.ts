@@ -164,7 +164,8 @@ describe('payments', () => {
     await pay(owner, id);
     await moveTo(id, 0);
     expect((await state(sitter, id)).status).toBe('held');
-    await moveTo(id, -2);
+    // The care is over and so are the two days to complain.
+    await moveTo(id, -3);
     expect(await state(sitter, id)).toMatchObject({ status: 'released', payoutCents: 807 });
     expect((await state(owner, id)).status).toBe('released');
   });
@@ -289,7 +290,8 @@ describe('payments', () => {
     const { owner, sitter, id } = await booked();
     await accept(sitter, id);
     await pay(owner, id);
-    await moveTo(id, -2);
+    // The care is over and so are the two days to complain.
+    await moveTo(id, -3);
     const payments = app.get(Payments);
     expect(await payments.settle()).toBe(1);
     expect(await payments.settle()).toBe(0);

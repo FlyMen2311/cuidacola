@@ -35,6 +35,7 @@ export class Payments {
       status: (payment?.status ?? 'unpaid') as PaymentStatus | 'unpaid',
       amountCents: amount,
       refundCents: payment?.refundCents ?? 0,
+      frozen: payment ? await this.repository.frozen(bookingId) : false,
       // The sitter sees what they will get; the owner, what they pay.
       payoutCents: payment?.payoutCents ?? split(amount).payoutCents,
       feeCents: payment?.feeCents ?? split(amount).feeCents,

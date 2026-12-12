@@ -9,6 +9,8 @@ export const paymentResponse = z.object({
   refundCents: z.number(),
   feeCents: z.number(),
   payoutCents: z.number(),
+  /** Held back by a dispute until an administrator decides it. */
+  frozen: z.boolean(),
   canPay: z.boolean(),
 });
 

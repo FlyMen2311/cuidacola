@@ -32,6 +32,26 @@ export const user = pgTable('user', {
   ...stamps,
 });
 
+/**
+ * A complaint about the care of a booking, opened after it and before the money is handed over. While
+ * it exists the money stays held; deciding it is the administrators' work (spec 010).
+ */
+export const dispute = pgTable('dispute', {
+  bookingId: text('booking_id')
+    .primaryKey()
+    .references(() => booking.id, { onDelete: 'cascade' }),
+  openedBy: text('opened_by').notNull(),
+  reason: text('reason').notNull(),
+  description: text('description').notNull(),
+  // open, then resolved by an administrator.
+  status: text('status').notNull().default('open'),
+  // The other side may give their version until then.
+  respondBy: time('respond_by').notNull(),
+  response: text('response'),
+  respondedAt: time('responded_at'),
+  ...stamps,
+});
+
 /** Who may use the administration panel. There is no screen to add someone: it is done in the database. */
 export const admin = pgTable('admin', {
   userId: text('user_id')

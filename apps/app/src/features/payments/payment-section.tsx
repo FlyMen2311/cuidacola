@@ -12,20 +12,23 @@ export function PaymentSection({
   id,
   role,
   cancelled = false,
+  refresh = 0,
 }: {
   id: string;
   role: 'owner' | 'sitter';
   /** Cancelled: money that went to the sitter was not for a care that took place. */
   cancelled?: boolean;
+  /** Bumped when something around the money changes, like a dispute that holds it. */
+  refresh?: number;
 }) {
   const { t } = useTranslation();
   const { state, reload } = useBookingPayment(id);
   const [failure, setFailure] = useState<string | null>(null);
   // Cancelling moves the money: what is on screen is read again when the booking changes.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: `cancelled` is the trigger, not a value used
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `cancelled` and `refresh` are triggers, not values used
   useEffect(() => {
     reload();
-  }, [cancelled, reload]);
+  }, [cancelled, refresh, reload]);
   const [busy, setBusy] = useState(false);
 
   // Nothing to say before the booking is accepted, unless money already moved.
@@ -40,7 +43,12 @@ export function PaymentSection({
   };
   const amount = euros(role === 'sitter' ? state.payoutCents : state.amountCents);
   const refund = euros(state.refundCents);
-  const key = cancelled && state.status === 'released' ? 'cancelledKept' : state.status;
+  const key =
+    state.frozen && state.status === 'held'
+      ? 'frozen'
+      : cancelled && state.status === 'released'
+        ? 'cancelledKept'
+        : state.status;
 
   return (
     <View className="gap-3 rounded-card bg-surface p-4 shadow-card">

@@ -8,6 +8,7 @@ import { Rise } from '../../components/motion';
 import { Avatar } from '../../components/ui/avatar';
 import { Button } from '../../components/ui/button';
 import { Text } from '../../components/ui/text';
+import { DisputeSection } from '../disputes/dispute-section';
 import { photoUrl } from '../media/photo';
 import { PaymentSection } from '../payments/payment-section';
 import { PetPicture } from '../pets/pet-picture';
@@ -35,6 +36,8 @@ export function BookingDetail({
   const router = useRouter();
   const [failure, setFailure] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
+  // Bumped when a dispute is opened or answered, so that the money block reads itself again.
+  const [moneyVersion, setMoneyVersion] = useState(0);
 
   const say = async (status: 'accepted' | 'declined') => {
     setBusy(status);
@@ -118,6 +121,7 @@ export function BookingDetail({
         id={booking.id}
         role={booking.role}
         cancelled={booking.status === 'cancelled'}
+        refresh={moneyVersion}
       />
 
       {may('accepted') ? (
@@ -168,6 +172,7 @@ export function BookingDetail({
       {may('cancelled') ? (
         <CancelSection booking={booking} onDone={reload} onFailure={setFailure} />
       ) : null}
+      <DisputeSection id={booking.id} onChanged={() => setMoneyVersion((now) => now + 1)} />
       <ReportSection id={booking.id} />
     </>
   );
