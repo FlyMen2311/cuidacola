@@ -287,6 +287,7 @@
     "none": "Nadie por aquí todavía con esas condiciones. Prueba con más distancia o menos filtros.",
     "next": "Ver más",
     "veryNear": "Muy cerca",
+    "newSitter": "Nuevo",
     "distance_one": "A {{count}} km",
     "distance_other": "A {{count}} km",
     "gone": "Este perfil ya no está",

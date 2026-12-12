@@ -6,6 +6,7 @@ import { View } from 'react-native';
 
 import { PressableScale } from '../../components/motion';
 import { Avatar } from '../../components/ui/avatar';
+import { Badge } from '../../components/ui/badge';
 import { Text } from '../../components/ui/text';
 import { useThemeColor } from '../../hooks/use-theme-color';
 import { photoUrl } from '../media/photo';
@@ -65,12 +66,18 @@ export function ResultCard({ sitter, active = false, onHover }: Props) {
               {`${sitter.city} · ${distance}`}
             </Text>
           </View>
-          {sitter.rating ? <RatingTag rating={sitter.rating} /> : null}
+          {sitter.rating ? (
+            <RatingTag rating={sitter.rating} />
+          ) : (
+            <Badge tone="sun" label={t('search.newSitter')} />
+          )}
         </View>
         <View className="gap-1">
-          <Text className="text-sm" numberOfLines={1}>
-            {offered.map((service) => t(`sitter.${service}`)).join(' · ')}
-          </Text>
+          <View className="flex-row flex-wrap gap-1">
+            {offered.map((service) => (
+              <Badge key={service} tone="forest" label={t(`sitter.${service}`)} />
+            ))}
+          </View>
           <View className="flex-row items-center justify-end">
             <Text className="font-heading text-base text-ink">
               {t('search.from', { price: euros(cheapest) })}

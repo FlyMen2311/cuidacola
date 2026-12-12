@@ -7,7 +7,7 @@
   Hecho hasta ahora: pantallas de acceso a dos mitades en escritorio (marca a la izquierda, formulario a la derecha) y el móvil sin cambios; verificado en Chrome y en el emulador.
 - [~] T003 Búsqueda: el mapa llena el ancho que sobra hasta el borde, tarjetas más ricas (foto, nombre,
   valoración, servicios, precio) y aparición suave de la foto.
-  Hecho hasta ahora: la lista ya no estira (basis fija) y el mapa llena el resto; las zonas solo se dibujan desde el nivel 15 o la del elegido, así que ya no se apilan en una mancha verde. Pendiente: tarjetas con más información y aparición suave de la foto. Defecto conocido: en móvil el precio del elegido puede solaparse con el número de un grupo.
+  Hecho hasta ahora: la lista ya no estira (basis fija) y el mapa llena el resto; las zonas solo se dibujan desde el nivel 15 o la del elegido, así que ya no se apilan en una mancha verde. Tarjetas con los servicios como etiquetas y «Nuevo» cuando aún no hay valoraciones. Pendiente: aparición suave de la foto. Defecto conocido: en móvil el precio del elegido puede solaparse con el número de un grupo.
 - [~] T004 Ficha del cuidador: composición ancha con galería, reseñas a la vista y reserva fija.
   Hecho hasta ahora: la reserva fija lista precios y la garantía de pago, y la cabecera es más grande. Pendiente: galería de fotos y reseñas a la vista.
 - [~] T005 Portada: aprovechar el ancho (héroe con más presencia, cómo funciona, confianza).
