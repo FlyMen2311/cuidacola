@@ -3,6 +3,8 @@ import { and, asc, desc, eq, inArray, isNull, or, sql } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
 import { DATABASE, type Database } from '../../../database/database.module.js';
 import {
+  appeal,
+  appealDecision,
   booking,
   chatMessage,
   profile,
@@ -15,13 +17,17 @@ import {
 import { toBooking } from '../../bookings/adapters/booking-columns.js';
 import type { Role } from '../../bookings/domain/booking.js';
 import {
+  type AppealDecided,
+  type AppealFile,
+  type AppealView,
   type Decided,
   ModerationRepository,
+  type QueuedAppeal,
   type QueuedReport,
   type ReportFile,
   type Sanction,
 } from '../application/moderation-repository.port.js';
-import type { Outcome } from '../domain/moderation.js';
+import type { AppealOutcome, Outcome } from '../domain/moderation.js';
 
 @Injectable()
 export class DrizzleModerationRepository extends ModerationRepository {
@@ -160,10 +166,13 @@ export class DrizzleModerationRepository extends ModerationRepository {
         .update(report)
         .set({ status: 'resolved', updatedAt: new Date() })
         .where(eq(report.id, reportId));
-      if (sanction.outcome !== 'suspension') return { subjectId: row.subjectId, cancelled: [] };
+      if (sanction.outcome !== 'suspension') {
+        return { subjectId: row.subjectId, suspensionId: null, cancelled: [] };
+      }
 
+      const suspensionId = crypto.randomUUID();
       await tx.insert(suspension).values({
-        id: crypto.randomUUID(),
+        id: suspensionId,
         userId: row.subjectId,
         reportId,
         reason: sanction.reason.trim(),
@@ -189,7 +198,7 @@ export class DrizzleModerationRepository extends ModerationRepository {
           ),
         )
         .returning();
-      return { subjectId: row.subjectId, cancelled: cancelled.map(toBooking) };
+      return { subjectId: row.subjectId, suspensionId, cancelled: cancelled.map(toBooking) };
     });
   }
 
@@ -200,6 +209,149 @@ export class DrizzleModerationRepository extends ModerationRepository {
       .where(and(eq(suspension.id, suspensionId), isNull(suspension.liftedAt)))
       .returning({ id: suspension.id });
     return lifted.length > 0;
+  }
+
+  async appealView(suspensionId: string): Promise<AppealView | null> {
+    const [row] = await this.db
+      .select({
+        reason: suspension.reason,
+        until: suspension.until,
+        liftedAt: suspension.liftedAt,
+        statement: appeal.statement,
+        status: appeal.status,
+      })
+      .from(suspension)
+      .leftJoin(appeal, eq(appeal.suspensionId, suspension.id))
+      .where(eq(suspension.id, suspensionId));
+    if (!row) return null;
+    const over = row.liftedAt !== null || (row.until !== null && row.until <= new Date());
+    return {
+      reason: row.reason,
+      until: row.until,
+      statement: row.statement,
+      closed: over || row.status === 'decided',
+    };
+  }
+
+  async addAppeal(
+    suspensionId: string,
+    statement: string,
+  ): Promise<'ADDED' | 'ALREADY_APPEALED' | 'CLOSED' | 'NOT_FOUND'> {
+    const view = await this.appealView(suspensionId);
+    if (!view) return 'NOT_FOUND';
+    if (view.closed) return 'CLOSED';
+    const added = await this.db
+      .insert(appeal)
+      .values({ id: crypto.randomUUID(), suspensionId, statement: statement.trim() })
+      .onConflictDoNothing()
+      .returning({ id: appeal.id });
+    return added.length > 0 ? 'ADDED' : 'ALREADY_APPEALED';
+  }
+
+  async appealQueue(): Promise<QueuedAppeal[]> {
+    return this.db
+      .select({
+        id: appeal.id,
+        subjectName: profile.firstName,
+        subjectCity: profile.city,
+        createdAt: appeal.createdAt,
+      })
+      .from(appeal)
+      .innerJoin(suspension, eq(suspension.id, appeal.suspensionId))
+      .innerJoin(profile, eq(profile.userId, suspension.userId))
+      .where(eq(appeal.status, 'open'))
+      .orderBy(asc(appeal.createdAt));
+  }
+
+  async appealFile(id: string, adminId: string): Promise<AppealFile | null> {
+    const [row] = await this.db
+      .select({
+        id: appeal.id,
+        status: appeal.status,
+        statement: appeal.statement,
+        createdAt: appeal.createdAt,
+        suspensionReason: suspension.reason,
+        until: suspension.until,
+        reportId: suspension.reportId,
+        subjectName: profile.firstName,
+      })
+      .from(appeal)
+      .innerJoin(suspension, eq(suspension.id, appeal.suspensionId))
+      .innerJoin(profile, eq(profile.userId, suspension.userId))
+      .where(eq(appeal.id, id));
+    if (!row) return null;
+    const [original] = await this.db
+      .select({ decidedBy: reportDecision.decidedBy })
+      .from(reportDecision)
+      .where(
+        and(eq(reportDecision.reportId, row.reportId), eq(reportDecision.outcome, 'suspension')),
+      );
+    const [decided] = await this.db
+      .select()
+      .from(appealDecision)
+      .where(eq(appealDecision.appealId, id));
+    return {
+      ...row,
+      mine: original?.decidedBy === adminId,
+      decision: decided
+        ? {
+            outcome: decided.outcome as AppealOutcome,
+            reason: decided.reason,
+            decidedAt: decided.decidedAt,
+          }
+        : null,
+    };
+  }
+
+  async decideAppeal(
+    adminId: string,
+    id: string,
+    outcome: AppealOutcome,
+    reason: string,
+  ): Promise<AppealDecided | 'NOT_FOUND' | 'ALREADY_DECIDED' | 'CONFLICT_OF_INTEREST'> {
+    return this.db.transaction(async (tx) => {
+      const [row] = await tx.select().from(appeal).where(eq(appeal.id, id)).for('update');
+      if (!row) return 'NOT_FOUND';
+      if (row.status !== 'open') return 'ALREADY_DECIDED';
+      const [suspended] = await tx
+        .select()
+        .from(suspension)
+        .where(eq(suspension.id, row.suspensionId));
+      if (!suspended) return 'NOT_FOUND';
+      const [original] = await tx
+        .select({ decidedBy: reportDecision.decidedBy })
+        .from(reportDecision)
+        .where(
+          and(
+            eq(reportDecision.reportId, suspended.reportId),
+            eq(reportDecision.outcome, 'suspension'),
+          ),
+        );
+      // Whoever suspended cannot be the one who reviews it.
+      if (original?.decidedBy === adminId) return 'CONFLICT_OF_INTEREST';
+      await tx.insert(appealDecision).values({
+        id: crypto.randomUUID(),
+        appealId: id,
+        decidedBy: adminId,
+        outcome,
+        reason: reason.trim(),
+      });
+      await tx
+        .update(appeal)
+        .set({ status: 'decided', updatedAt: new Date() })
+        .where(eq(appeal.id, id));
+      if (outcome === 'lifted') {
+        await tx
+          .update(suspension)
+          .set({ liftedAt: new Date(), updatedAt: new Date() })
+          .where(and(eq(suspension.id, suspended.id), isNull(suspension.liftedAt)));
+      }
+      const [found] = await tx
+        .select({ email: user.email })
+        .from(user)
+        .where(eq(user.id, suspended.userId));
+      return { subjectId: suspended.userId, email: found?.email ?? null, outcome };
+    });
   }
 
   async emailOf(userId: string): Promise<string | null> {

@@ -2,15 +2,27 @@ import type { BookingNotifier } from '../../bookings/application/booking-notifie
 import { today } from '../../bookings/domain/dates.js';
 import type { Mailer } from '../../identity/application/mailer.port.js';
 import {
+  APPEAL_DAYS,
+  type AppealOutcome,
   type DecisionProblem,
   decisionProblem,
   isPriority,
+  MIN_REASON,
   type Outcome,
+  statementProblem,
 } from '../domain/moderation.js';
-import { suspensionMail, warningMail } from './moderation-mails.js';
+import { appealDecidedMail, suspensionMail, warningMail } from './moderation-mails.js';
 import type { ModerationRepository, Sanction } from './moderation-repository.port.js';
 
 export type ModerationRefusal = DecisionProblem | 'NOT_FOUND' | 'ALREADY_DECIDED';
+export type AppealRefusal =
+  | 'NOT_FOUND'
+  | 'STATEMENT_TOO_SHORT'
+  | 'ALREADY_APPEALED'
+  | 'CLOSED'
+  | 'ALREADY_DECIDED'
+  | 'CONFLICT_OF_INTEREST'
+  | 'REASON_TOO_SHORT';
 
 /** What administrators do with reports (spec 011): look at them, and decide with a written reason. */
 export class Moderation {
@@ -18,6 +30,8 @@ export class Moderation {
     private readonly repository: ModerationRepository,
     private readonly mailer: Mailer,
     private readonly notifier: BookingNotifier,
+    /** The address a suspended person asks for a review at, valid until `expires`. */
+    private readonly appealUrl: (suspensionId: string, expires: Date) => string,
     private readonly log: (message: string) => void,
     private readonly now: () => Date = () => new Date(),
   ) {}
@@ -52,7 +66,9 @@ export class Moderation {
       this.send(warningMail(to, sanction.reason.trim()));
     }
     if (to && sanction.outcome === 'suspension') {
-      this.send(suspensionMail(to, sanction.reason.trim(), sanction.until));
+      const expires = new Date(this.now().getTime() + APPEAL_DAYS * 24 * 60 * 60 * 1000);
+      const url = decided.suspensionId ? this.appealUrl(decided.suspensionId, expires) : '';
+      this.send(suspensionMail(to, sanction.reason.trim(), sanction.until, url));
     }
     for (const cancelled of decided.cancelled) {
       const other =
@@ -64,6 +80,41 @@ export class Moderation {
 
   lift(suspensionId: string): Promise<boolean> {
     return this.repository.lift(suspensionId);
+  }
+
+  /** What the person sees through their link: the reason, and whether they may still ask. */
+  appealView(suspensionId: string) {
+    return this.repository.appealView(suspensionId);
+  }
+
+  async appeal(suspensionId: string, statement: string): Promise<AppealRefusal | null> {
+    const problem = statementProblem(statement);
+    if (problem) return problem;
+    const added = await this.repository.addAppeal(suspensionId, statement);
+    return added === 'ADDED' ? null : added;
+  }
+
+  appealQueue() {
+    return this.repository.appealQueue();
+  }
+
+  appealFile(id: string, adminId: string) {
+    return this.repository.appealFile(id, adminId);
+  }
+
+  async decideAppeal(
+    adminId: string,
+    id: string,
+    outcome: AppealOutcome,
+    reason: string,
+  ): Promise<AppealRefusal | null> {
+    if (reason.trim().length < MIN_REASON) return 'REASON_TOO_SHORT';
+    const decided = await this.repository.decideAppeal(adminId, id, outcome, reason);
+    if (typeof decided === 'string') return decided;
+    if (decided.email) {
+      this.send(appealDecidedMail(decided.email, outcome === 'lifted', reason.trim()));
+    }
+    return null;
   }
 
   private send(mail: Parameters<Mailer['send']>[0]) {

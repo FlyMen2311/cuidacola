@@ -282,4 +282,68 @@ describe('moderation', () => {
       200,
     );
   });
+
+  it('lets a suspended person ask for a review, which another administrator decides for good', async () => {
+    const { owner, sitter, first } = await sitterAndOwner();
+    await report(owner, first);
+    const admin = await administrator();
+    const id = (await queue(admin)).at(-1).id;
+    await admin.call('PUT', `/admin/reports/${id}/decision`, { outcome: 'suspension', reason });
+
+    // The only way in is the link of the email, which says why and nothing about who reported.
+    const mail = inbox.findLast((one) => one.to === sitter.email);
+    const token = mail?.text.match(/appeal\?token=([^\s]+)/)?.[1] ?? '';
+    expect(token).not.toBe('');
+    expect(mail?.text).toContain('7 días');
+    const view = await app.inject({ method: 'GET', url: `/v1/appeals/${token}` });
+    expect(view.json()).toMatchObject({ reason, closed: false, statement: null });
+    expect((await app.inject({ method: 'GET', url: `/v1/appeals/${token}x` })).statusCode).toBe(
+      404,
+    );
+    expect((await app.inject({ method: 'GET', url: '/v1/appeals/nada' })).statusCode).toBe(404);
+
+    const ask = (statement: string) =>
+      app.inject({
+        method: 'POST',
+        url: `/v1/appeals/${token}`,
+        headers: { origin: WEB },
+        payload: { statement },
+      });
+    expect((await ask('no')).statusCode).toBe(422);
+    expect(
+      (await ask('Fue un malentendido y tengo los mensajes que lo demuestran.')).statusCode,
+    ).toBe(204);
+    // Once.
+    expect((await ask('Otra vez, con otras palabras que no cambian nada.')).statusCode).toBe(409);
+
+    // Another administrator decides; the one who suspended cannot.
+    const appeals = (await admin.call('GET', '/admin/appeals')).json().appeals;
+    expect(appeals).toHaveLength(1);
+    const file = (await admin.call('GET', `/admin/appeals/${appeals[0].id}`)).json();
+    expect(file).toMatchObject({ mine: true, suspensionReason: reason });
+    const decide = (who: Person, body: object) =>
+      who.call('PUT', `/admin/appeals/${appeals[0].id}/decision`, body);
+    const answer = {
+      outcome: 'lifted',
+      reason: 'Hemos visto los mensajes completos y fue un malentendido.',
+    };
+    const same = await decide(admin, answer);
+    expect(same.statusCode).toBe(409);
+    expect(same.json().detail).toBe('CONFLICT_OF_INTEREST');
+    const other = await administrator();
+    expect((await decide(other, { outcome: 'lifted', reason: 'no' })).statusCode).toBe(422);
+    expect((await sitter.signIn()).statusCode).toBe(403);
+    expect((await decide(other, answer)).statusCode).toBe(204);
+
+    // Final: they are back, told why, and it cannot be decided again nor changed.
+    expect((await sitter.signIn()).statusCode).toBe(200);
+    expect(inbox.findLast((one) => one.to === sitter.email)?.text).toContain('levantado');
+    expect((await decide(other, answer)).statusCode).toBe(409);
+    expect((await admin.call('GET', '/admin/appeals')).json().appeals).toHaveLength(0);
+    await expect(sql.query('update appeal_decision set reason = $1', ['otra'])).rejects.toThrow(
+      /append-only/,
+    );
+    const closed = await app.inject({ method: 'GET', url: `/v1/appeals/${token}` });
+    expect(closed.json().closed).toBe(true);
+  });
 });

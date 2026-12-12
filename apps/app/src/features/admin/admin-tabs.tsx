@@ -8,6 +8,7 @@ import { Text } from '../../components/ui/text';
 const TABS = [
   { key: 'disputes', href: '/admin' },
   { key: 'reports', href: '/admin/reports' },
+  { key: 'appeals', href: '/admin/appeals' },
 ] as const;
 
 /** What the panel has to look at: the disputes about money and the reports about people. */
@@ -27,7 +28,9 @@ export function AdminTabs({ current }: { current: (typeof TABS)[number]['key'] }
             className={`min-h-10 justify-center rounded-full px-4 ${on ? 'bg-forest' : 'bg-surface'}`}
           >
             <Text className={`font-semibold ${on ? 'text-surface' : 'text-ink'}`}>
-              {t(`admin.tab${tab.key === 'disputes' ? 'Disputes' : 'Reports'}`)}
+              {t(
+                `admin.tab${tab.key === 'disputes' ? 'Disputes' : tab.key === 'reports' ? 'Reports' : 'Appeals'}`,
+              )}
             </Text>
           </PressableScale>
         );

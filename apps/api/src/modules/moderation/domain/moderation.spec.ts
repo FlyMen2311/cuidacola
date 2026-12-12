@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { decisionProblem, isPriority } from './moderation.js';
+import { decisionProblem, isPriority, statementProblem } from './moderation.js';
 
 const now = new Date('2026-12-12T10:00:00Z');
 const reason = 'Hemos leído el chat y hay amenazas claras.';
@@ -27,5 +27,13 @@ describe('deciding about a report', () => {
   it('puts a person reported by three others first', () => {
     expect(isPriority(2)).toBe(false);
     expect(isPriority(3)).toBe(true);
+  });
+});
+
+describe('asking for a review', () => {
+  it('needs a statement that says something', () => {
+    expect(statementProblem('no')).toBe('STATEMENT_TOO_SHORT');
+    expect(statementProblem(' '.repeat(40))).toBe('STATEMENT_TOO_SHORT');
+    expect(statementProblem('Fue un malentendido con el cliente y tengo los mensajes.')).toBeNull();
   });
 });

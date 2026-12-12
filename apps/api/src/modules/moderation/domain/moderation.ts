@@ -29,3 +29,12 @@ export function decisionProblem(
 }
 
 export const isPriority = (reporters: number) => reporters >= PRIORITY_REPORTERS;
+
+/** How long a suspended person has to ask for a review. */
+export const APPEAL_DAYS = 7;
+export const APPEAL_OUTCOMES = ['upheld', 'lifted'] as const;
+export type AppealOutcome = (typeof APPEAL_OUTCOMES)[number];
+export const MIN_STATEMENT = 20;
+
+export const statementProblem = (statement: string): 'STATEMENT_TOO_SHORT' | null =>
+  statement.trim().length < MIN_STATEMENT ? 'STATEMENT_TOO_SHORT' : null;

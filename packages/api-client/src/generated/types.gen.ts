@@ -1209,6 +1209,74 @@ export type LiftSuspensionResponses = {
 
 export type LiftSuspensionResponse = LiftSuspensionResponses[keyof LiftSuspensionResponses];
 
+export type AdminAppealsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/v1/admin/appeals';
+};
+
+export type AdminAppealsResponses = {
+    200: {
+        appeals: Array<{
+            id: string;
+            subjectName: string;
+            subjectCity: string;
+            createdAt: string;
+        }>;
+    };
+};
+
+export type AdminAppealsResponse = AdminAppealsResponses[keyof AdminAppealsResponses];
+
+export type AdminAppealData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/admin/appeals/{id}';
+};
+
+export type AdminAppealResponses = {
+    200: {
+        id: string;
+        status: string;
+        statement: string;
+        createdAt: string;
+        suspensionReason: string;
+        until: string | null;
+        reportId: string;
+        subjectName: string;
+        mine: boolean;
+        decision: {
+            outcome: 'upheld' | 'lifted';
+            reason: string;
+            decidedAt: string;
+        } | null;
+    };
+};
+
+export type AdminAppealResponse = AdminAppealResponses[keyof AdminAppealResponses];
+
+export type DecideAppealData = {
+    body: {
+        outcome: 'upheld' | 'lifted';
+        reason: string;
+    };
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/admin/appeals/{id}/decision';
+};
+
+export type DecideAppealResponses = {
+    204: void;
+};
+
+export type DecideAppealResponse = DecideAppealResponses[keyof DecideAppealResponses];
+
 export type BookingDisputeData = {
     body?: never;
     path: {
@@ -1351,6 +1419,50 @@ export type PictureResponses = {
 };
 
 export type PictureResponse = PictureResponses[keyof PictureResponses];
+
+export type AppealViewData = {
+    body?: never;
+    path: {
+        token: string;
+    };
+    query?: never;
+    url: '/v1/appeals/{token}';
+};
+
+export type AppealViewErrors = {
+    /**
+     * The link is wrong or has expired
+     */
+    404: unknown;
+};
+
+export type AppealViewResponses = {
+    200: {
+        reason: string;
+        until: string | null;
+        statement: string | null;
+        closed: boolean;
+    };
+};
+
+export type AppealViewResponse = AppealViewResponses[keyof AppealViewResponses];
+
+export type AppealData = {
+    body: {
+        statement: string;
+    };
+    path: {
+        token: string;
+    };
+    query?: never;
+    url: '/v1/appeals/{token}';
+};
+
+export type AppealResponses = {
+    204: void;
+};
+
+export type AppealResponse = AppealResponses[keyof AppealResponses];
 
 export type GetData = {
     body?: never;

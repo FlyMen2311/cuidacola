@@ -1,5 +1,5 @@
 import type { Booking, Role } from '../../bookings/domain/booking.js';
-import type { Outcome } from '../domain/moderation.js';
+import type { AppealOutcome, Outcome } from '../domain/moderation.js';
 
 export interface QueuedReport {
   id: string;
@@ -57,9 +57,43 @@ export interface Sanction {
 
 export interface Decided {
   subjectId: string;
+  /** The suspension made, which the person is given a link to ask for a review of. */
+  suspensionId: string | null;
   /** What was cancelled because of the suspension, with the day. */
   cancelled: Booking[];
 }
+
+export interface AppealView {
+  /** What the person sees through their link. */
+  reason: string;
+  until: Date | null;
+  statement: string | null;
+  /** The review is done, or the suspension is over, so there is nothing left to ask. */
+  closed: boolean;
+}
+
+export interface QueuedAppeal {
+  id: string;
+  subjectName: string;
+  subjectCity: string;
+  createdAt: Date;
+}
+
+export interface AppealFile {
+  id: string;
+  status: string;
+  statement: string;
+  createdAt: Date;
+  suspensionReason: string;
+  until: Date | null;
+  reportId: string;
+  subjectName: string;
+  /** Whether the person looking made the suspension, and so cannot review it. */
+  mine: boolean;
+  decision: { outcome: AppealOutcome; reason: string; decidedAt: Date } | null;
+}
+
+export type AppealDecided = { subjectId: string; email: string | null; outcome: AppealOutcome };
 
 export abstract class ModerationRepository {
   /** Open reports, the oldest first. */
@@ -76,5 +110,20 @@ export abstract class ModerationRepository {
     today: string,
   ): Promise<Decided | 'NOT_FOUND' | 'ALREADY_DECIDED'>;
   abstract lift(suspensionId: string): Promise<boolean>;
+  abstract appealView(suspensionId: string): Promise<AppealView | null>;
+  abstract addAppeal(
+    suspensionId: string,
+    statement: string,
+  ): Promise<'ADDED' | 'ALREADY_APPEALED' | 'CLOSED' | 'NOT_FOUND'>;
+  /** The open appeals, the oldest first. */
+  abstract appealQueue(): Promise<QueuedAppeal[]>;
+  abstract appealFile(id: string, adminId: string): Promise<AppealFile | null>;
+  /** Final: another administrator than the one who suspended, and only once. */
+  abstract decideAppeal(
+    adminId: string,
+    id: string,
+    outcome: AppealOutcome,
+    reason: string,
+  ): Promise<AppealDecided | 'NOT_FOUND' | 'ALREADY_DECIDED' | 'CONFLICT_OF_INTEREST'>;
   abstract emailOf(userId: string): Promise<string | null>;
 }
