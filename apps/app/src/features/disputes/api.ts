@@ -2,6 +2,7 @@ import {
   type BookingDisputeResponse,
   bookingDispute,
   openDispute,
+  requestReview,
   respondToDispute,
 } from '@cuidacola/api-client';
 import { useFocusEffect } from 'expo-router';
@@ -38,6 +39,11 @@ async function attempt(call: () => Promise<{ response?: Response; error?: unknow
 
 export const sendDispute = (id: string, reason: Reason, description: string) =>
   attempt(() => openDispute({ path: { id }, body: { reason, description } }));
+
+export async function askReview(id: string) {
+  const failed = await attempt(() => requestReview({ path: { id } }));
+  return failed === 'disputeNotAllowed' ? 'reviewNotAllowed' : failed;
+}
 
 export const sendResponse = (id: string, description: string) =>
   attempt(() => respondToDispute({ path: { id }, body: { description } }));

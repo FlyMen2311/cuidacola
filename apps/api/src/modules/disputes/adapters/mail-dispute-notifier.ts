@@ -7,6 +7,15 @@ import type { Booking } from '../../bookings/domain/booking.js';
 import { Mailer } from '../../identity/application/mailer.port.js';
 import { DisputeNotifier } from '../application/dispute-notifier.port.js';
 
+const madrid = (date: Date) =>
+  new Intl.DateTimeFormat('es-ES', {
+    timeZone: 'Europe/Madrid',
+    day: 'numeric',
+    month: 'long',
+    hour: '2-digit',
+    minute: '2-digit',
+  }).format(date);
+
 const euros = (cents: number) =>
   new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR' }).format(cents / 100);
 
@@ -59,10 +68,23 @@ export class MailDisputeNotifier extends DisputeNotifier {
         : one.payoutCents > 0
           ? `Recibirás ${euros(one.payoutCents)} (después de la comisión).`
           : 'No recibirás dinero por esta reserva.';
+    const when =
+      one.round === 1
+        ? `\n\nSe aplicará el ${madrid(one.reviewUntil)}. Hasta entonces, quien no esté de acuerdo puede pedir una revisión: la hará otra persona del equipo y su decisión será definitiva.`
+        : '\n\nEsta decisión es definitiva y ya se ha aplicado.';
     this.post(
       userId,
       'Se ha decidido una disputa sobre una reserva',
-      `Una persona del equipo ha revisado la disputa y ha decidido. ${result}\n\nMotivo: ${one.reason}`,
+      `${one.round === 1 ? 'Una persona del equipo ha revisado la disputa y ha decidido.' : 'Otra persona del equipo ha vuelto a revisar la disputa y ha decidido.'} ${result}\n\nMotivo: ${one.reason}${when}`,
+      `/bookings/${booking.id}`,
+    );
+  }
+
+  reviewRequested(userId: string, booking: Booking): void {
+    this.post(
+      userId,
+      'Se ha pedido revisar la decisión de una disputa',
+      'La otra parte ha pedido que otra persona del equipo vuelva a mirar la decisión. El dinero sigue retenido hasta que lo decida; su decisión será definitiva.',
       `/bookings/${booking.id}`,
     );
   }

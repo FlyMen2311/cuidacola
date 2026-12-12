@@ -7,6 +7,7 @@ import { AppModule } from '../src/app.module.js';
 import { configureApp } from '../src/configure-app.js';
 import { runMigrations } from '../src/database/migrate.js';
 import { addDays, today } from '../src/modules/bookings/domain/dates.js';
+import { Disputes } from '../src/modules/disputes/application/disputes.js';
 import { type Mail, Mailer } from '../src/modules/identity/application/mailer.port.js';
 import { Payments } from '../src/modules/payments/application/payments.js';
 
@@ -290,6 +291,11 @@ describe('disputes', () => {
       who.call('PUT', `/admin/disputes/${id}/decision`, body);
     const moneyOf = async (id: string) =>
       (await sql.query('select * from payment where booking_id = $1', [id])).rows[0];
+    /** Time passes: the first decisions whose days to be reviewed are over get applied. */
+    const afterTheReview = () =>
+      app.get(Disputes).settle(new Date(Date.now() + 8 * 24 * 60 * 60_000));
+    const askReview = (who: Person, id: string) =>
+      who.call('PUT', `/me/bookings/${id}/dispute/review`);
     async function disputed() {
       const found = await paidAndOver(1);
       await found.owner.call('POST', `/me/bookings/${found.id}/messages`, {
@@ -325,36 +331,41 @@ describe('disputes', () => {
       expect((await decide(owner, id, { outcome: 'refund', reason })).statusCode).toBe(404);
     });
 
-    it('gives it all to the sitter, all back to the owner, or shares it, and moves the money', async () => {
+    it('gives it all to the sitter, all back to the owner, or shares it, once the time to review is over', async () => {
       const boss = await admin();
       const sitterWins = await disputed();
+      const ownerWins = await disputed();
+      const shared = await disputed();
       expect((await decide(boss, sitterWins.id, { outcome: 'release', reason })).statusCode).toBe(
         204,
       );
+      expect((await decide(boss, ownerWins.id, { outcome: 'refund', reason })).statusCode).toBe(
+        204,
+      );
+      expect(
+        (await decide(boss, shared.id, { outcome: 'split', refundCents: 400, reason })).statusCode,
+      ).toBe(204);
+      // Nothing moves while somebody could still ask for a review.
+      for (const one of [sitterWins, ownerWins, shared]) {
+        expect(await moneyOf(one.id)).toMatchObject({ status: 'held' });
+      }
+      await afterTheReview();
       expect(await moneyOf(sitterWins.id)).toMatchObject({
         status: 'released',
         refund_cents: 0,
         payout_cents: 807,
       });
-
-      const ownerWins = await disputed();
-      expect((await decide(boss, ownerWins.id, { outcome: 'refund', reason })).statusCode).toBe(
-        204,
-      );
       expect(await moneyOf(ownerWins.id)).toMatchObject({
         status: 'refunded',
         refund_cents: 950,
         payout_cents: 0,
         fee_cents: 0,
       });
-
-      const shared = await disputed();
-      expect(
-        (await decide(boss, shared.id, { outcome: 'split', refundCents: 400, reason })).statusCode,
-      ).toBe(204);
       const money = await moneyOf(shared.id);
       expect(money).toMatchObject({ status: 'partly_refunded', refund_cents: 400 });
       expect(money.refund_cents + money.fee_cents + money.payout_cents).toBe(950);
+      // Applying it again moves nothing: the money has only one way out.
+      expect(await afterTheReview()).toBe(0);
     });
 
     it('closes the dispute, tells both sides and shows them what was decided', async () => {
@@ -369,10 +380,22 @@ describe('disputes', () => {
         }
       });
       expect(mailsTo(owner).at(-1)?.text).toContain('Se te devuelven');
+      expect(mailsTo(owner).at(-1)?.text).toContain('pedir una revisión');
       expect(mailsTo(sitter).at(-1)?.text).toContain('Recibirás');
       const seenByOwner = await seen(owner, id);
-      expect(seenByOwner.dispute.status).toBe('resolved');
-      expect(seenByOwner.decision).toMatchObject({ outcome: 'split', refundCents: 400, reason });
+      expect(seenByOwner.dispute.status).toBe('decided');
+      expect(seenByOwner.canRequestReview).toBe(true);
+      expect(seenByOwner.reviewUntil).toBeTruthy();
+      expect(seenByOwner.decision).toMatchObject({
+        round: 1,
+        outcome: 'split',
+        refundCents: 400,
+        reason,
+      });
+      await afterTheReview();
+      const applied = await seen(owner, id);
+      expect(applied.dispute.status).toBe('resolved');
+      expect(applied.canRequestReview).toBe(false);
       expect(
         (await boss.call('GET', '/admin/disputes'))
           .json()
@@ -422,6 +445,87 @@ describe('disputes', () => {
       expect(result.statusCode).toBe(409);
       expect(result.json().detail).toBe('CONFLICT_OF_INTEREST');
       expect((await moneyOf(id)).status).toBe('held');
+    });
+
+    it('lets whoever lost ask once for another person to look again, and that is final', async () => {
+      const boss = await admin();
+      const second = await admin();
+      const { owner, sitter, id } = await disputed();
+      await decide(boss, id, { outcome: 'release', reason });
+      // The sitter got everything it could: nothing to review. A stranger sees nothing.
+      expect((await seen(sitter, id)).canRequestReview).toBe(false);
+      expect((await askReview(sitter, id)).statusCode).toBe(409);
+      expect((await seen(owner, id)).canRequestReview).toBe(true);
+      inbox.length = 0;
+      expect((await askReview(owner, id)).statusCode).toBe(204);
+      await vi.waitFor(() =>
+        expect(mailsTo(sitter).at(-1)?.subject).toContain('revisar la decisión'),
+      );
+      // Once only, and while it waits nothing is applied.
+      expect((await askReview(owner, id)).statusCode).toBe(409);
+      expect((await seen(owner, id)).dispute.status).toBe('review');
+      await afterTheReview();
+      expect(await moneyOf(id)).toMatchObject({ status: 'held' });
+      // It is back in the queue for the others, marked as a review.
+      const queued = (await second.call('GET', '/admin/disputes'))
+        .json()
+        .disputes.find((one: { bookingId: string }) => one.bookingId === id);
+      expect(queued).toMatchObject({ review: true });
+      // The one who decided first may not decide it again; another one decides, and it is final.
+      const again = await decide(boss, id, { outcome: 'refund', reason });
+      expect(again.statusCode).toBe(409);
+      expect(again.json().detail).toBe('SAME_REVIEWER');
+      inbox.length = 0;
+      expect((await decide(second, id, { outcome: 'refund', reason })).statusCode).toBe(204);
+      expect(await moneyOf(id)).toMatchObject({ status: 'refunded', refund_cents: 950 });
+      await vi.waitFor(() => expect(mailsTo(sitter).at(-1)?.text).toContain('definitiva'));
+      const done = await seen(owner, id);
+      expect(done.dispute.status).toBe('resolved');
+      expect(done.decision).toMatchObject({ round: 2, outcome: 'refund' });
+      expect(done.canRequestReview).toBe(false);
+      const file = (await second.call('GET', `/admin/disputes/${id}`)).json();
+      expect(file.decisions.map((one: { round: number }) => one.round)).toEqual([1, 2]);
+      expect(file.decisions.map((one: { byMe: boolean }) => one.byMe)).toEqual([false, true]);
+      // Nothing more can be decided, by anybody.
+      expect((await decide(second, id, { outcome: 'release', reason })).statusCode).toBe(409);
+      await afterTheReview();
+      expect(await moneyOf(id)).toMatchObject({ status: 'refunded', refund_cents: 950 });
+    });
+
+    it('is asked for once even when both sides ask at the same time', async () => {
+      const boss = await admin();
+      const { owner, sitter, id } = await disputed();
+      await decide(boss, id, { outcome: 'split', refundCents: 400, reason });
+      const asked = await Promise.all([askReview(owner, id), askReview(sitter, id)]);
+      expect(asked.map((one) => one.statusCode).sort()).toEqual([204, 409]);
+    });
+
+    it('gives no review to a decision that is already applied, and none to strangers', async () => {
+      const boss = await admin();
+      const { owner, id } = await disputed();
+      await decide(boss, id, { outcome: 'release', reason });
+      const stranger = await person('Luis');
+      expect((await askReview(stranger, id)).statusCode).toBe(404);
+      await afterTheReview();
+      expect((await askReview(owner, id)).statusCode).toBe(409);
+      expect((await askReview(owner, 'no-existe')).statusCode).toBe(404);
+    });
+
+    it('does not let an account go while money of its bookings is held, with a dispute or without', async () => {
+      const boss = await admin();
+      const { owner, id } = await disputed();
+      const refused = await owner.call('DELETE', '/me');
+      expect(refused.statusCode).toBe(409);
+      expect(refused.json().detail).toBe('MONEY_HELD');
+      // Even decided: the money is held until the days to review are over.
+      await decide(boss, id, { outcome: 'split', refundCents: 400, reason });
+      expect((await owner.call('DELETE', '/me')).statusCode).toBe(409);
+      expect(await moneyOf(id)).toMatchObject({ status: 'held' });
+      expect((await sql.query('select 1 from dispute where booking_id = $1', [id])).rowCount).toBe(
+        1,
+      );
+      await afterTheReview();
+      expect((await owner.call('DELETE', '/me')).statusCode).toBe(204);
     });
 
     it('keeps the record for good: it cannot be changed or erased', async () => {

@@ -46,6 +46,7 @@ export default function SignIn() {
 
   return (
     <Screen
+      split
       art={<PetBadge kind="cat" size={72} tone="coral" />}
       title={t('signIn.title')}
       subtitle={t('signIn.subtitle')}

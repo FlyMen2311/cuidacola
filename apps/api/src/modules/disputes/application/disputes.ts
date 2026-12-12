@@ -7,13 +7,16 @@ import { divide } from '../../payments/domain/payment.js';
 import {
   type DecisionProblem,
   type Dispute,
+  mayRequestReview,
   mayRespond,
   type OpenRefusal,
   type Outcome,
   openProblem,
+  REVIEW_DAYS,
   type Reason,
   refundOf,
   respondBy,
+  reviewUntil,
 } from '../domain/dispute.js';
 import type { DisputeNotifier } from './dispute-notifier.port.js';
 import type { DisputeRepository } from './dispute-repository.port.js';
@@ -24,7 +27,9 @@ export type DecideRefusal =
   | 'CONFLICT_OF_INTEREST'
   | 'ALREADY_DECIDED'
   | 'NOTHING_HELD'
+  | 'SAME_REVIEWER'
   | DecisionProblem;
+export type ReviewRefusal = 'NOT_FOUND' | 'NOT_ALLOWED';
 
 const roleOf = (userId: string, booking: Booking): Role =>
   booking.ownerId === userId ? 'owner' : 'sitter';
@@ -46,10 +51,15 @@ export class Disputes {
     const dispute = await this.repository.find(bookingId);
     const role = roleOf(userId, booking);
     const payment = await this.payments.find(bookingId);
+    const decisions = await this.repository.decisions(bookingId);
+    const first = decisions.find((one) => one.round === 1);
     return {
       role,
       dispute,
-      decision: (await this.repository.decisions(bookingId)).at(-1) ?? null,
+      decision: decisions.at(-1) ?? null,
+      /** Until when the first decision can be reviewed, and when it is applied if nobody asks. */
+      reviewUntil: first ? reviewUntil(first.decidedAt) : null,
+      canRequestReview: dispute !== null && mayRequestReview(dispute, first, role, new Date()),
       canOpen: openProblem(booking, payment?.status ?? 'unpaid', dispute, today()) === null,
       canRespond: dispute !== null && mayRespond(dispute, role, new Date()),
     };
@@ -121,9 +131,10 @@ export class Disputes {
   }
 
   /**
-   * An administrator decides who gets the money held for a disputed booking. The decision is written
-   * down with who made it and why, and both sides are told. Someone who took part in the booking cannot
-   * decide it.
+   * An administrator decides who gets the money held for a disputed booking. The first decision is
+   * written down with who made it and why, and applied after the time to ask for a review. If someone
+   * asks, another administrator decides again, and that is final. Whoever took part in the booking
+   * cannot decide it.
    */
   async decide(
     adminId: string,
@@ -134,29 +145,38 @@ export class Disputes {
     const dispute = await this.repository.find(bookingId);
     if (!booking || !dispute) return 'NOT_FOUND';
     if (adminId === booking.ownerId || adminId === booking.sitterId) return 'CONFLICT_OF_INTEREST';
-    if (dispute.status !== 'open') return 'ALREADY_DECIDED';
+    if (dispute.status !== 'open' && dispute.status !== 'review') return 'ALREADY_DECIDED';
+    const round = dispute.status === 'open' ? 1 : 2;
+    if (round === 2) {
+      const first = (await this.repository.decisions(bookingId)).find((one) => one.round === 1);
+      if (first?.decidedBy === adminId) return 'SAME_REVIEWER';
+    }
     const held = await this.payments.find(bookingId);
     if (held?.status !== 'held') return 'NOTHING_HELD';
     const reason = said.reason.trim();
     const refundCents = refundOf(said.outcome, held.amountCents, said.refundCents, reason);
     if (typeof refundCents === 'string') return refundCents;
 
-    // The gateway is safe to repeat, so a failure after it is retried without paying twice.
     const money = divide(held.amountCents, refundCents);
-    if (money.refundCents > 0) await this.gateway.refund(held.reference, money.refundCents);
-    if (money.payoutCents > 0) await this.gateway.release(held.reference, money.payoutCents);
-    const done = await this.repository.resolve(
-      {
-        bookingId,
-        decidedBy: adminId,
-        outcome: said.outcome,
-        refundCents: money.refundCents,
-        amountCents: held.amountCents,
-        reason,
-        decidedAt: new Date(),
-      },
-      money,
-    );
+    const decision = {
+      bookingId,
+      round,
+      decidedBy: adminId,
+      outcome: said.outcome,
+      refundCents: money.refundCents,
+      amountCents: held.amountCents,
+      reason,
+      decidedAt: new Date(),
+    } as const;
+    let done: 'DECIDED' | 'ALREADY_DECIDED' | 'NOT_HELD';
+    if (round === 1) {
+      done = await this.repository.decide(decision);
+    } else {
+      // The gateway is safe to repeat, so a failure after it is retried without paying twice.
+      if (money.refundCents > 0) await this.gateway.refund(held.reference, money.refundCents);
+      if (money.payoutCents > 0) await this.gateway.release(held.reference, money.payoutCents);
+      done = await this.repository.review(decision, money);
+    }
     if (done === 'ALREADY_DECIDED') return 'ALREADY_DECIDED';
     if (done === 'NOT_HELD') return 'NOTHING_HELD';
     for (const role of ['owner', 'sitter'] as const) {
@@ -166,8 +186,43 @@ export class Disputes {
         role,
         refundCents: money.refundCents,
         payoutCents: money.payoutCents,
+        round,
+        reviewUntil: reviewUntil(decision.decidedAt),
       });
     }
     return null;
+  }
+
+  /** The side that lost asks for another person to look again, once, within the days there are. */
+  async requestReview(userId: string, bookingId: string): Promise<ReviewRefusal | null> {
+    const booking = await this.bookings.find(userId, bookingId);
+    const dispute = await this.repository.find(bookingId);
+    if (!booking || !dispute) return 'NOT_FOUND';
+    const first = (await this.repository.decisions(bookingId)).find((one) => one.round === 1);
+    const now = new Date();
+    if (!mayRequestReview(dispute, first, roleOf(userId, booking), now)) return 'NOT_ALLOWED';
+    const since = new Date(now.getTime() - REVIEW_DAYS * 24 * 60 * 60_000);
+    // The database decides: two asking at once, or one asking as the time ends, ask once.
+    if (!(await this.repository.requestReview(bookingId, since))) return 'NOT_ALLOWED';
+    this.notifier.reviewRequested(
+      booking.ownerId === userId ? booking.sitterId : booking.ownerId,
+      booking,
+    );
+    return null;
+  }
+
+  /** Applies the first decisions that nobody asked to review once their time ended. */
+  async settle(now = new Date()): Promise<number> {
+    let done = 0;
+    const before = new Date(now.getTime() - REVIEW_DAYS * 24 * 60 * 60_000);
+    for (const decision of await this.repository.due(before)) {
+      const held = await this.payments.find(decision.bookingId);
+      if (held?.status !== 'held') continue;
+      const money = divide(held.amountCents, decision.refundCents);
+      if (money.refundCents > 0) await this.gateway.refund(held.reference, money.refundCents);
+      if (money.payoutCents > 0) await this.gateway.release(held.reference, money.payoutCents);
+      if (await this.repository.finish(decision.bookingId, money, now)) done++;
+    }
+    return done;
   }
 }

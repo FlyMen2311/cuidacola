@@ -37,7 +37,7 @@ export default function ResetPassword() {
 
   if (done) {
     return (
-      <Screen art={<PetBadge kind="dog" size={72} tone="soft" />} title={t('reset.done')}>
+      <Screen split art={<PetBadge kind="dog" size={72} tone="soft" />} title={t('reset.done')}>
         <Button label={t('common.goToSignIn')} onPress={() => router.replace('/sign-in')} />
       </Screen>
     );
@@ -46,7 +46,7 @@ export default function ResetPassword() {
   // The link has not been read yet: do not call it invalid.
   if (!hydrated) {
     return (
-      <Screen art={<PetBadge kind="dog" size={72} tone="soft" />} title={t('common.loading')}>
+      <Screen split art={<PetBadge kind="dog" size={72} tone="soft" />} title={t('common.loading')}>
         {null}
       </Screen>
     );
@@ -54,7 +54,7 @@ export default function ResetPassword() {
 
   if (!token) {
     return (
-      <Screen art={<PetBadge kind="dog" size={72} tone="soft" />} title={t('reset.invalid')}>
+      <Screen split art={<PetBadge kind="dog" size={72} tone="soft" />} title={t('reset.invalid')}>
         <Button label={t('reset.again')} onPress={() => router.replace('/forgot-password')} />
       </Screen>
     );
@@ -62,6 +62,7 @@ export default function ResetPassword() {
 
   return (
     <Screen
+      split
       art={<PetBadge kind="dog" size={72} tone="soft" />}
       title={t('reset.title')}
       error={error && t(`errors.${error}`)}

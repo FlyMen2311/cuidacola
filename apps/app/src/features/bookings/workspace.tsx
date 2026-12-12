@@ -23,7 +23,11 @@ export function Workspace({ selectedId }: { selectedId: string | null }) {
   return (
     <View nativeID={MAIN_ID} role="main" tabIndex={-1} className="flex-1 bg-cream outline-none">
       <View className="w-full max-w-page flex-1 flex-row self-center">
-        <ScrollView className="w-[440px] shrink-0" contentContainerClassName="gap-4 px-8 py-6">
+        <ScrollView
+          className="w-[440px]"
+          style={{ flexGrow: 0, flexShrink: 0 }}
+          contentContainerClassName="gap-4 px-8 py-6"
+        >
           <Text variant="headline" accessibilityRole="header">
             {t('bookings.title')}
           </Text>

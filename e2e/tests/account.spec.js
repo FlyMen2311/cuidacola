@@ -67,7 +67,7 @@ test('sign up, confirm the email, and sign in again', async ({ page, request }, 
   await page.getByRole('checkbox', { name: /mayor de 18/ }).click();
   await page.getByRole('checkbox', { name: /términos/ }).click();
   await page.getByRole('button', { name: 'Crear cuenta' }).click();
-  await expect(page.getByText('Revisa tu correo')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Revisa tu correo' })).toBeVisible();
 
   // A new account completes its profile before anything else.
   await page.goto(await linkSentTo(request, email, 'Confirma tu correo'));
@@ -137,7 +137,7 @@ test('sign up, confirm the email, and sign in again', async ({ page, request }, 
 
   await page.getByRole('button', { name: 'Cerrar sesión' }).click();
   await page.goto('/account');
-  await expect(page.getByText('Hola de nuevo')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Hola de nuevo' })).toBeVisible();
 
   await page.getByLabel('Correo electrónico').fill(email);
   await page.getByLabel('Contraseña', { exact: true }).fill(password);
@@ -159,7 +159,7 @@ test('recover a forgotten password', async ({ page, request }) => {
   await page.goto('/forgot-password');
   await page.getByLabel('Correo electrónico').fill(email);
   await page.getByRole('button', { name: 'Enviar enlace' }).click();
-  await expect(page.getByText(/recibirás un enlace/)).toBeVisible();
+  await expect(page.getByText(/recibirás un enlace/).filter({ visible: true })).toBeVisible();
 
   await page.goto(await linkSentTo(request, email, 'Cambia tu contraseña'));
   await page.getByLabel('Contraseña nueva', { exact: true }).fill(password);
@@ -189,7 +189,7 @@ test('someone who wants to look after pets starts with that mode on', async ({ p
   await page.getByRole('checkbox', { name: /mayor de 18/ }).click();
   await page.getByRole('checkbox', { name: /términos/ }).click();
   await page.getByRole('button', { name: 'Crear cuenta' }).click();
-  await expect(page.getByText('Revisa tu correo')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Revisa tu correo' })).toBeVisible();
 
   await page.goto(await linkSentTo(request, email, 'Confirma tu correo'));
   await expect(page.getByRole('checkbox', { name: 'Quiero cuidar mascotas' })).toBeChecked();
@@ -235,10 +235,10 @@ test('download my data and delete the account', async ({ page, request }) => {
 
   await page.getByLabel('Contraseña', { exact: true }).fill(password);
   await page.getByRole('button', { name: 'Borrar definitivamente' }).click();
-  await expect(page.getByText('Cuenta borrada')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Cuenta borrada' })).toBeVisible();
 
   await page.goto('/account');
-  await expect(page.getByText('Hola de nuevo')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Hola de nuevo' })).toBeVisible();
   await page.getByLabel('Correo electrónico').fill(email);
   await page.getByLabel('Contraseña', { exact: true }).fill(password);
   await page.getByRole('button', { name: 'Entrar' }).click();

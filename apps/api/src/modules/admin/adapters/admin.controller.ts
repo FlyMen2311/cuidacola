@@ -69,7 +69,10 @@ export class AdminController {
   /** The booking, the chat, the money, the reports and the two versions, to decide with all of it. */
   @Get('disputes/:id')
   @ApiOkResponse({ standardSchema: fileResponse })
-  async adminDispute(@Param('id') id: string): Promise<z.infer<typeof fileResponse>> {
+  async adminDispute(
+    @CurrentUser() user: SessionUser,
+    @Param('id') id: string,
+  ): Promise<z.infer<typeof fileResponse>> {
     const file = await this.disputes.file(id);
     if (!file) throw new NotFoundException('NOT_FOUND');
     return {
@@ -87,6 +90,8 @@ export class AdminController {
       chat: file.chat.map((one) => ({ ...one, sentAt: one.sentAt.toISOString() })),
       reports: file.reports,
       decisions: file.decisions.map((one) => ({
+        round: one.round,
+        byMe: one.decidedBy === user.id,
         outcome: one.outcome,
         refundCents: one.refundCents,
         amountCents: one.amountCents,

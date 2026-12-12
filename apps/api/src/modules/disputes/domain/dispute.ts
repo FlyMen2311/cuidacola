@@ -16,7 +16,14 @@ export const MAX_TEXT = 2000;
 /** The other side has this long to give their version; after it, it is decided with what there is (FR-008). */
 export const RESPONSE_HOURS = 48;
 
-export type DisputeStatus = 'open' | 'resolved';
+/**
+ * `open` waits for a decision. `decided` has one that is applied when the time to ask for a review ends,
+ * `review` is waiting for another person to look at it again, and `resolved` has had its money moved.
+ */
+export type DisputeStatus = 'open' | 'decided' | 'review' | 'resolved';
+
+/** Whoever lost has this long to ask for another person to look again; until then nothing is paid out (FR-011). */
+export const REVIEW_DAYS = 7;
 
 export interface Dispute {
   bookingId: string;
@@ -89,6 +96,8 @@ export function refundOf(
 
 export interface Decision {
   bookingId: string;
+  /** 1 for the first decision, 2 for the review, which is final. */
+  round: 1 | 2;
   decidedBy: string;
   outcome: Outcome;
   refundCents: number;
@@ -96,4 +105,22 @@ export interface Decision {
   amountCents: number;
   reason: string;
   decidedAt: Date;
+}
+
+export const reviewUntil = (decidedAt: Date) =>
+  new Date(decidedAt.getTime() + REVIEW_DAYS * 24 * 60 * 60_000);
+
+/**
+ * Who may ask for a review: the side that did not get everything it could, once per dispute and only
+ * while the first decision has not been applied. The second decision is final.
+ */
+export function mayRequestReview(
+  dispute: Pick<Dispute, 'status'>,
+  decision: Pick<Decision, 'round' | 'outcome' | 'decidedAt'> | undefined,
+  role: Role,
+  now: Date,
+): boolean {
+  if (dispute.status !== 'decided' || !decision || decision.round !== 1) return false;
+  if (now.getTime() >= reviewUntil(decision.decidedAt).getTime()) return false;
+  return role === 'owner' ? decision.outcome !== 'refund' : decision.outcome !== 'release';
 }

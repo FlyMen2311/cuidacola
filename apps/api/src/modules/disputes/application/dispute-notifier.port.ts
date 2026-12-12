@@ -17,6 +17,11 @@ export abstract class DisputeNotifier {
       role: 'owner' | 'sitter';
       refundCents: number;
       payoutCents: number;
+      /** 1 is applied after the time of a review, 2 is final and already applied. */
+      round: 1 | 2;
+      reviewUntil: Date;
     },
   ): void;
+  /** To the side that did not ask: the decision is being looked at again by another person. */
+  abstract reviewRequested(userId: string, booking: Booking): void;
 }

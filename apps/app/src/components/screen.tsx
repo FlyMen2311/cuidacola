@@ -1,6 +1,7 @@
 import type { Href } from 'expo-router';
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
+import { AuthPage } from './auth-page';
 import { Rise } from './motion';
 import { Page } from './page';
 import { Text } from './ui/text';
@@ -13,6 +14,8 @@ type Props = {
   art?: ReactNode;
   /** Where the back button leads; the welcome screen by default. */
   back?: Href | null;
+  /** An entry screen: on a desktop the brand takes half the page and the form the other half. */
+  split?: boolean;
   children: ReactNode;
 };
 
@@ -20,7 +23,14 @@ type Props = {
  * Layout of the form screens (spec 013). With a picture the title sits on a green band, which
  * welcomes the person on the entry screens; without one the header is compact, like the rest.
  */
-export function Screen({ title, subtitle, error, art, back = '/', children }: Props) {
+export function Screen({ title, subtitle, error, art, back = '/', split, children }: Props) {
+  if (art && split) {
+    return (
+      <AuthPage title={title} subtitle={subtitle} error={error} art={art} back={back}>
+        {children}
+      </AuthPage>
+    );
+  }
   if (art) {
     return (
       <Page

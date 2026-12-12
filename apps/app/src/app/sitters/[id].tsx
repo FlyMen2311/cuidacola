@@ -1,5 +1,6 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import type { GenerateMetadataFunction, LoaderFunction } from 'expo-server';
+import ShieldCheck from 'lucide-react-native/icons/shield-check';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
@@ -21,6 +22,7 @@ import { useSitterSeed } from '../../features/search/use-sitter-seed';
 import { JsonLd } from '../../features/seo/json-ld';
 import { noindex } from '../../features/seo/site';
 import { euros } from '../../features/sitter/money';
+import { useThemeColor } from '../../hooks/use-theme-color';
 
 const services = ['boarding', 'visits', 'walks'] as const;
 
@@ -83,6 +85,7 @@ function Profile({ sitter }: { sitter: PublicSitter }) {
   const { t } = useTranslation();
   const router = useRouter();
   const session = authClient.useSession();
+  const forest = useThemeColor('forest');
   const days = sitter.weekdays.map((day) => t(`offer.day.${day}`)).join(', ');
   const offered = services.filter((service) => sitter.prices[service]);
   const cheapest = Math.min(...offered.map((service) => sitter.prices[service] ?? Infinity));
@@ -104,10 +107,10 @@ function Profile({ sitter }: { sitter: PublicSitter }) {
     <Page
       back="/search"
       hero={
-        <View className="h-60 w-full items-center justify-center bg-forest">
+        <View className="h-60 w-full items-center justify-center bg-forest lg:h-72">
           <View className="absolute -top-16 -right-10 h-56 w-56 rounded-full bg-forest-deep" />
           <View className="absolute -bottom-20 -left-12 h-60 w-60 rounded-full bg-forest-deep" />
-          <View className="h-40 w-40 overflow-hidden rounded-full border-4 border-sun-light">
+          <View className="h-40 w-40 overflow-hidden rounded-full border-4 border-sun-light lg:h-48 lg:w-48">
             <Avatar
               size="fill"
               uri={sitter.photo && photoUrl(sitter.photo)}
@@ -134,7 +137,21 @@ function Profile({ sitter }: { sitter: PublicSitter }) {
               <Text className="text-sm">{t('sitter.from')}</Text>
               <Text variant="headline">{euros(cheapest)}</Text>
             </View>
+            <View className="gap-2">
+              {offered.map((service) => (
+                <View key={service} className="flex-row items-center justify-between">
+                  <Text className="text-sm text-ink">{t(`offer.price.${service}`)}</Text>
+                  <Text className="font-semibold text-ink">
+                    {euros(sitter.prices[service] ?? 0)}
+                  </Text>
+                </View>
+              ))}
+            </View>
             {ask}
+            <View className="flex-row items-center gap-2">
+              <ShieldCheck size={16} color={forest} />
+              <Text className="flex-1 text-xs">{t('home.trust.held')}</Text>
+            </View>
           </>
         )
       }
@@ -161,7 +178,7 @@ function Profile({ sitter }: { sitter: PublicSitter }) {
       </Rise>
 
       <Rise order={2}>
-        <View className="gap-3">
+        <View className={`gap-3 ${own ? '' : 'lg:hidden'}`}>
           {offered.map((service) => (
             <View
               key={service}

@@ -7,6 +7,7 @@ export const openBody = z.strictObject({ reason: z.enum(REASONS), description: t
 export const responseBody = z.strictObject({ description: text });
 
 export const OUTCOME_VALUES = ['release', 'refund', 'split'] as const;
+const STATUS_VALUES = ['open', 'decided', 'review', 'resolved'] as const;
 
 export const disputeResponse = z.object({
   /** Whether this person may open one now. */
@@ -18,16 +19,21 @@ export const disputeResponse = z.object({
       byMe: z.boolean(),
       reason: z.enum(REASONS),
       description: z.string(),
-      status: z.enum(['open', 'resolved']),
+      status: z.enum(STATUS_VALUES),
       openedAt: z.string(),
       /** Until when the other side may answer. */
       respondBy: z.string(),
       response: z.string().nullable(),
     })
     .nullable(),
-  /** What an administrator decided, once they have. */
+  /** Whether this person may ask for another person to look at the first decision again. */
+  canRequestReview: z.boolean(),
+  /** Until when a first decision can be reviewed; it is applied then if nobody asked. */
+  reviewUntil: z.string().nullable(),
+  /** What an administrator decided, once they have; the second decision is final. */
   decision: z
     .object({
+      round: z.union([z.literal(1), z.literal(2)]),
       outcome: z.enum(OUTCOME_VALUES),
       /** What went back to the owner. */
       refundCents: z.number(),
@@ -57,6 +63,8 @@ export const queueResponse = z.object({
       amountCents: z.number(),
       ownerName: z.string(),
       sitterName: z.string(),
+      /** Waiting for a second person to decide again. */
+      review: z.boolean(),
     }),
   ),
 });
@@ -66,7 +74,7 @@ export const fileResponse = z.object({
     openedBy: role,
     reason: z.enum(REASONS),
     description: z.string(),
-    status: z.enum(['open', 'resolved']),
+    status: z.enum(STATUS_VALUES),
     openedAt: z.string(),
     respondBy: z.string(),
     response: z.string().nullable(),
@@ -92,6 +100,9 @@ export const fileResponse = z.object({
   reports: z.array(z.object({ from: role, reason: z.string(), details: z.string().nullable() })),
   decisions: z.array(
     z.object({
+      round: z.union([z.literal(1), z.literal(2)]),
+      /** Whether the person looking is the one who made this decision. */
+      byMe: z.boolean(),
       outcome: z.enum(OUTCOME_VALUES),
       refundCents: z.number(),
       amountCents: z.number(),

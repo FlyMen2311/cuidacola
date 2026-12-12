@@ -6,6 +6,7 @@ import {
   account,
   booking,
   chatMessage,
+  payment,
   pet,
   profile,
   report,
@@ -128,6 +129,21 @@ export class DrizzleAccountStore extends AccountStore {
       signInMethods,
       sessions,
     };
+  }
+
+  async holdsMoney(userId: string): Promise<boolean> {
+    const [one] = await this.db
+      .select({ id: payment.bookingId })
+      .from(payment)
+      .innerJoin(booking, eq(booking.id, payment.bookingId))
+      .where(
+        and(
+          eq(payment.status, 'held'),
+          or(eq(booking.ownerId, userId), eq(booking.sitterId, userId)),
+        ),
+      )
+      .limit(1);
+    return one !== undefined;
   }
 
   async erase(userId: string): Promise<{ photoKeys: (string | null)[] }> {

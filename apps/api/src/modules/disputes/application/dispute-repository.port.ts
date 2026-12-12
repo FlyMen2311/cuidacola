@@ -12,6 +12,8 @@ export interface QueuedDispute {
   amountCents: number;
   ownerName: string;
   sitterName: string;
+  /** Whether it is waiting for the review of a first decision. */
+  review: boolean;
 }
 
 /** Everything a person needs in front of them to decide a dispute fairly. */
@@ -47,11 +49,29 @@ export abstract class DisputeRepository {
   /** What has been decided about it, oldest first. */
   abstract decisions(bookingId: string): Promise<Decision[]>;
   /**
-   * Decides it: closes the dispute, writes the record and moves the held money, all or nothing. Refused
-   * when somebody decided it first or the money is no longer held.
+   * Writes the first decision: the dispute waits for the time of a review before anything is paid.
+   * Refused when somebody decided it first or the money is no longer held.
    */
-  abstract resolve(
+  abstract decide(decision: Decision): Promise<'DECIDED' | 'ALREADY_DECIDED' | 'NOT_HELD'>;
+  /**
+   * Writes the decision of the review and moves the money with it, all or nothing: it is final.
+   * Refused when it is not waiting for a review any more or the money is no longer held.
+   */
+  abstract review(
     decision: Decision,
-    money: { status: Exclude<PaymentStatus, 'held'>; feeCents: number; payoutCents: number },
+    money: Money,
   ): Promise<'DECIDED' | 'ALREADY_DECIDED' | 'NOT_HELD'>;
+  /** Asks for a review, only while the first decision is not older than `since`. */
+  abstract requestReview(bookingId: string, since: Date): Promise<boolean>;
+  /** The first decisions whose time to be reviewed ended before `before` and still wait to be applied. */
+  abstract due(before: Date): Promise<Decision[]>;
+  /** Applies a first decision that nobody asked to review: moves the money and closes the dispute. */
+  abstract finish(bookingId: string, money: Money, now: Date): Promise<boolean>;
+}
+
+export interface Money {
+  status: Exclude<PaymentStatus, 'held'>;
+  refundCents: number;
+  feeCents: number;
+  payoutCents: number;
 }

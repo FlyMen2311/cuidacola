@@ -32,6 +32,24 @@ type Props = {
   children: ReactNode;
 };
 
+/** The round button that leads back; nothing when there is nowhere to go back to. */
+export function BackButton({ back }: { back: Href | null }) {
+  const { t } = useTranslation();
+  const router = useRouter();
+  const ink = useThemeColor('ink');
+  if (back === null) return null;
+  return (
+    <PressableScale
+      accessibilityRole="button"
+      accessibilityLabel={t(back === '/' ? 'common.home' : 'common.back')}
+      onPress={() => router.dismissTo(back)}
+      className="h-12 w-12 items-center justify-center rounded-full bg-surface shadow-card"
+    >
+      <ChevronLeft size={22} color={ink} />
+    </PressableScale>
+  );
+}
+
 /**
  * A page of the redesigned app (spec 013): a compact header instead of a giant title, content that
  * scrolls, and an optional bar at the bottom with the main action.
@@ -47,22 +65,9 @@ export function Page({
   error,
   children,
 }: Props) {
-  const { t } = useTranslation();
-  const router = useRouter();
-  const ink = useThemeColor('ink');
   const insets = useSafeAreaInsets();
 
-  const backButton =
-    back === null ? null : (
-      <PressableScale
-        accessibilityRole="button"
-        accessibilityLabel={t(back === '/' ? 'common.home' : 'common.back')}
-        onPress={() => back && router.dismissTo(back)}
-        className="h-12 w-12 items-center justify-center rounded-full bg-surface shadow-card"
-      >
-        <ChevronLeft size={22} color={ink} />
-      </PressableScale>
-    );
+  const backButton = <BackButton back={back} />;
 
   return (
     <SafeArea

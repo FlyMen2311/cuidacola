@@ -25,7 +25,11 @@ export function Workspace({ selectedId }: { selectedId: string | null }) {
   return (
     <View nativeID={MAIN_ID} role="main" tabIndex={-1} className="flex-1 bg-cream outline-none">
       <View className="w-full max-w-page flex-1 flex-row self-center">
-        <ScrollView className="w-[400px] shrink-0" contentContainerClassName="gap-4 px-8 py-6">
+        <ScrollView
+          className="w-[400px]"
+          style={{ flexGrow: 0, flexShrink: 0 }}
+          contentContainerClassName="gap-4 px-8 py-6"
+        >
           <Text variant="headline" accessibilityRole="header">
             {t('admin.disputes')}
           </Text>
@@ -80,7 +84,11 @@ function QueueCard({ one, active }: { one: QueuedDispute; active: boolean }) {
         {euros(one.amountCents)} · {moment(one.openedAt)}
       </Text>
       <Text className="text-sm text-forest">
-        {late ? t('admin.answered') : t('admin.waitingUntil', { date: moment(one.respondBy) })}
+        {one.review
+          ? t('admin.review')
+          : late
+            ? t('admin.answered')
+            : t('admin.waitingUntil', { date: moment(one.respondBy) })}
       </Text>
     </PressableScale>
   );
@@ -120,7 +128,8 @@ function File({
   const { t } = useTranslation();
   const { dispute, booking, payment } = file;
   const other = dispute.openedBy === 'owner' ? 'sitter' : 'owner';
-  const decision = file.decisions.at(-1);
+  const first = file.decisions.find((one) => one.round === 1);
+  const waiting = dispute.status === 'open' || dispute.status === 'review';
 
   return (
     <>
@@ -181,20 +190,34 @@ function File({
         ))}
       </View>
 
-      {decision ? (
-        <View className="gap-2 rounded-card bg-forest-soft p-4">
+      {file.decisions.map((one) => (
+        <View key={one.round} className="gap-2 rounded-card bg-forest-soft p-4">
           <Text variant="title" accessibilityRole="header">
-            {t('admin.decided')}
+            {t(one.round === 1 ? 'admin.decisionRound1' : 'admin.decisionRound2')}
           </Text>
           <Text className="font-semibold text-ink">
-            {t(`admin.outcome.${decision.outcome}`)} · {euros(decision.refundCents)} /{' '}
-            {euros(decision.amountCents)}
+            {t(`admin.outcome.${one.outcome}`)} · {euros(one.refundCents)} /{' '}
+            {euros(one.amountCents)}
           </Text>
-          <Text className="text-ink">{decision.reason}</Text>
-          <Text className="text-sm">{moment(decision.decidedAt)}</Text>
+          <Text className="text-ink">{one.reason}</Text>
+          <Text className="text-sm">{moment(one.decidedAt)}</Text>
         </View>
-      ) : dispute.status === 'open' && payment ? (
-        <Decide id={id} amountCents={payment.amountCents} onDecided={onDecided} />
+      ))}
+      {dispute.status === 'decided' ? (
+        <Text className="rounded-control bg-mist p-3 text-sm">{t('admin.appliesWhenOver')}</Text>
+      ) : null}
+      {dispute.status === 'review' && first?.byMe ? (
+        <Text accessibilityRole="alert" className="rounded-control bg-coral-soft p-3 text-ink">
+          {t('admin.yourFirst')}
+        </Text>
+      ) : null}
+      {waiting && payment && !(dispute.status === 'review' && first?.byMe) ? (
+        <>
+          {dispute.status === 'review' ? (
+            <Text className="rounded-control bg-mist p-3 text-sm">{t('admin.isReview')}</Text>
+          ) : null}
+          <Decide id={id} amountCents={payment.amountCents} onDecided={onDecided} />
+        </>
       ) : null}
     </>
   );

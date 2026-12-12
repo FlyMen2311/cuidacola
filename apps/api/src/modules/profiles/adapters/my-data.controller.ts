@@ -1,4 +1,5 @@
 import {
+  ConflictException,
   Controller,
   Delete,
   ForbiddenException,
@@ -52,6 +53,8 @@ export class MyDataController {
   @HttpCode(204)
   @ApiNoContentResponse()
   async deleteAccount(@CurrentUser() user: SessionUser): Promise<void> {
-    if (!(await this.myData.delete(user))) throw new ForbiddenException('SIGN_IN_AGAIN');
+    const result = await this.myData.delete(user);
+    if (result === 'SIGN_IN_AGAIN') throw new ForbiddenException(result);
+    if (result === 'MONEY_HELD') throw new ConflictException(result);
   }
 }

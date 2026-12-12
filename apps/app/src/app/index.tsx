@@ -29,8 +29,10 @@ export default function Home() {
   return (
     <SafeArea className="flex-1 bg-forest md:bg-cream" edges={['top']} testID="screen">
       <ScrollView className="flex-1 bg-cream" contentContainerClassName="grow md:flex-row">
-        <View className="grow items-center justify-center gap-5 rounded-b-[40px] bg-forest px-6 py-8 md:flex-1 md:rounded-b-none md:rounded-r-[40px]">
-          <View className="flex-row items-end">
+        <View className="grow items-center justify-center gap-5 overflow-hidden rounded-b-[40px] bg-forest px-6 py-8 md:flex-1 md:rounded-b-none md:rounded-r-[40px] lg:gap-12">
+          <View className="absolute -top-24 -right-20 hidden h-96 w-96 rounded-full bg-forest-deep lg:flex" />
+          <View className="absolute -bottom-32 -left-24 hidden h-[28rem] w-[28rem] rounded-full bg-forest-deep lg:flex" />
+          <View className="flex-row items-end lg:scale-150">
             <Pop>
               <Float>
                 <PetBadge kind="dog" size={170} />
@@ -44,9 +46,11 @@ export default function Home() {
               </Pop>
             </View>
           </View>
-          <AnimatedLogo />
+          <View className="lg:scale-125">
+            <AnimatedLogo />
+          </View>
         </View>
-        <View className="w-full max-w-md self-center gap-3 px-6 py-8 md:flex-1">
+        <View className="w-full max-w-md self-center gap-3 px-6 py-8 md:flex-1 lg:max-w-lg lg:justify-center lg:gap-4 lg:px-12">
           <Rise order={2}>
             <Text variant="display" accessibilityRole="header">
               {t('home.title')}

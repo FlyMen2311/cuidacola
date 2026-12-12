@@ -29,6 +29,7 @@ export {
   removePhoto,
   reportBooking,
   requestBooking,
+  requestReview,
   respondToDispute,
   saveOffer,
   saveProfile,

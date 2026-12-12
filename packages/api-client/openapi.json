@@ -3533,6 +3533,9 @@
                           },
                           "sitterName": {
                             "type": "string"
+                          },
+                          "review": {
+                            "type": "boolean"
                           }
                         },
                         "required": [
@@ -3543,7 +3546,8 @@
                           "respondBy",
                           "amountCents",
                           "ownerName",
-                          "sitterName"
+                          "sitterName",
+                          "review"
                         ],
                         "additionalProperties": false
                       }
@@ -3616,6 +3620,8 @@
                           "type": "string",
                           "enum": [
                             "open",
+                            "decided",
+                            "review",
                             "resolved"
                           ]
                         },
@@ -3762,6 +3768,25 @@
                       "items": {
                         "type": "object",
                         "properties": {
+                          "round": {
+                            "anyOf": [
+                              {
+                                "type": "number",
+                                "enum": [
+                                  1
+                                ]
+                              },
+                              {
+                                "type": "number",
+                                "enum": [
+                                  2
+                                ]
+                              }
+                            ]
+                          },
+                          "byMe": {
+                            "type": "boolean"
+                          },
                           "outcome": {
                             "type": "string",
                             "enum": [
@@ -3784,6 +3809,8 @@
                           }
                         },
                         "required": [
+                          "round",
+                          "byMe",
                           "outcome",
                           "refundCents",
                           "amountCents",
@@ -3933,6 +3960,8 @@
                           "type": "string",
                           "enum": [
                             "open",
+                            "decided",
+                            "review",
                             "resolved"
                           ]
                         },
@@ -3958,10 +3987,33 @@
                       ],
                       "additionalProperties": false
                     },
+                    "canRequestReview": {
+                      "type": "boolean"
+                    },
+                    "reviewUntil": {
+                      "nullable": true,
+                      "type": "string"
+                    },
                     "decision": {
                       "nullable": true,
                       "type": "object",
                       "properties": {
+                        "round": {
+                          "anyOf": [
+                            {
+                              "type": "number",
+                              "enum": [
+                                1
+                              ]
+                            },
+                            {
+                              "type": "number",
+                              "enum": [
+                                2
+                              ]
+                            }
+                          ]
+                        },
                         "outcome": {
                           "type": "string",
                           "enum": [
@@ -3981,6 +4033,7 @@
                         }
                       },
                       "required": [
+                        "round",
                         "outcome",
                         "refundCents",
                         "reason",
@@ -3993,6 +4046,8 @@
                     "canOpen",
                     "canRespond",
                     "dispute",
+                    "canRequestReview",
+                    "reviewUntil",
                     "decision"
                   ],
                   "additionalProperties": false
@@ -4103,6 +4158,34 @@
             }
           }
         },
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "tags": [
+          "Disputes"
+        ]
+      }
+    },
+    "/v1/me/bookings/{id}/dispute/review": {
+      "put": {
+        "operationId": "requestReview",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
         "responses": {
           "204": {
             "description": ""

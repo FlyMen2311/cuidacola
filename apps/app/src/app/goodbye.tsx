@@ -21,6 +21,7 @@ export default function Goodbye() {
 
   return (
     <Screen
+      split
       art={<PetBadge kind="cat" size={72} tone="soft" />}
       title={t('goodbye.title')}
       subtitle={t('goodbye.subtitle')}

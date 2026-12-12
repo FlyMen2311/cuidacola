@@ -1,7 +1,15 @@
 import { describe, expect, it } from 'vitest';
 
 import type { Booking } from '../../bookings/domain/booking.js';
-import { type Dispute, mayRespond, openProblem, refundOf, respondBy } from './dispute.js';
+import {
+  type Dispute,
+  mayRequestReview,
+  mayRespond,
+  openProblem,
+  refundOf,
+  respondBy,
+  reviewUntil,
+} from './dispute.js';
 
 const booking = { status: 'accepted', to: '2027-03-12' } as Pick<Booking, 'status' | 'to'>;
 const opened = new Date('2027-03-13T10:00:00Z');
@@ -72,5 +80,38 @@ describe('deciding a dispute', () => {
   it('never without saying why', () => {
     expect(refundOf('refund', 1000, undefined, 'porque sí')).toBe('REASON_TOO_SHORT');
     expect(refundOf('release', 1000, undefined, '   '.repeat(20))).toBe('REASON_TOO_SHORT');
+  });
+});
+
+describe('asking for a review', () => {
+  const decidedAt = new Date('2026-12-12T10:00:00Z');
+  const decided = { status: 'decided' } as const;
+  const first = (outcome: 'release' | 'refund' | 'split') =>
+    ({ round: 1, outcome, decidedAt }) as const;
+  const inTime = new Date('2026-12-15T10:00:00Z');
+
+  it('is for the side that did not get everything it could', () => {
+    expect(mayRequestReview(decided, first('release'), 'owner', inTime)).toBe(true);
+    expect(mayRequestReview(decided, first('release'), 'sitter', inTime)).toBe(false);
+    expect(mayRequestReview(decided, first('refund'), 'sitter', inTime)).toBe(true);
+    expect(mayRequestReview(decided, first('refund'), 'owner', inTime)).toBe(false);
+    expect(mayRequestReview(decided, first('split'), 'owner', inTime)).toBe(true);
+    expect(mayRequestReview(decided, first('split'), 'sitter', inTime)).toBe(true);
+  });
+
+  it('lasts seven days from the decision', () => {
+    expect(reviewUntil(decidedAt).toISOString()).toBe('2026-12-19T10:00:00.000Z');
+    const before = new Date('2026-12-19T09:59:59Z');
+    const after = new Date('2026-12-19T10:00:00Z');
+    expect(mayRequestReview(decided, first('split'), 'owner', before)).toBe(true);
+    expect(mayRequestReview(decided, first('split'), 'owner', after)).toBe(false);
+  });
+
+  it('is only for a first decision still waiting, never for the review itself', () => {
+    expect(mayRequestReview({ status: 'review' }, first('split'), 'owner', inTime)).toBe(false);
+    expect(mayRequestReview({ status: 'resolved' }, first('split'), 'owner', inTime)).toBe(false);
+    expect(mayRequestReview({ status: 'open' }, first('split'), 'owner', inTime)).toBe(false);
+    expect(mayRequestReview(decided, { ...first('split'), round: 2 }, 'owner', inTime)).toBe(false);
+    expect(mayRequestReview(decided, undefined, 'owner', inTime)).toBe(false);
   });
 });

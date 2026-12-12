@@ -943,6 +943,7 @@ export type AdminDisputesResponses = {
             amountCents: number;
             ownerName: string;
             sitterName: string;
+            review: boolean;
         }>;
     };
 };
@@ -964,7 +965,7 @@ export type AdminDisputeResponses = {
             openedBy: 'owner' | 'sitter';
             reason: 'no_show' | 'not_as_described' | 'animal_harm' | 'property_damage' | 'other';
             description: string;
-            status: 'open' | 'resolved';
+            status: 'open' | 'decided' | 'review' | 'resolved';
             openedAt: string;
             respondBy: string;
             response: string | null;
@@ -995,6 +996,8 @@ export type AdminDisputeResponses = {
             details: string | null;
         }>;
         decisions: Array<{
+            round: 1 | 2;
+            byMe: boolean;
             outcome: 'release' | 'refund' | 'split';
             refundCents: number;
             amountCents: number;
@@ -1042,12 +1045,15 @@ export type BookingDisputeResponses = {
             byMe: boolean;
             reason: 'no_show' | 'not_as_described' | 'animal_harm' | 'property_damage' | 'other';
             description: string;
-            status: 'open' | 'resolved';
+            status: 'open' | 'decided' | 'review' | 'resolved';
             openedAt: string;
             respondBy: string;
             response: string | null;
         } | null;
+        canRequestReview: boolean;
+        reviewUntil: string | null;
         decision: {
+            round: 1 | 2;
             outcome: 'release' | 'refund' | 'split';
             refundCents: number;
             reason: string;
@@ -1092,6 +1098,21 @@ export type RespondToDisputeResponses = {
 };
 
 export type RespondToDisputeResponse = RespondToDisputeResponses[keyof RespondToDisputeResponses];
+
+export type RequestReviewData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/me/bookings/{id}/dispute/review';
+};
+
+export type RequestReviewResponses = {
+    204: void;
+};
+
+export type RequestReviewResponse = RequestReviewResponses[keyof RequestReviewResponses];
 
 export type GetData = {
     body?: never;

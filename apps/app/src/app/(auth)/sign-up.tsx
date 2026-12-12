@@ -37,6 +37,7 @@ export default function SignUp() {
   if (sentTo) {
     return (
       <Screen
+        split
         art={<PetBadge kind="dog" size={72} tone="sun" />}
         title={t('signUp.sentTitle')}
         subtitle={t('signUp.sentBody', { email: sentTo })}
@@ -48,6 +49,7 @@ export default function SignUp() {
 
   return (
     <Screen
+      split
       art={<PetBadge kind="dog" size={72} tone="sun" />}
       title={t('signUp.title')}
       subtitle={t('signUp.subtitle')}

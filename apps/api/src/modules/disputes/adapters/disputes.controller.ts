@@ -44,7 +44,10 @@ export class DisputesController {
     return {
       canOpen: found.canOpen,
       canRespond: found.canRespond,
+      canRequestReview: found.canRequestReview,
+      reviewUntil: found.reviewUntil?.toISOString() ?? null,
       decision: found.decision && {
+        round: found.decision.round,
         outcome: found.decision.outcome,
         refundCents: found.decision.refundCents,
         reason: found.decision.reason,
@@ -84,6 +87,15 @@ export class DisputesController {
     @Body({ schema: responseBody, pipes: [validate] }) body: z.output<typeof responseBody>,
   ): Promise<void> {
     const refusal = await this.disputes.respond(user.id, id, body.description);
+    if (refusal === 'NOT_FOUND') throw new NotFoundException(refusal);
+    if (refusal) throw new ConflictException(refusal);
+  }
+
+  @Put('review')
+  @HttpCode(204)
+  @ApiNoContentResponse()
+  async requestReview(@CurrentUser() user: SessionUser, @Param('id') id: string): Promise<void> {
+    const refusal = await this.disputes.requestReview(user.id, id);
     if (refusal === 'NOT_FOUND') throw new NotFoundException(refusal);
     if (refusal) throw new ConflictException(refusal);
   }

@@ -43,5 +43,10 @@ export interface PersonalData {
 export abstract class AccountStore {
   abstract read(userId: string): Promise<PersonalData | null>;
   /** Removes the account and everything that hangs from it, and says which photos it had. */
+  /**
+   * Whether money of one of their bookings is still held, with or without a dispute: erasing the
+   * account would take the payment and the dispute with it, and the money with nobody to give it to.
+   */
+  abstract holdsMoney(userId: string): Promise<boolean>;
   abstract erase(userId: string): Promise<{ photoKeys: (string | null)[] }>;
 }

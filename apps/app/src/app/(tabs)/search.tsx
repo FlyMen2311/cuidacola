@@ -303,7 +303,8 @@ export default function Search() {
       <View nativeID={MAIN_ID} role="main" tabIndex={-1} className="flex-1 bg-cream outline-none">
         <View className="w-full max-w-page flex-1 flex-row self-center">
           <ScrollView
-            className="w-[520px] shrink-0"
+            className="w-[520px]"
+            style={{ flexGrow: 0, flexShrink: 0 }}
             contentContainerClassName="gap-4 px-8 py-6"
             keyboardShouldPersistTaps="handled"
           >

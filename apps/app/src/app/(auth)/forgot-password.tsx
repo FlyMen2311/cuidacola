@@ -34,6 +34,7 @@ export default function ForgotPassword() {
 
   return (
     <Screen
+      split
       art={<PetBadge kind="cat" size={72} tone="soft" />}
       title={t('forgot.title')}
       subtitle={sent ? t('forgot.sentBody') : t('forgot.subtitle')}

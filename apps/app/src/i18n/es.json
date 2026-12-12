@@ -129,7 +129,9 @@
     "decisionNothingHeld": "El dinero ya no está retenido",
     "disputeGone": "Esta disputa ya no existe",
     "signInAgain": "Vuelve a entrar para seguir",
-    "decisionOutcome": "Elige qué se decide: entregar, devolver o repartir"
+    "decisionOutcome": "Elige qué se decide: entregar, devolver o repartir",
+    "reviewNotAllowed": "Ya no se puede pedir una revisión de esta disputa",
+    "moneyHeld": "No puedes borrar la cuenta mientras haya dinero retenido en una de tus reservas. Cuando se entregue, se devuelva o se resuelva la disputa, podrás hacerlo."
   },
   "profile": {
     "welcome": "Hola, {{name}}",
@@ -499,7 +501,13 @@
     "decideNow": "Decidir",
     "confirm": "{{outcome}}. Al dueño se le devuelven {{refund}}. Esto no se puede deshacer. ¿Confirmas?",
     "confirmYes": "Sí, decidir",
-    "confirmNo": "Todavía no"
+    "confirmNo": "Todavía no",
+    "review": "Revisión",
+    "isReview": "Es una revisión: la decide otra persona y es definitiva.",
+    "yourFirst": "La primera decisión la tomaste tú: la revisión la tiene que hacer otra persona del equipo.",
+    "appliesWhenOver": "Se aplicará cuando acabe el plazo de revisión, salvo que alguien la pida.",
+    "decisionRound1": "Primera decisión",
+    "decisionRound2": "Revisión (definitiva)"
   },
   "disputes": {
     "open": "Algo salió mal",
@@ -533,7 +541,13 @@
       "refund": "Se devuelve todo al dueño",
       "split": "El dinero se ha repartido",
       "refunded": "Se devuelven {{amount}} al dueño",
-      "why": "Motivo"
-    }
+      "why": "Motivo",
+      "final": "Decisión definitiva",
+      "appliedOn": "Se aplicará el {{date}}, salvo que se pida una revisión.",
+      "inReview": "Otra persona del equipo lo está revisando. El dinero sigue retenido y su decisión será definitiva.",
+      "done": "Ya se ha aplicado."
+    },
+    "askReview": "Pedir una revisión",
+    "reviewHint": "Si no estás de acuerdo, puedes pedir una sola vez que otra persona del equipo lo vuelva a mirar. Su decisión será definitiva."
   }
 }

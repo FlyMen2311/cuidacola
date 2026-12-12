@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { and, asc, eq, isNull, sql, TransactionRollbackError } from 'drizzle-orm';
+import { and, asc, eq, inArray, isNull, lte, sql, TransactionRollbackError } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
 import { DATABASE, type Database } from '../../../database/database.module.js';
 import {
@@ -15,6 +15,7 @@ import type { Role } from '../../bookings/domain/booking.js';
 import {
   type DisputeFile,
   DisputeRepository,
+  type Money,
   type QueuedDispute,
 } from '../application/dispute-repository.port.js';
 import type { Decision, Dispute, DisputeStatus, Outcome, Reason } from '../domain/dispute.js';
@@ -54,7 +55,7 @@ export class DrizzleDisputeRepository extends DisputeRepository {
       .innerJoin(payment, eq(payment.bookingId, dispute.bookingId))
       .innerJoin(owner, eq(owner.userId, booking.ownerId))
       .innerJoin(sitter, eq(sitter.userId, booking.sitterId))
-      .where(eq(dispute.status, 'open'))
+      .where(inArray(dispute.status, ['open', 'review']))
       .orderBy(asc(dispute.createdAt));
     return rows.map((row) => ({
       bookingId: row.dispute.bookingId,
@@ -65,6 +66,7 @@ export class DrizzleDisputeRepository extends DisputeRepository {
       amountCents: row.amountCents,
       ownerName: row.ownerName,
       sitterName: row.sitterName,
+      review: row.dispute.status === 'review',
     }));
   }
 
@@ -161,54 +163,119 @@ export class DrizzleDisputeRepository extends DisputeRepository {
       .from(disputeDecision)
       .where(eq(disputeDecision.bookingId, bookingId))
       .orderBy(asc(disputeDecision.decidedAt));
-    return rows.map(
-      (row): Decision => ({
-        bookingId: row.bookingId,
-        decidedBy: row.decidedBy,
-        outcome: row.outcome as Outcome,
-        refundCents: row.refundCents,
-        amountCents: row.amountCents,
-        reason: row.reason,
-        decidedAt: row.decidedAt,
-      }),
-    );
+    return rows.map(toDecision);
   }
 
-  async resolve(
-    one: Decision,
-    money: {
-      status: 'released' | 'refunded' | 'partly_refunded';
-      feeCents: number;
-      payoutCents: number;
-    },
-  ) {
+  async decide(one: Decision) {
+    return this.db
+      .transaction(async (tx) => {
+        const closed = await tx
+          .update(dispute)
+          .set({ status: 'decided', updatedAt: one.decidedAt })
+          .where(and(eq(dispute.bookingId, one.bookingId), eq(dispute.status, 'open')))
+          .returning({ id: dispute.bookingId });
+        if (closed.length === 0) return 'ALREADY_DECIDED' as const;
+        const held = await tx
+          .select({ id: payment.bookingId })
+          .from(payment)
+          .where(and(eq(payment.bookingId, one.bookingId), eq(payment.status, 'held')));
+        if (held.length === 0) return tx.rollback();
+        await tx.insert(disputeDecision).values({ id: crypto.randomUUID(), ...one });
+        return 'DECIDED' as const;
+      })
+      .catch(notHeld);
+  }
+
+  async review(one: Decision, money: Money) {
     return this.db
       .transaction(async (tx) => {
         const closed = await tx
           .update(dispute)
           .set({ status: 'resolved', updatedAt: one.decidedAt })
-          .where(and(eq(dispute.bookingId, one.bookingId), eq(dispute.status, 'open')))
+          .where(and(eq(dispute.bookingId, one.bookingId), eq(dispute.status, 'review')))
           .returning({ id: dispute.bookingId });
         if (closed.length === 0) return 'ALREADY_DECIDED' as const;
-        const moved = await tx
-          .update(payment)
-          .set({
-            status: money.status,
-            refundCents: one.refundCents,
-            feeCents: money.feeCents,
-            payoutCents: money.payoutCents,
-            updatedAt: one.decidedAt,
-          })
-          .where(and(eq(payment.bookingId, one.bookingId), eq(payment.status, 'held')))
-          .returning({ id: payment.bookingId });
-        if (moved.length === 0) return tx.rollback();
+        if (!(await moveMoney(tx, one.bookingId, money, one.decidedAt))) return tx.rollback();
         await tx.insert(disputeDecision).values({ id: crypto.randomUUID(), ...one });
         return 'DECIDED' as const;
       })
+      .catch(notHeld);
+  }
+
+  async requestReview(bookingId: string, since: Date) {
+    const asked = await this.db.execute(sql`
+      update dispute set status = 'review', updated_at = now()
+      where booking_id = ${bookingId} and status = 'decided'
+        and exists (
+          select 1 from dispute_decision
+          where booking_id = ${bookingId} and round = 1 and decided_at > ${since}
+        )
+      returning booking_id`);
+    return asked.rows.length > 0;
+  }
+
+  async due(before: Date) {
+    const rows = await this.db
+      .select({ decision: disputeDecision })
+      .from(dispute)
+      .innerJoin(
+        disputeDecision,
+        and(eq(disputeDecision.bookingId, dispute.bookingId), eq(disputeDecision.round, 1)),
+      )
+      .where(and(eq(dispute.status, 'decided'), lte(disputeDecision.decidedAt, before)));
+    return rows.map((row) => toDecision(row.decision));
+  }
+
+  async finish(bookingId: string, money: Money, now: Date) {
+    return this.db
+      .transaction(async (tx) => {
+        const closed = await tx
+          .update(dispute)
+          .set({ status: 'resolved', updatedAt: now })
+          .where(and(eq(dispute.bookingId, bookingId), eq(dispute.status, 'decided')))
+          .returning({ id: dispute.bookingId });
+        if (closed.length === 0) return false;
+        if (!(await moveMoney(tx, bookingId, money, now))) return tx.rollback();
+        return true;
+      })
       .catch((error: unknown) => {
-        // `rollback()` throws: the money was no longer held, and nothing was written.
-        if (error instanceof TransactionRollbackError) return 'NOT_HELD' as const;
+        if (error instanceof TransactionRollbackError) return false;
         throw error;
       });
   }
 }
+
+type Transaction = Parameters<Parameters<Database['transaction']>[0]>[0];
+
+/** Moves the money held for a booking, once: false when it is not held any more. */
+async function moveMoney(tx: Transaction, bookingId: string, money: Money, now: Date) {
+  const moved = await tx
+    .update(payment)
+    .set({
+      status: money.status,
+      refundCents: money.refundCents,
+      feeCents: money.feeCents,
+      payoutCents: money.payoutCents,
+      updatedAt: now,
+    })
+    .where(and(eq(payment.bookingId, bookingId), eq(payment.status, 'held')))
+    .returning({ id: payment.bookingId });
+  return moved.length > 0;
+}
+
+/** `rollback()` throws: the money was no longer held, and nothing was written. */
+function notHeld(error: unknown) {
+  if (error instanceof TransactionRollbackError) return 'NOT_HELD' as const;
+  throw error;
+}
+
+const toDecision = (row: typeof disputeDecision.$inferSelect): Decision => ({
+  bookingId: row.bookingId,
+  round: row.round === 2 ? 2 : 1,
+  decidedBy: row.decidedBy,
+  outcome: row.outcome as Outcome,
+  refundCents: row.refundCents,
+  amountCents: row.amountCents,
+  reason: row.reason,
+  decidedAt: row.decidedAt,
+});

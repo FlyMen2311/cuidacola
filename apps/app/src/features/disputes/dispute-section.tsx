@@ -6,7 +6,15 @@ import { PressableScale } from '../../components/motion';
 import { Button } from '../../components/ui/button';
 import { Text } from '../../components/ui/text';
 import { euros } from '../sitter/money';
-import { moment, REASONS, type Reason, sendDispute, sendResponse, useDispute } from './api';
+import {
+  askReview,
+  moment,
+  REASONS,
+  type Reason,
+  sendDispute,
+  sendResponse,
+  useDispute,
+} from './api';
 
 const MIN = 10;
 const MAX = 2000;
@@ -104,7 +112,11 @@ export function DisputeSection({ id, onChanged }: { id: string; onChanged: () =>
           <Text className="text-sm">{t('disputes.review')}</Text>
         ) : state.decision ? (
           <View className="gap-1 rounded-control bg-forest-soft p-3">
-            <Text className="text-sm font-semibold text-ink">{t('disputes.decision.title')}</Text>
+            <Text className="text-sm font-semibold text-ink">
+              {t(
+                state.decision.round === 2 ? 'disputes.decision.final' : 'disputes.decision.title',
+              )}
+            </Text>
             <Text className="text-ink">{t(`disputes.decision.${state.decision.outcome}`)}</Text>
             {state.decision.refundCents > 0 ? (
               <Text className="text-ink">
@@ -114,10 +126,36 @@ export function DisputeSection({ id, onChanged }: { id: string; onChanged: () =>
             <Text className="text-sm text-ink">
               {t('disputes.decision.why')}: {state.decision.reason}
             </Text>
+            {dispute.status === 'decided' && state.reviewUntil ? (
+              <Text className="text-sm text-ink">
+                {t('disputes.decision.appliedOn', { date: moment(state.reviewUntil) })}
+              </Text>
+            ) : null}
+            {dispute.status === 'review' ? (
+              <Text className="text-sm text-ink">{t('disputes.decision.inReview')}</Text>
+            ) : null}
+            {dispute.status === 'resolved' ? (
+              <Text className="text-sm text-ink">{t('disputes.decision.done')}</Text>
+            ) : null}
           </View>
         ) : (
           <Text className="text-sm">{t('disputes.resolved')}</Text>
         )}
+        {state.canRequestReview ? (
+          <>
+            <Text className="text-sm">{t('disputes.reviewHint')}</Text>
+            {problem}
+            <Button
+              variant="secondary"
+              label={t('disputes.askReview')}
+              loading={busy}
+              onPress={async () => {
+                setBusy(true);
+                await done(await askReview(id));
+              }}
+            />
+          </>
+        ) : null}
       </View>
     );
   }

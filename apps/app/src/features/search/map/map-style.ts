@@ -112,6 +112,8 @@ const priceLayout = {
   'text-anchor': 'bottom',
   'text-offset': [0, -0.9],
   'text-allow-overlap': false,
+  // A little air between prices, so that two never touch.
+  'text-padding': 6,
 };
 const priceText = {
   'text-color': COLORS.ink,
@@ -122,17 +124,20 @@ const priceText = {
 /** The layers of the clustered source, bottom to top. */
 export const layers = [
   {
-    // The area: a soft circle that says "around here" without saying where.
+    // The area: a soft circle that says "around here" without saying where. Only from the level of a
+    // street: far out, twenty sitters of one postcode would pile up into a green stain, and the
+    // dots and prices say it better. The one picked always shows its area (below).
     id: 'area',
     type: 'circle',
     filter: single,
+    minzoom: 15,
     paint: {
       'circle-radius': onGround(600),
       'circle-color': COLORS.forest,
-      'circle-opacity': 0.14,
+      'circle-opacity': 0.07,
       'circle-stroke-color': COLORS.forest,
-      'circle-stroke-width': 1.5,
-      'circle-stroke-opacity': 0.5,
+      'circle-stroke-width': 1,
+      'circle-stroke-opacity': 0.35,
     },
   },
   {

@@ -63,6 +63,8 @@ export const disputeDecision = pgTable(
     id: text('id').primaryKey(),
     bookingId: text('booking_id').notNull(),
     decidedBy: text('decided_by').notNull(),
+    // 1 for the first decision; 2 for the review by another person, which is final.
+    round: integer('round').notNull().default(1),
     outcome: text('outcome').notNull(),
     refundCents: integer('refund_cents').notNull(),
     amountCents: integer('amount_cents').notNull(),
