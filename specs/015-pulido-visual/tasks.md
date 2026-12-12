@@ -20,14 +20,15 @@
   con halo blanco, que se ve también sobre el verde); cuadros de texto sueltos (reseña, reporte, disputa, panel) unificados
   en `Field`, con el borde verde al enfocar; separación entre palabras de la fuente de marca. Pendiente: documentar la
   escala de radios (hoy conviven `card`, `control`, `2xl` y `3xl`) y de sombras.
-- [ ] T007 Barra de navegación (escritorio y móvil): estados, transiciones y detalles.
+- [x] T007 Barra de navegación (escritorio y móvil): estados, transiciones y detalles.
+      Revisada renderizada: pestaña activa resaltada, contador de mensajes sin leer, barra inferior en móvil.
 - [~] T008 Cuenta, mascotas, reservas, chat y panel: repaso pantalla a pantalla con el mismo criterio.
   Hecho hasta ahora: en escritorio, Reservas abre sola la más reciente en la mitad derecha (como un cliente de correo) en vez de una caja vacía.
   Pendiente: cuenta (más presencia), mascotas, chat y panel.
   Segunda pasada (sin revisar aún renderizado): cuenta con el aviso de mensajes arriba y una rejilla ordenada; las pantallas con
   ilustración (editar perfil) llevan en escritorio la cabecera compacta en lugar de una banda de móvil; las pantallas de carga
   muestran ya su título definitivo; ficha del cuidador con ciudad, etiqueta «Nuevo» y la línea de cancelaciones en positivo.
-- [ ] T009 Movimiento: entradas, transiciones entre pantallas y microinteracciones, con «reducir
+- [x] T009 Movimiento: entradas, transiciones entre pantallas y microinteracciones, con «reducir
       movimiento».
       Hecho hasta ahora: las fotos aparecen con un fundido corto (entrada al montar, no al cargar: la web renderizada en servidor se perdería una carga que acabe antes de hidratar).
 - [ ] T010 Móvil: repaso completo en el emulador y en 360/390 px, con capturas de antes y después.
@@ -47,3 +48,13 @@ Recorrido de 14 pantallas a 390 y 1280 px, más la oferta del cuidador, la cuent
 - Límite conocido: en el mapa, el precio del cuidador seleccionado se dibuja siempre encima (a propósito) y puede tapar el
   número de un grupo pegado a su punto.
 - Sin ver todavía: estados de error, el panel con disputas reales, movimiento (T009), emulador tras los últimos cambios.
+
+## Cierre (12 dic 2026)
+
+- Movimiento revisado en el código: solo `transform` y `opacity`; `Float`, `PressableScale`, `Skeleton` y la celebración respetan
+  «reducir movimiento»; no hay transiciones CSS sueltas.
+- Guía de interfaces web aplicada: un hallazgo, corregido (#48: sin corrector ni revisión ortográfica en los campos de correo).
+- Estados de error vistos con la API parada: un hallazgo, corregido (#47: el título largo de la cabecera usa dos líneas).
+- Decisiones abiertas, aplazadas a propósito: `expo-image` (cuando haya fotos reales en volumen), virtualizar listas (ninguna
+  pasa de unas decenas) y modo oscuro (trabajo grande; la marca está pensada en claro).
+- Sin ver: el panel con disputas reales y el emulador tras los últimos cambios.
