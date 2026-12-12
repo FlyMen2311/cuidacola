@@ -1,5 +1,6 @@
 import { sql } from 'drizzle-orm';
 import {
+  bigint,
   boolean,
   check,
   customType,
@@ -155,6 +156,24 @@ export const appealDecision = pgTable('appeal_decision', {
   outcome: text('outcome').notNull(),
   reason: text('reason').notNull(),
   decidedAt: time('decided_at').notNull().defaultNow(),
+});
+
+/**
+ * Sign-in attempts counted by Better Auth, kept here so that a restart does not give everyone a new
+ * allowance and several copies of the API share one count. The names are the ones it expects.
+ */
+export const rateLimit = pgTable('rate_limit', {
+  id: text('id').primaryKey(),
+  key: text('key').notNull().unique(),
+  count: integer('count').notNull(),
+  lastRequest: bigint('last_request', { mode: 'number' }).notNull(),
+});
+
+/** Requests per address and kind, in fixed windows, for the whole API (spec 002, T022). */
+export const apiRateLimit = pgTable('api_rate_limit', {
+  key: text('key').primaryKey(),
+  count: integer('count').notNull(),
+  windowStartedAt: time('window_started_at').notNull(),
 });
 
 /** Who may use the administration panel. There is no screen to add someone: it is done in the database. */

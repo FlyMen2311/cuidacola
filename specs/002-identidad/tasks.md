@@ -38,9 +38,9 @@
 ## Pendiente de la PR 1 antes de publicar
 
 - [ ] T017 Textos de términos y privacidad, y enlaces desde el registro (necesita asesor legal)
-- [ ] T018 En producción: confiar en la IP del proxy y guardar los límites de intentos en la base de datos
+- [x] T018 En producción: confiar en la IP del proxy (`TRUST_PROXY`) y guardar los límites de intentos en la base de datos
 - [ ] T019 En móvil, abrir la app ya con sesión desde el enlace de verificación (hoy hay que entrar a mano)
 - [ ] T020 Probar en un Android y un iPhone reales (probado ya en un Android virtual; falta iPhone, que exige un Mac o un teléfono)
 - [x] T021 Poner tiempo límite a la consulta de contraseñas filtradas: el complemento de Better Auth no tiene y puede dejar colgado el registro o el cambio de contraseña
-- [ ] T022 En producción: limitar las peticiones también en la API propia, no solo en la de acceso
+- [x] T022 En producción: limitar las peticiones también en la API propia, no solo en la de acceso (por dirección, en la base de datos; más estricto en subidas y en el enlace de revisión)
 - [ ] T023 Con reservas y pagos (007 en adelante): el borrado debe conservar lo que obligue la ley, sin más datos de los necesarios

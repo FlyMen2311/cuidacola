@@ -23,6 +23,7 @@ import {
   ApiOkResponse,
 } from '@nestjs/swagger';
 import type { z } from 'zod';
+import { RateLimited } from '../../../rate-limit/rate-limit.guard.js';
 import {
   CurrentUser,
   SessionGuard,
@@ -84,6 +85,7 @@ export class PetsController {
     if (!(await this.pets.remove(user.id, id))) refuse('NOT_FOUND');
   }
 
+  @RateLimited(20)
   @Put(':id/photo')
   @ApiConsumes(...PHOTO_TYPES)
   @ApiBody({ schema: binary })

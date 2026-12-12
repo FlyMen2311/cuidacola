@@ -16,6 +16,7 @@ import {
   ApiOkResponse,
 } from '@nestjs/swagger';
 import type { z } from 'zod';
+import { RateLimited } from '../../../rate-limit/rate-limit.guard.js';
 import {
   CurrentUser,
   SessionGuard,
@@ -30,6 +31,7 @@ export class ProfilePhotoController {
   constructor(private readonly photos: Photos) {}
 
   // The body is the picture itself. PUT always needs a CORS preflight.
+  @RateLimited(20)
   @Put('me/photo')
   @UseGuards(SessionGuard)
   @ApiCookieAuth()

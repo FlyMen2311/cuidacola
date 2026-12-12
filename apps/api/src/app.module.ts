@@ -12,10 +12,12 @@ import { ProfilesModule } from './modules/profiles/profiles.module.js';
 import { ReportsModule } from './modules/reports/reports.module.js';
 import { ReviewsModule } from './modules/reviews/reviews.module.js';
 import { SittersModule } from './modules/sitters/sitters.module.js';
+import { RateLimitModule } from './rate-limit/rate-limit.module.js';
 
 @Module({
   imports: [
     DatabaseModule,
+    RateLimitModule,
     IdentityModule,
     ProfilesModule,
     SittersModule,

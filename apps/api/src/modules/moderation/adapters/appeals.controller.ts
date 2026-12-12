@@ -13,6 +13,7 @@ import {
 } from '@nestjs/common';
 import { ApiNoContentResponse, ApiNotFoundResponse, ApiOkResponse } from '@nestjs/swagger';
 import type { z } from 'zod';
+import { RateLimited } from '../../../rate-limit/rate-limit.guard.js';
 import { Moderation } from '../application/moderation.js';
 import { AppealLinks } from './appeal-links.js';
 import { appealBody, appealViewResponse } from './moderation.schemas.js';
@@ -40,6 +41,7 @@ export class AppealsController {
     return { ...view, until: view.until?.toISOString() ?? null };
   }
 
+  @RateLimited(10)
   @Post(':token')
   @HttpCode(204)
   @ApiNoContentResponse()

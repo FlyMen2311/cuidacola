@@ -91,4 +91,25 @@ Desde WSL2 el teléfono puede no ver el servidor; usa `pnpm --filter app start -
 La carpeta se ve desde Windows en `\\wsl.localhost\Ubuntu\home\litvi\projects\cuidacola`.
 
 Si lanzas los recorridos de navegador varias veces seguidas, el límite de intentos de acceso
-puede frenarlos. Para ese entorno: `AUTH_RATE_LIMIT=false docker compose up -d --wait`.
+puede frenarlos. Para ese entorno: `AUTH_RATE_LIMIT=false API_RATE_LIMIT=false docker compose up -d --wait`.
+
+## Detrás de un proxy (producción)
+
+La API limita las peticiones por dirección (`API_RATE_LIMIT_PER_MINUTE`, 300 por defecto; menos en
+las subidas de fotos y en el enlace de revisión) y los intentos de acceso. Los contadores están en
+la base de datos, así que sobreviven a reinicios y se comparten entre réplicas.
+
+Eso solo funciona si la API sabe **la dirección de cada persona**. Detrás de un proxy o balanceador
+hay que decirle en cuánto confiar con `TRUST_PROXY`:
+
+- vacío o `false` (por defecto): no se cree ninguna cabecera `X-Forwarded-For`. Correcto sin proxy.
+- un número (`1`): cuántos proxies hay delante; se toma la dirección que añadió el más cercano.
+- direcciones o rangos (`10.0.0.0/8,172.16.0.0/12`): solo se cree la cabecera si llega desde ahí.
+- `true`: se cree todo el recorrido; solo para una red cerrada, porque un cliente podría escribir
+  la dirección que quiera.
+
+Si se deja vacío detrás de un proxy, todo el mundo parece ser el proxy y comparte un único límite.
+Si se pone de más, cualquiera puede esquivar el límite escribiendo la cabecera. Las páginas públicas que renderiza el servidor web (ficha del cuidador) llaman a la API desde una
+sola dirección; para que no compartan límite, API y web comparten `INTERNAL_API_KEY` (valor largo
+aleatorio, solo en el servidor) y la API no cuenta esas llamadas. Si el contador
+falla, la petición pasa y se anota un aviso: el limitador no tumba el servicio.

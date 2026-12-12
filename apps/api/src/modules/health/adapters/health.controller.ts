@@ -1,8 +1,11 @@
 import { Controller, Get, HttpStatus, Res } from '@nestjs/common';
 import type { FastifyReply } from 'fastify';
+import { SkipRateLimit } from '../../../rate-limit/rate-limit.guard.js';
 import { CheckHealth } from '../application/check-health.js';
 import type { HealthReport } from '../domain/health.js';
 
+// The containers ask this of themselves all the time, and must always get an answer.
+@SkipRateLimit()
 @Controller('health')
 export class HealthController {
   constructor(private readonly checkHealth: CheckHealth) {}
