@@ -57,4 +57,5 @@ Recorrido de 14 pantallas a 390 y 1280 px, más la oferta del cuidador, la cuent
 - Estados de error vistos con la API parada: un hallazgo, corregido (#47: el título largo de la cabecera usa dos líneas).
 - Decisiones abiertas, aplazadas a propósito: `expo-image` (cuando haya fotos reales en volumen), virtualizar listas (ninguna
   pasa de unas decenas) y modo oscuro (trabajo grande; la marca está pensada en claro).
-- Sin ver: el panel con disputas reales y el emulador tras los últimos cambios.
+- Visto al final: el panel con una disputa real (lista, versiones de cada parte, chat y decisión; un hallazgo, corregido: las
+  fechas salían en ISO) y el emulador con la búsqueda y la cuenta tras los últimos cambios. Nada queda sin ver.

@@ -10,6 +10,7 @@ import { EmptyState, ErrorState, Loading } from '../../components/states';
 import { Button } from '../../components/ui/button';
 import { Field } from '../../components/ui/field';
 import { Text } from '../../components/ui/text';
+import { period } from '../bookings/calendar';
 import { moment } from '../disputes/api';
 import { euros } from '../sitter/money';
 import { type DisputeFile, decide, type QueuedDispute, useFile, useQueue } from './api';
@@ -139,7 +140,7 @@ function File({
           {t(`disputes.reason.${dispute.reason}`)}
         </Text>
         <Text className="text-sm">
-          {t(`search.service.${booking.service}`)} · {booking.from} → {booking.to} ·{' '}
+          {t(`search.service.${booking.service}`)} · {period(booking.from, booking.to)} ·{' '}
           {euros(booking.totalCents)}
         </Text>
         <Text className="text-sm">
