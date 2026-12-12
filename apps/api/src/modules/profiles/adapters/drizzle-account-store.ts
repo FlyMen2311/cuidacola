@@ -3,7 +3,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import { and, asc, eq, exists, gte, inArray, or, sql } from 'drizzle-orm';
 import { DATABASE, type Database } from '../../../database/database.module.js';
 import { DELETED_ACCOUNT } from '../../../database/deleted-account.js';
-import { visibleReview } from '../../../database/review-visibility.js';
+import { madridToday, visibleReview } from '../../../database/review-visibility.js';
 import {
   account,
   booking,
@@ -165,8 +165,8 @@ export class DrizzleAccountStore extends AccountStore {
         and(
           or(eq(booking.ownerId, userId), eq(booking.sitterId, userId)),
           or(
-            and(eq(booking.status, 'requested'), gte(booking.fromDate, sql`current_date`)),
-            and(eq(booking.status, 'accepted'), gte(booking.toDate, sql`current_date`)),
+            and(eq(booking.status, 'requested'), gte(booking.fromDate, madridToday)),
+            and(eq(booking.status, 'accepted'), gte(booking.toDate, madridToday)),
           ),
         ),
       )
