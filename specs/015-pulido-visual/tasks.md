@@ -12,7 +12,7 @@
   Hecho hasta ahora: la reserva fija lista precios y la garantía de pago, y la cabecera es más grande. Pendiente: galería de fotos y reseñas a la vista.
 - [~] T005 Portada: aprovechar el ancho (héroe con más presencia, cómo funciona, confianza).
   Hecho hasta ahora: la mitad de marca de la portada lleva círculos, mascotas y logo más grandes; la columna de acciones se centra. Pendiente: «cómo funciona».
-  Hecho: bloque «Cómo funciona» en tres pasos, solo desde escritorio (el móvil no cambia).
+  Hecho: bloque «Cómo funciona» con tres líneas y marca de verificación, como los puntos de confianza (los círculos numerados no gustaron), solo desde escritorio.
 - [ ] T006 Escala tipográfica, espaciado, radios y sombras como sistema; texto de lectura de 14 px o más.
 - [ ] T007 Barra de navegación (escritorio y móvil): estados, transiciones y detalles.
 - [~] T008 Cuenta, mascotas, reservas, chat y panel: repaso pantalla a pantalla con el mismo criterio.
