@@ -53,6 +53,25 @@ export const dispute = pgTable('dispute', {
 });
 
 /**
+ * Pictures that prove what each side says (spec 010, FR-007). The files are private: they are kept
+ * under their own prefix and only handed out through addresses that expire.
+ */
+export const disputePhoto = pgTable(
+  'dispute_photo',
+  {
+    id: text('id').primaryKey(),
+    bookingId: text('booking_id')
+      .notNull()
+      .references(() => dispute.bookingId, { onDelete: 'cascade' }),
+    // Who added it: the owner or the sitter.
+    side: text('side').notNull(),
+    key: text('key').notNull(),
+    ...stamps,
+  },
+  (table) => [index('dispute_photo_booking_idx').on(table.bookingId)],
+);
+
+/**
  * What was decided about the money of a disputed booking, by whom and why. Append-only: a trigger refuses
  * to change or delete a row, and nothing here points at the booking or the person by a key that could
  * remove it, so the record outlives the accounts it speaks about (spec 010, FR-010).

@@ -94,6 +94,7 @@
     "tooLong": "Es demasiado largo",
     "photoTooBig": "Esa foto pesa demasiado. El máximo son 5 MB.",
     "photoUnreadable": "No podemos usar ese archivo. Elige una foto JPG, PNG o WebP.",
+    "photoRefused": "No se puede añadir esa foto ahora: ya tienes el máximo o la disputa se ha cerrado.",
     "descriptionShort": "Cuenta un poco más: al menos 40 letras",
     "price": "Escribe un precio entre 1 y 500 €",
     "noService": "Pon precio al menos a un servicio",
@@ -514,6 +515,9 @@
     "isReview": "Es una revisión: la decide otra persona y es definitiva.",
     "yourFirst": "La primera decisión la tomaste tú: la revisión la tiene que hacer otra persona del equipo.",
     "appliesWhenOver": "Se aplicará cuando acabe el plazo de revisión, salvo que alguien la pida.",
+    "photos": "Fotos de prueba",
+    "noPhotos": "Nadie ha añadido fotos.",
+    "photoFrom": "Foto de {{name}}, a tamaño completo",
     "decisionRound1": "Primera decisión",
     "decisionRound2": "Revisión (definitiva)"
   },
@@ -554,6 +558,17 @@
       "appliedOn": "Se aplicará el {{date}}, salvo que se pida una revisión.",
       "inReview": "Otra persona del equipo lo está revisando. El dinero sigue retenido y su decisión será definitiva.",
       "done": "Ya se ha aplicado."
+    },
+    "evidence": {
+      "title": "Fotos de prueba",
+      "hint": "Hasta {{count}} fotos cada parte. Solo las ven las dos partes y el equipo.",
+      "none": "Todavía no hay fotos.",
+      "add": "Añadir foto",
+      "adding": "Subiendo…",
+      "remove": "Quitar esta foto",
+      "open": "Ver foto {{n}} a tamaño completo",
+      "mine": "Tuyas",
+      "theirs": "De la otra parte"
     },
     "askReview": "Pedir una revisión",
     "reviewHint": "Si no estás de acuerdo, puedes pedir una sola vez que otra persona del equipo lo vuelva a mirar. Su decisión será definitiva."

@@ -42,9 +42,13 @@
       validación) y a mano en Chrome con una reserva pagada y terminada (abrir, validación, estado, pago
       retenido, correo). **Sin recorrido de navegador automático:** las pruebas de navegador no tienen
       acceso a la base de datos y no pueden crear una reserva ya terminada; lo cubre la API.
-- [ ] T005b Fotos de prueba (hasta 5, FR-007): privadas y con enlace que caduca. Las fotos de hoy son
-      públicas por su dirección y se recortan como avatar, así que esto necesita su propio almacén y un
-      tratamiento de imagen que no recorte; por eso se separa de T005.
+- [x] T005b Fotos de prueba (FR-007): hasta 5 por parte, privadas y con enlace que caduca.
+      Se guardan aparte de las públicas (prefijo `evidence/`, que la ruta pública no sirve), enteras
+      (caben en 1600 px, sin recorte ni metadatos) y se entregan solo con direcciones firmadas para una
+      foto que dejan de valer a los 10 minutos. Las ven el dueño, el cuidador y los administradores.
+      Se pueden añadir y quitar mientras la disputa está abierta (la otra parte, solo mientras puede
+      responder); decidida, quedan fijas. Pendiente, junto con 002 T023: qué pasa con los archivos si se
+      borra una cuenta (hoy las filas se borran en cascada, pero el archivo queda en el almacén).
 - [x] T006 Decidir en el panel (solo escritorio): cola de disputas abiertas (la más antigua primero),
       expediente con la reserva, el dinero, las dos versiones, las denuncias y el chat, y la decisión:
       entregar todo al cuidador, devolver todo al dueño o repartir (en un reparto, más de 0 y menos del

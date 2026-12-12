@@ -1,6 +1,7 @@
 import type { Role } from '../../bookings/domain/booking.js';
 import type { PaymentStatus } from '../../payments/domain/payment.js';
 import type { Decision, Dispute, Reason } from '../domain/dispute.js';
+import type { EvidencePhoto } from '../domain/evidence.js';
 
 /** One open dispute in the queue of whoever decides them. */
 export interface QueuedDispute {
@@ -32,9 +33,22 @@ export interface DisputeFile {
   payment: { status: string; amountCents: number; refundCents: number; payoutCents: number } | null;
   chat: { from: Role; body: string; sentAt: Date }[];
   reports: { from: Role; reason: string; details: string | null }[];
+  photos: EvidencePhoto[];
 }
 
+export type AddPhoto = 'ADDED' | 'FULL' | 'CLOSED';
+
 export abstract class DisputeRepository {
+  /**
+   * Adds a picture of one side while the dispute is still open and that side has fewer than `max`.
+   * The dispute is locked meanwhile, so two uploads at once cannot get past the limit.
+   */
+  abstract addPhoto(photo: EvidencePhoto, max: number): Promise<AddPhoto>;
+  /** The pictures of a dispute, oldest first. */
+  abstract photos(bookingId: string): Promise<EvidencePhoto[]>;
+  abstract photo(bookingId: string, id: string): Promise<EvidencePhoto | null>;
+  /** Takes out one of this side's pictures while the dispute is open; null when there is none to take. */
+  abstract removePhoto(bookingId: string, id: string, side: Role): Promise<EvidencePhoto | null>;
   /** The open disputes, the one that has waited longest first. */
   abstract queue(): Promise<QueuedDispute[]>;
   abstract file(bookingId: string): Promise<DisputeFile | null>;

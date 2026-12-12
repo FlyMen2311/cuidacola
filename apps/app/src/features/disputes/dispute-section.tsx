@@ -16,6 +16,7 @@ import {
   sendResponse,
   useDispute,
 } from './api';
+import { Evidence } from './evidence';
 
 const MIN = 10;
 const MAX = 2000;
@@ -92,6 +93,13 @@ export function DisputeSection({ id, onChanged }: { id: string; onChanged: () =>
             <Text className="text-ink">{dispute.response}</Text>
           </View>
         ) : null}
+        <Evidence
+          bookingId={id}
+          pictures={state.photos}
+          limit={state.photoLimit}
+          canChange={state.canChangeEvidence}
+          onChanged={reload}
+        />
         {state.canRespond ? (
           <>
             <Text className="text-sm">

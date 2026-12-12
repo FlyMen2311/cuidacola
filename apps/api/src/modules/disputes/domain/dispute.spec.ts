@@ -10,6 +10,7 @@ import {
   respondBy,
   reviewUntil,
 } from './dispute.js';
+import { mayChangeEvidence } from './evidence.js';
 
 const booking = { status: 'accepted', to: '2027-03-12' } as Pick<Booking, 'status' | 'to'>;
 const opened = new Date('2027-03-13T10:00:00Z');
@@ -113,5 +114,27 @@ describe('asking for a review', () => {
     expect(mayRequestReview({ status: 'open' }, first('split'), 'owner', inTime)).toBe(false);
     expect(mayRequestReview(decided, { ...first('split'), round: 2 }, 'owner', inTime)).toBe(false);
     expect(mayRequestReview(decided, undefined, 'owner', inTime)).toBe(false);
+  });
+});
+
+describe('changing the evidence of a dispute', () => {
+  const during = new Date('2027-03-14T10:00:00Z');
+  const after = new Date(respondBy(opened).getTime() + 1);
+
+  it('is open to the side that opened it until it is decided', () => {
+    expect(mayChangeEvidence(dispute(), 'owner', during)).toBe(true);
+    expect(mayChangeEvidence(dispute(), 'owner', after)).toBe(true);
+  });
+
+  it('is open to the other side only while it can still answer', () => {
+    expect(mayChangeEvidence(dispute(), 'sitter', during)).toBe(true);
+    expect(mayChangeEvidence(dispute(), 'sitter', after)).toBe(false);
+  });
+
+  it('is fixed once somebody decided', () => {
+    for (const status of ['decided', 'review', 'resolved'] as const) {
+      expect(mayChangeEvidence(dispute({ status }), 'owner', during), status).toBe(false);
+      expect(mayChangeEvidence(dispute({ status }), 'sitter', during), status).toBe(false);
+    }
   });
 });
