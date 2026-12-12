@@ -6,6 +6,7 @@ import { KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useThemeColor } from '../hooks/use-theme-color';
 import { PressableScale, Rise } from './motion';
+import { MAIN_ID } from './skip-link';
 import { SafeArea } from './ui/safe-area';
 import { Text } from './ui/text';
 
@@ -62,7 +63,12 @@ export function Page({ title, back = '/', hero, footer, aside, error, children }
           keyboardShouldPersistTaps="handled"
           contentContainerClassName={`w-full max-w-md grow self-center pb-6 ${aside ? 'lg:max-w-5xl lg:flex-row lg:gap-8 lg:px-8 lg:pt-6' : 'lg:max-w-xl'}`}
         >
-          <View className="w-full lg:flex-1">
+          <View
+            nativeID={MAIN_ID}
+            role="main"
+            tabIndex={-1}
+            className="w-full outline-none lg:flex-1"
+          >
             {hero ? (
               <View
                 style={{ paddingTop: insets.top }}

@@ -7,6 +7,7 @@ import { ScrollView, View } from 'react-native';
 import { Pet } from '../../components/illustrations/pet';
 import { Float, PressableScale, Rise, Skeleton } from '../../components/motion';
 import { Page } from '../../components/page';
+import { MAIN_ID } from '../../components/skip-link';
 import { EmptyState } from '../../components/states';
 import { Button } from '../../components/ui/button';
 import { ChipGroup } from '../../components/ui/chip-group';
@@ -254,7 +255,7 @@ export default function Search() {
   // From the desktop width up the list and the map are side by side, each with its own scroll.
   if (desktop) {
     return (
-      <View className="flex-1 bg-cream">
+      <View nativeID={MAIN_ID} role="main" tabIndex={-1} className="flex-1 bg-cream outline-none">
         <View className="w-full max-w-page flex-1 flex-row self-center">
           <ScrollView
             className="w-[520px] shrink-0"

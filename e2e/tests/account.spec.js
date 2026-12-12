@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test';
 
+import { unique } from './unique.js';
+
 const MAIL = 'http://localhost:8025/api/v1';
 // A tiny real picture, two pixels a side.
 const PICTURE = Buffer.from(
@@ -35,8 +37,8 @@ async function linkSentTo(request, email, subject) {
 }
 
 test('sign up, confirm the email, and sign in again', async ({ page, request }, testInfo) => {
-  const email = `e2e-${Date.now()}@example.com`;
-  const password = `clave-de-prueba-${Date.now()}`;
+  const email = `e2e-${unique()}@example.com`;
+  const password = `clave-de-prueba-${unique()}`;
 
   await page.goto('/');
   // The page must arrive styled and in the right language.
@@ -144,8 +146,8 @@ test('sign up, confirm the email, and sign in again', async ({ page, request }, 
 });
 
 test('recover a forgotten password', async ({ page, request }) => {
-  const email = `e2e-reset-${Date.now()}@example.com`;
-  const password = `clave-nueva-${Date.now()}`;
+  const email = `e2e-reset-${unique()}@example.com`;
+  const password = `clave-nueva-${unique()}`;
   const created = await request.post('http://localhost:3000/v1/auth/sign-up/email', {
     headers: { origin: 'http://localhost:8080' },
     data: { email, password: `${password}-vieja`, name: 'Eva', isAdult: true, acceptTerms: true },
@@ -178,12 +180,12 @@ test('links with parameters load cleanly', async ({ page }) => {
 });
 
 test('someone who wants to look after pets starts with that mode on', async ({ page, request }) => {
-  const email = `e2e-sitter-${Date.now()}@example.com`;
+  const email = `e2e-sitter-${unique()}@example.com`;
   await page.goto('/');
   await page.getByRole('button', { name: 'Quiero ser cuidador' }).click();
   await page.getByLabel('Tu nombre').fill('Leo');
   await page.getByLabel('Correo electrónico').fill(email);
-  await page.getByLabel('Contraseña', { exact: true }).fill(`clave-de-cuidador-${Date.now()}`);
+  await page.getByLabel('Contraseña', { exact: true }).fill(`clave-de-cuidador-${unique()}`);
   await page.getByRole('checkbox', { name: /mayor de 18/ }).click();
   await page.getByRole('checkbox', { name: /términos/ }).click();
   await page.getByRole('button', { name: 'Crear cuenta' }).click();
@@ -199,8 +201,8 @@ test('someone who wants to look after pets starts with that mode on', async ({ p
 });
 
 test('download my data and delete the account', async ({ page, request }) => {
-  const email = `e2e-delete-${Date.now()}@example.com`;
-  const password = `clave-para-borrar-${Date.now()}`;
+  const email = `e2e-delete-${unique()}@example.com`;
+  const password = `clave-para-borrar-${unique()}`;
   const created = await request.post('http://localhost:3000/v1/auth/sign-up/email', {
     headers: { origin: 'http://localhost:8080' },
     data: {

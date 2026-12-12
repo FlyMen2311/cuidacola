@@ -11,7 +11,7 @@
       los tokens; cursor, anillo de foco y `hover:` en `PressableScale`, botones, chips y tarjetas;
       búsqueda con mapa y ficha con reserva lateral. El producto la ve en vivo en el navegador.
 - [x] T003 Navegación de escritorio: barra superior (`DesktopNav`) con insignia de no leídos, solo en
-      web y desde `lg`; la barra inferior se oculta ahí. Pendiente: enlace «saltar al contenido».
+      web y desde `lg`; la barra inferior se oculta ahí. Incluye el enlace «saltar al contenido» y las regiones `main` y `nav`.
 - [x] T004 Búsqueda: lista a la izquierda y mapa a la derecha, resaltado al pasar el ratón por una
       tarjeta. Pendiente: tableta en dos columnas y pulsar un pin para llevar la lista a su tarjeta.
 - [x] T005 Ficha del cuidador y reserva: columna lateral fija; en reservar, resumen y botón en la
@@ -20,5 +20,7 @@
       Intro para enviar. El chat sigue sin la tarjeta de reserva a un lado.
 - [ ] T007 Inicio, acceso, registro, perfil, cuenta, mascotas y valoraciones: hoy solo tienen un ancho
       de columna mayor (`lg:max-w-xl`); falta componerlas con rejilla donde convenga.
-- [ ] T008 Revisión final: accesibilidad, solo teclado, zoom 200 %, CLS, proyecto de escritorio en
-      Playwright, y comprobación de que el móvil y la app nativa no han cambiado.
+- [~] T008 Revisión final (2026-12-12). Hecho: - Proyecto de escritorio (1440 × 900) en Playwright además del móvil: 17 recorridos, 8 vueltas
+  seguidas sin fallos. Los fallos intermitentes que aparecieron al duplicar los proyectos eran
+  nombres y correos de prueba repetidos en el mismo milisegundo; ahora son únicos. - Recorrido de búsqueda hasta la ficha **solo con teclado**, incluido el enlace de salto. - App nativa en el Android virtual: la búsqueda, el mapa y la tarjeta se ven como antes. - Sin desplazamiento horizontal a 1440 ni a 390 px.
+  Pendiente: - Tableta (640–1023 px) con la lista en dos columnas. - Pulsar un pin del mapa lleva la lista a su tarjeta. - La tarjeta de la reserva a un lado del chat. - Zoom del navegador al 200 %, CLS y auditoría de accesibilidad automática. - Composición en rejilla de inicio, mascotas y valoraciones (T007).

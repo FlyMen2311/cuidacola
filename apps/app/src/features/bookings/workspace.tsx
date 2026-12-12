@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { ScrollView, View } from 'react-native';
 import { Pet } from '../../components/illustrations/pet';
 import { Float, Rise } from '../../components/motion';
+import { MAIN_ID } from '../../components/skip-link';
 import { EmptyState, Loading } from '../../components/states';
 import { Text } from '../../components/ui/text';
 import { useBooking, useBookings } from './api';
@@ -20,7 +21,7 @@ export function Workspace({ selectedId }: { selectedId: string | null }) {
   const all = state && 'data' in state ? state.data.bookings : null;
 
   return (
-    <View className="flex-1 bg-cream">
+    <View nativeID={MAIN_ID} role="main" tabIndex={-1} className="flex-1 bg-cream outline-none">
       <View className="w-full max-w-page flex-1 flex-row self-center">
         <ScrollView className="w-[440px] shrink-0" contentContainerClassName="gap-4 px-8 py-6">
           <Text variant="headline" accessibilityRole="header">

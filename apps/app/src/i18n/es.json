@@ -62,6 +62,7 @@
     "removePhoto": "Quitar foto"
   },
   "common": {
+    "skip": "Saltar al contenido",
     "back": "Volver",
     "home": "Volver al inicio",
     "goToSignIn": "Ir a entrar",

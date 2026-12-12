@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test';
 
+import { unique } from './unique.js';
+
 const API = 'http://localhost:3000/v1';
 const MAIL = 'http://localhost:8025/api/v1';
 const origin = 'http://localhost:8080';
@@ -25,12 +27,12 @@ async function confirmationFor(request, email) {
 
 /** A sitter ready to be found, set up through the API. */
 async function sitter(request, firstName, weekdays = [6, 7]) {
-  const email = `e2e-found-${Date.now()}@example.com`;
+  const email = `e2e-found-${unique()}@example.com`;
   const created = await request.post(`${API}/auth/sign-up/email`, {
     headers: { origin },
     data: {
       email,
-      password: `clave-de-vecina-${Date.now()}`,
+      password: `clave-de-vecina-${unique()}`,
       name: firstName,
       isAdult: true,
       acceptTerms: true,
@@ -69,7 +71,7 @@ async function sitter(request, firstName, weekdays = [6, 7]) {
 }
 
 test('find a sitter nearby without an account', async ({ page, playwright }) => {
-  const name = `Lola${Date.now().toString(36)}`;
+  const name = `Lola${unique()}`;
   const theirs = await playwright.request.newContext();
   await sitter(theirs, name);
   await theirs.dispose();
@@ -94,7 +96,7 @@ test('find a sitter nearby without an account', async ({ page, playwright }) => 
 
 test('see the results on a map and go back to the list', async ({ page, playwright }, testInfo) => {
   const desktop = testInfo.project.name === 'desktop-web';
-  const name = `Mapa${Date.now().toString(36)}`;
+  const name = `Mapa${unique()}`;
   const theirs = await playwright.request.newContext();
   await sitter(theirs, name);
   await theirs.dispose();
@@ -141,14 +143,59 @@ test('see the results on a map and go back to the list', async ({ page, playwrig
   expect(errors).toEqual([]);
 });
 
+test('search and open a sitter with only the keyboard', async ({ page, playwright }, testInfo) => {
+  test.skip(testInfo.project.name !== 'desktop-web', 'a keyboard journey is for a desktop');
+  const name = `Teclado${unique()}`;
+  const theirs = await playwright.request.newContext();
+  await sitter(theirs, name);
+  await theirs.dispose();
+
+  /** Presses Tab until what has focus is described by `label`, or fails after a few dozen tries. */
+  const tabTo = async (label) => {
+    for (let step = 0; step < 40; step++) {
+      await page.keyboard.press('Tab');
+      const now = await page.evaluate(() => {
+        const element = document.activeElement;
+        return element?.getAttribute('aria-label') ?? element?.textContent ?? '';
+      });
+      if (now.includes(label)) return;
+    }
+    throw new Error(`The keyboard never reached "${label}"`);
+  };
+
+  await page.goto('/search');
+  await expect(page.getByLabel('Tu código postal')).toBeVisible();
+  // The first stop is the way past the navigation, and it shows itself.
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('link', { name: 'Saltar al contenido' })).toBeVisible();
+  await page.keyboard.press('Enter');
+
+  // The layout settles right after the page loads, so the journey may need a second go.
+  await expect(async () => {
+    await tabTo('Tu código postal');
+    await page.keyboard.type('46006');
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('button', { name: `${name} S.` })).toBeVisible({ timeout: 2000 });
+  }).toPass();
+
+  // A keyboard sees where it is: the focused card has a ring.
+  await tabTo(`${name} S.`);
+  await expect(page.getByRole('button', { name: `${name} S.` })).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(page.getByText('Vivo junto al parque')).toBeVisible();
+  // ...and can get to the booking from the column beside the profile.
+  await tabTo('Pedir reserva');
+  await expect(page.getByRole('button', { name: 'Pedir reserva' }).first()).toBeFocused();
+});
+
 test('ask a sitter for a walk, and have it accepted', async ({ page, playwright }) => {
-  const name = `Rosa${Date.now().toString(36)}`;
+  const name = `Rosa${unique()}`;
   const theirs = await playwright.request.newContext();
   await sitter(theirs, name, [1, 2, 3, 4, 5, 6, 7]);
 
   // The owner signs up through the API too; the screens for that have their own journey.
-  const email = `e2e-owner-${Date.now()}@example.com`;
-  const password = `clave-de-duena-${Date.now()}`;
+  const email = `e2e-owner-${unique()}@example.com`;
+  const password = `clave-de-duena-${unique()}`;
   await page.request.post(`${API}/auth/sign-up/email`, {
     headers: { origin },
     data: { email, password, name: 'Nora', isAdult: true, acceptTerms: true },
