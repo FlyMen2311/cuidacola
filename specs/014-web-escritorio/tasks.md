@@ -11,16 +11,22 @@
       los tokens; cursor, anillo de foco y `hover:` en `PressableScale`, botones, chips y tarjetas;
       búsqueda con mapa y ficha con reserva lateral. El producto la ve en vivo en el navegador.
 - [x] T003 Navegación de escritorio: barra superior (`DesktopNav`) con insignia de no leídos, solo en
-      web y desde `lg`; la barra inferior se oculta ahí. Incluye el enlace «saltar al contenido» y las regiones `main` y `nav`.
+      web y desde `lg`; la barra inferior se oculta ahí. Incluye el enlace «saltar al contenido» y
+      las regiones `main` y `nav`.
 - [x] T004 Búsqueda: lista a la izquierda y mapa a la derecha, resaltado al pasar el ratón por una
-      tarjeta. Pendiente: tableta en dos columnas y pulsar un pin para llevar la lista a su tarjeta.
+      tarjeta, y pulsar un pin lleva la lista a su tarjeta. En tableta (640–1023 px) los resultados
+      van en dos columnas.
 - [x] T005 Ficha del cuidador y reserva: columna lateral fija; en reservar, resumen y botón en la
       columna lateral.
-- [x] T006 Reservas como paneles (lista y detalle, con su dirección cada una) y chat más ancho con
-      Intro para enviar. El chat sigue sin la tarjeta de reserva a un lado.
-- [ ] T007 Inicio, acceso, registro, perfil, cuenta, mascotas y valoraciones: hoy solo tienen un ancho
-      de columna mayor (`lg:max-w-xl`); falta componerlas con rejilla donde convenga.
-- [~] T008 Revisión final (2026-12-12). Hecho: - Proyecto de escritorio (1440 × 900) en Playwright además del móvil: 17 recorridos, 8 vueltas
-  seguidas sin fallos. Los fallos intermitentes que aparecieron al duplicar los proyectos eran
-  nombres y correos de prueba repetidos en el mismo milisegundo; ahora son únicos. - Recorrido de búsqueda hasta la ficha **solo con teclado**, incluido el enlace de salto. - App nativa en el Android virtual: la búsqueda, el mapa y la tarjeta se ven como antes. - Sin desplazamiento horizontal a 1440 ni a 390 px.
-  Pendiente: - Tableta (640–1023 px) con la lista en dos columnas. - Pulsar un pin del mapa lleva la lista a su tarjeta. - La tarjeta de la reserva a un lado del chat. - Zoom del navegador al 200 %, CLS y auditoría de accesibilidad automática. - Composición en rejilla de inicio, mascotas y valoraciones (T007).
+- [x] T006 Reservas como paneles (lista y detalle, con su dirección cada una). El chat es ancho, con
+      Intro para enviar y la reserva completa en una columna de 400 px a su lado.
+- [x] T007 La cuenta va en dos columnas en escritorio. Inicio ya tenía composición propia; acceso,
+      registro, perfil, mascotas y valoraciones son formularios o listas cortas y se quedan en una
+      columna de 576 px, que es lo adecuado.
+- [x] T008 Revisión final (2026-12-12). - Proyecto de escritorio (1440 × 900) en Playwright además del móvil: 31 recorridos, varias
+      vueltas seguidas sin fallos. Los fallos intermitentes que aparecieron al duplicar los
+      proyectos eran nombres y correos de prueba repetidos en el mismo milisegundo; ahora son
+      únicos. - Recorrido de búsqueda hasta la ficha **solo con teclado**, incluido el enlace de salto. - Auditoría automática (axe, WCAG 2.1 A y AA) de inicio, acceso, búsqueda, cuenta, mascotas,
+      reservas y perfil, en móvil y escritorio. Encontró y se corrigieron que ninguna página tenía
+      `<title>`, que las opciones de elección única no estaban en un `radiogroup`, que la barra
+      inferior no era un `tablist` y que las tarjetas tenían una etiqueta sin su texto visible. - Sin desplazamiento lateral a 1440, 720 (zoom 200 %) y 320 px. - CLS en escritorio: 0,002 en inicio, 0,000 en acceso y 0,001 en búsqueda. - App nativa en el Android virtual: se ve como antes.

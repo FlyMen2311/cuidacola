@@ -15,7 +15,7 @@
 | 011 | Confianza y seguridad    | Verificación de identidad, reportes, moderación                       | En curso  |
 | 012 | Lanzamiento              | Tiendas, observabilidad, copias de seguridad, legal                   | Pendiente |
 | 013 | Rediseño visual          | Sistema de diseño, pantallas, movimiento y accesibilidad              | En curso  |
-| 014 | Web de escritorio        | Navegación, búsqueda con mapa, ficha y paneles para pantallas grandes | En curso  |
+| 014 | Web de escritorio        | Navegación, búsqueda con mapa, ficha y paneles para pantallas grandes | Hecha     |
 
 Pendientes que bloquean cuentas externas: push de la 007 (Expo, Firebase, Apple).
 
