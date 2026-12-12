@@ -16,11 +16,14 @@ import { erasePet, type Pet, storePet, usePets } from '../features/pets/api';
 import { PetPicture } from '../features/pets/pet-picture';
 import { petSchema } from '../features/pets/schema';
 import { SignedIn } from '../features/profile/signed-in';
+import { noindex } from '../features/seo/site';
 
 const species = ['dog', 'cat', 'other'] as const;
 const sizes = ['small', 'medium', 'large'] as const;
 
 /** Adds a pet, and edits it afterwards. */
+export const generateMetadata = () => noindex('Mascota');
+
 export default function PetScreen() {
   return <SignedIn>{() => <Load />}</SignedIn>;
 }

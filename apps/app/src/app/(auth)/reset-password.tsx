@@ -11,7 +11,10 @@ import { TextField } from '../../components/ui/text-field';
 import { authClient } from '../../features/auth/client';
 import { resetSchema } from '../../features/auth/schemas';
 import { useSubmit } from '../../features/auth/use-submit';
+import { noindex } from '../../features/seo/site';
 import { useHydrated } from '../../hooks/use-hydrated';
+
+export const generateMetadata = () => noindex('Nueva contraseña');
 
 export default function ResetPassword() {
   const { t } = useTranslation();

@@ -13,6 +13,12 @@ import { SitterCard } from '../features/profile/sitter-card';
 import { useThemeColor } from '../hooks/use-theme-color';
 
 /** Welcome: one picture, one promise; look around, join or sign in. */
+export const generateMetadata = () => ({
+  title: 'Cuidacola · Cuidadores de mascotas cerca de ti',
+  description:
+    'Encuentra cuidadores de confianza cerca de ti para alojar, pasear o visitar a tu perro, gato u otra mascota. Pagas seguro y el cuidador cobra al terminar.',
+});
+
 export default function Home() {
   const { t } = useTranslation();
   const router = useRouter();

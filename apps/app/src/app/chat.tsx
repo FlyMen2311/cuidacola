@@ -26,9 +26,12 @@ import { type Message, useChat } from '../features/bookings/chat';
 import { photoUrl } from '../features/media/photo';
 import { useBookingPayment } from '../features/payments/api';
 import { SignedIn } from '../features/profile/signed-in';
+import { noindex } from '../features/seo/site';
 import { euros } from '../features/sitter/money';
 import { useDesktop } from '../hooks/use-desktop';
 import { useThemeColor } from '../hooks/use-theme-color';
+
+export const generateMetadata = () => noindex('Conversación');
 
 export default function ChatScreen() {
   const { booking } = useLocalSearchParams<{ booking: string }>();

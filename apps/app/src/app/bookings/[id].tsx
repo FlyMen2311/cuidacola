@@ -8,7 +8,10 @@ import { useBooking } from '../../features/bookings/api';
 import { BookingDetail } from '../../features/bookings/booking-detail';
 import { Workspace } from '../../features/bookings/workspace';
 import { SignedIn } from '../../features/profile/signed-in';
+import { noindex } from '../../features/seo/site';
 import { useDesktop } from '../../hooks/use-desktop';
+
+export const generateMetadata = () => noindex('Reserva');
 
 export default function BookingScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();

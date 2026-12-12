@@ -16,7 +16,10 @@ import { choosePhoto, deletePhoto, photoUrl } from '../../features/media/photo';
 import { type Me, updateSitter } from '../../features/profile/api';
 import { SignedIn } from '../../features/profile/signed-in';
 import { SitterCard } from '../../features/profile/sitter-card';
+import { noindex } from '../../features/seo/site';
 import { SitterSection } from '../../features/sitter/sitter-section';
+
+export const generateMetadata = () => noindex('Mi cuenta');
 
 export default function Account() {
   const { intent } = useLocalSearchParams<{ intent?: string }>();

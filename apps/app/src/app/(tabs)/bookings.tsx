@@ -8,7 +8,10 @@ import { useBookings } from '../../features/bookings/api';
 import { BookingCard, inOrder } from '../../features/bookings/booking-card';
 import { Workspace } from '../../features/bookings/workspace';
 import { SignedIn } from '../../features/profile/signed-in';
+import { noindex } from '../../features/seo/site';
 import { useDesktop } from '../../hooks/use-desktop';
+
+export const generateMetadata = () => noindex('Mis reservas');
 
 export default function Bookings() {
   const desktop = useDesktop();

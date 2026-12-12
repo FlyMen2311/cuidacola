@@ -13,8 +13,6 @@ export default function Html({ children }: PropsWithChildren) {
     <html {...htmlAttributes} lang="es">
       <head>
         <meta charSet="utf-8" />
-        {/* biome-ignore lint/correctness/noReactNativeRawText: this is the HTML document, not a screen. */}
-        <title>Cuidacola</title>
         <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
         <ScrollViewStyleReset />
         {headNodes}

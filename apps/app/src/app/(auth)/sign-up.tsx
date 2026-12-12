@@ -12,6 +12,9 @@ import { TextField } from '../../components/ui/text-field';
 import { signUp } from '../../features/auth/client';
 import { signUpSchema } from '../../features/auth/schemas';
 import { useSubmit } from '../../features/auth/use-submit';
+import { page } from '../../features/seo/site';
+
+export const generateMetadata = () => page('Crear cuenta');
 
 export default function SignUp() {
   const { t } = useTranslation();

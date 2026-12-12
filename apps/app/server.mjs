@@ -26,6 +26,23 @@ app.get('/healthz', (_request, response) => {
   response.type('text/plain').send('ok');
 });
 
+// A sitter that is not public is a page that does not exist: the 404 is what tells a search engine
+// to drop it, and the person gets a way back. The page itself would answer 200 (and say so).
+const API =
+  process.env.API_INTERNAL_URL ?? process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:3000';
+const GONE = `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>No disponible · Cuidacola</title></head><body style="font-family:system-ui,sans-serif;background:#faf7f2;color:#1f2a24;display:grid;place-items:center;min-height:100vh;margin:0"><main style="text-align:center;padding:24px"><h1>Este cuidador ya no está disponible</h1><p><a href="/search" style="color:#1f6f54;font-weight:600">Buscar otro cuidador</a></p></main></body></html>`;
+app.get('/sitters/:id', async (request, response, next) => {
+  try {
+    const found = await fetch(`${API}/v1/sitters/${encodeURIComponent(request.params.id)}`);
+    if (found.status === 404) {
+      return response.status(404).set('X-Robots-Tag', 'noindex').type('html').send(GONE);
+    }
+  } catch {
+    // The API is not answering: the page will say so by itself.
+  }
+  next();
+});
+
 app.use(compression());
 app.use(
   express.static(path.join(root, 'dist/client'), {

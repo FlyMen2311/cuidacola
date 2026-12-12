@@ -67,6 +67,10 @@ services:
 
   web:
     build: { context: ., dockerfile: apps/app/Dockerfile }
+    environment:
+      # The server renders the sitter pages with data, so it reaches the API by its own address.
+      API_INTERNAL_URL: http://api:3000
+      PUBLIC_SITE_URL: http://localhost:8080
     ports: ["127.0.0.1:8080:8080"]
     depends_on:
       api: { condition: service_healthy }

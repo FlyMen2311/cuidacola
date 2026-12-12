@@ -28,7 +28,14 @@
       enlace de restablecer contraseña lleva su token en la dirección. **Pendiente de T007:** el
       título de cada pantalla y la ficha con sus datos en la primera respuesta (hoy el título es
       «Cuidacola» en todas y la ficha se rellena en el cliente).
-- [ ] T007 Ficha pública indexable: `generateMetadata`, `schema.org`, 404 si no cumple FR-001, `noindex` en las
-      pantallas con sesión (FR-011, FR-012).
+- [x] T007 Ficha pública indexable: `loader` y `generateMetadata` de Expo Router (título, descripción,
+      dirección canónica, tarjeta social con la foto), `schema.org` (`Service` con ofertas y valoración)
+      en la propia página, sin apellidos ni código postal (FR-002), y 404 con `noindex` si no cumple
+      FR-001 (la comprobación la hace `server.mjs`; el `loader` devuelve «no existe» para que la
+      navegación interna no rompa). Cada pantalla pública tiene su título y las que exigen sesión
+      llevan `noindex` (FR-012). El servidor llega a la API por `API_INTERNAL_URL`. Probado sin
+      JavaScript (3 pruebas), sin errores de hidratación en Chrome y la app nativa sigue igual.
+      **Límite:** `robots.txt` y el sitemap son T008; cada visita a una ficha hace 3 llamadas a la API
+      (comprobación, metadatos y `loader`), que se pueden reducir con una caché corta si hace falta.
 - [ ] T008 `/sitemap.xml` y `/robots.txt` (ruta de API del servidor; comprobar que Expo lo permite en modo
       servidor) y prueba de que lo que ve un rastreador sin JavaScript contiene la ficha.

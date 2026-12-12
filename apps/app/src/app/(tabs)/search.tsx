@@ -23,6 +23,7 @@ import { ResultsMap } from '../../features/search/map/results-map';
 import { ResultCard } from '../../features/search/result-card';
 import { searchSchema } from '../../features/search/schema';
 import { type ResultsView, ViewToggle } from '../../features/search/view-toggle';
+import { page } from '../../features/seo/site';
 import { useDesktop } from '../../hooks/use-desktop';
 import { useThemeColor } from '../../hooks/use-theme-color';
 
@@ -35,6 +36,12 @@ const radii = ['5', '10', '25', '50'] as const;
 type Found = { query: Query; sitters: Result[]; hasMore: boolean };
 
 /** Looking for a sitter needs no account. */
+export const generateMetadata = () =>
+  page(
+    'Busca cuidador',
+    'Busca cuidadores de mascotas por código postal: alojamiento, visitas a domicilio y paseos, con precios y valoraciones.',
+  );
+
 export default function Search() {
   const { t } = useTranslation();
   const session = authClient.useSession();

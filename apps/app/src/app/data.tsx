@@ -15,6 +15,9 @@ import { signInSchema } from '../features/auth/schemas';
 import { eraseAccount, fetchMyData } from '../features/profile/api';
 import { download } from '../features/profile/download';
 import { SignedIn } from '../features/profile/signed-in';
+import { noindex } from '../features/seo/site';
+
+export const generateMetadata = () => noindex('Mis datos');
 
 export default function Data() {
   return <SignedIn>{(me) => <MyData email={me.account.email} />}</SignedIn>;

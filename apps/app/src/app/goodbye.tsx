@@ -6,6 +6,9 @@ import { PetBadge } from '../components/illustrations/pet-badge';
 import { Screen } from '../components/screen';
 import { Button } from '../components/ui/button';
 import { authClient } from '../features/auth/client';
+import { noindex } from '../features/seo/site';
+
+export const generateMetadata = () => noindex('Hasta pronto');
 
 export default function Goodbye() {
   const { t } = useTranslation();

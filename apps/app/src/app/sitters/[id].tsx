@@ -1,5 +1,6 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useCallback, useEffect, useState } from 'react';
+import type { GenerateMetadataFunction, LoaderFunction } from 'expo-server';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 import { Rise } from '../../components/motion';
@@ -15,24 +16,55 @@ import { photoUrl } from '../../features/media/photo';
 import { useSitterReviews } from '../../features/reviews/api';
 import { RatingTag, Stars } from '../../features/reviews/stars';
 import { findSitter, type PublicSitter } from '../../features/search/api';
+import { loadSitter, sitterJsonLd, sitterMetadata } from '../../features/search/sitter-seo';
+import { useSitterSeed } from '../../features/search/use-sitter-seed';
+import { JsonLd } from '../../features/seo/json-ld';
+import { noindex } from '../../features/seo/site';
 import { euros } from '../../features/sitter/money';
 
 const services = ['boarding', 'visits', 'walks'] as const;
+
+// Run on the server, which is what makes the page readable without running any script (FR-011).
+// Without a public sitter the page says so by itself; the 404 status comes from `server.mjs`.
+export const loader: LoaderFunction = async (_request, params) => ({
+  sitter: await loadSitter(String(params.id)),
+});
+
+export const generateMetadata: GenerateMetadataFunction = async (_request, params) => {
+  const sitter = await loadSitter(String(params.id));
+  return sitter ? sitterMetadata(sitter) : noindex('Cuidador no disponible');
+};
 
 /** A sitter, as anyone sees them. */
 export default function SitterPage() {
   const { t } = useTranslation();
   const { id } = useLocalSearchParams<{ id: string }>();
-  const [state, setState] = useState<Awaited<ReturnType<typeof findSitter>> | null>(null);
+  // The server may have loaded the sitter already; then there is nothing to wait for.
+  const seed = useSitterSeed();
+  const [state, setState] = useState<Awaited<ReturnType<typeof findSitter>> | null>(
+    seed === undefined ? null : seed ? { data: seed } : { failure: 'notFound' },
+  );
+  const seeded = useRef(seed !== undefined);
   const load = useCallback(async () => {
     setState(null);
     setState(await findSitter(id));
   }, [id]);
   useEffect(() => {
+    if (seeded.current) {
+      seeded.current = false;
+      return;
+    }
     load();
   }, [load]);
 
-  if (state && 'data' in state) return <Profile sitter={state.data} />;
+  if (state && 'data' in state) {
+    return (
+      <>
+        <JsonLd data={sitterJsonLd(state.data)} />
+        <Profile sitter={state.data} />
+      </>
+    );
+  }
   return (
     <Screen
       back="/search"

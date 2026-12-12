@@ -10,6 +10,7 @@ import { Button } from '../components/ui/button';
 import { ChipGroup } from '../components/ui/chip-group';
 import { TextField } from '../components/ui/text-field';
 import { SignedIn } from '../features/profile/signed-in';
+import { noindex } from '../features/seo/site';
 import { type Offer, storeOffer, useMyOffer } from '../features/sitter/api';
 import { typed } from '../features/sitter/money';
 import { offerSchema } from '../features/sitter/schema';
@@ -20,6 +21,8 @@ const sizes = ['small', 'medium', 'large'] as const;
 const days = ['1', '2', '3', '4', '5', '6', '7'] as const;
 
 /** What a sitter offers: services and prices, which animals and which days. */
+export const generateMetadata = () => noindex('Mi oferta de cuidador');
+
 export default function Sitter() {
   return (
     <SignedIn>

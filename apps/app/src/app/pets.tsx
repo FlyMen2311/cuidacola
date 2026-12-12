@@ -10,6 +10,9 @@ import { Text } from '../components/ui/text';
 import { type Pet, usePets } from '../features/pets/api';
 import { PetPicture } from '../features/pets/pet-picture';
 import { SignedIn } from '../features/profile/signed-in';
+import { noindex } from '../features/seo/site';
+
+export const generateMetadata = () => noindex('Mis mascotas');
 
 export default function Pets() {
   return <SignedIn>{() => <PetList />}</SignedIn>;

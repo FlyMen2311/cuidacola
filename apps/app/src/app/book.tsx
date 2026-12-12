@@ -18,11 +18,14 @@ import { DatePicker } from '../features/bookings/date-picker';
 import { type Pet, usePets } from '../features/pets/api';
 import { SignedIn } from '../features/profile/signed-in';
 import { findSitter, type PublicSitter } from '../features/search/api';
+import { noindex } from '../features/seo/site';
 import { euros } from '../features/sitter/money';
 
 const services = ['boarding', 'visits', 'walks'] as const;
 
 /** Asking a sitter for care: what, when and for whom. */
+export const generateMetadata = () => noindex('Pedir reserva');
+
 export default function Book() {
   const { sitter } = useLocalSearchParams<{ sitter: string }>();
   return (
