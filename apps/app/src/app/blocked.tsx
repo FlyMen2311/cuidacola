@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
 import { Screen } from '../components/screen';
-import { ErrorState, Loading } from '../components/states';
+import { EmptyState, ErrorState, Loading } from '../components/states';
 import { Button } from '../components/ui/button';
 import { Text } from '../components/ui/text';
 import { fetchBlocked, unblock } from '../features/blocks/api';
@@ -48,7 +48,9 @@ function List() {
     <Screen title={t('blocks.listTitle')} subtitle={t('blocks.listSubtitle')} back="/account">
       {failure ? <ErrorState message={t(`errors.${failure}`)} retry={load} /> : null}
       {!people && !failure ? <Loading /> : null}
-      {people?.length === 0 ? <Text>{t('blocks.none')}</Text> : null}
+      {people?.length === 0 ? (
+        <EmptyState title={t('blocks.noneTitle')} text={t('blocks.none')} />
+      ) : null}
       {people?.map((one) => (
         <View
           key={one.id}

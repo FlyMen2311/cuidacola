@@ -8,10 +8,12 @@ import {
 } from '@expo-google-fonts/plus-jakarta-sans';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
+import { useEffect } from 'react';
 import { I18nextProvider } from 'react-i18next';
 import { Platform, View } from 'react-native';
 
 import { DesktopNav } from '../components/desktop-nav';
+import { endFirstPaint } from '../components/motion';
 import { SkipLink } from '../components/skip-link';
 
 import { i18n } from '../i18n';
@@ -22,6 +24,9 @@ export default function Layout() {
     PlusJakartaSans_600SemiBold,
     PlusJakartaSans_800ExtraBold,
   });
+
+  // After the first (hydrated) render, what mounts may animate in; see `entrance`.
+  useEffect(endFirstPaint, []);
 
   // Only native waits for the fonts. The web export is pre-rendered with the content in it,
   // so the browser's first render has to produce that same content or hydration fails.

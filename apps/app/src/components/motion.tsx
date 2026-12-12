@@ -15,16 +15,38 @@ import Animated, {
 
 // Every animation here follows the system "reduce motion" setting.
 
+/**
+ * The web export is rendered on the server, and an element with an entrance animation is sent hidden
+ * until JavaScript runs: on a slow phone the headline would not be there for seconds. So whatever is
+ * on the page when it first renders is shown at once, and entrances play only for what appears after
+ * (a screen you navigate to, a list that finishes loading). Native has no server render: always plays.
+ */
+let firstPaint = Platform.OS === 'web';
+/** Called once the first render has been hydrated. */
+export function endFirstPaint(): void {
+  firstPaint = false;
+}
+/** `entering` for an element that is mounting now: nothing while the first paint is still going. */
+export function entrance<T>(animation: T): T | undefined {
+  return firstPaint ? undefined : animation;
+}
+
 /** Content rises into place; `order` staggers siblings. */
 export function Rise({ order = 0, children }: { order?: number; children: ReactNode }) {
   return (
-    <Animated.View entering={FadeInDown.delay(order * 80).springify()}>{children}</Animated.View>
+    <Animated.View entering={entrance(FadeInDown.delay(order * 80).springify())}>
+      {children}
+    </Animated.View>
   );
 }
 
 /** Pictures arrive with a small bounce. */
 export function Pop({ order = 0, children }: { order?: number; children: ReactNode }) {
-  return <Animated.View entering={ZoomIn.delay(order * 80).springify()}>{children}</Animated.View>;
+  return (
+    <Animated.View entering={entrance(ZoomIn.delay(order * 80).springify())}>
+      {children}
+    </Animated.View>
+  );
 }
 
 /** A slow bob that keeps an illustration alive. */

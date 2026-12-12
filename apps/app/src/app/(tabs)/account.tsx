@@ -91,9 +91,8 @@ function MyProfile({ photo, email, profile, preview, reload }: Props) {
                 numberOfLines={1}
               >{`${profile.firstName} ${profile.lastName}`}</Text>
               <Text className="text-sm">{`${profile.postalCode} ${profile.city}`}</Text>
-              <Text className="text-sm" numberOfLines={1}>
-                {email}
-              </Text>
+              {/* A long address wraps instead of being cut: it is the one thing they check here. */}
+              <Text className="break-all text-sm">{email}</Text>
             </View>
           </View>
           <View className="flex-row flex-wrap gap-2">

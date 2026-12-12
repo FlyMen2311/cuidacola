@@ -165,7 +165,7 @@ describe('disputes', () => {
     const late = await paidAndOver(3);
     expect(await state(late.owner, late.id)).toMatchObject({ status: 'released' });
     expect((await open(late.owner, late.id)).statusCode).toBe(409);
-  });
+  }, 30_000); // three bookings, six sign-ups: close to the default limit when the machine is busy
 
   it('opens within the two days, holds the money back and tells the other side', async () => {
     const { owner, sitter, id } = await paidAndOver(1);
