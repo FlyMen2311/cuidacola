@@ -15,7 +15,8 @@ export default function Html({ children }: PropsWithChildren) {
         <meta charSet="utf-8" />
         {/* biome-ignore lint/correctness/noReactNativeRawText: this is the HTML document, not a screen. */}
         <title>Cuidacola</title>
-        <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="theme-color" content="#fbf7f2" />
         <ScrollViewStyleReset />
         {headNodes}
       </head>
