@@ -135,9 +135,7 @@ function Bubble({ message }: { message: Message }) {
       }`}
     >
       <Text className={message.mine ? 'text-surface' : 'text-ink'}>{message.body}</Text>
-      <Text className={`self-end text-xs ${message.mine ? 'text-surface opacity-70' : ''}`}>
-        {time}
-      </Text>
+      <Text className={`self-end text-xs ${message.mine ? 'text-sun-light' : ''}`}>{time}</Text>
     </View>
   );
 }

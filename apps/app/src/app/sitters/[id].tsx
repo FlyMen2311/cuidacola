@@ -48,9 +48,10 @@ function Profile({ sitter }: { sitter: PublicSitter }) {
   const { t } = useTranslation();
   const router = useRouter();
   const session = authClient.useSession();
-  const days = sitter.weekdays.map((day) => t(`offer.day.${day}`)).join(', ');
-  const animals = sitter.pets.map((pet) => t(`offer.pet.${pet}`)).join(', ');
-  const sizes = sitter.dogSizes.map((size) => t(`offer.size.${size}`)).join(', ');
+  const list = (items: string[]) => new Intl.ListFormat('es-ES').format(items);
+  const days = list(sitter.weekdays.map((day) => t(`offer.day.${day}`)));
+  const animals = list(sitter.pets.map((pet) => t(`offer.pet.${pet}`)));
+  const sizes = list(sitter.dogSizes.map((size) => t(`offer.size.${size}`)));
 
   return (
     <Screen back="/search" title={`${sitter.firstName} ${sitter.lastInitial}.`}>

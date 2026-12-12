@@ -329,7 +329,7 @@
     "unread_one": "{{count}} mensaje sin leer",
     "unread_other": "{{count}} mensajes sin leer",
     "empty": "Saluda y poneos de acuerdo.",
-    "write": "Escribe un mensaje",
+    "write": "Escribe un mensaje…",
     "send": "Enviar",
     "closed": "Esta conversación ya está cerrada."
   },
