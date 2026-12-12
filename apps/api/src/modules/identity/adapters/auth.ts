@@ -3,9 +3,11 @@ import { Logger } from '@nestjs/common';
 import { betterAuth } from 'better-auth';
 import { drizzleAdapter } from 'better-auth/adapters/drizzle';
 import { APIError, createAuthMiddleware } from 'better-auth/api';
+import { and, eq } from 'drizzle-orm';
 import type { Env } from '../../../config/env.js';
 import type { Database } from '../../../database/database.module.js';
 import * as schema from '../../../database/schema.js';
+import { suspendedNow } from '../../../database/suspension.js';
 import {
   existingAccountMail,
   resetPasswordMail,
@@ -137,6 +139,21 @@ export function createAuth(config: Env, db: Database, mailer: Mailer) {
       }),
     },
     databaseHooks: {
+      session: {
+        create: {
+          // Whoever is suspended cannot come in, however they try (password or Google).
+          before: async (opened) => {
+            const [found] = await db
+              .select({ id: schema.user.id })
+              .from(schema.user)
+              .where(and(eq(schema.user.id, opened.userId), suspendedNow(schema.user.id)));
+            if (found) {
+              const code = 'ACCOUNT_SUSPENDED';
+              throw new APIError('FORBIDDEN', { code, message: code });
+            }
+          },
+        },
+      },
       user: {
         create: {
           before: async (user, context) => {

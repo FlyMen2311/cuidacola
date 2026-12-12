@@ -1,8 +1,23 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { and, asc, count, desc, eq, gt, isNotNull, lte, or, type SQL, sql, sum } from 'drizzle-orm';
+import {
+  and,
+  asc,
+  count,
+  desc,
+  eq,
+  gt,
+  isNotNull,
+  lte,
+  not,
+  or,
+  type SQL,
+  sql,
+  sum,
+} from 'drizzle-orm';
 import { DATABASE, type Database } from '../../../database/database.module.js';
 import { madridToday, visibleReview } from '../../../database/review-visibility.js';
 import { booking, postalArea, profile, review, sitterOffer } from '../../../database/schema.js';
+import { suspendedNow } from '../../../database/suspension.js';
 import { RECORD_DAYS, SITTER_PENALTY } from '../../bookings/domain/cancellation.js';
 import { PRIOR_MEAN, PRIOR_WEIGHT, ratingOf } from '../../reviews/domain/review.js';
 import { type Sitter, SitterRepository } from '../application/sitter-repository.port.js';
@@ -41,7 +56,8 @@ export class DrizzleSitterRepository extends SitterRepository {
         lastName: profile.lastName,
         city: profile.city,
         photoKey: profile.photoKey,
-        enabled: profile.sitterEnabled,
+        // A suspended sitter is not offered, whatever their switch says (spec 011).
+        enabled: sql<boolean>`${profile.sitterEnabled} and not ${suspendedNow(profile.userId)}`,
         offer: sitterOffer,
       })
       .from(profile)
@@ -78,7 +94,7 @@ export class DrizzleSitterRepository extends SitterRepository {
       .select({ id: profile.userId, updatedAt: sitterOffer.updatedAt })
       .from(profile)
       .innerJoin(sitterOffer, eq(sitterOffer.userId, profile.userId))
-      .where(eq(profile.sitterEnabled, true))
+      .where(and(eq(profile.sitterEnabled, true), not(suspendedNow(profile.userId))))
       .orderBy(desc(sitterOffer.updatedAt), asc(profile.userId))
       .limit(limit);
   }
@@ -162,6 +178,7 @@ export class DrizzleSitterRepository extends SitterRepository {
         and(
           sql`ST_DWithin(${postalArea.location}, ${here}, ${search.radiusKm * 1000})`,
           eq(profile.sitterEnabled, true),
+          not(suspendedNow(profile.userId)),
           isNotNull(profile.photoKey),
           ...matching(search),
         ),

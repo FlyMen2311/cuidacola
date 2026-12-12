@@ -7,6 +7,7 @@ const byCode: Record<string, string> = {
   PASSWORD_CHECK_UNAVAILABLE: 'passwordCheck',
   TERMS_NOT_ACCEPTED: 'acceptTerms',
   NOT_ADULT: 'isAdult',
+  ACCOUNT_SUSPENDED: 'suspended',
 };
 
 /** Translation key under `errors` for a failed auth request. */

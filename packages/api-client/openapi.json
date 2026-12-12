@@ -4098,6 +4098,392 @@
         ]
       }
     },
+    "/v1/admin/reports": {
+      "get": {
+        "operationId": "adminReports",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "reports": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "reason": {
+                            "type": "string"
+                          },
+                          "createdAt": {
+                            "type": "string"
+                          },
+                          "subjectName": {
+                            "type": "string"
+                          },
+                          "subjectCity": {
+                            "type": "string"
+                          },
+                          "bookingFrom": {
+                            "type": "string"
+                          },
+                          "from": {
+                            "type": "string",
+                            "enum": [
+                              "owner",
+                              "sitter"
+                            ]
+                          },
+                          "reporters": {
+                            "type": "number"
+                          },
+                          "priority": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "reason",
+                          "createdAt",
+                          "subjectName",
+                          "subjectCity",
+                          "bookingFrom",
+                          "from",
+                          "reporters",
+                          "priority"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "reports"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "tags": [
+          "Moderation"
+        ]
+      }
+    },
+    "/v1/admin/reports/{id}": {
+      "get": {
+        "operationId": "adminReport",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "report": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "reason": {
+                          "type": "string"
+                        },
+                        "details": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "createdAt": {
+                          "type": "string"
+                        },
+                        "status": {
+                          "type": "string"
+                        },
+                        "from": {
+                          "type": "string",
+                          "enum": [
+                            "owner",
+                            "sitter"
+                          ]
+                        },
+                        "about": {
+                          "type": "string",
+                          "enum": [
+                            "owner",
+                            "sitter"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "reason",
+                        "details",
+                        "createdAt",
+                        "status",
+                        "from",
+                        "about"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "booking": {
+                      "type": "object",
+                      "properties": {
+                        "service": {
+                          "type": "string"
+                        },
+                        "from": {
+                          "type": "string"
+                        },
+                        "to": {
+                          "type": "string"
+                        },
+                        "status": {
+                          "type": "string"
+                        },
+                        "totalCents": {
+                          "type": "number"
+                        },
+                        "ownerName": {
+                          "type": "string"
+                        },
+                        "sitterName": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "service",
+                        "from",
+                        "to",
+                        "status",
+                        "totalCents",
+                        "ownerName",
+                        "sitterName"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "chat": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "from": {
+                            "type": "string",
+                            "enum": [
+                              "owner",
+                              "sitter"
+                            ]
+                          },
+                          "body": {
+                            "type": "string"
+                          },
+                          "sentAt": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "from",
+                          "body",
+                          "sentAt"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "reporters": {
+                      "type": "number"
+                    },
+                    "decisions": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "byMe": {
+                            "type": "boolean"
+                          },
+                          "outcome": {
+                            "type": "string",
+                            "enum": [
+                              "no_action",
+                              "warning",
+                              "suspension"
+                            ]
+                          },
+                          "reason": {
+                            "type": "string"
+                          },
+                          "suspendedUntil": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "decidedAt": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "byMe",
+                          "outcome",
+                          "reason",
+                          "suspendedUntil",
+                          "decidedAt"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "suspension": {
+                      "nullable": true,
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "until": {
+                          "nullable": true,
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "until"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "report",
+                    "booking",
+                    "chat",
+                    "reporters",
+                    "decisions",
+                    "suspension"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "tags": [
+          "Moderation"
+        ]
+      }
+    },
+    "/v1/admin/reports/{id}/decision": {
+      "put": {
+        "operationId": "decideReport",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "outcome": {
+                    "type": "string",
+                    "enum": [
+                      "no_action",
+                      "warning",
+                      "suspension"
+                    ]
+                  },
+                  "reason": {
+                    "type": "string",
+                    "maxLength": 2000
+                  },
+                  "until": {
+                    "nullable": true,
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                  }
+                },
+                "required": [
+                  "outcome",
+                  "reason"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "tags": [
+          "Moderation"
+        ]
+      }
+    },
+    "/v1/admin/suspensions/{id}/lift": {
+      "put": {
+        "operationId": "liftSuspension",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "tags": [
+          "Moderation"
+        ]
+      }
+    },
     "/v1/me/bookings/{id}/dispute": {
       "get": {
         "operationId": "bookingDispute",

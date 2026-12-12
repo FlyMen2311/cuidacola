@@ -94,6 +94,43 @@ export const disputeDecision = pgTable(
   (table) => [index('dispute_decision_booking_idx').on(table.bookingId)],
 );
 
+/**
+ * What an administrator decided about a report, with the reason. Never edited or erased: a trigger
+ * stops it, and nothing here points at the accounts, so the record outlives them (spec 011).
+ */
+export const reportDecision = pgTable(
+  'report_decision',
+  {
+    id: text('id').primaryKey(),
+    reportId: text('report_id').notNull(),
+    subjectId: text('subject_id').notNull(),
+    decidedBy: text('decided_by').notNull(),
+    outcome: text('outcome').notNull(),
+    reason: text('reason').notNull(),
+    // Only for a suspension; empty means until someone lifts it.
+    suspendedUntil: time('suspended_until'),
+    decidedAt: time('decided_at').notNull().defaultNow(),
+  },
+  (table) => [index('report_decision_report_idx').on(table.reportId)],
+);
+
+/** Someone who cannot use the service for a while, or until an administrator lifts it. */
+export const suspension = pgTable(
+  'suspension',
+  {
+    id: text('id').primaryKey(),
+    userId: text('user_id')
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    reportId: text('report_id').notNull(),
+    reason: text('reason').notNull(),
+    until: time('until'),
+    liftedAt: time('lifted_at'),
+    ...stamps,
+  },
+  (table) => [index('suspension_user_idx').on(table.userId)],
+);
+
 /** Who may use the administration panel. There is no screen to add someone: it is done in the database. */
 export const admin = pgTable('admin', {
   userId: text('user_id')
