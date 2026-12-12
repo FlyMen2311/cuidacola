@@ -74,6 +74,7 @@ function MyData({ email }: { email: string }) {
 
       <View className="gap-3 rounded-card bg-surface p-4 shadow-card">
         <Text>{t('data.deleteHint')}</Text>
+        <Text className="text-sm">{t('data.kept')}</Text>
         {confirming ? (
           <>
             <TextField

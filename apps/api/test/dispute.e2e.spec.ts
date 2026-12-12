@@ -528,6 +528,109 @@ describe('disputes', () => {
       expect((await owner.call('DELETE', '/me')).statusCode).toBe(204);
     });
 
+    it('keeps what the law requires of a deleted account, without the person, and deletes the rest', async () => {
+      const boss = await admin();
+      const { owner, sitter, id } = await disputed();
+      // Each side shows a picture; the files are private and live under their own prefix.
+      for (const [side, key] of [
+        ['owner', `evidence/${id}/mia.webp`],
+        ['sitter', `evidence/${id}/suya.webp`],
+      ]) {
+        await sql.query(
+          'insert into dispute_photo (id, booking_id, side, key) values ($1, $2, $3, $4)',
+          [crypto.randomUUID(), id, side, key],
+        );
+      }
+      await decide(boss, id, { outcome: 'split', refundCents: 400, reason });
+      await afterTheReview();
+
+      // A request nobody answered yet is somebody else's wait: it has to be dealt with first.
+      const waiting = await booked();
+      const pending = await waiting.owner.call('DELETE', '/me');
+      expect(pending.statusCode).toBe(409);
+      expect(pending.json().detail).toBe('OPEN_BOOKING');
+
+      // One that never moved money has nothing the law asks to keep.
+      const declined = await booked();
+      await declined.sitter.call('PUT', `/me/bookings/${declined.id}/status`, {
+        status: 'declined',
+      });
+      await declined.owner.call('POST', '/me/pets', {
+        name: 'Luna',
+        species: 'cat',
+        size: null,
+        birthYear: null,
+        notes: null,
+      });
+
+      expect((await owner.call('DELETE', '/me')).statusCode).toBe(204);
+
+      // The money, the dates and the decision stay; the person does not.
+      const { rows } = await sql.query(
+        `select b.owner_id, b.sitter_id, b.pets, b.message, u.name, u.email, u.deleted_at
+           from booking b join "user" u on u.id = b.owner_id where b.id = $1`,
+        [id],
+      );
+      expect(rows).toHaveLength(1);
+      expect(rows[0]).toMatchObject({ name: 'Cuenta eliminada', pets: [], message: null });
+      expect(rows[0].owner_id).not.toBe(owner.id);
+      expect(rows[0].sitter_id).toBe(sitter.id);
+      expect(rows[0].email).toMatch(/@deleted\.invalid$/);
+      expect(rows[0].deleted_at).not.toBeNull();
+      expect(await moneyOf(id)).toMatchObject({ status: 'partly_refunded' });
+      expect(
+        (await sql.query('select 1 from dispute_decision where booking_id = $1', [id])).rowCount,
+      ).toBe(1);
+      // What they wrote goes (their own words and their pictures); the other side's stays.
+      expect(
+        (await sql.query('select description, response from dispute where booking_id = $1', [id]))
+          .rows[0],
+      ).toEqual({
+        description: '',
+        response: 'Yo estuve allí a la hora acordada.',
+      });
+      expect(
+        (await sql.query('select side from dispute_photo where booking_id = $1', [id])).rows,
+      ).toEqual([{ side: 'sitter' }]);
+      expect(
+        (await sql.query('select 1 from chat_message where booking_id = $1', [id])).rowCount,
+      ).toBe(0);
+      // Nothing of theirs is left anywhere else.
+      for (const table of ['pet', 'profile', 'session', 'account']) {
+        expect(
+          (await sql.query(`select 1 from ${table} where user_id = $1`, [owner.id])).rowCount,
+          table,
+        ).toBe(0);
+      }
+      expect(
+        (
+          await sql.query('select 1 from "user" where id = $1 or email = $2', [
+            owner.id,
+            owner.email,
+          ])
+        ).rowCount,
+      ).toBe(0);
+
+      // The other person still has the booking, with the name of a deleted account.
+      const history = (await sitter.call('GET', '/me/bookings')).json();
+      const kept = history.bookings.find((one: { id: string }) => one.id === id);
+      expect(kept.other.firstName).toBe('Cuenta eliminada');
+      expect(kept.other.city).toBe('');
+      // The administrators too, who can still read the case.
+      const file = (await boss.call('GET', `/admin/disputes/${id}`)).json();
+      expect(file.booking.ownerName).toBe('Cuenta eliminada');
+
+      // The e-mail is free again and the same person can start over, with nothing of before.
+      const again = await app.inject({
+        method: 'POST',
+        url: '/v1/auth/sign-up/email',
+        headers: { origin: WEB },
+        remoteAddress: '10.99.0.1',
+        payload: { email: owner.email, password, name: 'Ana', acceptTerms: true, isAdult: true },
+      });
+      expect(again.statusCode).toBe(200);
+    });
+
     it('keeps the record for good: it cannot be changed or erased', async () => {
       const boss = await admin();
       const { id } = await disputed();

@@ -43,4 +43,9 @@
 - [ ] T020 Probar en un Android y un iPhone reales (probado ya en un Android virtual; falta iPhone, que exige un Mac o un teléfono)
 - [x] T021 Poner tiempo límite a la consulta de contraseñas filtradas: el complemento de Better Auth no tiene y puede dejar colgado el registro o el cambio de contraseña
 - [x] T022 En producción: limitar las peticiones también en la API propia, no solo en la de acceso (por dirección, en la base de datos; más estricto en subidas y en el enlace de revisión)
-- [ ] T023 Con reservas y pagos (007 en adelante): el borrado debe conservar lo que obligue la ley, sin más datos de los necesarios
+- [x] T023 Con reservas y pagos (007 en adelante): el borrado debe conservar lo que obligue la ley, sin más datos de los necesarios.
+      Se bloquea (409) mientras haya dinero retenido (`MONEY_HELD`) o una solicitud sin responder o una reserva por llegar
+      (`OPEN_BOOKING`). Al borrar, las reservas con pago o disputa pasan a una cuenta anónima propia («Cuenta eliminada»,
+      `deleted_at`, correo `@deleted.invalid`) con las fechas, los importes y las decisiones; se quitan sus animales, su
+      mensaje, sus mensajes de chat, sus reseñas, su versión de la disputa y sus fotos de prueba (también del almacén).
+      Las demás reservas se borran. Pendiente de la asesoría legal (T017): cuánto tiempo se conserva lo guardado.

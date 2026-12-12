@@ -16,14 +16,20 @@ export class MyData {
     return this.store.read(userId);
   }
 
-  /** `MONEY_HELD` while any of their bookings still has money held: it has to be handed over or returned first. */
+  /**
+   * `MONEY_HELD` while any of their bookings still has money held: it has to be handed over or returned
+   * first. `OPEN_BOOKING` while a request waits for an answer or a booking is still to happen.
+   * What the law makes us keep (the money of a booking and a dispute about it) stays, without their
+   * name, contact, animals or words; the rest goes (spec 002, T023).
+   */
   async delete(person: {
     id: string;
     email: string;
     signedInAt: Date;
-  }): Promise<'DELETED' | 'SIGN_IN_AGAIN' | 'MONEY_HELD'> {
+  }): Promise<'DELETED' | 'SIGN_IN_AGAIN' | 'MONEY_HELD' | 'OPEN_BOOKING'> {
     if (!isRecentSignIn(person.signedInAt, new Date())) return 'SIGN_IN_AGAIN';
     if (await this.store.holdsMoney(person.id)) return 'MONEY_HELD';
+    if (await this.store.hasOpenBooking(person.id)) return 'OPEN_BOOKING';
     const { photoKeys } = await this.store.erase(person.id);
     await this.photos.discard(...photoKeys);
     // The account is gone either way; a mail server being down must not say otherwise.
