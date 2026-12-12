@@ -74,7 +74,7 @@ function MyProfile({ photo, email, profile, preview, reload }: Props) {
   };
 
   return (
-    <Page back={null} title={t('account.title')} error={failure && t(`errors.${failure}`)}>
+    <Page back={null} columns title={t('account.title')} error={failure && t(`errors.${failure}`)}>
       <Rise>
         <View className="gap-3 rounded-card bg-surface p-4 shadow-card">
           <View className="flex-row items-center gap-4">

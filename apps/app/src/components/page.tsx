@@ -26,6 +26,8 @@ type Props = {
   aside?: ReactNode;
   /** Room for two columns of cards on a tablet (640 to 1023 px); a phone and a desktop are unaffected. */
   wide?: boolean;
+  /** Two columns of cards on a desktop, for a screen that is a set of independent sections. */
+  columns?: boolean;
   error?: string | null;
   children: ReactNode;
 };
@@ -34,7 +36,17 @@ type Props = {
  * A page of the redesigned app (spec 013): a compact header instead of a giant title, content that
  * scrolls, and an optional bar at the bottom with the main action.
  */
-export function Page({ title, back = '/', hero, footer, aside, wide, error, children }: Props) {
+export function Page({
+  title,
+  back = '/',
+  hero,
+  footer,
+  aside,
+  wide,
+  columns,
+  error,
+  children,
+}: Props) {
   const { t } = useTranslation();
   const router = useRouter();
   const ink = useThemeColor('ink');
@@ -63,7 +75,7 @@ export function Page({ title, back = '/', hero, footer, aside, wide, error, chil
       >
         <ScrollView
           keyboardShouldPersistTaps="handled"
-          contentContainerClassName={`w-full max-w-md grow self-center pb-6 ${aside ? 'lg:max-w-5xl lg:flex-row lg:gap-8 lg:px-8 lg:pt-6' : `${wide ? 'sm:max-w-3xl ' : ''}lg:max-w-xl`}`}
+          contentContainerClassName={`w-full max-w-md grow self-center pb-6 ${aside ? 'lg:max-w-5xl lg:flex-row lg:gap-8 lg:px-8 lg:pt-6' : `${wide ? 'sm:max-w-3xl ' : ''}${columns ? 'lg:max-w-4xl' : 'lg:max-w-xl'}`}`}
         >
           <View
             nativeID={MAIN_ID}
@@ -80,10 +92,10 @@ export function Page({ title, back = '/', hero, footer, aside, wide, error, chil
               </View>
             ) : null}
             <View
-              className={`gap-4 px-5 ${hero ? '-mt-7 rounded-t-[28px] bg-cream pt-6' : 'pt-3'}`}
+              className={`gap-4 px-5 ${hero ? '-mt-7 rounded-t-[28px] bg-cream pt-6' : 'pt-3'} ${columns ? 'lg:grid lg:grid-cols-2 lg:items-start lg:px-8' : ''}`}
             >
               {hero ? null : (
-                <View className="min-h-12 flex-row items-center gap-3">
+                <View className="min-h-12 flex-row items-center gap-3 lg:col-span-2">
                   {backButton}
                   {title ? (
                     <Text
@@ -99,7 +111,10 @@ export function Page({ title, back = '/', hero, footer, aside, wide, error, chil
               )}
               {error ? (
                 <Rise>
-                  <View accessibilityRole="alert" className="rounded-control bg-coral-soft p-4">
+                  <View
+                    accessibilityRole="alert"
+                    className="rounded-control bg-coral-soft p-4 lg:col-span-2"
+                  >
                     <Text className="text-ink">{error}</Text>
                   </View>
                 </Rise>
