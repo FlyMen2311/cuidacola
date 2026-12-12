@@ -37,7 +37,7 @@ export function TextField<T extends FieldValues>({
             textAlignVertical={input.multiline ? 'top' : undefined}
             className={`rounded-2xl border bg-surface px-4 font-body text-base text-ink ${
               input.multiline ? 'min-h-32 py-3' : 'min-h-13'
-            } ${fieldState.error ? 'border-danger' : 'border-line'}`}
+            } ${fieldState.error ? 'border-danger' : 'border-line focus:border-forest'}`}
           />
           {fieldState.error ? (
             <Text accessibilityRole="alert" className="text-sm text-danger">
