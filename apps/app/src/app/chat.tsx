@@ -192,13 +192,16 @@ function Conversation({ id }: { id: string }) {
   );
 }
 
+// Built once: a formatter is costly to create and every message needs one.
+const sentAtFormat = new Intl.DateTimeFormat('es-ES', {
+  day: 'numeric',
+  month: 'short',
+  hour: '2-digit',
+  minute: '2-digit',
+});
+
 function Bubble({ message }: { message: Message }) {
-  const time = new Intl.DateTimeFormat('es-ES', {
-    day: 'numeric',
-    month: 'short',
-    hour: '2-digit',
-    minute: '2-digit',
-  }).format(new Date(message.sentAt));
+  const time = sentAtFormat.format(new Date(message.sentAt));
 
   return (
     <View

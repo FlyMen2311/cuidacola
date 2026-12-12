@@ -68,11 +68,11 @@ export function useDispute(id: string) {
 }
 
 /** A moment in Madrid time, as the rest of the product speaks. */
-export const moment = (iso: string) =>
-  new Intl.DateTimeFormat('es-ES', {
-    timeZone: 'Europe/Madrid',
-    day: 'numeric',
-    month: 'long',
-    hour: '2-digit',
-    minute: '2-digit',
-  }).format(new Date(iso));
+const madridMoment = new Intl.DateTimeFormat('es-ES', {
+  timeZone: 'Europe/Madrid',
+  day: 'numeric',
+  month: 'long',
+  hour: '2-digit',
+  minute: '2-digit',
+});
+export const moment = (iso: string) => madridMoment.format(new Date(iso));
