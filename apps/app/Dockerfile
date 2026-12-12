@@ -2,12 +2,20 @@ FROM node:24-slim AS build
 RUN npm install -g pnpm@12.29.0
 # Dependency install scripts skip developer-only setup (git hooks) when they see CI.
 ENV CI=true
+# The store lives in a cache that outlives the build, so packages are downloaded once.
+ENV npm_config_store_dir=/pnpm-store
 WORKDIR /repo
+# Dependencies come from the lockfile alone: a change in the code does not download them again.
+COPY pnpm-lock.yaml pnpm-workspace.yaml ./
+RUN --mount=type=cache,id=pnpm-store,target=/pnpm-store pnpm fetch
 COPY . .
-RUN pnpm install --frozen-lockfile --filter app...
+# Expo inlines EXPO_PUBLIC_* while building, so the Google button is decided here, not at run time.
+ARG EXPO_PUBLIC_GOOGLE_SIGN_IN=false
+ENV EXPO_PUBLIC_GOOGLE_SIGN_IN=$EXPO_PUBLIC_GOOGLE_SIGN_IN
+RUN --mount=type=cache,id=pnpm-store,target=/pnpm-store pnpm install --offline --frozen-lockfile --filter app...
 RUN pnpm --filter app build
 # Only what the server needs to run, without the build tools.
-RUN pnpm --filter app deploy --prod /out
+RUN --mount=type=cache,id=pnpm-store,target=/pnpm-store pnpm --filter app deploy --prod /out
 
 # The web is rendered on the server (spec 005): Node, not nginx.
 FROM node:24-slim
