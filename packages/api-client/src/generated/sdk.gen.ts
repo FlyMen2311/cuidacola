@@ -129,7 +129,7 @@ export const saveOffer = <ThrowOnError extends boolean = false>(options: Options
     }
 });
 
-export const searchSitters = <ThrowOnError extends boolean = false>(options: Options<SearchSittersData, ThrowOnError>): RequestResult<SearchSittersResponses, unknown, ThrowOnError> => (options.client ?? client).get<SearchSittersResponses, unknown, ThrowOnError>({ url: '/v1/sitters', ...options });
+export const searchSitters = <ThrowOnError extends boolean = false>(options?: Options<SearchSittersData, ThrowOnError>): RequestResult<SearchSittersResponses, unknown, ThrowOnError> => (options?.client ?? client).get<SearchSittersResponses, unknown, ThrowOnError>({ url: '/v1/sitters', ...options });
 
 export const publicSitter = <ThrowOnError extends boolean = false>(options: Options<PublicSitterData, ThrowOnError>): RequestResult<PublicSitterResponses, unknown, ThrowOnError> => (options.client ?? client).get<PublicSitterResponses, unknown, ThrowOnError>({ url: '/v1/sitters/{id}', ...options });
 

@@ -101,6 +101,37 @@ describe('sitter search', () => {
     expect(first).toMatchObject({ lastInitial: 'S', distanceKm: 0 });
   });
 
+  describe('searching around a point on the map', () => {
+    // The middle of Valencia, a long way from Madrid.
+    it('finds who is near the point, without a postal code', async () => {
+      expect(await names('lat=39.47&lng=-0.376&radiusKm=10')).toEqual(['Vera', 'Pau']);
+      expect(await names('lat=39.47&lng=-0.376&radiusKm=5')).toEqual(['Vera']);
+      // The same place in Castellón or in Madrid finds somebody else.
+      expect(await names('lat=40.21&lng=0.03&radiusKm=5')).toEqual(['Carla']);
+      expect(await names('lat=40.4&lng=-3.7&radiusKm=5')).toEqual(['Marta']);
+    });
+
+    it('wants a postal code or a whole point, never both or half of one', async () => {
+      for (const query of [
+        '',
+        'lat=39.47',
+        'lng=-0.376',
+        'postalCode=46006&lat=39.47&lng=-0.376',
+        // Outside Spain.
+        'lat=48.85&lng=2.35',
+        'lat=abc&lng=-0.376',
+      ]) {
+        expect((await search(query)).statusCode, query).toBe(422);
+      }
+    });
+
+    it('rounds the point, so that nearby points give the same answer', async () => {
+      const at = async (lat: number, lng: number) =>
+        (await search(`lat=${lat}&lng=${lng}&radiusKm=5`)).json().sitters;
+      expect(await at(39.4701, -0.3761)).toEqual(await at(39.4749, -0.379));
+    });
+  });
+
   describe('the area for the map', () => {
     const centreOf = async (code: string) => {
       const { rows } = await sql.query(

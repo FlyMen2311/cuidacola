@@ -16,7 +16,9 @@ import { TextField } from '../../components/ui/text-field';
 import { authClient } from '../../features/auth/client';
 import { myPostalCode } from '../../features/profile/api';
 import { findSitters, type Query, type Result } from '../../features/search/api';
+import { AreaButton } from '../../features/search/map/area-button';
 import { MapScreen } from '../../features/search/map/map-screen';
+import type { Area } from '../../features/search/map/map-style';
 import { ResultsMap } from '../../features/search/map/results-map';
 import { ResultCard } from '../../features/search/result-card';
 import { searchSchema } from '../../features/search/schema';
@@ -44,6 +46,8 @@ export default function Search() {
   const [failure, setFailure] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [view, setView] = useState<ResultsView>('list');
+  // Where the map was left after someone moved it: a search for that part is one tap away.
+  const [moved, setMoved] = useState<Area | null>(null);
   const desktop = useDesktop();
   // The sitter the mouse is over; the map next to the list marks them (desktop only).
   const [pointed, setPointed] = useState<string | null>(null);
@@ -79,6 +83,7 @@ export default function Search() {
       return;
     }
     setFailure(null);
+    setMoved(null);
     if (!query.page) setEditing(false);
     setFound({
       query,
@@ -88,6 +93,13 @@ export default function Search() {
   };
 
   const search = handleSubmit((query) => run(query));
+
+  // The same wishes, but around the part of the map in view instead of a postal code.
+  const searchHere = () => {
+    if (!moved || !found) return;
+    const { postalCode: _gone, page: _first, ...wishes } = found.query;
+    run({ ...wishes, ...moved });
+  };
 
   // Someone with a profile lands on the sitters around them.
   const signedIn = Boolean(session.data);
@@ -105,7 +117,12 @@ export default function Search() {
     control,
     name: ['postalCode', 'service', 'radiusKm'],
   });
-  const summary = [postal, t(`search.service.${serviceNow || 'any'}`), `${radius} km`].join(' · ');
+  const aroundMap = found?.query.lat !== undefined;
+  const summary = [
+    aroundMap ? t('search.mapArea') : postal,
+    t(`search.service.${serviceNow || 'any'}`),
+    `${aroundMap ? found?.query.radiusKm : radius} km`,
+  ].join(' · ');
 
   const summaryPill =
     found && !editing ? (
@@ -132,6 +149,8 @@ export default function Search() {
     return (
       <MapScreen
         sitters={found.sitters}
+        onMoved={setMoved}
+        areaButton={<AreaButton visible={moved !== null} loading={loading} onPress={searchHere} />}
         header={
           <>
             {summaryPill}
@@ -301,6 +320,7 @@ export default function Search() {
                       animated: true,
                     });
                   }}
+                  onMoved={setMoved}
                   recentre={false}
                   reducedMotion={false}
                 />
@@ -311,6 +331,11 @@ export default function Search() {
                   </Float>
                 </View>
               )}
+              <AreaButton
+                visible={moved !== null && !editing}
+                loading={loading}
+                onPress={searchHere}
+              />
             </View>
           </View>
         </View>

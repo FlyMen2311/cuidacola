@@ -63,6 +63,22 @@ test('see the results on a map and go back to the list', async ({ page, playwrig
   // A desktop shows the list and the map together; a phone switches between them.
   if (!desktop) await page.getByRole('radio', { name: 'Mapa' }).click();
   await expect(page.locator('.maplibregl-canvas')).toBeVisible();
+  // Moving the map offers to search what is in view; touching nothing offers nothing.
+  const here = page.getByRole('button', { name: 'Buscar en esta zona' });
+  await expect(here).toHaveCount(0);
+  const canvas = page.locator('.maplibregl-canvas');
+  const box = await canvas.boundingBox();
+  const middle = { x: box.x + box.width / 2, y: box.y + box.height / 3 };
+  await page.mouse.move(middle.x, middle.y);
+  await page.mouse.down();
+  await page.mouse.move(middle.x + 40, middle.y + 10, { steps: 6 });
+  await page.mouse.up();
+  await expect(here).toBeVisible();
+  await here.click();
+  // The summary now speaks of the map and not of the postal code, and the sitter is still there.
+  await expect(page.getByText(/Zona del mapa · Todo · \d+ km/)).toBeVisible();
+  await expect(page.getByRole('button', { name: `${name} S.` })).toBeVisible();
+  await expect(here).toHaveCount(0);
   // The card of the sitter over the map opens their page, like the list does.
   await page.getByRole('button', { name: `${name} S.` }).click();
   await expect(page.getByText('Vivo junto al parque')).toBeVisible();

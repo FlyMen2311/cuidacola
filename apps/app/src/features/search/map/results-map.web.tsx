@@ -6,6 +6,7 @@ import { View } from 'react-native';
 
 import type { MapProps } from './map-props';
 import {
+  areaInView,
   boundsOf,
   CLUSTER_RADIUS,
   layers,
@@ -36,14 +37,15 @@ export function ResultsMap({
   selectedId,
   onSelect,
   recentre = true,
+  onMoved,
   reducedMotion,
 }: MapProps) {
   const { t } = useTranslation();
   const host = useRef<HTMLElement | null>(null);
   const map = useRef<MapLibre | null>(null);
   // The latest values, for the handlers that outlive a render.
-  const live = useRef({ sitters, selectedId, onSelect, recentre, reducedMotion });
-  live.current = { sitters, selectedId, onSelect, recentre, reducedMotion };
+  const live = useRef({ sitters, selectedId, onSelect, recentre, onMoved, reducedMotion });
+  live.current = { sitters, selectedId, onSelect, recentre, onMoved, reducedMotion };
 
   useEffect(() => {
     let gone = false;
@@ -86,6 +88,19 @@ export function ResultsMap({
           instance.addLayer({ ...layer, source: SELECTED } as never);
         }
         showAll(instance, live.current.sitters, live.current.reducedMotion);
+      });
+
+      // Only what a person did: a move the map makes by itself carries no original event.
+      instance.on('moveend', (event) => {
+        if (!('originalEvent' in event) || !event.originalEvent) return;
+        const centre = instance.getCenter();
+        const view = instance.getBounds();
+        live.current.onMoved?.(
+          areaInView(
+            [centre.lng, centre.lat],
+            [view.getWest(), view.getSouth(), view.getEast(), view.getNorth()],
+          ),
+        );
       });
 
       instance.on('click', (event: MapMouseEvent) => {

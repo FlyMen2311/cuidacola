@@ -13,6 +13,7 @@ import { View } from 'react-native';
 
 import type { MapProps } from './map-props';
 import {
+  areaInView,
   boundsOf,
   CLUSTER_RADIUS,
   layers,
@@ -30,6 +31,7 @@ export function ResultsMap({
   selectedId,
   onSelect,
   recentre = true,
+  onMoved,
   reducedMotion,
 }: MapProps) {
   const { t } = useTranslation();
@@ -70,6 +72,14 @@ export function ResultsMap({
       <MapView
         mapStyle={STYLE_URL}
         onDidFinishLoadingMap={() => setReady(true)}
+        onRegionDidChange={(event) => {
+          // Only what a person did: the camera moving by itself is not a request.
+          if (!event.nativeEvent.userInteraction) return;
+          const { center, bounds } = event.nativeEvent;
+          onMoved?.(
+            areaInView(center as [number, number], bounds as [number, number, number, number]),
+          );
+        }}
         touchRotate={false}
         touchPitch={false}
         compass={false}

@@ -11,8 +11,13 @@
       cada cuidador, agrupación, el seleccionado siempre visible, tarjetas deslizables sincronizadas,
       alternar lista/mapa, atribución y «reducir movimiento». Probado en web y en Android virtual, con
       recorrido de navegador.
-- [ ] T005c «Buscar en esta zona»: la API acepta `lat` y `lng` (en vez de `postalCode`) y devuelve lo
-      más cercano a ese punto sin guardarlo (FR-006); el mapa muestra el botón al mover la vista.
+- [x] T005c «Buscar en esta zona»: la API acepta `lat` y `lng` (en vez de `postalCode`), solo dentro de
+      España, y devuelve lo más cercano a ese punto sin guardarlo (FR-006). El punto se redondea a
+      unos 1,1 km para que no se pueda acorralar el código postal de un cuidador preguntando muchas
+      veces. El mapa avisa solo cuando lo mueve una persona y muestra el botón; el radio sale de lo
+      que se ve. **Límite conocido:** con muchas preguntas de radio 5 km desde puntos distintos aún se
+      puede acotar la zona de un cuidador a algo menos de 1 km; la limitación de peticiones de la API
+      es lo que lo frena, y no se devuelve nunca el código postal.
 - [ ] T005d Accesibilidad y rendimiento del mapa: lector de pantalla con voz, 60 fps en móvil real.
 - [ ] T006 Web con renderizado en servidor: `output: "server"`, contenedor Node con
       `expo-server/adapter/express`, `compose.yaml`, healthcheck y CI; comprobar que todas las rutas

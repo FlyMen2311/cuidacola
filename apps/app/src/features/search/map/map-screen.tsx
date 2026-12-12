@@ -6,6 +6,7 @@ import { Rise } from '../../../components/motion';
 import { SafeArea } from '../../../components/ui/safe-area';
 import type { Result } from '../api';
 import { ResultCard } from '../result-card';
+import type { MapProps } from './map-props';
 import { ResultsMap } from './results-map';
 
 const GAP = 12;
@@ -20,7 +21,18 @@ const PEEK = 36;
  * card and swiping the cards moves the map: one selection, two ways to change it. There is no
  * vertical scroll here, because it would fight with the gestures of the map.
  */
-export function MapScreen({ sitters, header }: { sitters: Result[]; header: ReactNode }) {
+export function MapScreen({
+  sitters,
+  header,
+  onMoved,
+  areaButton,
+}: {
+  sitters: Result[];
+  header: ReactNode;
+  onMoved?: MapProps['onMoved'];
+  /** Over the top of the map, for what the screen does with a moved map. */
+  areaButton?: ReactNode;
+}) {
   const reduced = useReducedMotion();
   const { width } = useWindowDimensions();
   const cards = useRef<ScrollViewInstance>(null);
@@ -50,8 +62,10 @@ export function MapScreen({ sitters, header }: { sitters: Result[]; header: Reac
             sitters={sitters}
             selectedId={selectedId}
             onSelect={select}
+            onMoved={onMoved}
             reducedMotion={reduced}
           />
+          {areaButton}
           <View className="absolute inset-x-0 bottom-0">
             <Rise>
               <ScrollView

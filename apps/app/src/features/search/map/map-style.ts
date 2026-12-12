@@ -208,3 +208,33 @@ export const selectedLayers = [
     },
   },
 ] as const;
+
+export interface Area {
+  lat: number;
+  lng: number;
+  radiusKm: 5 | 10 | 25 | 50;
+}
+
+const RADII = [5, 10, 25, 50] as const;
+
+/**
+ * The part of the map in view as a search: its centre and the smallest radius, of those the API
+ * knows, that reaches the corners. Zoomed out beyond 50 km it asks for 50, which is what there is.
+ */
+export function areaInView(
+  centre: [number, number],
+  bounds: [number, number, number, number],
+): Area {
+  const [lng, lat] = centre;
+  const [west, south, east, north] = bounds;
+  const toRad = Math.PI / 180;
+  // Half the diagonal, by the haversine formula, on a sphere of 6371 km.
+  const half = (lat1: number, lng1: number, lat2: number, lng2: number) => {
+    const a =
+      Math.sin(((lat2 - lat1) * toRad) / 2) ** 2 +
+      Math.cos(lat1 * toRad) * Math.cos(lat2 * toRad) * Math.sin(((lng2 - lng1) * toRad) / 2) ** 2;
+    return 2 * 6371 * Math.asin(Math.sqrt(a));
+  };
+  const reach = half(south, west, north, east) / 2;
+  return { lat, lng, radiusKm: RADII.find((km) => km >= reach) ?? 50 };
+}

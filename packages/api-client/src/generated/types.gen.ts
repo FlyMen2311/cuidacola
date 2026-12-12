@@ -329,8 +329,10 @@ export type SaveOfferResponse = SaveOfferResponses[keyof SaveOfferResponses];
 export type SearchSittersData = {
     body?: never;
     path?: never;
-    query: {
-        postalCode: string;
+    query?: {
+        postalCode?: string;
+        lat?: number;
+        lng?: number;
         radiusKm?: 5 | 10 | 25 | 50;
         service?: 'boarding' | 'visits' | 'walks';
         pet?: 'dog' | 'cat' | 'other';

@@ -7,8 +7,25 @@ export const PAGE_SIZE = 20;
 export const SORTS = ['best', 'distance', 'rating'] as const;
 export type Sort = (typeof SORTS)[number];
 
+/** Mainland Spain, the Balearics, the Canaries, Ceuta and Melilla: nothing else is looked up. */
+export const SPAIN = { lat: [27, 44.5], lng: [-19, 5.5] } as const;
+/** Where a point on the map is rounded to (about 1.1 km), see `snap`. */
+const SNAP_DEGREES = 0.01;
+
+/**
+ * A search starts at a postal code or at a point on the map. The point is rounded so that
+ * asking again and again from slightly different places, with a radius of kilometres, cannot
+ * home in on where a sitter's postal code is: FR-002 keeps the code private.
+ */
+export type Origin = { postalCode: string } | { lat: number; lng: number };
+
+export function snap(lat: number, lng: number): { lat: number; lng: number } {
+  const round = (degrees: number) => Math.round(degrees / SNAP_DEGREES) * SNAP_DEGREES;
+  return { lat: Number(round(lat).toFixed(2)), lng: Number(round(lng).toFixed(2)) };
+}
+
 export interface SitterSearch {
-  postalCode: string;
+  origin: Origin;
   radiusKm: number;
   service?: Service;
   pet?: Pet;

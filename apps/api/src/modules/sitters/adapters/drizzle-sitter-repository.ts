@@ -61,13 +61,19 @@ export class DrizzleSitterRepository extends SitterRepository {
   }
 
   async search(search: SitterSearch, limit: number, offset: number): Promise<Found[] | null> {
-    const [origin] = await this.db
-      .select({ location: postalArea.location })
-      .from(postalArea)
-      .where(eq(postalArea.code, search.postalCode));
-    if (!origin) return null;
-
-    const here = sql`${origin.location}::geography`;
+    let here: SQL;
+    if ('postalCode' in search.origin) {
+      const [origin] = await this.db
+        .select({ location: postalArea.location })
+        .from(postalArea)
+        .where(eq(postalArea.code, search.origin.postalCode));
+      if (!origin) return null;
+      here = sql`${origin.location}::geography`;
+    } else {
+      // The point is not kept anywhere: it only shapes this one query (FR-006).
+      const { lat, lng } = search.origin;
+      here = sql`ST_SetSRID(ST_MakePoint(${lng}, ${lat}), 4326)::geography`;
+    }
     const meters = sql<number>`ST_Distance(${postalArea.location}, ${here})`.mapWith(Number);
     // What clients wrote about each sitter, as far as it may be seen already.
     const ratings = this.db

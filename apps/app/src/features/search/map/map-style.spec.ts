@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import type { Result } from '../api';
 import {
+  areaInView,
   boundsOf,
   COLORS,
   cheapest,
@@ -104,5 +105,30 @@ describe('colours', () => {
       ink: token('ink'),
       surface: token('surface'),
     });
+  });
+});
+
+describe('the part of the map in view as a search', () => {
+  // About 10 km across, around the middle of Valencia.
+  const valencia: [number, number] = [-0.3774, 39.4698];
+  const around = (degrees: number): [number, number, number, number] => [
+    valencia[0] - degrees,
+    valencia[1] - degrees,
+    valencia[0] + degrees,
+    valencia[1] + degrees,
+  ];
+
+  it('is centred where the map is', () => {
+    expect(areaInView(valencia, around(0.02))).toMatchObject({ lat: 39.4698, lng: -0.3774 });
+  });
+
+  it('asks for the smallest radius that reaches the corners', () => {
+    expect(areaInView(valencia, around(0.02)).radiusKm).toBe(5);
+    expect(areaInView(valencia, around(0.1)).radiusKm).toBe(25);
+    expect(areaInView(valencia, around(0.2)).radiusKm).toBe(50);
+  });
+
+  it('asks for the most there is when zoomed out beyond that', () => {
+    expect(areaInView(valencia, around(3)).radiusKm).toBe(50);
   });
 });
