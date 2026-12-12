@@ -39,5 +39,5 @@ test('block someone from a booking and undo it from the account', async ({ page,
   await page.goto('/blocked');
   await expect(page.getByText(`${name} S.`)).toBeVisible();
   await page.getByRole('button', { name: 'Desbloquear' }).click();
-  await expect(page.getByText('No has bloqueado a nadie.')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Nadie bloqueado' })).toBeVisible();
 });
