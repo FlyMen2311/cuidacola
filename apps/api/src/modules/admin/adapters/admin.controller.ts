@@ -24,6 +24,7 @@ import {
   fileResponse,
   queueResponse,
 } from '../../disputes/adapters/dispute.schemas.js';
+import { EvidenceLinks } from '../../disputes/adapters/evidence-links.js';
 import { Disputes } from '../../disputes/application/disputes.js';
 import {
   CurrentUser,
@@ -42,7 +43,10 @@ const validate = new StandardSchemaValidationPipe({
 @UseGuards(SessionGuard, AdminGuard)
 @ApiCookieAuth()
 export class AdminController {
-  constructor(private readonly disputes: Disputes) {}
+  constructor(
+    private readonly disputes: Disputes,
+    private readonly links: EvidenceLinks,
+  ) {}
 
   /** Whether this person may use the panel now: the screen asks before showing anything. */
   @Get('session')
@@ -89,6 +93,11 @@ export class AdminController {
       payment: file.payment,
       chat: file.chat.map((one) => ({ ...one, sentAt: one.sentAt.toISOString() })),
       reports: file.reports,
+      photos: file.photos.map((one) => ({
+        id: one.id,
+        from: one.side,
+        url: this.links.path(id, one.id),
+      })),
       decisions: file.decisions.map((one) => ({
         round: one.round,
         byMe: one.decidedBy === user.id,

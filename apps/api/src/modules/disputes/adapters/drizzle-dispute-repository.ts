@@ -7,18 +7,29 @@ import {
   chatMessage,
   dispute,
   disputeDecision,
+  disputePhoto,
   payment,
   profile,
   report,
 } from '../../../database/schema.js';
 import type { Role } from '../../bookings/domain/booking.js';
 import {
+  type AddPhoto,
   type DisputeFile,
   DisputeRepository,
   type Money,
   type QueuedDispute,
 } from '../application/dispute-repository.port.js';
 import type { Decision, Dispute, DisputeStatus, Outcome, Reason } from '../domain/dispute.js';
+import type { EvidencePhoto } from '../domain/evidence.js';
+
+const toPhoto = (row: typeof disputePhoto.$inferSelect): EvidencePhoto => ({
+  id: row.id,
+  bookingId: row.bookingId,
+  side: row.side as Role,
+  key: row.key,
+  addedAt: row.createdAt,
+});
 
 const toDispute = (row: typeof dispute.$inferSelect): Dispute => ({
   bookingId: row.bookingId,
@@ -120,7 +131,68 @@ export class DrizzleDisputeRepository extends DisputeRepository {
         reason: row.reason,
         details: row.details,
       })),
+      photos: await this.photos(bookingId),
     };
+  }
+
+  async addPhoto(photo: EvidencePhoto, max: number): Promise<AddPhoto> {
+    return this.db.transaction(async (tx) => {
+      // Locking the dispute lines the uploads up, so the count below cannot be stale.
+      const [row] = await tx
+        .select({ status: dispute.status })
+        .from(dispute)
+        .where(eq(dispute.bookingId, photo.bookingId))
+        .for('update');
+      if (row?.status !== 'open') return 'CLOSED';
+      const [counted] = await tx
+        .select({ total: sql<number>`count(*)::int` })
+        .from(disputePhoto)
+        .where(and(eq(disputePhoto.bookingId, photo.bookingId), eq(disputePhoto.side, photo.side)));
+      if ((counted?.total ?? 0) >= max) return 'FULL';
+      await tx
+        .insert(disputePhoto)
+        .values({ id: photo.id, bookingId: photo.bookingId, side: photo.side, key: photo.key });
+      return 'ADDED';
+    });
+  }
+
+  async photos(bookingId: string): Promise<EvidencePhoto[]> {
+    const rows = await this.db
+      .select()
+      .from(disputePhoto)
+      .where(eq(disputePhoto.bookingId, bookingId))
+      .orderBy(asc(disputePhoto.createdAt));
+    return rows.map(toPhoto);
+  }
+
+  async photo(bookingId: string, id: string): Promise<EvidencePhoto | null> {
+    const [row] = await this.db
+      .select()
+      .from(disputePhoto)
+      .where(and(eq(disputePhoto.bookingId, bookingId), eq(disputePhoto.id, id)));
+    return row ? toPhoto(row) : null;
+  }
+
+  async removePhoto(bookingId: string, id: string, side: Role): Promise<EvidencePhoto | null> {
+    return this.db.transaction(async (tx) => {
+      const [row] = await tx
+        .select({ status: dispute.status })
+        .from(dispute)
+        .where(eq(dispute.bookingId, bookingId))
+        .for('update');
+      if (row?.status !== 'open') return null;
+      const [gone] = await tx
+        .delete(disputePhoto)
+        .where(
+          and(
+            eq(disputePhoto.bookingId, bookingId),
+            eq(disputePhoto.id, id),
+            eq(disputePhoto.side, side),
+          ),
+        )
+        .returning();
+      return gone ? toPhoto(gone) : null;
+    });
   }
 
   async find(bookingId: string) {

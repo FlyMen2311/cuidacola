@@ -18,6 +18,7 @@ import {
   respondBy,
   reviewUntil,
 } from '../domain/dispute.js';
+import { mayChangeEvidence } from '../domain/evidence.js';
 import type { DisputeNotifier } from './dispute-notifier.port.js';
 import type { DisputeRepository } from './dispute-repository.port.js';
 
@@ -62,6 +63,8 @@ export class Disputes {
       canRequestReview: dispute !== null && mayRequestReview(dispute, first, role, new Date()),
       canOpen: openProblem(booking, payment?.status ?? 'unpaid', dispute, today()) === null,
       canRespond: dispute !== null && mayRespond(dispute, role, new Date()),
+      canChangeEvidence: dispute !== null && mayChangeEvidence(dispute, role, new Date()),
+      photos: dispute ? await this.repository.photos(bookingId) : [],
     };
   }
 

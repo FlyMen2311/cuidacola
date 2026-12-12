@@ -12,6 +12,7 @@ import { Field } from '../../components/ui/field';
 import { Text } from '../../components/ui/text';
 import { period } from '../bookings/calendar';
 import { moment } from '../disputes/api';
+import { EvidenceGallery } from '../disputes/evidence';
 import { euros } from '../sitter/money';
 import { type DisputeFile, decide, type QueuedDispute, useFile, useQueue } from './api';
 
@@ -162,6 +163,23 @@ function File({
         text={dispute.response ?? t('admin.noVersion')}
         muted={!dispute.response}
       />
+
+      <View className="gap-2 rounded-card bg-surface p-4 shadow-card">
+        <Text variant="title" accessibilityRole="header">
+          {t('admin.photos')}
+        </Text>
+        {file.photos.length === 0 ? (
+          <Text className="text-sm">{t('admin.noPhotos')}</Text>
+        ) : (
+          <EvidenceGallery
+            pictures={file.photos.map((one) => ({
+              id: one.id,
+              url: one.url,
+              caption: t('admin.photoFrom', { name: who(file, one.from) }),
+            }))}
+          />
+        )}
+      </View>
 
       {file.reports.length > 0 ? (
         <View className="gap-2 rounded-card bg-surface p-4 shadow-card">

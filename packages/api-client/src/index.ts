@@ -24,6 +24,7 @@ export {
   payBooking,
   publicProfile,
   publicSitter,
+  removeEvidence,
   removePet,
   removePetPhoto,
   removePhoto,

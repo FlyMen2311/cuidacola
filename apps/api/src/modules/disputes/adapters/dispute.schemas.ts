@@ -1,10 +1,16 @@
 import { z } from 'zod';
 import { MAX_REASON, MAX_TEXT, MIN_REASON, MIN_TEXT, REASONS } from '../domain/dispute.js';
+import { MAX_EVIDENCE_PER_SIDE } from '../domain/evidence.js';
 
 const text = z.string().trim().min(MIN_TEXT).max(MAX_TEXT);
 
 export const openBody = z.strictObject({ reason: z.enum(REASONS), description: text });
 export const responseBody = z.strictObject({ description: text });
+
+/** A picture that proves something. The address works for a few minutes, so it is asked for again. */
+const evidencePicture = z.object({ id: z.string(), url: z.string() });
+
+export const evidenceAddedResponse = evidencePicture;
 
 export const OUTCOME_VALUES = ['release', 'refund', 'split'] as const;
 const STATUS_VALUES = ['open', 'decided', 'review', 'resolved'] as const;
@@ -14,6 +20,11 @@ export const disputeResponse = z.object({
   canOpen: z.boolean(),
   /** Whether this person may give their version now. */
   canRespond: z.boolean(),
+  /** Whether this person may add or remove pictures now. */
+  canChangeEvidence: z.boolean(),
+  /** How many pictures each side may attach. */
+  photoLimit: z.number().default(MAX_EVIDENCE_PER_SIDE),
+  photos: z.array(evidencePicture.extend({ byMe: z.boolean() })),
   dispute: z
     .object({
       byMe: z.boolean(),
@@ -98,6 +109,7 @@ export const fileResponse = z.object({
     .nullable(),
   chat: z.array(z.object({ from: role, body: z.string(), sentAt: z.string() })),
   reports: z.array(z.object({ from: role, reason: z.string(), details: z.string().nullable() })),
+  photos: z.array(evidencePicture.extend({ from: role })),
   decisions: z.array(
     z.object({
       round: z.union([z.literal(1), z.literal(2)]),

@@ -1,4 +1,4 @@
-import { PHOTO_KEY } from '../domain/photo.js';
+import { EVIDENCE_KEY, PHOTO_KEY } from '../domain/photo.js';
 import type { ImageProcessor } from './image-processor.port.js';
 import type { PhotoStorage } from './photo-storage.port.js';
 
@@ -17,6 +17,19 @@ export class PhotoLibrary {
     const key = `${crypto.randomUUID()}.webp`;
     await this.storage.put(key, picture);
     return key;
+  }
+
+  /** Stores a picture that proves something, apart from the public ones. Null when it is not a picture. */
+  async addEvidence(bookingId: string, bytes: Uint8Array): Promise<string | null> {
+    const picture = await this.images.toEvidence(bytes);
+    if (!picture) return null;
+    const key = `evidence/${bookingId}/${crypto.randomUUID()}.webp`;
+    await this.storage.put(key, picture);
+    return key;
+  }
+
+  async readEvidence(key: string): Promise<Uint8Array | null> {
+    return EVIDENCE_KEY.test(key) ? this.storage.get(key) : null;
   }
 
   async read(key: string): Promise<Uint8Array | null> {

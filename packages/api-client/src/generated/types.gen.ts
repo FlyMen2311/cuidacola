@@ -995,6 +995,11 @@ export type AdminDisputeResponses = {
             reason: string;
             details: string | null;
         }>;
+        photos: Array<{
+            id: string;
+            url: string;
+            from: 'owner' | 'sitter';
+        }>;
         decisions: Array<{
             round: 1 | 2;
             byMe: boolean;
@@ -1041,6 +1046,13 @@ export type BookingDisputeResponses = {
     200: {
         canOpen: boolean;
         canRespond: boolean;
+        canChangeEvidence: boolean;
+        photoLimit: number;
+        photos: Array<{
+            id: string;
+            url: string;
+            byMe: boolean;
+        }>;
         dispute: {
             byMe: boolean;
             reason: 'no_show' | 'not_as_described' | 'animal_harm' | 'property_damage' | 'other';
@@ -1113,6 +1125,56 @@ export type RequestReviewResponses = {
 };
 
 export type RequestReviewResponse = RequestReviewResponses[keyof RequestReviewResponses];
+
+export type AddEvidenceData = {
+    body: Blob | File;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/me/bookings/{id}/dispute/photos';
+};
+
+export type AddEvidenceResponses = {
+    201: {
+        id: string;
+        url: string;
+    };
+};
+
+export type AddEvidenceResponse = AddEvidenceResponses[keyof AddEvidenceResponses];
+
+export type RemoveEvidenceData = {
+    body?: never;
+    path: {
+        id: string;
+        photoId: string;
+    };
+    query?: never;
+    url: '/v1/me/bookings/{id}/dispute/photos/{photoId}';
+};
+
+export type RemoveEvidenceResponses = {
+    204: void;
+};
+
+export type RemoveEvidenceResponse = RemoveEvidenceResponses[keyof RemoveEvidenceResponses];
+
+export type PictureData = {
+    body?: never;
+    path: {
+        bookingId: string;
+        photoId: string;
+    };
+    query?: never;
+    url: '/v1/evidence/{bookingId}/{photoId}';
+};
+
+export type PictureResponses = {
+    200: Blob | File;
+};
+
+export type PictureResponse = PictureResponses[keyof PictureResponses];
 
 export type GetData = {
     body?: never;
