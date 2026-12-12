@@ -13,41 +13,50 @@ import { type Me, useMe } from './api';
  */
 export function SignedIn({
   back,
+  title,
   children,
 }: {
   /** Where the back button of the loading and error screens leads; `null` on the tabs, which have none. */
   back?: Href | null;
+  /** The title the screen will have, so that the placeholders show it already and it does not change. */
+  title?: string;
   children: (me: Me, reload: () => void) => ReactNode;
 }) {
   // Set by the server when a verification link is expired or already used.
   const { error: linkError } = useLocalSearchParams<{ error?: string }>();
   const session = authClient.useSession();
 
-  if (session.isPending) return <LoadingScreen back={back} />;
+  if (session.isPending) return <LoadingScreen back={back} title={title} />;
   // A failed request is not the same as being signed out.
   if (session.error)
     return <Unavailable failure="offline" retry={() => session.refetch()} back={back} />;
   if (!session.data) return <Redirect href={linkError ? '/sign-in?expired=1' : '/sign-in'} />;
-  return <WithMe back={back}>{children}</WithMe>;
+  return (
+    <WithMe back={back} title={title}>
+      {children}
+    </WithMe>
+  );
 }
 
 function WithMe({
   back,
+  title,
   children,
 }: {
   back?: Href | null;
+  title?: string;
   children: (me: Me, reload: () => void) => ReactNode;
 }) {
   const { state, reload } = useMe();
-  if (!state) return <LoadingScreen back={back} />;
+  if (!state) return <LoadingScreen back={back} title={title} />;
   if ('failure' in state) return <Unavailable failure={state.failure} retry={reload} back={back} />;
   return children(state.data, reload);
 }
 
-function LoadingScreen({ back }: { back?: Href | null }) {
+function LoadingScreen({ back, title }: { back?: Href | null; title?: string }) {
   const { t } = useTranslation();
   return (
-    <Screen title={t('common.loading')} back={back}>
+    <Screen title={title ?? t('common.loading')} back={back}>
       <Loading />
     </Screen>
   );

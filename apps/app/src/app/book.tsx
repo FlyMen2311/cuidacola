@@ -132,7 +132,7 @@ function Form({ sitter, pets }: { sitter: PublicSitter; pets: Pet[] }) {
         </View>
       ) : null}
       <Button label={t('bookings.send')} onPress={send} loading={formState.isSubmitting} />
-      <Text className="text-center text-xs">{t('bookings.noCharge')}</Text>
+      <Text className="text-center text-sm">{t('bookings.noCharge')}</Text>
     </View>
   );
 

@@ -131,7 +131,7 @@ function Conversation({ id }: { id: string }) {
           >
             {messages ? null : <Loading rows={3} />}
             <View className="self-center rounded-full bg-sun-soft px-4 py-2">
-              <Text className="text-center text-xs text-ink">{t('chat.safe')}</Text>
+              <Text className="text-center text-sm text-ink">{t('chat.safe')}</Text>
             </View>
             {messages?.length === 0 ? (
               <Text className="text-center text-sm">{t('chat.empty')}</Text>
@@ -212,7 +212,7 @@ function Bubble({ message }: { message: Message }) {
       }`}
     >
       <Text className={message.mine ? 'text-surface' : 'text-ink'}>{message.body}</Text>
-      <Text className={`self-end text-xs ${message.mine ? 'text-sun-light' : ''}`}>{time}</Text>
+      <Text className={`self-end text-sm ${message.mine ? 'text-sun-light' : ''}`}>{time}</Text>
     </View>
   );
 }

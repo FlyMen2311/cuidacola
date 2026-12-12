@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { TextInput, View } from 'react-native';
+import { View } from 'react-native';
 
 import { Button } from '../../components/ui/button';
+import { Field } from '../../components/ui/field';
 import { Text } from '../../components/ui/text';
 import { sendReview, useBookingReview } from './api';
 import { RatingTag, Stars } from './stars';
@@ -57,14 +58,13 @@ export function ReviewSection({
           <Stars value={rating} onChange={setRating} />
           <View className="gap-1">
             <Text variant="label">{t('reviews.comment')}</Text>
-            <TextInput
+            <Field
+              box="short"
               accessibilityLabel={t('reviews.comment')}
               value={comment}
               onChangeText={setComment}
               multiline
               maxLength={1000}
-              textAlignVertical="top"
-              className="min-h-24 rounded-2xl border border-line bg-surface px-4 py-3 font-body text-base text-ink"
             />
           </View>
           {failure ? (

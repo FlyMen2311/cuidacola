@@ -22,6 +22,8 @@ const button = tv({
       soft: { base: 'bg-forest-soft hover:bg-mist', label: 'text-forest' },
       ghost: { base: 'bg-transparent hover:bg-forest-soft', label: 'text-forest' },
       danger: { base: 'bg-danger hover:opacity-90', label: 'text-surface' },
+      // For the way out of something that cannot be undone: it asks for care, it does not shout.
+      critical: { base: 'bg-transparent hover:bg-coral-soft', label: 'text-danger' },
     },
   },
   defaultVariants: { variant: 'primary' },
@@ -40,7 +42,9 @@ export function Button({ label, onPress, loading = false, variant }: Props) {
       ? 'forest'
       : variant === 'accent'
         ? 'ink'
-        : 'surface',
+        : variant === 'critical'
+          ? 'danger'
+          : 'surface',
   );
 
   return (

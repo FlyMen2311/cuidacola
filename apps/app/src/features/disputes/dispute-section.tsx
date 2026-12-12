@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { TextInput, View } from 'react-native';
+import { View } from 'react-native';
 
 import { PressableScale } from '../../components/motion';
 import { Button } from '../../components/ui/button';
+import { Field } from '../../components/ui/field';
 import { Text } from '../../components/ui/text';
 import { euros } from '../sitter/money';
 import {
@@ -58,15 +59,14 @@ export function DisputeSection({ id, onChanged }: { id: string; onChanged: () =>
   };
 
   const field = (label: string) => (
-    <TextInput
+    <Field
+      box="tall"
       accessibilityLabel={label}
       placeholder={label}
       value={text}
       onChangeText={setText}
       multiline
       maxLength={MAX}
-      textAlignVertical="top"
-      className="min-h-28 rounded-2xl border border-line bg-surface px-4 py-3 font-body text-base text-ink"
     />
   );
   const problem = failure ? (

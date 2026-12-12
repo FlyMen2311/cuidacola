@@ -24,8 +24,9 @@ const days = ['1', '2', '3', '4', '5', '6', '7'] as const;
 export const generateMetadata = () => noindex('Mi oferta de cuidador');
 
 export default function Sitter() {
+  const { t } = useTranslation();
   return (
-    <SignedIn>
+    <SignedIn title={t('offer.title')}>
       {(me) => (me.profile?.sitterEnabled ? <Load /> : <Redirect href="/account" />)}
     </SignedIn>
   );

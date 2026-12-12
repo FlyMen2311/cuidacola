@@ -66,7 +66,7 @@ export function CancelSection({
   if (!preview) {
     return (
       <Button
-        variant="ghost"
+        variant="critical"
         label={t('bookings.cancel')}
         loading={busy === 'reading'}
         onPress={read}

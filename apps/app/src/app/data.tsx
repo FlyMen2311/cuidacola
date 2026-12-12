@@ -20,7 +20,8 @@ import { noindex } from '../features/seo/site';
 export const generateMetadata = () => noindex('Mis datos');
 
 export default function Data() {
-  return <SignedIn>{(me) => <MyData email={me.account.email} />}</SignedIn>;
+  const { t } = useTranslation();
+  return <SignedIn title={t('data.title')}>{(me) => <MyData email={me.account.email} />}</SignedIn>;
 }
 
 function MyData({ email }: { email: string }) {
@@ -101,7 +102,7 @@ function MyData({ email }: { email: string }) {
             />
           </>
         ) : (
-          <Button variant="ghost" label={t('data.delete')} onPress={() => setConfirming(true)} />
+          <Button variant="critical" label={t('data.delete')} onPress={() => setConfirming(true)} />
         )}
       </View>
     </Screen>

@@ -66,7 +66,9 @@ export function PaymentSection({
         </>
       ) : null}
       {state.simulated ? (
-        <Text className="text-sm text-coral">{t('payments.simulated')}</Text>
+        <View className="rounded-control bg-sun-soft px-3 py-2">
+          <Text className="text-sm text-ink">{t('payments.simulated')}</Text>
+        </View>
       ) : null}
     </View>
   );
