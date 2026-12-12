@@ -40,9 +40,10 @@ Recorrido de 14 pantallas a 390 y 1280 px, más la oferta del cuidador, la cuent
 - Bien: cuenta (aviso arriba, rejilla de dos columnas), editar perfil (cabecera compacta, un solo título), ficha del cuidador
   (ciudad, «Nuevo», cancelaciones en positivo), reserva y chat (aviso de pagos de prueba legible), calendario, formularios
   de mascota y de oferta, «Mis datos» (borrar cuenta en rojo discreto).
-- Flojo: mascotas en escritorio es una columna estrecha con mucho vacío; la ficha del cuidador sin reseñas deja la parte
-  inferior vacía (falta verla con reseñas); el correo largo se corta con «…» en la tarjeta de cuenta.
+- Flojo: el correo largo se corta con «…» en la tarjeta de cuenta. (Mascotas en escritorio y la ficha sin reseñas se
+  anotaron antes como flojas; no lo son: una lista corta en una columna centrada es lo normal.)
+- Visto después: panel de administración en escritorio (estado vacío claro, lista y detalle) y ficha del cuidador con una
+  reseña (valoración 5,0 junto a la ciudad, tarjeta legible) en escritorio y móvil.
 - Límite conocido: en el mapa, el precio del cuidador seleccionado se dibuja siempre encima (a propósito) y puede tapar el
   número de un grupo pegado a su punto.
-- Sin ver todavía: panel de administración, estados vacíos y de error, reseñas con datos, movimiento (T009), emulador
-  tras los últimos cambios.
+- Sin ver todavía: estados de error, el panel con disputas reales, movimiento (T009), emulador tras los últimos cambios.
