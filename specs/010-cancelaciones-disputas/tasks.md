@@ -69,5 +69,8 @@
       borrada hasta resolver, borrar la cuenta se rechaza (409 `MONEY_HELD`) mientras haya dinero
       retenido en una de sus reservas, porque el borrado arrastra reserva, pago y disputa. Si se
       prefiere el cierre diferido, es un cambio aparte.
-- [ ] T008 Revisión final: recorridos de navegador en móvil y escritorio, accesibilidad, y la política
-      escrita en la ficha y el resumen de reserva.
+- [x] T008 Revisión final: recorridos de navegador en móvil (390 px) y escritorio (1280 px) de ficha, reserva
+      pagada, cancelación con devolución parcial y disputa con fotos, y comprobación de accesibilidad con axe
+      (WCAG 2 A y AA: sin fallos en ficha, formulario de reserva, reserva y cancelación). La política (todo con
+      7 días o más, la mitad de 2 a 6, nada con menos de 2; si cancela el cuidador, todo) está escrita en la
+      ficha y junto al botón de enviar la solicitud.

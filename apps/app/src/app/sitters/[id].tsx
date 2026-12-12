@@ -14,6 +14,7 @@ import { Badge } from '../../components/ui/badge';
 import { Button } from '../../components/ui/button';
 import { Text } from '../../components/ui/text';
 import { authClient } from '../../features/auth/client';
+import { CancellationPolicy } from '../../features/bookings/cancellation-policy';
 import { photoUrl } from '../../features/media/photo';
 import { useSitterReviews } from '../../features/reviews/api';
 import { RatingTag, Stars } from '../../features/reviews/stars';
@@ -156,6 +157,7 @@ function Profile({ sitter }: { sitter: PublicSitter }) {
               <ShieldCheck size={16} color={forest} />
               <Text className="flex-1 text-sm">{t('home.trust.held')}</Text>
             </View>
+            <CancellationPolicy />
           </>
         )
       }
@@ -208,6 +210,7 @@ function Profile({ sitter }: { sitter: PublicSitter }) {
               <Text variant="title">{euros(sitter.prices[service] ?? 0)}</Text>
             </View>
           ))}
+          {own ? null : <CancellationPolicy />}
         </View>
       </Rise>
 
