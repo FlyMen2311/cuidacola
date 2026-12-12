@@ -9,3 +9,6 @@ expo-env.d.ts
 /apps/app/android
 test-results/
 playwright-report/
+
+# Installed from skills-lock.json (40 MB of assets); restore with `npx skills install`.
+.claude/skills/design-taste-frontend/
