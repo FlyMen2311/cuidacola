@@ -1463,6 +1463,26 @@
                           },
                           "distanceKm": {
                             "type": "number"
+                          },
+                          "area": {
+                            "type": "object",
+                            "properties": {
+                              "lat": {
+                                "type": "number"
+                              },
+                              "lng": {
+                                "type": "number"
+                              },
+                              "radiusM": {
+                                "type": "number"
+                              }
+                            },
+                            "required": [
+                              "lat",
+                              "lng",
+                              "radiusM"
+                            ],
+                            "additionalProperties": false
                           }
                         },
                         "required": [
@@ -1474,7 +1494,8 @@
                           "prices",
                           "pets",
                           "rating",
-                          "distanceKm"
+                          "distanceKm",
+                          "area"
                         ],
                         "additionalProperties": false
                       }

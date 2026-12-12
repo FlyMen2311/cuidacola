@@ -77,6 +77,10 @@ export const searchResponse = z.object({
         pets: true,
         rating: true,
       })
-      .extend({ distanceKm: z.number() }),
+      .extend({
+        distanceKm: z.number(),
+        /** Where to draw them: a circle near, but not on, their postal code. */
+        area: z.object({ lat: z.number(), lng: z.number(), radiusM: z.number() }),
+      }),
   ),
 });

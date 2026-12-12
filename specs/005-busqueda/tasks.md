@@ -3,7 +3,7 @@
 - [x] T001 Coordenadas de códigos postales en la base de datos, con su generador.
 - [x] T002 `GET /v1/sitters` con filtros, distancia y páginas, con pruebas de integración.
 - [x] T003 Pantallas de búsqueda y ficha, entrada desde el inicio, recorrido de navegador y Android.
-- [ ] T004 API: coordenadas desplazadas y deterministas por cuidador (FR-007, FR-008), con pruebas
+- [x] T004 API: coordenadas desplazadas y deterministas por cuidador (FR-007, FR-008), con pruebas
       de que el centro real no se puede recuperar y de que la respuesta no trae el código postal.
 - [x] T005 Compilación de desarrollo propia (`expo-dev-client`, plugin de MapLibre, `docs/instalacion.md`
       actualizado) y prueba de que la app arranca en el Android virtual. **Primero y sola: sustituye a Expo Go.**

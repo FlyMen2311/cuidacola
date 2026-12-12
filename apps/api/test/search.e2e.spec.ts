@@ -87,6 +87,7 @@ describe('sitter search', () => {
   it('shows nothing private', async () => {
     const [first] = (await search('postalCode=46006')).json().sitters;
     expect(Object.keys(first).sort()).toEqual([
+      'area',
       'city',
       'distanceKm',
       'firstName',
@@ -98,6 +99,41 @@ describe('sitter search', () => {
       'rating',
     ]);
     expect(first).toMatchObject({ lastInitial: 'S', distanceKm: 0 });
+  });
+
+  describe('the area for the map', () => {
+    const centreOf = async (code: string) => {
+      const { rows } = await sql.query(
+        'select ST_Y(location::geometry) as lat, ST_X(location::geometry) as lng from postal_area where code = $1',
+        [code],
+      );
+      return { lat: Number(rows[0].lat), lng: Number(rows[0].lng) };
+    };
+    const metres = (a: { lat: number; lng: number }, b: { lat: number; lng: number }) =>
+      Math.hypot(
+        (a.lat - b.lat) * 111_320,
+        (a.lng - b.lng) * 111_320 * Math.cos((a.lat * Math.PI) / 180),
+      );
+
+    it('is close to the sitter but never on the centre of their postal code', async () => {
+      const centre = await centreOf('46006');
+      const response = await search('postalCode=46006');
+      const [vera] = response.json().sitters;
+      expect(vera.area.radiusM).toBe(600);
+      expect(metres(vera.area, centre)).toBeGreaterThan(50);
+      expect(metres(vera.area, centre)).toBeLessThan(1200);
+      // Neither the code nor the real coordinates travel in the response.
+      const body = response.body;
+      expect(body).not.toContain('46006');
+      expect(body).not.toContain(String(centre.lat));
+      expect(body).not.toContain(String(centre.lng));
+    });
+
+    it('is the same on every request, so repeating the search tells nothing more', async () => {
+      const once = (await search('postalCode=46006')).json().sitters[0].area;
+      const again = (await search('postalCode=46006&radiusKm=50')).json().sitters[0].area;
+      expect(again).toEqual(once);
+    });
   });
 
   it.each([

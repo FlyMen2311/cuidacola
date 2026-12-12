@@ -1,3 +1,4 @@
+import { type Area, type Noise, sitterArea } from '../domain/sitter-area.js';
 import { type OfferProblem, offerProblem, type SitterOffer, tidy } from '../domain/sitter-offer.js';
 import { PAGE_SIZE, type SitterSearch } from '../domain/sitter-search.js';
 import type { SitterRepository } from './sitter-repository.port.js';
@@ -18,7 +19,11 @@ export type SearchRefusal = 'UNKNOWN_POSTAL_CODE' | 'PRICE_NEEDS_SERVICE';
 const initial = (lastName: string) => ([...lastName][0] ?? '').toLocaleUpperCase('es');
 
 export class Sitters {
-  constructor(private readonly repository: SitterRepository) {}
+  constructor(
+    private readonly repository: SitterRepository,
+    /** Decides where the map draws each sitter; see `sitterArea`. */
+    private readonly noise: Noise,
+  ) {}
 
   async myOffer(userId: string): Promise<SitterOffer | null> {
     return (await this.repository.find(userId))?.offer ?? null;
@@ -76,6 +81,7 @@ export class Sitters {
         city: one.city,
         photoKey: one.photoKey,
         distanceKm: Math.round(one.meters / 1000),
+        area: sitterArea(this.noise, one) satisfies Area,
         prices: one.prices,
         pets: one.pets,
         rating: one.rating,

@@ -362,6 +362,11 @@ export type SearchSittersResponses = {
                 count: number;
             } | null;
             distanceKm: number;
+            area: {
+                lat: number;
+                lng: number;
+                radiusM: number;
+            };
         }>;
     };
 };

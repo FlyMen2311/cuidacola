@@ -27,6 +27,10 @@ export interface Found {
   city: string;
   photoKey: string;
   meters: number;
+  /** Where the postal code really is. Stays inside the server: see `sitterArea`. */
+  postalCode: string;
+  lat: number;
+  lng: number;
   prices: SitterOffer['prices'];
   pets: Pet[];
   /** Null while nobody has rated them. */
