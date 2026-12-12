@@ -130,6 +130,31 @@ describe('account with email', () => {
     expect(login.json()).not.toHaveProperty('url');
   });
 
+  // On a phone the link of the email opens in the browser, which cannot hand a cookie to the app: the
+  // session travels in the address the server sends the person back to (spec 002, T019).
+  it('hands the session to the app in the link it sends back after verifying', async () => {
+    await signUp('movil@example.com', { callbackURL: 'cuidacola:///account?intent=sitter' });
+    const done = await verify('movil@example.com');
+    expect(done.statusCode).toBe(302);
+    const back = new URL(String(done.headers.location));
+    expect(back.protocol).toBe('cuidacola:');
+    expect(back.pathname).toBe('/account');
+    expect(back.searchParams.get('intent')).toBe('sitter');
+    const cookie = back.searchParams.get('cookie') ?? '';
+    expect(cookie).toContain('session_token');
+
+    // What the app stores out of it is a working session.
+    const header = [...cookie.matchAll(/([\w.-]*session_token)=([^;,\s]+)/g)]
+      .map(([, name, value]) => `${name}=${value}`)
+      .join('; ');
+    const me = await app.inject({
+      method: 'GET',
+      url: '/v1/auth/get-session',
+      headers: { cookie: header },
+    });
+    expect(me.json().user.email).toBe('movil@example.com');
+  });
+
   it.each([
     [{ acceptTerms: false }, 'TERMS_NOT_ACCEPTED'],
     [{ isAdult: false }, 'NOT_ADULT'],
