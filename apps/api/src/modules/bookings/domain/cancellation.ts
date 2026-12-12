@@ -12,6 +12,14 @@ export const OWNER_REFUND_STEPS: readonly { minDaysBefore: number; percent: numb
   { minDaysBefore: Number.NEGATIVE_INFINITY, percent: 0 },
 ];
 
+/**
+ * A sitter who cancels three accepted bookings within 90 days goes behind the rest in the "best" and
+ * "rating" orders until they have fewer (spec 010, FR-003). The window rolls: day by day it forgets.
+ */
+export const SITTER_PENALTY = { cancellations: 3, days: 90 } as const;
+/** The record shown on a sitter's page covers the last year, so an old slip does not follow them forever. */
+export const RECORD_DAYS = 365;
+
 export interface Refund {
   /** What goes back to the owner. */
   refundCents: number;

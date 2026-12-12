@@ -34,7 +34,8 @@ conocida de antemano, el cuidador que cancela no sale gratis, y toda reclamació
 1. **Dado** dinero retenido, **cuando** el cuidador cancela, **entonces** el dueño recupera **todo**,
    siempre, sin importar la fecha.
 2. **Dado** que el cuidador cancela, **entonces** queda contado en su historial y el dueño recibe aviso
-   con un enlace para buscar otro cuidador con las mismas fechas y mascota.
+   con un enlace para buscar otro cuidador con el mismo servicio y tipo de mascota
+   (la búsqueda aún no filtra por fechas).
 
 ### 4. Reclamar tras el cuidado (P1)
 

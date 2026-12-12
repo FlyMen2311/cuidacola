@@ -15,8 +15,13 @@
       qué día vale antes de cancelar, y el bloque de pago se refresca al cancelar. Probado: 5 unitarias del
       reparto, 8 de API (todos los tramos, cuidador, importe cambiado, sin pago, cifra fijada) y el recorrido
       de navegador de pagar y cancelar.
-- [ ] T003 Cuidador que cancela: devolución total, historial y tasa visible en la ficha (FR-003), aviso al
-      dueño con el enlace para buscar otro cuidador.
+- [x] T003 Cuidador que cancela: devuelve todo siempre (T002) y queda contado. La ficha pública muestra
+      «Cancelaciones del último año: n de m reservas aceptadas» (m: aceptadas, incluidas las que luego
+      canceló; las que cancela el dueño no cuentan contra el cuidador). Con 3 cancelaciones suyas en 90
+      días pasa por detrás de los demás en los órdenes «mejor» y «valoración»; el de distancia no cambia y
+      la ventana va corriendo día a día. El dueño recibe un correo con la devolución y un enlace a la
+      búsqueda con el mismo servicio y tipo de mascota, y la reserva cancelada tiene el botón «Buscar otro
+      cuidador». **Límite:** la búsqueda aún no filtra por fechas, así que el enlace no las lleva.
 - [ ] T004 Rol `admin` y sesión reciente; esqueleto del panel solo web (FR-012, FR-013).
 - [ ] T005 Disputas: abrir (motivo, texto, fotos), congelar la entrega, respuesta de la otra parte en
       48 h (FR-006 a FR-008).

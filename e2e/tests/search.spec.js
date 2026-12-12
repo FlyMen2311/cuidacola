@@ -222,3 +222,74 @@ test('ask a sitter for a walk, and have it accepted', async ({ page, playwright 
   await expect(page.getByText('Cancelada por el dueño')).toBeVisible();
   await expect(page.getByText('Reserva cancelada: te hemos devuelto 9,50 €.')).toBeVisible();
 });
+
+test('when the sitter cancels, the owner is told and can look for another', async ({
+  page,
+  playwright,
+}) => {
+  const name = `Lola${unique()}`;
+  const theirs = await playwright.request.newContext();
+  await sitter(theirs, name, [1, 2, 3, 4, 5, 6, 7]);
+  const email = `e2e-owner-${unique()}@example.com`;
+  const password = `clave-de-duena-${unique()}`;
+  await page.request.post(`${API}/auth/sign-up/email`, {
+    headers: { origin },
+    data: { email, password, name: 'Nora', isAdult: true, acceptTerms: true },
+  });
+  await page.request.get(await confirmationFor(page.request, email), { maxRedirects: 0 });
+  const mine = { headers: { origin } };
+  await page.request.put(`${API}/me/profile`, {
+    ...mine,
+    data: {
+      firstName: 'Nora',
+      lastName: 'Gil',
+      postalCode: '46006',
+      city: 'Valencia',
+      phone: null,
+    },
+  });
+  const dog = (
+    await (
+      await page.request.post(`${API}/me/pets`, {
+        ...mine,
+        data: { name: 'Kira', species: 'dog', size: 'medium', birthYear: null, notes: null },
+      })
+    ).json()
+  ).id;
+  const found = await (
+    await page.request.get(`${API}/sitters`, { params: { postalCode: '46006', radiusKm: 50 } })
+  ).json();
+  const day = new Date(Date.now() + 20 * 86_400_000).toISOString().slice(0, 10);
+  const asked = await page.request.post(`${API}/me/bookings`, {
+    ...mine,
+    data: {
+      sitterId: found.sitters.find((one) => one.firstName === name).id,
+      service: 'walks',
+      from: day,
+      to: day,
+      petIds: [dog],
+      message: null,
+    },
+  });
+  const { id } = await asked.json();
+  for (const status of ['accepted', 'cancelled']) {
+    const done = await theirs.put(`${API}/me/bookings/${id}/status`, {
+      headers: { origin },
+      data: { status },
+    });
+    expect(done.status()).toBe(204);
+  }
+  await theirs.dispose();
+
+  await page.goto(`/bookings/${id}`);
+  await expect(page.getByText('Cancelada por el cuidador')).toBeVisible();
+  // The search runs by itself with their own postal code and what they were looking for, and the form
+  // folds into a summary of it: the request shows that nothing was lost on the way.
+  const lookedFor = page.waitForRequest(
+    (request) => /\/sitters\?/.test(request.url()) && /service=walks/.test(request.url()),
+    { timeout: 8000 },
+  );
+  await page.getByRole('button', { name: 'Buscar otro cuidador' }).click();
+  expect((await lookedFor).url()).toContain('pet=dog');
+  await expect(page.getByRole('button', { name: /46006 · Paseos/ })).toBeVisible();
+});

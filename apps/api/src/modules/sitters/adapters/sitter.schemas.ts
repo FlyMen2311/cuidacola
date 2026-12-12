@@ -46,6 +46,8 @@ export const publicSitterResponse = offerResponse.extend({
   city: z.string(),
   photo: z.string().nullable(),
   rating: z.object({ average: z.number(), count: z.number() }).nullable(),
+  /** The last year: of the bookings this sitter accepted, how many they cancelled. */
+  cancellations: z.object({ cancelled: z.number(), accepted: z.number() }),
 });
 
 // Everything in a query string arrives as text.

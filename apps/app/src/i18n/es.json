@@ -157,7 +157,9 @@
     "join": "Quiero ser cuidador",
     "activeTitle": "Eres cuidador",
     "activeBody": "Esto es lo que verá quien busque cuidador.",
-    "from": "Desde"
+    "from": "Desde",
+    "cancellations_one": "Cancelaciones del último año: {{cancelled}} de {{count}} reserva aceptada",
+    "cancellations_other": "Cancelaciones del último año: {{cancelled}} de {{count}} reservas aceptadas"
   },
   "offer": {
     "title": "Tu oferta",
@@ -354,7 +356,8 @@
     "cancelledBy": {
       "owner": "Cancelada por el dueño",
       "sitter": "Cancelada por el cuidador"
-    }
+    },
+    "findAnother": "Buscar otro cuidador"
   },
   "chat": {
     "title": "Chat",

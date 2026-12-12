@@ -12,6 +12,8 @@ export interface PublicSitter extends SitterOffer {
   city: string;
   photoKey: string | null;
   rating: { average: number; count: number } | null;
+  /** The last year: of the bookings this sitter accepted, how many they cancelled. */
+  cancellations: { cancelled: number; accepted: number };
 }
 
 export type SearchRefusal = 'UNKNOWN_POSTAL_CODE' | 'PRICE_NEEDS_SERVICE';
@@ -51,6 +53,7 @@ export class Sitters {
       city: sitter.city,
       photoKey: sitter.photoKey,
       rating: await this.repository.rating(userId),
+      cancellations: await this.repository.cancellations(userId),
       description,
       prices,
       pets,

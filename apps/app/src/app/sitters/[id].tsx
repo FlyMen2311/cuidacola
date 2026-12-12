@@ -146,6 +146,14 @@ function Profile({ sitter }: { sitter: PublicSitter }) {
           </Text>
           <Text className="text-sm">{sitter.city}</Text>
           <RatingTag rating={sitter.rating} />
+          {sitter.cancellations.accepted > 0 ? (
+            <Text className="text-sm">
+              {t('sitter.cancellations', {
+                cancelled: sitter.cancellations.cancelled,
+                count: sitter.cancellations.accepted,
+              })}
+            </Text>
+          ) : null}
         </View>
       </Rise>
       <Rise order={1}>

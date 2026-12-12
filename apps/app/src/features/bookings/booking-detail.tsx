@@ -149,6 +149,22 @@ export function BookingDetail({
           onPress={() => say('declined')}
         />
       ) : null}
+      {booking.status === 'cancelled' &&
+      booking.cancelledBy === 'sitter' &&
+      booking.role === 'owner' ? (
+        <Button
+          label={t('bookings.findAnother')}
+          onPress={() =>
+            router.push({
+              pathname: '/search',
+              params: {
+                service: booking.service,
+                ...(booking.pets[0] && { pet: booking.pets[0].species }),
+              },
+            })
+          }
+        />
+      ) : null}
       {may('cancelled') ? (
         <CancelSection booking={booking} onDone={reload} onFailure={setFailure} />
       ) : null}

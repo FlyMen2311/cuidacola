@@ -423,6 +423,10 @@ export type PublicSitterResponses = {
             average: number;
             count: number;
         } | null;
+        cancellations: {
+            cancelled: number;
+            accepted: number;
+        };
     };
 };
 

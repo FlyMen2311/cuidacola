@@ -1692,6 +1692,22 @@
                         "count"
                       ],
                       "additionalProperties": false
+                    },
+                    "cancellations": {
+                      "type": "object",
+                      "properties": {
+                        "cancelled": {
+                          "type": "number"
+                        },
+                        "accepted": {
+                          "type": "number"
+                        }
+                      },
+                      "required": [
+                        "cancelled",
+                        "accepted"
+                      ],
+                      "additionalProperties": false
                     }
                   },
                   "required": [
@@ -1706,7 +1722,8 @@
                     "lastInitial",
                     "city",
                     "photo",
-                    "rating"
+                    "rating",
+                    "cancellations"
                   ],
                   "additionalProperties": false
                 }

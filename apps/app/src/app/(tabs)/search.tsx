@@ -1,4 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
+import { useLocalSearchParams } from 'expo-router';
 import SlidersHorizontal from 'lucide-react-native/icons/sliders-horizontal';
 import { useEffect, useRef, useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
@@ -45,7 +46,10 @@ export const generateMetadata = () =>
 export default function Search() {
   const { t } = useTranslation();
   const session = authClient.useSession();
-  const [filtering, setFiltering] = useState(false);
+  // A link may bring what to look for, as the one to find another sitter does.
+  const asked = useLocalSearchParams<{ service?: string; pet?: string }>();
+  // What comes in a link is shown: the filters open when one of them was asked for.
+  const [filtering, setFiltering] = useState(Boolean(asked.pet));
   // The form gives way to the results once there are some, and comes back when asked.
   const [editing, setEditing] = useState(true);
   const forest = useThemeColor('forest');
@@ -65,8 +69,8 @@ export default function Search() {
     resolver: zodResolver(searchSchema),
     defaultValues: {
       postalCode: '',
-      service: '' as const,
-      pet: '' as const,
+      service: (services.find((one) => one === asked.service) ?? '') as (typeof services)[number],
+      pet: (pets.find((one) => one === asked.pet) ?? '') as (typeof pets)[number],
       dogSize: '' as const,
       radiusKm: '25' as const,
       sort: 'best' as const,

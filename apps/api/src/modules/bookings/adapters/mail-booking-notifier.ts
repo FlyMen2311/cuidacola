@@ -30,7 +30,21 @@ export class MailBookingNotifier extends BookingNotifier {
   notify(userId: string, booking: Booking): void {
     const what = subjects[booking.status];
     const dates = `del ${spoken(booking.from)} al ${spoken(booking.to)}`;
+    if (booking.status === 'cancelled' && booking.cancellation?.by === 'sitter') {
+      this.sitterCancelled(userId, booking, what, dates);
+      return;
+    }
     this.post(userId, what, `${what} ${dates}.`, `/bookings/${booking.id}`);
+  }
+
+  /** The owner is told what they get back and is given a way to find someone else right away. */
+  private sitterCancelled(userId: string, booking: Booking, what: string, dates: string): void {
+    const pet = booking.pets[0]?.species;
+    const search = new URLSearchParams({ service: booking.service, ...(pet && { pet }) });
+    const body =
+      `El cuidador ha cancelado la reserva ${dates}. Te devolvemos todo el dinero que hayas pagado.\n\n` +
+      `Para buscar a otra persona con el mismo servicio y tipo de mascota:\n${env().WEB_ORIGINS[0]}/search?${search}`;
+    this.post(userId, what, body, `/bookings/${booking.id}`);
   }
 
   newMessage(userId: string, booking: Booking): void {
