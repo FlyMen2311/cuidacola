@@ -33,7 +33,13 @@ cuenta: se mira primero y se registra al reservar.
 2. **Dado** un pin o zona, **cuando** lo toco, **entonces** veo la tarjeta del cuidador y abro su ficha.
 3. **Dado** el mapa, **cuando** muevo o acerco la vista, **entonces** la lista no cambia: la búsqueda
    solo se repite con el botón «Buscar».
-4. **Dada** la app móvil, **entonces** sigo viendo solo la lista, sin ningún control roto o a medias.
+4. **Dada** la app en Android, iOS o web, **entonces** el mapa funciona igual y con el mismo aspecto.
+5. **Dados** muchos cuidadores cercanos, **cuando** alejo la vista, **entonces** se agrupan en un
+   círculo con su número, y al acercar se separan.
+6. **Dado** el mapa, **entonces** cada cuidador se reconoce de un vistazo (foto y precio «desde») y el
+   que he tocado se destaca con su tarjeta abajo, que puedo deslizar para pasar al siguiente.
+7. **Dada** una persona que usa lector de pantalla o «reducir movimiento», **entonces** la lista
+   sigue siendo la vía completa y accesible, y el mapa no anima la cámara.
 
 ### 4. Que los buscadores encuentren las fichas (P2)
 
@@ -56,9 +62,13 @@ cuenta: se mira primero y se registra al reservar.
   **determinista** (derivada de su identificador y de un secreto del servidor, no de `Math.random`):
   si cambiara en cada consulta, promediando varias se recuperaría el centro real.
 - FR-008 El desplazamiento se calcula en la API; la app nunca recibe las coordenadas reales.
-- FR-009 El mapa usa teselas abiertas (OpenStreetMap o un proveedor compatible) a través de MapLibre,
-  sin claves de pago. Hay que cumplir la política de uso de teselas y mostrar su atribución; para el
-  lanzamiento (012) se valora un proveedor propio.
+- FR-009 Mapa con MapLibre en las tres plataformas: `@maplibre/maplibre-react-native` en Android e iOS
+  (solo nueva arquitectura, RN ≥ 0.80, no funciona en Expo Go) y `maplibre-gl` en web, detrás de un
+  mismo componente con la misma interfaz. Sin claves de pago.
+- FR-009b Teselas: **OpenFreeMap** al principio (gratis, sin clave, uso comercial permitido, sin SLA).
+  **No** `tile.openstreetmap.org`: su política permite retirar el acceso sin aviso, sin SLA y prohíbe
+  usos sin conexión. Antes del lanzamiento (012) se pasa a **PMTiles de Protomaps alojado por nosotros**,
+  para depender de nadie. La atribución se muestra siempre.
 - FR-010 En web, toda la aplicación se sirve con renderizado en servidor (Expo Router
   `web.output: "server"`, estable en SDK 58): Expo no permite mezclarlo con el export estático, así
   que **cambia cómo se despliega la web entera**, no solo las fichas.
@@ -83,12 +93,27 @@ cuenta: se mira primero y se registra al reservar.
   contenedor Node que sustituye a nginx como servidor de la web (nginx puede seguir delante para TLS y
   caché de `/_expo/`), y el contenedor necesita llegar a la API. Hay que comprobar que la animación
   (Reanimated) y el resto de la app renderizan sin errores en el servidor.
-- **Mapa:** primero web con MapLibre; en móvil sigue la lista hasta tener compilación propia
-  (spec 012), porque Android con Google Maps exige cuenta de pago y Expo Go no incluye mapas nativos.
-  Así no hay que abandonar Expo Go para probar.
+- **Mapa:** en las tres plataformas desde el principio (decidido por el producto el 2026-12-12,
+  que pide el mejor resultado posible). Consecuencia: **dejamos Expo Go** y la app móvil pasa a una
+  compilación de desarrollo propia (`expo-dev-client`, `expo run:android`, sin cuenta de Expo). Hay que
+  actualizar `docs/instalacion.md`. iOS se compila solo en un Mac o con EAS (cuenta de Expo); hoy
+  podemos probar en Android virtual y en web.
+
+## Criterio de calidad (para esta spec y para el resto de la app)
+
+El producto pide que toda la app sea de lo mejor que hay y que funcione bien, **pero siga siendo
+simple**. Se aplica el criterio rector de la spec 013 (una cosa principal por pantalla, menos
+elementos mejor ejecutados) más estos mínimos medibles, que esta spec cumple y que pasan a ser
+requisitos de las siguientes:
+
+- Interacciones a 60 fps en un móvil de gama media real (no solo en emulador) y sin saltos de diseño al cargar.
+- Cada pantalla tiene estado de carga, vacío y error (spec 013, T003) y funciona sin conexión sin romperse.
+- Todo objetivo táctil de 48 dp o más, contraste AA y lector de pantalla probado con voz.
+- Un recorrido principal con los menos pasos posibles; cada paso extra se justifica.
+- «Reducir movimiento» respetado en todo, incluida la cámara del mapa.
 
 ## Fuera de alcance (pendiente)
 
-- Mapa en iOS y Android (con la compilación propia, spec 012).
+- Mapa sin conexión (zonas descargadas): lo permite OpenFreeMap con límites, no es imprescindible ahora.
 - Filtro por fechas, con el calendario de reservas (006).
 - Crédito a GeoNames visible dentro de la app, antes del lanzamiento (012); hoy está en el README.

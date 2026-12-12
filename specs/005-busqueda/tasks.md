@@ -5,8 +5,11 @@
 - [x] T003 Pantallas de búsqueda y ficha, entrada desde el inicio, recorrido de navegador y Android.
 - [ ] T004 API: coordenadas desplazadas y deterministas por cuidador (FR-007, FR-008), con pruebas
       de que el centro real no se puede recuperar y de que la respuesta no trae el código postal.
-- [ ] T005 Mapa en web con MapLibre, alternar lista/mapa, tarjeta al tocar, atribución (FR-009);
-      la app móvil conserva solo la lista. Recorrido de navegador.
+- [ ] T005 Compilación de desarrollo propia (`expo-dev-client`, plugin de MapLibre, `docs/instalacion.md`
+      actualizado) y prueba de que la app arranca en el Android virtual. **Primero y sola: sustituye a Expo Go.**
+- [ ] T005b Componente de mapa común (`maplibre-gl` en web, MapLibre nativo en móvil): fotos con precio,
+      agrupación, tarjeta inferior deslizable, alternar lista/mapa, «Buscar en esta zona», atribución,
+      «reducir movimiento». Recorrido de navegador y de Android.
 - [ ] T006 Web con renderizado en servidor: `output: "server"`, contenedor Node con
       `expo-server/adapter/express`, `compose.yaml`, healthcheck y CI; comprobar que todas las rutas
       arrancan y el recorrido de navegador sigue pasando. **Es el cambio de mayor riesgo: se hace antes que
