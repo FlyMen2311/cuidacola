@@ -25,10 +25,11 @@ export const user = pgTable('user', {
   email: text('email').notNull().unique(),
   emailVerified: boolean('email_verified').notNull().default(false),
   image: text('image'),
-  // Written in the same insert as the account, so none can exist without consent.
-  termsVersion: text('terms_version').notNull(),
-  termsAcceptedAt: time('terms_accepted_at').notNull(),
-  adultConfirmedAt: time('adult_confirmed_at').notNull(),
+  // Email sign-ups write them in the same insert, so none exists without consent. An account made
+  // with Google starts without them and can do nothing until it gives them (spec 002).
+  termsVersion: text('terms_version'),
+  termsAcceptedAt: time('terms_accepted_at'),
+  adultConfirmedAt: time('adult_confirmed_at'),
   ...stamps,
 });
 

@@ -55,6 +55,9 @@ services:
       PUBLIC_API_URL: http://localhost:3000
       WEB_ORIGINS: http://localhost:8080,http://localhost:8081
       AUTH_RATE_LIMIT: ${AUTH_RATE_LIMIT:-true}
+      # Optional: with both, "Continuar con Google" works (see specs/002-identidad/google.md).
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
       SMTP_URL: smtp://mail:1025
       S3_ENDPOINT: http://storage:3900
       S3_ACCESS_KEY: ${S3_ACCESS_KEY}

@@ -29,7 +29,11 @@
 
 ## PR 5: acceso social (bloqueada por credenciales)
 
-- [ ] T016 Google y Apple, vinculación solo con email verificado
+- [x] T016 Google: botón en entrar y registrar, consentimiento explícito en la primera vez (`PUT /v1/me/consent`,
+      `CONSENT_REQUIRED` en el resto), vinculación solo con correo verificado, elección «busco cuidador / quiero
+      cuidar / las dos» al crear el perfil. Probado con la API real y cuentas sin consentimiento; el viaje real con
+      Google espera a las credenciales (`google.md`).
+- [ ] T016b Apple (cuenta de pago). Obligatoria en la App Store si la app iOS ofrece Google.
 
 ## Pendiente de la PR 1 antes de publicar
 

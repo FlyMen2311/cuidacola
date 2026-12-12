@@ -11,6 +11,7 @@ export {
   bookingDispute,
   bookingPayment,
   bookingReview,
+  consent,
   decideDispute,
   deleteAccount,
   exportData,

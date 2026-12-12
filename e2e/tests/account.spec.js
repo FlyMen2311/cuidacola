@@ -192,11 +192,14 @@ test('someone who wants to look after pets starts with that mode on', async ({ p
   await expect(page.getByRole('heading', { name: 'Revisa tu correo' })).toBeVisible();
 
   await page.goto(await linkSentTo(request, email, 'Confirma tu correo'));
-  await expect(page.getByRole('checkbox', { name: 'Quiero cuidar mascotas' })).toBeChecked();
+  await expect(page.getByRole('radio', { name: 'Quiero cuidar' })).toBeChecked();
   await page.getByLabel('Apellidos').fill('Ruiz');
   await page.getByLabel('Código postal').fill('28004');
   await page.getByLabel('Municipio').fill('Madrid');
   await page.getByRole('button', { name: 'Guardar' }).click();
+  // Someone who came to care goes on to fill in what they offer.
+  await expect(page).toHaveURL(/\/sitter/);
+  await page.goto('/account');
   await expect(page.getByRole('switch', { name: 'Perfil de cuidador activo' })).toBeChecked();
 });
 

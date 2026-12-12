@@ -15,5 +15,6 @@ export const profileSchema = z.object({
   phone: z
     .string()
     .refine((value) => !value.trim() || PHONE.test(value.replace(/[\s().-]/g, '')), 'phone'),
-  sitter: z.boolean(),
+  /** What they come for; everybody can search, so only caring changes anything. */
+  role: z.enum(['search', 'sitter', 'both']),
 });

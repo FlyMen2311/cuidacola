@@ -7,7 +7,7 @@ const valid = {
   postalCode: '46006',
   city: 'Valencia',
   phone: '',
-  sitter: false,
+  role: 'search',
 };
 
 describe('profile form', () => {

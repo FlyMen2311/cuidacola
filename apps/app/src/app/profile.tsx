@@ -7,12 +7,11 @@ import { useTranslation } from 'react-i18next';
 import { PetBadge } from '../components/illustrations/pet-badge';
 import { Screen } from '../components/screen';
 import { Button } from '../components/ui/button';
-import { Checkbox } from '../components/ui/checkbox';
+import { ChipGroup } from '../components/ui/chip-group';
 import { TextField } from '../components/ui/text-field';
 import { type Me, updateProfile, updateSitter } from '../features/profile/api';
 import { profileSchema } from '../features/profile/schema';
 import { SignedIn } from '../features/profile/signed-in';
-import { SitterCard } from '../features/profile/sitter-card';
 import { noindex } from '../features/seo/site';
 
 /** Completes the profile of a new account, and edits it afterwards. */
@@ -36,16 +35,18 @@ function ProfileForm({ me }: { me: Me }) {
       postalCode: me.profile?.postalCode ?? '',
       city: me.profile?.city ?? '',
       phone: me.profile?.phone ?? '',
-      sitter: intent === 'sitter',
+      role: (intent === 'sitter' ? 'sitter' : 'search') as 'search' | 'sitter' | 'both',
     },
   });
 
-  const send = handleSubmit(async ({ sitter, phone, ...values }) => {
+  const send = handleSubmit(async ({ role, phone, ...values }) => {
     const saved = await updateProfile({ ...values, phone: phone.trim() || null });
     if ('failure' in saved) return setFailure(saved.failure);
     // If this fails the profile is saved anyway, and the switch there shows it is still off.
-    if (isNew && sitter) await updateSitter(true);
+    if (isNew && role !== 'search') await updateSitter(true);
     router.dismissTo('/account');
+    // Someone who came to care has the offer to fill in next.
+    if (isNew && role === 'sitter') router.push('/sitter');
   });
 
   return (
@@ -57,9 +58,16 @@ function ProfileForm({ me }: { me: Me }) {
       error={failure && t(`errors.${failure}`)}
     >
       {isNew ? (
-        <SitterCard title={t('sitter.title')} body={t('sitter.body')}>
-          <Checkbox control={control} name="sitter" label={t('profile.sitter')} />
-        </SitterCard>
+        <ChipGroup
+          control={control}
+          name="role"
+          label={t('profile.role.label')}
+          single
+          options={(['search', 'sitter', 'both'] as const).map((value) => ({
+            value,
+            label: t(`profile.role.${value}`),
+          }))}
+        />
       ) : null}
       <TextField
         control={control}

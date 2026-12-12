@@ -138,7 +138,9 @@
     "signInAgain": "Vuelve a entrar para seguir",
     "decisionOutcome": "Elige qué se decide: entregar, devolver o repartir",
     "reviewNotAllowed": "Ya no se puede pedir una revisión de esta disputa",
-    "moneyHeld": "No puedes borrar la cuenta mientras haya dinero retenido en una de tus reservas. Cuando se entregue, se devuelva o se resuelva la disputa, podrás hacerlo."
+    "moneyHeld": "No puedes borrar la cuenta mientras haya dinero retenido en una de tus reservas. Cuando se entregue, se devuelva o se resuelva la disputa, podrás hacerlo.",
+    "googleFailed": "No hemos podido entrar con Google. Prueba otra vez o usa tu correo.",
+    "notLinked": "Ya hay una cuenta con ese correo sin verificar. Verifícalo desde el mensaje que te enviamos o entra con tu contraseña."
   },
   "profile": {
     "welcome": "Hola, {{name}}",
@@ -151,8 +153,13 @@
     "city": "Municipio",
     "phone": "Teléfono (opcional)",
     "phoneHint": "No se muestra a nadie",
-    "sitter": "Quiero cuidar mascotas",
-    "save": "Guardar"
+    "save": "Guardar",
+    "role": {
+      "label": "¿Qué quieres hacer?",
+      "search": "Busco cuidador",
+      "sitter": "Quiero cuidar",
+      "both": "Las dos cosas"
+    }
   },
   "data": {
     "title": "Mis datos",
@@ -572,5 +579,14 @@
     },
     "askReview": "Pedir una revisión",
     "reviewHint": "Si no estás de acuerdo, puedes pedir una sola vez que otra persona del equipo lo vuelva a mirar. Su decisión será definitiva."
+  },
+  "consent": {
+    "title": "Un último paso",
+    "subtitle": "Para usar Cuidacola necesitamos que confirmes dos cosas.",
+    "submit": "Continuar"
+  },
+  "auth": {
+    "google": "Continuar con Google",
+    "or": "o con tu correo"
   }
 }

@@ -28,6 +28,13 @@ export class DrizzleAccountStore extends AccountStore {
   }
 
   // Columns are listed one by one: a new secret column must not end up in the export.
+  async recordConsent(userId: string, termsVersion: string, at: Date): Promise<void> {
+    await this.db
+      .update(user)
+      .set({ termsVersion, termsAcceptedAt: at, adultConfirmedAt: at })
+      .where(eq(user.id, userId));
+  }
+
   async read(userId: string): Promise<PersonalData | null> {
     const [owner] = await this.db
       .select({
