@@ -7,6 +7,10 @@ export const addDays = (date: string, days: number) => {
   return moved.toISOString().slice(0, 10);
 };
 
+/** Whole days from one date to another: negative when `to` is earlier. Noon UTC, so a clock change never counts. */
+export const daysBetween = (from: string, to: string) =>
+  Math.round((+at(to) - +at(from)) / 86_400_000);
+
 export const isDate = (text: string) =>
   /^\d{4}-\d{2}-\d{2}$/.test(text) && !Number.isNaN(+at(text)) && addDays(text, 0) === text;
 

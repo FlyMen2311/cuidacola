@@ -1,8 +1,11 @@
 # Tareas de la spec 010
 
-- [ ] T001 Dominio de la política: función pura que, con inicio, momento de la cancelación y rol, devuelve
-      el importe a devolver y a pagar al cuidador (FR-001 a FR-004), con pruebas de los bordes
-      (justo 7 días, justo 2 días, cambio de hora de Madrid).
+- [x] T001 Dominio de la política: función pura `refundFor` (`bookings/domain/cancellation.ts`) que, con el
+      inicio, el total, el rol y el día de hoy en Madrid, devuelve lo que se devuelve, lo que se queda el
+      cuidador (en bruto, la comisión la aplica la 008), el porcentaje y hasta qué día vale. Las reservas
+      guardan fechas sin hora, así que los plazos son de días enteros: 7 o más → 100 %, de 2 a 6 → 50 %,
+      menos de 2 o ya empezada → 0 %. El cuidador devuelve siempre el 100 %. Probado en los bordes y en los
+      dos cambios de hora de Madrid; no se pierde ni un céntimo al redondear.
 - [ ] T002 Cancelar con política: la API calcula y guarda el desglose, devuelve lo que toca y paga el
       resto; idempotente (FR-005). Pantalla de confirmación con el importe antes de aceptar.
 - [ ] T003 Cuidador que cancela: devolución total, historial y tasa visible en la ficha (FR-003), aviso al

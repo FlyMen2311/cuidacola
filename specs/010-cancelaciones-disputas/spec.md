@@ -1,6 +1,6 @@
 # Spec 010: Cancelaciones y disputas
 
-Estado: **borrador, pendiente de aprobación**. Depende de la 008 (pagos): hace falta que esté fusionada,
+Estado: aprobada el 2026-12-12 tal como está (tramos 7 y 2 días con 100, 50 y 0 %; penalización al cuidador por tercera cancelación en 90 días; revisión por otra persona del equipo). Depende de la 008 (pagos): hace falta que esté fusionada,
 porque aquí aparecen las devoluciones parciales, que la 008 deja fuera. La 011 aporta las denuncias; esta
 spec aporta el panel donde se resuelven.
 

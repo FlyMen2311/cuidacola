@@ -11,7 +11,7 @@
 | 007 | Chat y avisos            | Mensajes y notificaciones push                                        | Hecha     |
 | 008 | Pagos retenidos          | Stripe Connect, liberación, reembolsos, comisión                      | En curso  |
 | 009 | Valoraciones y ranking   | Reseñas mutuas y orden de cuidadores                                  | Hecha     |
-| 010 | Cancelaciones y disputas | Políticas y panel de administración                                   | Borrador  |
+| 010 | Cancelaciones y disputas | Políticas y panel de administración                                   | En curso  |
 | 011 | Confianza y seguridad    | Verificación de identidad, reportes, moderación                       | En curso  |
 | 012 | Lanzamiento              | Tiendas, observabilidad, copias de seguridad, legal                   | Pendiente |
 | 013 | Rediseño visual          | Sistema de diseño, pantallas, movimiento y accesibilidad              | En curso  |
