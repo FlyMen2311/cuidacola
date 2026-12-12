@@ -1,6 +1,6 @@
 # Spec 014: Web de escritorio
 
-Estado: **borrador del 2026-12-12, pendiente de que el producto la apruebe antes de implementar.**
+Estado: **aprobada por el producto el 2026-12-12.**
 Nace de una observación del producto: «¿por qué la web se ve como móvil?».
 
 ## Qué y para qué
