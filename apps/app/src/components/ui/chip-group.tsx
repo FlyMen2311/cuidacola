@@ -40,7 +40,11 @@ export function ChipGroup<T extends FieldValues>({
         return (
           <View className="gap-2">
             <Text variant="label">{label}</Text>
-            <View className="flex-row flex-wrap gap-2">
+            <View
+              accessibilityRole={single ? 'radiogroup' : 'group'}
+              accessibilityLabel={label}
+              className="flex-row flex-wrap gap-2"
+            >
               {options.map((option) => {
                 const on = chosen.includes(option.value);
                 return (

@@ -33,7 +33,13 @@ export default function Layout() {
         <SkipLink />
         <DesktopNav />
         <View className="flex-1">
-          <Stack screenOptions={{ headerShown: false, animation: 'slide_from_right' }} />
+          <Stack
+            screenOptions={{
+              headerShown: false,
+              animation: 'slide_from_right',
+              title: 'Cuidacola',
+            }}
+          />
         </View>
       </View>
       <StatusBar style="dark" />

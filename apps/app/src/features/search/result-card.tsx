@@ -39,7 +39,6 @@ export function ResultCard({ sitter, active = false, onHover }: Props) {
   return (
     <PressableScale
       accessibilityRole="button"
-      accessibilityLabel={name}
       onPress={() => router.push({ pathname: '/sitters/[id]', params: { id: sitter.id } })}
       onHoverIn={() => onHover?.(true)}
       onHoverOut={() => onHover?.(false)}

@@ -3,7 +3,7 @@ import SlidersHorizontal from 'lucide-react-native/icons/sliders-horizontal';
 import { useEffect, useRef, useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import { ScrollView, View } from 'react-native';
+import { ScrollView, type ScrollViewInstance, View } from 'react-native';
 import { Pet } from '../../components/illustrations/pet';
 import { Float, PressableScale, Rise, Skeleton } from '../../components/motion';
 import { Page } from '../../components/page';
@@ -47,6 +47,9 @@ export default function Search() {
   const desktop = useDesktop();
   // The sitter the mouse is over; the map next to the list marks them (desktop only).
   const [pointed, setPointed] = useState<string | null>(null);
+  // Where each card is in the list, so that a pin on the map can bring the list to its card.
+  const rows = useRef<Record<string, number>>({});
+  const list = useRef<ScrollViewInstance>(null);
   const { control, handleSubmit, setValue, getValues } = useForm({
     resolver: zodResolver(searchSchema),
     defaultValues: {
@@ -108,7 +111,8 @@ export default function Search() {
     found && !editing ? (
       <PressableScale
         accessibilityRole="button"
-        accessibilityLabel={t('search.change')}
+        // The visible text first, then what pressing it does.
+        accessibilityLabel={`${summary}. ${t('search.change')}`}
         onPress={() => {
           setEditing(true);
           setView('list');
@@ -232,13 +236,20 @@ export default function Search() {
         <EmptyState kind="cat" title={t('search.noneTitle')} text={t('search.none')} />
       ) : null}
       {found?.sitters.map((sitter, index) => (
-        <Rise key={sitter.id} order={index % 5}>
-          <ResultCard
-            sitter={sitter}
-            active={desktop && pointed === sitter.id}
-            onHover={(over) => desktop && setPointed(over ? sitter.id : null)}
-          />
-        </Rise>
+        <View
+          key={sitter.id}
+          onLayout={(event) => {
+            rows.current[sitter.id] = event.nativeEvent.layout.y;
+          }}
+        >
+          <Rise order={index % 5}>
+            <ResultCard
+              sitter={sitter}
+              active={desktop && pointed === sitter.id}
+              onHover={(over) => desktop && setPointed(over ? sitter.id : null)}
+            />
+          </Rise>
+        </View>
       ))}
       {found?.hasMore ? (
         <Button
@@ -279,7 +290,13 @@ export default function Search() {
                 <ResultsMap
                   sitters={found.sitters}
                   selectedId={pointed}
-                  onSelect={setPointed}
+                  onSelect={(id) => {
+                    setPointed(id);
+                    list.current?.scrollTo({
+                      y: Math.max(0, (rows.current[id] ?? 0) - 16),
+                      animated: true,
+                    });
+                  }}
                   recentre={false}
                   reducedMotion={false}
                 />

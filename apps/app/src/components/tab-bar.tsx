@@ -48,7 +48,11 @@ export function TabBar({ state, emitter, navigateToTab }: TabBarProps) {
       style={{ paddingBottom: Math.max(insets.bottom, 8) }}
       className={`rounded-t-[28px] bg-surface px-3 pt-2 shadow-bar ${Platform.OS === 'web' ? 'lg:hidden' : ''}`}
     >
-      <View className="flex-row" onLayout={(event) => setWidth(event.nativeEvent.layout.width)}>
+      <View
+        accessibilityRole="tablist"
+        className="flex-row"
+        onLayout={(event) => setWidth(event.nativeEvent.layout.width)}
+      >
         {width ? (
           <Animated.View
             style={[{ width: slot }, pill]}

@@ -32,7 +32,6 @@ export function BookingCard({ booking, onPress, active = false }: Props) {
   return (
     <PressableScale
       accessibilityRole="button"
-      accessibilityLabel={name}
       aria-current={active ? 'true' : undefined}
       onPress={onPress}
       // The border only exists on a desktop, and the padding gives up what it takes.
