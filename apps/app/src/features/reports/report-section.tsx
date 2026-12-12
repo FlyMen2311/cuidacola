@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { TextInput, View } from 'react-native';
+import { View } from 'react-native';
 
 import { PressableScale } from '../../components/motion';
 import { Button } from '../../components/ui/button';
+import { Field } from '../../components/ui/field';
 import { Text } from '../../components/ui/text';
 import { REASONS, type Reason, sendReport } from './api';
 
@@ -50,15 +51,14 @@ export function ReportSection({ id }: { id: string }) {
           </PressableScale>
         ))}
       </View>
-      <TextInput
+      <Field
+        box="short"
         accessibilityLabel={t('reports.details')}
         placeholder={t('reports.details')}
         value={details}
         onChangeText={setDetails}
         multiline
         maxLength={1000}
-        textAlignVertical="top"
-        className="min-h-24 rounded-2xl border border-line bg-surface px-4 py-3 font-body text-base text-ink"
       />
       {failure ? (
         <Text accessibilityRole="alert" className="text-sm text-danger">

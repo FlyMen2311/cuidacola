@@ -13,11 +13,20 @@
 - [~] T005 Portada: aprovechar el ancho (héroe con más presencia, cómo funciona, confianza).
   Hecho hasta ahora: la mitad de marca de la portada lleva círculos, mascotas y logo más grandes; la columna de acciones se centra. Pendiente: «cómo funciona».
   Hecho: bloque «Cómo funciona» con tres líneas y marca de verificación, como los puntos de confianza (los círculos numerados no gustaron), solo desde escritorio.
-- [ ] T006 Escala tipográfica, espaciado, radios y sombras como sistema; texto de lectura de 14 px o más.
+- [~] T006 Escala tipográfica, espaciado, radios y sombras como sistema; texto de lectura de 14 px o más.
+  Hecho hasta ahora (sin revisar aún renderizado): etiquetas y notas a 14 px como mínimo; variante de botón `critical`
+  (rojo discreto) para las salidas sin vuelta atrás (borrar cuenta o mascota, cancelar y rechazar reservas); aviso de
+  pagos de prueba legible (antes coral sobre blanco, sin contraste); un solo anillo de foco visible en la web (tinta
+  con halo blanco, que se ve también sobre el verde); cuadros de texto sueltos (reseña, reporte, disputa, panel) unificados
+  en `Field`, con el borde verde al enfocar; separación entre palabras de la fuente de marca. Pendiente: documentar la
+  escala de radios (hoy conviven `card`, `control`, `2xl` y `3xl`) y de sombras.
 - [ ] T007 Barra de navegación (escritorio y móvil): estados, transiciones y detalles.
 - [~] T008 Cuenta, mascotas, reservas, chat y panel: repaso pantalla a pantalla con el mismo criterio.
   Hecho hasta ahora: en escritorio, Reservas abre sola la más reciente en la mitad derecha (como un cliente de correo) en vez de una caja vacía.
   Pendiente: cuenta (más presencia), mascotas, chat y panel.
+  Segunda pasada (sin revisar aún renderizado): cuenta con el aviso de mensajes arriba y una rejilla ordenada; las pantallas con
+  ilustración (editar perfil) llevan en escritorio la cabecera compacta en lugar de una banda de móvil; las pantallas de carga
+  muestran ya su título definitivo; ficha del cuidador con ciudad, etiqueta «Nuevo» y la línea de cancelaciones en positivo.
 - [ ] T009 Movimiento: entradas, transiciones entre pantallas y microinteracciones, con «reducir
       movimiento».
       Hecho hasta ahora: las fotos aparecen con un fundido corto (entrada al montar, no al cargar: la web renderizada en servidor se perdería una carga que acabe antes de hidratar).

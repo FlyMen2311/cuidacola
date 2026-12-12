@@ -1,13 +1,14 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ScrollView, TextInput, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 
 import { Pet } from '../../components/illustrations/pet';
 import { Float, PressableScale, Rise } from '../../components/motion';
 import { MAIN_ID } from '../../components/skip-link';
 import { EmptyState, ErrorState, Loading } from '../../components/states';
 import { Button } from '../../components/ui/button';
+import { Field } from '../../components/ui/field';
 import { Text } from '../../components/ui/text';
 import { moment } from '../disputes/api';
 import { euros } from '../sitter/money';
@@ -305,7 +306,7 @@ function Decide({
         ))}
       </View>
       {outcome === 'split' ? (
-        <TextInput
+        <Field
           accessibilityLabel={t('admin.splitAmount', { total: euros(amountCents) })}
           placeholder={t('admin.splitAmount', { total: euros(amountCents) })}
           value={amount}
@@ -314,10 +315,10 @@ function Decide({
             setConfirming(false);
           }}
           keyboardType="decimal-pad"
-          className="min-h-12 rounded-2xl border border-line bg-surface px-4 py-3 font-body text-base text-ink"
         />
       ) : null}
-      <TextInput
+      <Field
+        box="short"
         accessibilityLabel={t('admin.reasonLabel')}
         placeholder={t('admin.reasonLabel')}
         value={reason}
@@ -327,8 +328,6 @@ function Decide({
         }}
         multiline
         maxLength={2000}
-        textAlignVertical="top"
-        className="min-h-24 rounded-2xl border border-line bg-surface px-4 py-3 font-body text-base text-ink"
       />
       <Text className="text-sm">{t('admin.reasonHint')}</Text>
       {failure ? (
