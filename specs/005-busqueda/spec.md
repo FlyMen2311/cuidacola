@@ -68,7 +68,7 @@ cuenta: se mira primero y se registra al reservar.
 - FR-009b Teselas: **OpenFreeMap** al principio (gratis, sin clave, uso comercial permitido, sin SLA).
   **No** `tile.openstreetmap.org`: su política permite retirar el acceso sin aviso, sin SLA y prohíbe
   usos sin conexión. Antes del lanzamiento (012) se pasa a **PMTiles de Protomaps alojado por nosotros**,
-  para depender de nadie. La atribución se muestra siempre.
+  para no depender de nadie. La atribución se muestra siempre.
 - FR-010 En web, toda la aplicación se sirve con renderizado en servidor (Expo Router
   `web.output: "server"`, estable en SDK 58): Expo no permite mezclarlo con el export estático, así
   que **cambia cómo se despliega la web entera**, no solo las fichas.
