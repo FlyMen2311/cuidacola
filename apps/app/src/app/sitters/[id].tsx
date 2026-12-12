@@ -86,7 +86,9 @@ function Profile({ sitter }: { sitter: PublicSitter }) {
   const router = useRouter();
   const session = authClient.useSession();
   const forest = useThemeColor('forest');
-  const days = sitter.weekdays.map((day) => t(`offer.day.${day}`)).join(', ');
+  const days = new Intl.ListFormat('es-ES').format(
+    sitter.weekdays.map((day) => t(`offer.day.${day}`)),
+  );
   const offered = services.filter((service) => sitter.prices[service]);
   const cheapest = Math.min(...offered.map((service) => sitter.prices[service] ?? Infinity));
   const own = session.data?.user.id === sitter.id;
