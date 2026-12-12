@@ -9,3 +9,6 @@ expo-env.d.ts
 /apps/app/android
 test-results/
 playwright-report/
+
+# Copied from maplibre-gl by apps/app/scripts/copy-map-worker.mjs
+/apps/app/public/maplibre-gl-worker.mjs

@@ -84,11 +84,54 @@ test('find a sitter nearby without an account', async ({ page, playwright }) => 
   await page.getByRole('button', { name: 'Buscar' }).click();
   await page.getByRole('button', { name: `${name} S.` }).click();
   await expect(page.getByText('Vivo junto al parque')).toBeVisible();
-  await expect(page.getByText('9,50 €', { exact: true })).toBeVisible();
+  // The price shows twice: in the header, as "from", and in the row of the service.
+  await expect(page.getByText('9,50 €', { exact: true })).toHaveCount(2);
 
   // The address of a profile works on its own.
   await page.reload();
   await expect(page.getByText('Sábado, Domingo')).toBeVisible();
+});
+
+test('see the results on a map and go back to the list', async ({ page, playwright }) => {
+  const name = `Mapa${Date.now().toString(36)}`;
+  const theirs = await playwright.request.newContext();
+  await sitter(theirs, name);
+  await theirs.dispose();
+
+  // The base map comes from a third party: the journey must not depend on it being up.
+  await page.route('https://tiles.openfreemap.org/**', (route) =>
+    route.request().url().endsWith('/positron')
+      ? route.fulfill({
+          json: {
+            version: 8,
+            sources: {},
+            layers: [{ id: 'bg', type: 'background', paint: { 'background-color': '#eeeeee' } }],
+          },
+        })
+      : route.fulfill({ status: 404, body: '' }),
+  );
+  const errors = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  // MapLibre reports a worker that cannot start only in the console, and then draws nothing.
+  page.on('console', (message) => {
+    if (message.type() === 'error' && /worker/i.test(message.text())) errors.push(message.text());
+  });
+
+  await page.goto('/search');
+  await page.getByLabel('Tu código postal').fill('46006');
+  await page.getByRole('button', { name: 'Buscar' }).click();
+  await expect(page.getByRole('button', { name: `${name} S.` })).toBeVisible();
+
+  await page.getByRole('radio', { name: 'Mapa' }).click();
+  await expect(page.locator('.maplibregl-canvas')).toBeVisible();
+  // The card of the sitter over the map opens their page, like the list does.
+  await page.getByRole('button', { name: `${name} S.` }).click();
+  await expect(page.getByText('Vivo junto al parque')).toBeVisible();
+
+  await page.goBack();
+  await page.getByRole('radio', { name: 'Lista' }).click();
+  await expect(page.locator('.maplibregl-canvas')).toHaveCount(0);
+  expect(errors).toEqual([]);
 });
 
 test('ask a sitter for a walk, and have it accepted', async ({ page, playwright }) => {

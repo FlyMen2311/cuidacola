@@ -31,13 +31,15 @@ cuenta: se mira primero y se registra al reservar.
 1. **Dada** una búsqueda con resultados, **cuando** abro la web, **entonces** puedo alternar entre lista
    y mapa, y el mapa muestra cada cuidador como una zona aproximada.
 2. **Dado** un pin o zona, **cuando** lo toco, **entonces** veo la tarjeta del cuidador y abro su ficha.
-3. **Dado** el mapa, **cuando** muevo o acerco la vista, **entonces** la lista no cambia: la búsqueda
-   solo se repite con el botón «Buscar».
+3. **Dado** el mapa, **cuando** muevo o acerco la vista, **entonces** la lista no cambia hasta que
+   toco «Buscar en esta zona», que repite la búsqueda alrededor del centro del mapa.
 4. **Dada** la app en Android, iOS o web, **entonces** el mapa funciona igual y con el mismo aspecto.
 5. **Dados** muchos cuidadores cercanos, **cuando** alejo la vista, **entonces** se agrupan en un
    círculo con su número, y al acercar se separan.
-6. **Dado** el mapa, **entonces** cada cuidador se reconoce de un vistazo (foto y precio «desde») y el
-   que he tocado se destaca con su tarjeta abajo, que puedo deslizar para pasar al siguiente.
+6. **Dado** el mapa, **entonces** cada cuidador se reconoce de un vistazo (su zona y su precio «desde»)
+   y el que he tocado se destaca, aunque esté dentro de un grupo, con su tarjeta abajo (con su foto),
+   que puedo deslizar para pasar al siguiente. La foto va en la tarjeta y no en el pin: así el mapa se
+   dibuja igual en las tres plataformas y es más rápido.
 7. **Dada** una persona que usa lector de pantalla o «reducir movimiento», **entonces** la lista
    sigue siendo la vía completa y accesible, y el mapa no anima la cámara.
 

@@ -27,6 +27,7 @@
     "expo-web-browser": "~58.1.0",
     "i18next": "^27.2.11",
     "lucide-react-native": "^1.89.0",
+    "maplibre-gl": "^6.22.0",
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "react-hook-form": "^7.93.0",
@@ -50,13 +51,14 @@
     "vitest": "^5.1.2"
   },
   "scripts": {
-    "start": "expo start",
+    "start": "pnpm map-worker && expo start",
     "android": "expo run:android",
     "ios": "expo run:ios",
-    "web": "expo start --web",
+    "web": "pnpm map-worker && expo start --web",
     "typecheck": "tsc --noEmit",
-    "build": "expo export --platform web",
-    "test": "vitest run"
+    "build": "pnpm map-worker && expo export --platform web",
+    "test": "vitest run",
+    "map-worker": "node scripts/copy-map-worker.mjs"
   },
   "private": true
 }

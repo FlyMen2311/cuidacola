@@ -289,7 +289,11 @@
     "from": "Desde {{price}}",
     "change": "Cambiar",
     "summaryAny": "Todo",
-    "noneTitle": "Nadie por aquí todavía"
+    "noneTitle": "Nadie por aquí todavía",
+    "mapLabel": "Mapa de resultados",
+    "viewList": "Lista",
+    "viewMap": "Mapa",
+    "viewLabel": "Cómo ver los resultados"
   },
   "bookings": {
     "title": "Mis reservas",

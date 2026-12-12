@@ -15,8 +15,10 @@ import { TextField } from '../../components/ui/text-field';
 import { authClient } from '../../features/auth/client';
 import { myPostalCode } from '../../features/profile/api';
 import { findSitters, type Query, type Result } from '../../features/search/api';
+import { MapScreen } from '../../features/search/map/map-screen';
 import { ResultCard } from '../../features/search/result-card';
 import { searchSchema } from '../../features/search/schema';
+import { type ResultsView, ViewToggle } from '../../features/search/view-toggle';
 import { useThemeColor } from '../../hooks/use-theme-color';
 
 const services = ['', 'boarding', 'visits', 'walks'] as const;
@@ -38,6 +40,7 @@ export default function Search() {
   const [found, setFound] = useState<Found | null>(null);
   const [failure, setFailure] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [view, setView] = useState<ResultsView>('list');
   const { control, handleSubmit, setValue, getValues } = useForm({
     resolver: zodResolver(searchSchema),
     defaultValues: {
@@ -95,21 +98,44 @@ export default function Search() {
   });
   const summary = [postal, t(`search.service.${serviceNow || 'any'}`), `${radius} km`].join(' · ');
 
+  const summaryPill =
+    found && !editing ? (
+      <PressableScale
+        accessibilityRole="button"
+        accessibilityLabel={t('search.change')}
+        onPress={() => {
+          setEditing(true);
+          setView('list');
+        }}
+        className="flex-row items-center gap-3 rounded-full bg-surface px-5 py-3 shadow-card"
+      >
+        <Text className="flex-1 font-semibold text-ink" numberOfLines={1}>
+          {summary}
+        </Text>
+        <SlidersHorizontal size={20} color={forest} />
+      </PressableScale>
+    ) : null;
+  const canMap = Boolean(found && !editing && found.sitters.length > 0);
+
+  // On the map the screen does not scroll, so it is not a `Page`.
+  if (canMap && view === 'map' && found) {
+    return (
+      <MapScreen
+        sitters={found.sitters}
+        header={
+          <>
+            {summaryPill}
+            <ViewToggle value={view} onChange={setView} />
+          </>
+        }
+      />
+    );
+  }
+
   return (
     <Page back={null} title={t('search.title')} error={failure && t(`errors.${failure}`)}>
-      {found && !editing ? (
-        <PressableScale
-          accessibilityRole="button"
-          accessibilityLabel={t('search.change')}
-          onPress={() => setEditing(true)}
-          className="flex-row items-center gap-3 rounded-full bg-surface px-5 py-3 shadow-card"
-        >
-          <Text className="flex-1 font-semibold text-ink" numberOfLines={1}>
-            {summary}
-          </Text>
-          <SlidersHorizontal size={20} color={forest} />
-        </PressableScale>
-      ) : null}
+      {summaryPill}
+      {canMap ? <ViewToggle value={view} onChange={setView} /> : null}
       {editing ? (
         <View className="gap-4 rounded-card bg-surface p-4 shadow-card">
           <TextField
