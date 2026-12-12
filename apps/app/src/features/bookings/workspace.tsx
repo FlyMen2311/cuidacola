@@ -19,6 +19,8 @@ export function Workspace({ selectedId }: { selectedId: string | null }) {
   const router = useRouter();
   const { state } = useBookings();
   const all = state && 'data' in state ? state.data.bookings : null;
+  // Like a mail client: with nothing picked the newest one is already open, so the right half is never an empty box.
+  const shown = selectedId ?? (all?.length ? inOrder(all)[0]?.id : null) ?? null;
 
   return (
     <View nativeID={MAIN_ID} role="main" tabIndex={-1} className="flex-1 bg-cream outline-none">
@@ -49,7 +51,7 @@ export function Workspace({ selectedId }: { selectedId: string | null }) {
                 <Rise key={one.id} order={index % 5}>
                   <BookingCard
                     booking={one}
-                    active={one.id === selectedId}
+                    active={one.id === shown}
                     onPress={() =>
                       router.navigate({ pathname: '/bookings/[id]', params: { id: one.id } })
                     }
@@ -58,11 +60,14 @@ export function Workspace({ selectedId }: { selectedId: string | null }) {
               ))
             : null}
         </ScrollView>
-        <ScrollView className="flex-1" contentContainerClassName="max-w-2xl gap-4 py-6 pr-8 pl-2">
-          {selectedId ? (
-            <Selected key={selectedId} id={selectedId} />
+        <ScrollView
+          className="flex-1"
+          contentContainerClassName="max-w-2xl grow gap-4 py-6 pr-8 pl-2"
+        >
+          {shown ? (
+            <Selected key={shown} id={shown} />
           ) : (
-            <View className="items-center gap-4 rounded-card bg-mist p-12">
+            <View className="flex-1 items-center justify-center gap-4 rounded-card bg-mist p-12">
               <Float>
                 <Pet kind="cat" size={120} />
               </Float>

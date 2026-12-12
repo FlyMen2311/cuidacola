@@ -14,7 +14,9 @@
   Hecho hasta ahora: la mitad de marca de la portada lleva círculos, mascotas y logo más grandes; la columna de acciones se centra. Pendiente: «cómo funciona».
 - [ ] T006 Escala tipográfica, espaciado, radios y sombras como sistema; texto de lectura de 14 px o más.
 - [ ] T007 Barra de navegación (escritorio y móvil): estados, transiciones y detalles.
-- [ ] T008 Cuenta, mascotas, reservas, chat y panel: repaso pantalla a pantalla con el mismo criterio.
+- [~] T008 Cuenta, mascotas, reservas, chat y panel: repaso pantalla a pantalla con el mismo criterio.
+  Hecho hasta ahora: en escritorio, Reservas abre sola la más reciente en la mitad derecha (como un cliente de correo) en vez de una caja vacía.
+  Pendiente: cuenta (más presencia), mascotas, chat y panel.
 - [ ] T009 Movimiento: entradas, transiciones entre pantallas y microinteracciones, con «reducir
       movimiento».
 - [ ] T010 Móvil: repaso completo en el emulador y en 360/390 px, con capturas de antes y después.

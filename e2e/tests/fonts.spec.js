@@ -10,11 +10,12 @@ test('the brand fonts and every file of the page load', async ({ page }) => {
   });
   await page.goto('/');
   await page.waitForLoadState('networkidle');
+  // The app registers its fonts a moment after the page is up, so wait for them rather than count once.
+  await page.waitForFunction(() => document.fonts.size >= 3);
   const fonts = await page.evaluate(async () => {
     await document.fonts.ready;
     return [...document.fonts].map((font) => `${font.family}:${font.status}`);
   });
-  expect(fonts.length).toBeGreaterThanOrEqual(3);
   expect(fonts.filter((font) => !font.endsWith(':loaded'))).toEqual([]);
   expect(missing).toEqual([]);
   // And the text really is drawn with it, not with the fallback.
