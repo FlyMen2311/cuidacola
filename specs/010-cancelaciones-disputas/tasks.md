@@ -57,6 +57,13 @@
       regla, 7 de API (cola y expediente, los tres resultados con el dinero movido, correos y vista de las
       partes, decisión única en carrera, validación, conflicto de intereses, registro inmutable) y a mano
       en Chrome (cola, expediente, validación, confirmación, decisión, correos y registro en la base).
-- [ ] T007 Revisión por otra persona (FR-011) y comportamiento con cuenta borrada (FR-014).
+- [x] T007 Revisión por otra persona (FR-011) y comportamiento con cuenta borrada (FR-014).
+      La primera decisión se aplica a los 7 días (cada 5 minutos se aplican las vencidas) salvo que
+      la parte que no ganó pida revisión; la decide otro administrador, es definitiva y mueve el
+      dinero al momento. Comprobado en navegador con dos administradores: pago `refunded`, 950
+      devueltos, comisión 0. **Desvío de FR-014**: en vez de conservar los datos de una cuenta
+      borrada hasta resolver, borrar la cuenta se rechaza (409 `MONEY_HELD`) mientras haya dinero
+      retenido en una de sus reservas, porque el borrado arrastra reserva, pago y disputa. Si se
+      prefiere el cierre diferido, es un cambio aparte.
 - [ ] T008 Revisión final: recorridos de navegador en móvil y escritorio, accesibilidad, y la política
       escrita en la ficha y el resumen de reserva.
