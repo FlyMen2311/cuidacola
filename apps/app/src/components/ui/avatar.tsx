@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Image, View } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
+import { entrance } from '../motion';
 
 import { Text } from './text';
 
@@ -36,7 +37,10 @@ export function Avatar({ uri, name, size = 'lg', square = false }: Props) {
       {shown ? (
         // A short fade over the colour behind it. It starts on mounting, not on loading: the server
         // renders this and a load that ends before the page takes over would never be heard.
-        <Animated.View entering={FadeIn.duration(260)} style={{ width: '100%', height: '100%' }}>
+        <Animated.View
+          entering={entrance(FadeIn.duration(260))}
+          style={{ width: '100%', height: '100%' }}
+        >
           <Image
             source={{ uri }}
             accessibilityLabel={name}

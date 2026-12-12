@@ -12,6 +12,7 @@ import Animated, {
   withSpring,
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { authClient } from '../features/auth/client';
 import { useBookings } from '../features/bookings/api';
 import { useThemeColor } from '../hooks/use-theme-color';
 import { PressableScale } from './motion';
@@ -30,11 +31,7 @@ export function TabBar({ state, emitter, navigateToTab }: TabBarProps) {
   const muted = useThemeColor('ink');
   const [width, setWidth] = useState(0);
   const slide = useSharedValue(state.index);
-  const { state: bookings } = useBookings();
-  const unread =
-    bookings && 'data' in bookings
-      ? bookings.data.bookings.reduce((sum, one) => sum + (one.unread ?? 0), 0)
-      : 0;
+  const signedIn = Boolean(authClient.useSession().data);
   const slot = width / state.routes.length;
 
   useEffect(() => {
@@ -83,11 +80,7 @@ export function TabBar({ state, emitter, navigateToTab }: TabBarProps) {
               >
                 <View>
                   <Icon size={22} color={focused ? forest : muted} />
-                  {route.name === 'bookings' && unread ? (
-                    <View className="-top-1 -right-3 absolute min-w-4 items-center rounded-full bg-coral px-1">
-                      <Text className="font-heading text-[10px] text-surface">{unread}</Text>
-                    </View>
-                  ) : null}
+                  {route.name === 'bookings' && signedIn ? <Unread /> : null}
                 </View>
                 <Text className={`font-semibold text-xs ${focused ? 'text-forest' : 'text-ink'}`}>
                   {label}
@@ -97,6 +90,21 @@ export function TabBar({ state, emitter, navigateToTab }: TabBarProps) {
           );
         })}
       </View>
+    </View>
+  );
+}
+
+/** Only asked for when there is someone to ask for: it would be a 401 for a visitor. */
+function Unread() {
+  const { state } = useBookings();
+  const unread =
+    state && 'data' in state
+      ? state.data.bookings.reduce((sum, one) => sum + (one.unread ?? 0), 0)
+      : 0;
+  if (!unread) return null;
+  return (
+    <View className="-top-1 -right-3 absolute min-w-4 items-center rounded-full bg-coral px-1">
+      <Text className="font-heading text-[10px] text-surface">{unread}</Text>
     </View>
   );
 }

@@ -31,8 +31,9 @@
 - [x] T009 Movimiento: entradas, transiciones entre pantallas y microinteracciones, con «reducir
       movimiento».
       Hecho hasta ahora: las fotos aparecen con un fundido corto (entrada al montar, no al cargar: la web renderizada en servidor se perdería una carga que acabe antes de hidratar).
-- [ ] T010 Móvil: repaso completo en el emulador y en 360/390 px, con capturas de antes y después.
-- [ ] T011 Revisión final: recorridos de navegador, accesibilidad, rendimiento y capturas.
+- [x] T010 Móvil: repaso completo en 360 y 390 px, con capturas (ver «Revisión móvil» abajo). El emulador de Android no está
+      instalado en este equipo: se usó Chromium con emulación de móvil (táctil, escala 2).
+- [x] T011 Revisión final: recorridos de navegador, accesibilidad, rendimiento y capturas (ver «Revisión móvil» abajo).
 
 ## Revisión renderizada (12 dic 2026, `main` tras #43 a #45)
 
@@ -59,3 +60,23 @@ Recorrido de 14 pantallas a 390 y 1280 px, más la oferta del cuidador, la cuent
   pasa de unas decenas) y modo oscuro (trabajo grande; la marca está pensada en claro).
 - Visto al final: el panel con una disputa real (lista, versiones de cada parte, chat y decisión; un hallazgo, corregido: las
   fechas salían en ISO) y el emulador con la búsqueda y la cuenta tras los últimos cambios. Nada queda sin ver.
+
+## Revisión móvil y final (12 dic 2026, `main` tras #60)
+
+Recorrido de 21 pantallas (18 con sesión, 3 sin ella) a 390 y 360 px, con axe WCAG 2 A/AA, desbordes horizontales y objetivos
+táctiles de menos de 40 px.
+
+- Resultado: axe sin fallos, ningún desborde, ningún objetivo táctil pequeño. Texto de 12 px solo en las etiquetas de la barra
+  inferior y en los contadores.
+- Corregido: el correo largo de la cuenta se cortaba con «…» (ahora se parte); «Personas bloqueadas» vacía era dos líneas
+  de texto (ahora estado vacío); el enlace de revisión inválido no tenía salida (ahora botón «Ir al inicio»).
+- Rendimiento (Lighthouse móvil, red y CPU simuladas): la portada y la ficha pública tardaban **6,3 s y 6,4 s** en pintar el
+  contenido principal. Causa: el HTML del servidor enviaba con `visibility:hidden` todo lo que tiene animación de entrada, y no se
+  veía hasta que corría el JavaScript. Ahora lo que hay en la primera pintura se ve al instante y las animaciones solo se aplican
+  a lo que aparece después (`entrance` en `motion.tsx`): **0,7–0,8 s**, rendimiento 63-65 → 74-80. Además, la fuente de marca se
+  precarga desde el HTML.
+- Corregido: la barra inferior pedía las reservas aunque no hubiera sesión (un 401 en la consola de cada visitante).
+- Accesibilidad 100, buenas prácticas 100 y SEO 100 en portada, búsqueda y ficha pública.
+- Límite conocido: el bloqueo del hilo principal sigue en 0,9–1,4 s con la CPU 4 veces más lenta (≈700 KB de JavaScript, con el mapa
+  incluido en todas las páginas). Candidato: cargar el mapa solo en la búsqueda. No se hace ahora.
+- Sin hacer: probar en un móvil real (002 T020) y el emulador de Android.

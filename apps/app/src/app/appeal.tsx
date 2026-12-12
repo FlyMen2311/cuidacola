@@ -1,4 +1,4 @@
-import { useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
@@ -21,6 +21,7 @@ export const generateMetadata = () => noindex('Pedir una revisión');
  */
 export default function Appeal() {
   const { t } = useTranslation();
+  const router = useRouter();
   const { token } = useLocalSearchParams<{ token?: string }>();
   const [state, setState] = useState<{ data: AppealState } | { failure: string } | null>(null);
   const [statement, setStatement] = useState('');
@@ -47,9 +48,12 @@ export default function Appeal() {
         {state.failure === 'offline' ? (
           <ErrorState message={t('errors.offline')} retry={load} />
         ) : (
-          <Text className="rounded-control bg-mist p-3 text-ink">
-            {t(`errors.${state.failure}`)}
-          </Text>
+          <>
+            <Text className="rounded-control bg-mist p-3 text-ink">
+              {t(`errors.${state.failure}`)}
+            </Text>
+            <Button variant="soft" label={t('appeal.home')} onPress={() => router.replace('/')} />
+          </>
         )}
       </Screen>
     );

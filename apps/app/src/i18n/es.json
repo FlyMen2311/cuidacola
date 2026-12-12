@@ -679,8 +679,9 @@
     "done": "Has bloqueado a {{name}}. Puedes deshacerlo desde Cuenta.",
     "listTitle": "Personas bloqueadas",
     "listSubtitle": "No podéis pedir reservas el uno al otro.",
-    "none": "No has bloqueado a nadie.",
-    "undo": "Desbloquear"
+    "none": "Si bloqueas a alguien desde una reserva, aparecerá aquí y podrás deshacerlo.",
+    "undo": "Desbloquear",
+    "noneTitle": "Nadie bloqueado"
   },
   "appeal": {
     "title": "Pedir una revisión",
@@ -693,6 +694,7 @@
     "yours": "Lo que nos has contado",
     "waiting": "Otra persona del equipo lo está revisando. Te responderemos por correo.",
     "decided": "Ya está revisado. Te lo hemos enviado por correo.",
-    "closed": "Ya no se puede pedir una revisión de esta suspensión."
+    "closed": "Ya no se puede pedir una revisión de esta suspensión.",
+    "home": "Ir al inicio"
   }
 }
