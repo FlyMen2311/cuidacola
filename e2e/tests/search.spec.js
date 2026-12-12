@@ -120,7 +120,7 @@ test('search and open a sitter with only the keyboard', async ({ page, playwrigh
   await expect(page.getByRole('button', { name: 'Pedir reserva' }).first()).toBeFocused();
 });
 
-test('ask a sitter for a walk, and have it accepted', async ({ page, playwright }) => {
+test('ask a sitter for a walk, and have it accepted', async ({ page, playwright }, testInfo) => {
   const name = `Rosa${unique()}`;
   const theirs = await playwright.request.newContext();
   await sitter(theirs, name, [1, 2, 3, 4, 5, 6, 7]);
@@ -175,6 +175,14 @@ test('ask a sitter for a walk, and have it accepted', async ({ page, playwright 
   });
   expect(answered.status()).toBe(201);
   await expect(page.getByText('A las seis.')).toBeVisible({ timeout: 10_000 });
+  // On a desktop the whole booking is beside the conversation; on a phone it is one tap away.
+  const beside = page.getByRole('button', { name: 'Cancelar reserva' });
+  if (testInfo.project.name === 'desktop-web') {
+    await expect(beside).toBeVisible();
+    await page.screenshot({ path: 'test-results/chat-desktop.png' });
+  } else {
+    await expect(beside).toHaveCount(0);
+  }
 
   const accepted = await theirs.put(`${API}/me/bookings/${list.bookings[0].id}/status`, {
     headers: { origin },

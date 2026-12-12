@@ -22,9 +22,12 @@ import { StatusTag } from './status';
 export function BookingDetail({
   booking,
   reload,
+  inChat = false,
 }: {
   booking: Booking;
   reload: () => Promise<void>;
+  /** Beside the conversation itself, where a button to open it would only point to itself. */
+  inChat?: boolean;
 }) {
   const { sent } = useLocalSearchParams<{ sent?: string }>();
   const { t } = useTranslation();
@@ -118,15 +121,17 @@ export function BookingDetail({
           onPress={() => say('accepted')}
         />
       ) : null}
-      <Button
-        variant="soft"
-        label={
-          booking.unread
-            ? t('chat.openUnread', { count: booking.unread })
-            : t('chat.open', { name: booking.other.firstName })
-        }
-        onPress={() => router.push({ pathname: '/chat', params: { booking: booking.id } })}
-      />
+      {inChat ? null : (
+        <Button
+          variant="soft"
+          label={
+            booking.unread
+              ? t('chat.openUnread', { count: booking.unread })
+              : t('chat.open', { name: booking.other.firstName })
+          }
+          onPress={() => router.push({ pathname: '/chat', params: { booking: booking.id } })}
+        />
+      )}
 
       <ReviewSection id={booking.id} role={booking.role} done={booking.status === 'completed'} />
 
