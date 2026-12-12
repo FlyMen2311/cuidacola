@@ -50,13 +50,19 @@ export const updateSitter = (enabled: boolean) => request(() => setSitter({ body
 export const fetchMyData = () => request(() => exportData());
 
 /** Succeeds with no content, so it cannot go through `request`. */
-export async function eraseAccount(): Promise<'done' | 'offline' | 'moneyHeld' | 'unknown'> {
+export async function eraseAccount(): Promise<
+  'done' | 'offline' | 'moneyHeld' | 'openBooking' | 'unknown'
+> {
   try {
-    const { response } = await deleteAccount();
+    const { response, error } = await deleteAccount();
     if (!response) return 'offline';
     if (response.ok) return 'done';
-    // Money of one of their bookings is still held: it has to be handed over or returned first.
-    return response.status === 409 ? 'moneyHeld' : 'unknown';
+    if (response.status !== 409) return 'unknown';
+    // Money of one of their bookings is still held, or somebody is waiting on a request or a booking
+    // that is still to happen: either has to be settled first.
+    return (error as { detail?: string } | undefined)?.detail === 'OPEN_BOOKING'
+      ? 'openBooking'
+      : 'moneyHeld';
   } catch {
     return 'offline';
   }

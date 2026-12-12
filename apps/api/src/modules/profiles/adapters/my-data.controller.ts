@@ -55,6 +55,6 @@ export class MyDataController {
   async deleteAccount(@CurrentUser() user: SessionUser): Promise<void> {
     const result = await this.myData.delete(user);
     if (result === 'SIGN_IN_AGAIN') throw new ForbiddenException(result);
-    if (result === 'MONEY_HELD') throw new ConflictException(result);
+    if (result === 'MONEY_HELD' || result === 'OPEN_BOOKING') throw new ConflictException(result);
   }
 }

@@ -1,6 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { and, asc, count, eq, gt, inArray, isNotNull, lt, ne, or, sql } from 'drizzle-orm';
 import { DATABASE, type Database } from '../../../database/database.module.js';
+import { DELETED_ACCOUNT } from '../../../database/deleted-account.js';
 import { booking, chatMessage, pet, profile, user } from '../../../database/schema.js';
 import {
   type BookingRecord,
@@ -96,13 +97,14 @@ export class DrizzleBookingRepository extends BookingRepository {
         },
       })
       .from(booking)
-      .innerJoin(profile, eq(profile.userId, other))
+      .leftJoin(profile, eq(profile.userId, other))
       .where(and(takingPart(userId), id ? eq(booking.id, id) : undefined))
       .orderBy(asc(booking.fromDate), asc(booking.createdAt), asc(booking.id));
 
     const found = rows.map((row) => ({
       ...toBooking(row.booking),
-      other: row.other,
+      // Nothing joins when the person has deleted their account: the booking stays without them.
+      other: row.other ?? { firstName: DELETED_ACCOUNT, lastName: '', city: '', photoKey: null },
       unread: row.unread,
     }));
     const petIds = found.flatMap((one) => one.pets.map((booked) => booked.id));

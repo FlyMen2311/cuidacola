@@ -1,11 +1,15 @@
+import { randomUUID } from 'node:crypto';
 import { Inject, Injectable } from '@nestjs/common';
-import { and, asc, eq, inArray, or, sql } from 'drizzle-orm';
+import { and, asc, eq, exists, gte, inArray, or, sql } from 'drizzle-orm';
 import { DATABASE, type Database } from '../../../database/database.module.js';
+import { DELETED_ACCOUNT } from '../../../database/deleted-account.js';
 import { visibleReview } from '../../../database/review-visibility.js';
 import {
   account,
   booking,
   chatMessage,
+  dispute,
+  disputePhoto,
   payment,
   pet,
   profile,
@@ -153,6 +157,23 @@ export class DrizzleAccountStore extends AccountStore {
     return one !== undefined;
   }
 
+  async hasOpenBooking(userId: string): Promise<boolean> {
+    const [one] = await this.db
+      .select({ id: booking.id })
+      .from(booking)
+      .where(
+        and(
+          or(eq(booking.ownerId, userId), eq(booking.sitterId, userId)),
+          or(
+            and(eq(booking.status, 'requested'), gte(booking.fromDate, sql`current_date`)),
+            and(eq(booking.status, 'accepted'), gte(booking.toDate, sql`current_date`)),
+          ),
+        ),
+      )
+      .limit(1);
+    return one !== undefined;
+  }
+
   async erase(userId: string): Promise<{ photoKeys: (string | null)[] }> {
     return this.db.transaction(async (tx) => {
       const [had] = await tx
@@ -165,11 +186,92 @@ export class DrizzleAccountStore extends AccountStore {
         .from(pet)
         .where(eq(pet.userId, userId))
         .for('update');
+      const kept = await keepWhatTheLawRequires(tx, userId);
       // Pending password-reset links point at the account without a foreign key.
       await tx.delete(verification).where(eq(verification.value, userId));
       // Sessions, sign-in methods and the profile go with it (cascade).
       await tx.delete(user).where(eq(user.id, userId));
-      return { photoKeys: [had?.photoKey ?? null, ...petPhotos.map((row) => row.photoKey)] };
+      return {
+        photoKeys: [had?.photoKey ?? null, ...petPhotos.map((row) => row.photoKey), ...kept],
+      };
     });
   }
+}
+
+type Tx = Parameters<Parameters<Database['transaction']>[0]>[0];
+
+/**
+ * A booking that moved money, or that was disputed, has to be kept (the money, the dates, the decision),
+ * and the other person still has it in their history. It goes on, without the person: it is handed to a
+ * nameless account of its own (so nothing joins it back to them), and what they wrote or showed is
+ * removed: their chat messages and reviews go with the account, and here their animals, their message
+ * on the request, their side of the dispute and the pictures they added. Everything else is deleted
+ * with the account. Returns the evidence files to remove from the store.
+ */
+async function keepWhatTheLawRequires(tx: Tx, userId: string): Promise<string[]> {
+  const mine = or(eq(booking.ownerId, userId), eq(booking.sitterId, userId));
+  const kept = await tx
+    .select({ id: booking.id, ownerId: booking.ownerId })
+    .from(booking)
+    .where(
+      and(
+        mine,
+        or(
+          exists(tx.select().from(payment).where(eq(payment.bookingId, booking.id))),
+          exists(tx.select().from(dispute).where(eq(dispute.bookingId, booking.id))),
+        ),
+      ),
+    )
+    .for('update');
+  if (kept.length === 0) return [];
+
+  const ids = kept.map((one) => one.id);
+  const asOwner = kept.filter((one) => one.ownerId === userId).map((one) => one.id);
+  const side = (id: string) => (asOwner.includes(id) ? 'owner' : 'sitter');
+
+  const pictures = await tx
+    .select({
+      id: disputePhoto.id,
+      key: disputePhoto.key,
+      bookingId: disputePhoto.bookingId,
+      side: disputePhoto.side,
+    })
+    .from(disputePhoto)
+    .where(inArray(disputePhoto.bookingId, ids));
+  const theirs = pictures.filter((one) => one.side === side(one.bookingId));
+  if (theirs.length) {
+    await tx.delete(disputePhoto).where(
+      inArray(
+        disputePhoto.id,
+        theirs.map((one) => one.id),
+      ),
+    );
+  }
+  for (const [id, role] of ids.map((one) => [one, side(one)] as const)) {
+    // They opened it: what they wrote goes. The other side opened it: their answer goes.
+    await tx
+      .update(dispute)
+      .set({
+        description: sql`case when ${dispute.openedBy} = ${role} then '' else ${dispute.description} end`,
+        response: sql`case when ${dispute.openedBy} = ${role} then ${dispute.response} else null end`,
+      })
+      .where(eq(dispute.bookingId, id));
+  }
+
+  const tombstone = `deleted-${randomUUID()}`;
+  await tx.insert(user).values({
+    id: tombstone,
+    name: DELETED_ACCOUNT,
+    email: `${tombstone}@deleted.invalid`,
+    deletedAt: new Date(),
+  });
+  await tx
+    .update(booking)
+    .set({ ownerId: tombstone, pets: [], message: null })
+    .where(and(inArray(booking.id, asOwner.length ? asOwner : ['-']), eq(booking.ownerId, userId)));
+  await tx
+    .update(booking)
+    .set({ sitterId: tombstone })
+    .where(and(inArray(booking.id, ids), eq(booking.sitterId, userId)));
+  return theirs.map((one) => one.key);
 }

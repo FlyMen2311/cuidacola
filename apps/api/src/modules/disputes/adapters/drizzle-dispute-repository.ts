@@ -2,6 +2,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import { and, asc, eq, inArray, isNull, lte, sql, TransactionRollbackError } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
 import { DATABASE, type Database } from '../../../database/database.module.js';
+import { DELETED_ACCOUNT } from '../../../database/deleted-account.js';
 import {
   booking,
   chatMessage,
@@ -56,16 +57,16 @@ export class DrizzleDisputeRepository extends DisputeRepository {
       .select({
         dispute,
         amountCents: payment.amountCents,
-        ownerName: owner.firstName,
-        sitterName: sitter.firstName,
+        ownerName: sql<string>`coalesce(${owner.firstName}, ${DELETED_ACCOUNT})`,
+        sitterName: sql<string>`coalesce(${sitter.firstName}, ${DELETED_ACCOUNT})`,
         ownerId: booking.ownerId,
         sitterId: booking.sitterId,
       })
       .from(dispute)
       .innerJoin(booking, eq(booking.id, dispute.bookingId))
       .innerJoin(payment, eq(payment.bookingId, dispute.bookingId))
-      .innerJoin(owner, eq(owner.userId, booking.ownerId))
-      .innerJoin(sitter, eq(sitter.userId, booking.sitterId))
+      .leftJoin(owner, eq(owner.userId, booking.ownerId))
+      .leftJoin(sitter, eq(sitter.userId, booking.sitterId))
       .where(inArray(dispute.status, ['open', 'review']))
       .orderBy(asc(dispute.createdAt));
     return rows.map((row) => ({
@@ -87,10 +88,14 @@ export class DrizzleDisputeRepository extends DisputeRepository {
     const owner = alias(profile, 'owner_profile');
     const sitter = alias(profile, 'sitter_profile');
     const [one] = await this.db
-      .select({ booking, ownerName: owner.firstName, sitterName: sitter.firstName })
+      .select({
+        booking,
+        ownerName: sql<string>`coalesce(${owner.firstName}, ${DELETED_ACCOUNT})`,
+        sitterName: sql<string>`coalesce(${sitter.firstName}, ${DELETED_ACCOUNT})`,
+      })
       .from(booking)
-      .innerJoin(owner, eq(owner.userId, booking.ownerId))
-      .innerJoin(sitter, eq(sitter.userId, booking.sitterId))
+      .leftJoin(owner, eq(owner.userId, booking.ownerId))
+      .leftJoin(sitter, eq(sitter.userId, booking.sitterId))
       .where(eq(booking.id, bookingId));
     if (!one) return null;
     const [money] = await this.db.select().from(payment).where(eq(payment.bookingId, bookingId));

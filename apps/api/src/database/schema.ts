@@ -31,6 +31,8 @@ export const user = pgTable('user', {
   termsVersion: text('terms_version'),
   termsAcceptedAt: time('terms_accepted_at'),
   adultConfirmedAt: time('adult_confirmed_at'),
+  // Set on the nameless account that keeps what the law makes us keep after someone deletes theirs.
+  deletedAt: time('deleted_at'),
   ...stamps,
 });
 
