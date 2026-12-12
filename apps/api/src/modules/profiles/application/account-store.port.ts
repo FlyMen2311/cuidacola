@@ -50,5 +50,7 @@ export abstract class AccountStore {
   /** Writes that they accepted the terms and confirmed their age, now. */
   abstract recordConsent(userId: string, termsVersion: string, at: Date): Promise<void>;
   abstract holdsMoney(userId: string): Promise<boolean>;
+  /** A request still waiting or a booking still to happen: the other person is counting on it. */
+  abstract hasOpenBooking(userId: string): Promise<boolean>;
   abstract erase(userId: string): Promise<{ photoKeys: (string | null)[] }>;
 }

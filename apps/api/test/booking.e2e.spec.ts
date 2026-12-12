@@ -269,14 +269,20 @@ describe('bookings', () => {
 
   it('is part of the data of both, and goes with the account', async () => {
     const [vera, ana] = [await sitter('Vera'), await owner('Ana')];
-    await ask(ana, vera);
+    const { id } = (await ask(ana, vera)).json();
     const mine = (await ana.call('GET', '/export')).json();
     expect(mine.bookings).toMatchObject([{ role: 'owner', pets: [{ name: 'Toby' }] }]);
     // The sitter's file says there was a request, not what the other person wrote about their dog.
     const theirs = (await vera.call('GET', '/export')).json();
     expect(theirs.bookings).toMatchObject([{ role: 'sitter', pets: [] }]);
 
+    // A request nobody has answered is somebody else's wait: it has to be settled before leaving.
+    const refused = await ana.call('DELETE', '');
+    expect(refused.statusCode).toBe(409);
+    expect(refused.json().detail).toBe('OPEN_BOOKING');
+    expect((await answer(vera, id, 'declined')).statusCode).toBe(204);
     expect((await ana.call('DELETE', '')).statusCode).toBe(204);
+    // No money moved, so there is nothing to keep: the booking goes too.
     expect((await vera.call('GET', '/bookings')).json()).toEqual({ bookings: [] });
   });
 
@@ -349,7 +355,8 @@ describe('bookings', () => {
       await say(ana, id, 'Hola');
       const theirs = (await vera.call('GET', '/export')).json();
       expect(theirs.bookings[0].chat).toMatchObject([{ mine: false, body: 'Hola' }]);
-      await ana.call('DELETE', '');
+      await answer(vera, id, 'declined');
+      expect((await ana.call('DELETE', '')).statusCode).toBe(204);
       const left = await sql.query('select count(*) from chat_message where booking_id = $1', [id]);
       expect(left.rows[0].count).toBe('0');
     });

@@ -147,7 +147,8 @@
     "suspended": "Tu cuenta está suspendida. Te hemos enviado el motivo por correo.",
     "linkGone": "Este enlace no es válido o ya ha caducado.",
     "appealShort": "Cuéntanos un poco más (mínimo 20 caracteres).",
-    "appealClosed": "Ya has pedido la revisión o ya no se puede pedir."
+    "appealClosed": "Ya has pedido la revisión o ya no se puede pedir.",
+    "openBooking": "No puedes borrar la cuenta mientras haya una solicitud sin responder o una reserva por llegar: alguien cuenta con ella. Cancélala o espera a que termine, y podrás hacerlo."
   },
   "profile": {
     "welcome": "Hola, {{name}}",
@@ -174,10 +175,11 @@
     "download": "Descargar mis datos",
     "downloadHint": "Un archivo con todo lo que guardamos de ti.",
     "delete": "Borrar mi cuenta",
-    "deleteHint": "Se borran tu cuenta, tu perfil y tus sesiones. No se puede deshacer.",
+    "deleteHint": "Se borran tu cuenta, tu perfil, tus mascotas, tus mensajes y tus sesiones. No se puede deshacer.",
     "confirm": "Para confirmarlo, escribe tu contraseña.",
     "confirmDelete": "Borrar definitivamente",
-    "cancel": "Cancelar"
+    "cancel": "Cancelar",
+    "kept": "De las reservas con pago o disputa solo guardamos lo que la ley obliga (fechas e importes), sin tu nombre, contacto ni mascotas. Para la otra persona, tu cuenta aparecerá como «Cuenta eliminada»."
   },
   "goodbye": {
     "title": "Cuenta borrada",
