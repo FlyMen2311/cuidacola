@@ -15,7 +15,15 @@ import type { Result } from './api';
 
 const services = ['boarding', 'visits', 'walks'] as const;
 
-export function ResultCard({ sitter }: { sitter: Result }) {
+type Props = {
+  sitter: Result;
+  /** The sitter is the one picked on the map next to the list (desktop). */
+  active?: boolean;
+  /** The mouse is over the card, or left it. */
+  onHover?: (over: boolean) => void;
+};
+
+export function ResultCard({ sitter, active = false, onHover }: Props) {
   const { t } = useTranslation();
   const router = useRouter();
   const muted = useThemeColor('forest');
@@ -33,7 +41,13 @@ export function ResultCard({ sitter }: { sitter: Result }) {
       accessibilityRole="button"
       accessibilityLabel={name}
       onPress={() => router.push({ pathname: '/sitters/[id]', params: { id: sitter.id } })}
-      className="flex-row gap-3 rounded-card bg-surface p-3 shadow-card"
+      onHoverIn={() => onHover?.(true)}
+      onHoverOut={() => onHover?.(false)}
+      // The border only exists on a desktop, where it marks the card picked on the map; the
+      // padding gives up what the border takes, so the card has the size it has on a phone.
+      className={`flex-row gap-3 rounded-card bg-surface p-3 shadow-card hover:shadow-lift lg:border-2 lg:p-2.5 ${
+        active ? 'lg:border-coral lg:shadow-lift' : 'lg:border-transparent'
+      }`}
     >
       <Avatar
         square

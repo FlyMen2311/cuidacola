@@ -41,8 +41,16 @@ export function Float({ delay = 0, children }: { delay?: number; children: React
   return <Animated.View style={style}>{children}</Animated.View>;
 }
 
+/** What the mouse and the keyboard see (spec 014): a hand over it and a ring while it has focus. */
+const WEB_STATES =
+  'cursor-pointer outline-offset-2 focus-visible:outline-2 focus-visible:outline-forest';
+
 /** Pressable that gives way under the finger, with a light tap you can feel on a phone. */
-export function PressableScale({ children, ...props }: PressableProps & { className?: string }) {
+export function PressableScale({
+  children,
+  className,
+  ...props
+}: PressableProps & { className?: string }) {
   const reduced = useReducedMotion();
   const scale = useSharedValue(1);
   const style = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
@@ -51,6 +59,7 @@ export function PressableScale({ children, ...props }: PressableProps & { classN
     <Animated.View style={style}>
       <Pressable
         {...props}
+        className={Platform.OS === 'web' ? `${className ?? ''} ${WEB_STATES}` : className}
         onPressIn={(event) => {
           if (!reduced) scale.value = withSpring(0.96);
           if (Platform.OS !== 'web') Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);

@@ -113,30 +113,33 @@ function Form({ sitter, pets }: { sitter: PublicSitter; pets: Pet[] }) {
   });
 
   const ready = Boolean(stay) && petIds.length > 0;
+  // At the bottom of a phone, next to the form on a desktop.
+  const summary = (
+    <View className="gap-3">
+      {stay && ready ? (
+        <View className="flex-row items-end justify-between gap-3">
+          <View className="flex-1">
+            <Text className="text-sm" numberOfLines={1}>
+              {`${period(stay.from, stay.to)} · ${t(nights ? 'bookings.nights' : 'bookings.days', { count })} · ${t('bookings.animals', { count: petIds.length })}`}
+            </Text>
+            <Text variant="headline">
+              {t('bookings.total', { amount: euros(unit * count * petIds.length) })}
+            </Text>
+          </View>
+        </View>
+      ) : null}
+      <Button label={t('bookings.send')} onPress={send} loading={formState.isSubmitting} />
+      <Text className="text-center text-xs">{t('bookings.noCharge')}</Text>
+    </View>
+  );
 
   return (
     <Page
       back={{ pathname: '/sitters/[id]', params: { id: sitter.id } }}
       title={t('bookings.askTo', { name: sitter.firstName })}
       error={failure && t(`errors.${failure}`)}
-      footer={
-        <View className="gap-3">
-          {stay && ready ? (
-            <View className="flex-row items-end justify-between gap-3">
-              <View className="flex-1">
-                <Text className="text-sm" numberOfLines={1}>
-                  {`${period(stay.from, stay.to)} · ${t(nights ? 'bookings.nights' : 'bookings.days', { count })} · ${t('bookings.animals', { count: petIds.length })}`}
-                </Text>
-                <Text variant="headline">
-                  {t('bookings.total', { amount: euros(unit * count * petIds.length) })}
-                </Text>
-              </View>
-            </View>
-          ) : null}
-          <Button label={t('bookings.send')} onPress={send} loading={formState.isSubmitting} />
-          <Text className="text-center text-xs">{t('bookings.noCharge')}</Text>
-        </View>
-      }
+      footer={summary}
+      aside={summary}
     >
       <ChipGroup
         single

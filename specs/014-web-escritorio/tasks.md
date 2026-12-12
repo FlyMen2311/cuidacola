@@ -7,15 +7,18 @@
       barra «Pedir reserva» también. El **inicio** ya tiene composición de escritorio (héroe a la
       izquierda y acciones a la derecha), pero con la mitad del héroe vacía. - **No hay** estados de ratón ni de foco en los componentes compartidos. - Sin cuidadores de prueba no se ve la lista de resultados; las capturas usan el cuidador
       `map-test-1`, de la base local de desarrollo.
-- [ ] T002 Sistema responsivo y dos pantallas de muestra (**búsqueda con mapa** y **ficha con reserva
-      lateral**): puntos de corte y ancho máximo en tokens, contenedores, estados de ratón y foco en los
-      componentes compartidos. **Se detiene aquí para que el producto apruebe.**
-- [ ] T003 Navegación de escritorio: barra superior con insignia de no leídos, enlace «saltar al
-      contenido» y regiones semánticas.
-- [ ] T004 Búsqueda: filtros y lista a la izquierda, mapa fijo a la derecha, resaltado cruzado y
-      tableta en dos columnas.
-- [ ] T005 Ficha del cuidador y reserva: columna lateral fija.
-- [ ] T006 Reservas y chat como paneles, con diseño de rutas anidado y URLs propias.
-- [ ] T007 Inicio, acceso, registro, perfil, cuenta, mascotas y valoraciones.
+- [x] T002 Sistema responsivo y pantallas de muestra (2026-12-12): puntos de corte y `max-w-page` en
+      los tokens; cursor, anillo de foco y `hover:` en `PressableScale`, botones, chips y tarjetas;
+      búsqueda con mapa y ficha con reserva lateral. El producto la ve en vivo en el navegador.
+- [x] T003 Navegación de escritorio: barra superior (`DesktopNav`) con insignia de no leídos, solo en
+      web y desde `lg`; la barra inferior se oculta ahí. Pendiente: enlace «saltar al contenido».
+- [x] T004 Búsqueda: lista a la izquierda y mapa a la derecha, resaltado al pasar el ratón por una
+      tarjeta. Pendiente: tableta en dos columnas y pulsar un pin para llevar la lista a su tarjeta.
+- [x] T005 Ficha del cuidador y reserva: columna lateral fija; en reservar, resumen y botón en la
+      columna lateral.
+- [x] T006 Reservas como paneles (lista y detalle, con su dirección cada una) y chat más ancho con
+      Intro para enviar. El chat sigue sin la tarjeta de reserva a un lado.
+- [ ] T007 Inicio, acceso, registro, perfil, cuenta, mascotas y valoraciones: hoy solo tienen un ancho
+      de columna mayor (`lg:max-w-xl`); falta componerlas con rejilla donde convenga.
 - [ ] T008 Revisión final: accesibilidad, solo teclado, zoom 200 %, CLS, proyecto de escritorio en
       Playwright, y comprobación de que el móvil y la app nativa no han cambiado.

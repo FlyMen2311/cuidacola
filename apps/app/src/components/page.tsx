@@ -18,6 +18,11 @@ type Props = {
   hero?: ReactNode;
   /** Fixed to the bottom, always in reach: the one thing to do on this page. */
   footer?: ReactNode;
+  /**
+   * On a desktop the footer gives way to this column next to the content, which stays in view
+   * while the page scrolls (spec 014). Phones keep the footer.
+   */
+  aside?: ReactNode;
   error?: string | null;
   children: ReactNode;
 };
@@ -26,7 +31,7 @@ type Props = {
  * A page of the redesigned app (spec 013): a compact header instead of a giant title, content that
  * scrolls, and an optional bar at the bottom with the main action.
  */
-export function Page({ title, back = '/', hero, footer, error, children }: Props) {
+export function Page({ title, back = '/', hero, footer, aside, error, children }: Props) {
   const { t } = useTranslation();
   const router = useRouter();
   const ink = useThemeColor('ink');
@@ -55,47 +60,72 @@ export function Page({ title, back = '/', hero, footer, error, children }: Props
       >
         <ScrollView
           keyboardShouldPersistTaps="handled"
-          contentContainerClassName="w-full max-w-md grow self-center pb-6"
+          contentContainerClassName={`w-full max-w-md grow self-center pb-6 ${aside ? 'lg:max-w-5xl lg:flex-row lg:gap-8 lg:px-8 lg:pt-6' : 'lg:max-w-xl'}`}
         >
-          {hero ? (
-            <View style={{ paddingTop: insets.top }} className="overflow-hidden bg-forest">
-              {hero}
+          <View className="w-full lg:flex-1">
+            {hero ? (
+              <View
+                style={{ paddingTop: insets.top }}
+                className={`overflow-hidden bg-forest ${aside ? 'lg:rounded-card' : ''}`}
+              >
+                {hero}
+              </View>
+            ) : null}
+            <View
+              className={`gap-4 px-5 ${hero ? '-mt-7 rounded-t-[28px] bg-cream pt-6' : 'pt-3'}`}
+            >
+              {hero ? null : (
+                <View className="min-h-12 flex-row items-center gap-3">
+                  {backButton}
+                  {title ? (
+                    <Text
+                      variant="title"
+                      accessibilityRole="header"
+                      className="flex-1"
+                      numberOfLines={1}
+                    >
+                      {title}
+                    </Text>
+                  ) : null}
+                </View>
+              )}
+              {error ? (
+                <Rise>
+                  <View accessibilityRole="alert" className="rounded-control bg-coral-soft p-4">
+                    <Text className="text-ink">{error}</Text>
+                  </View>
+                </Rise>
+              ) : null}
+              {children}
+            </View>
+          </View>
+          {aside ? (
+            <View className="hidden w-[340px] lg:flex">
+              <View className="sticky top-6 gap-4 rounded-card bg-surface p-5 shadow-card">
+                {aside}
+              </View>
             </View>
           ) : null}
-          <View className={`gap-4 px-5 ${hero ? '-mt-7 rounded-t-[28px] bg-cream pt-6' : 'pt-3'}`}>
-            {hero ? null : (
-              <View className="min-h-12 flex-row items-center gap-3">
-                {backButton}
-                {title ? (
-                  <Text
-                    variant="title"
-                    accessibilityRole="header"
-                    className="flex-1"
-                    numberOfLines={1}
-                  >
-                    {title}
-                  </Text>
-                ) : null}
-              </View>
-            )}
-            {error ? (
-              <Rise>
-                <View accessibilityRole="alert" className="rounded-control bg-coral-soft p-4">
-                  <Text className="text-ink">{error}</Text>
-                </View>
-              </Rise>
-            ) : null}
-            {children}
-          </View>
         </ScrollView>
         {hero ? (
-          <View style={{ top: insets.top + 12 }} className="absolute left-5 z-10">
-            {backButton}
+          <View
+            pointerEvents="box-none"
+            style={{ top: insets.top + 12 }}
+            className="absolute inset-x-0 z-10 items-center"
+          >
+            <View
+              pointerEvents="box-none"
+              className={`w-full max-w-md items-start px-5 ${aside ? 'lg:max-w-5xl lg:px-8' : 'lg:max-w-xl'}`}
+            >
+              {backButton}
+            </View>
           </View>
         ) : null}
         {footer ? (
-          <View className="rounded-t-[28px] bg-surface px-5 pt-4 pb-4 shadow-bar">
-            <View className="w-full max-w-md self-center">{footer}</View>
+          <View
+            className={`rounded-t-[28px] bg-surface px-5 pt-4 pb-4 shadow-bar ${aside ? 'lg:hidden' : ''}`}
+          >
+            <View className="w-full max-w-md self-center lg:max-w-xl">{footer}</View>
           </View>
         ) : null}
       </KeyboardAvoidingView>

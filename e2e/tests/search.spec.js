@@ -85,14 +85,15 @@ test('find a sitter nearby without an account', async ({ page, playwright }) => 
   await page.getByRole('button', { name: `${name} S.` }).click();
   await expect(page.getByText('Vivo junto al parque')).toBeVisible();
   // The price shows twice: in the header, as "from", and in the row of the service.
-  await expect(page.getByText('9,50 €', { exact: true })).toHaveCount(2);
+  await expect(page.getByText('9,50 €', { exact: true }).filter({ visible: true })).toHaveCount(2);
 
   // The address of a profile works on its own.
   await page.reload();
   await expect(page.getByText('Sábado, Domingo')).toBeVisible();
 });
 
-test('see the results on a map and go back to the list', async ({ page, playwright }) => {
+test('see the results on a map and go back to the list', async ({ page, playwright }, testInfo) => {
+  const desktop = testInfo.project.name === 'desktop-web';
   const name = `Mapa${Date.now().toString(36)}`;
   const theirs = await playwright.request.newContext();
   await sitter(theirs, name);
@@ -118,19 +119,25 @@ test('see the results on a map and go back to the list', async ({ page, playwrig
   });
 
   await page.goto('/search');
-  await page.getByLabel('Tu código postal').fill('46006');
-  await page.getByRole('button', { name: 'Buscar' }).click();
-  await expect(page.getByRole('button', { name: `${name} S.` })).toBeVisible();
+  // On a desktop the layout settles right after the page loads, and that can drop what was typed.
+  await expect(async () => {
+    await page.getByLabel('Tu código postal').fill('46006');
+    await page.getByRole('button', { name: 'Buscar' }).click();
+    await expect(page.getByRole('button', { name: `${name} S.` })).toBeVisible({ timeout: 2000 });
+  }).toPass();
 
-  await page.getByRole('radio', { name: 'Mapa' }).click();
+  // A desktop shows the list and the map together; a phone switches between them.
+  if (!desktop) await page.getByRole('radio', { name: 'Mapa' }).click();
   await expect(page.locator('.maplibregl-canvas')).toBeVisible();
   // The card of the sitter over the map opens their page, like the list does.
   await page.getByRole('button', { name: `${name} S.` }).click();
   await expect(page.getByText('Vivo junto al parque')).toBeVisible();
 
   await page.goBack();
-  await page.getByRole('radio', { name: 'Lista' }).click();
-  await expect(page.locator('.maplibregl-canvas')).toHaveCount(0);
+  if (!desktop) {
+    await page.getByRole('radio', { name: 'Lista' }).click();
+    await expect(page.locator('.maplibregl-canvas')).toHaveCount(0);
+  }
   expect(errors).toEqual([]);
 });
 
@@ -171,9 +178,10 @@ test('ask a sitter for a walk, and have it accepted', async ({ page, playwright 
   // Next month, so that the day is ahead whenever this runs.
   await page.getByRole('button', { name: 'Mes siguiente' }).click();
   await page.getByRole('button', { name: /, 10 de / }).click();
-  await expect(page.getByText('Total: 9,50 €')).toBeVisible();
+  await expect(page.getByText('Total: 9,50 €').filter({ visible: true })).toBeVisible();
   await page.getByRole('button', { name: 'Enviar solicitud' }).click();
-  await expect(page.getByText('Pendiente', { exact: true })).toBeVisible();
+  // On a desktop the list of bookings is beside it, with the same status.
+  await expect(page.getByText('Pendiente', { exact: true }).first()).toBeVisible();
   const url = page.url();
 
   const list = await (await theirs.get(`${API}/me/bookings`)).json();
@@ -198,8 +206,8 @@ test('ask a sitter for a walk, and have it accepted', async ({ page, playwright 
 
   // The address in the emails works on its own.
   await page.goto(url);
-  await expect(page.getByText('Aceptada', { exact: true })).toBeVisible();
+  await expect(page.getByText('Aceptada', { exact: true }).first()).toBeVisible();
   await page.getByRole('button', { name: 'Cancelar reserva' }).click();
   await page.getByRole('button', { name: 'Sí, cancelar' }).click();
-  await expect(page.getByText('Cancelada', { exact: true })).toBeVisible();
+  await expect(page.getByText('Cancelada', { exact: true }).first()).toBeVisible();
 });

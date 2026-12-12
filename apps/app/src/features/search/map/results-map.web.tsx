@@ -31,13 +31,19 @@ function showAll(instance: MapLibre, sitters: MapProps['sitters'], reducedMotion
 }
 
 /** The results on a map: clusters, a circle around each sitter and the price. Web version. */
-export function ResultsMap({ sitters, selectedId, onSelect, reducedMotion }: MapProps) {
+export function ResultsMap({
+  sitters,
+  selectedId,
+  onSelect,
+  recentre = true,
+  reducedMotion,
+}: MapProps) {
   const { t } = useTranslation();
   const host = useRef<HTMLElement | null>(null);
   const map = useRef<MapLibre | null>(null);
   // The latest values, for the handlers that outlive a render.
-  const live = useRef({ sitters, selectedId, onSelect, reducedMotion });
-  live.current = { sitters, selectedId, onSelect, reducedMotion };
+  const live = useRef({ sitters, selectedId, onSelect, recentre, reducedMotion });
+  live.current = { sitters, selectedId, onSelect, recentre, reducedMotion };
 
   useEffect(() => {
     let gone = false;
@@ -150,7 +156,7 @@ export function ResultsMap({ sitters, selectedId, onSelect, reducedMotion }: Map
       selectedPin(live.current.sitters, selectedId) as never,
     );
     const chosen = live.current.sitters.find((one) => one.id === selectedId);
-    if (chosen) {
+    if (chosen && live.current.recentre) {
       instance.easeTo({
         center: [chosen.area.lng, chosen.area.lat],
         duration: live.current.reducedMotion ? 0 : 350,

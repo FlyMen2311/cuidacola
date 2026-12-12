@@ -12,12 +12,16 @@ const button = tv({
   },
   variants: {
     variant: {
-      primary: { base: 'bg-forest', label: 'text-surface' },
-      accent: { base: 'bg-sun', label: 'text-ink' },
-      secondary: { base: 'border-2 border-forest bg-transparent', label: 'text-forest' },
-      soft: { base: 'bg-forest-soft', label: 'text-forest' },
-      ghost: { base: 'bg-transparent', label: 'text-forest' },
-      danger: { base: 'bg-danger', label: 'text-surface' },
+      // The `hover:` ones are for the mouse; a finger never hovers.
+      primary: { base: 'bg-forest hover:bg-forest-deep', label: 'text-surface' },
+      accent: { base: 'bg-sun hover:bg-sun-light', label: 'text-ink' },
+      secondary: {
+        base: 'border-2 border-forest bg-transparent hover:bg-forest-soft',
+        label: 'text-forest',
+      },
+      soft: { base: 'bg-forest-soft hover:bg-mist', label: 'text-forest' },
+      ghost: { base: 'bg-transparent hover:bg-forest-soft', label: 'text-forest' },
+      danger: { base: 'bg-danger hover:opacity-90', label: 'text-surface' },
     },
   },
   defaultVariants: { variant: 'primary' },

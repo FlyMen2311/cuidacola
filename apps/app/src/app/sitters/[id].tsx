@@ -55,6 +55,18 @@ function Profile({ sitter }: { sitter: PublicSitter }) {
   const offered = services.filter((service) => sitter.prices[service]);
   const cheapest = Math.min(...offered.map((service) => sitter.prices[service] ?? Infinity));
   const own = session.data?.user.id === sitter.id;
+  const ask = (
+    <Button
+      label={t('bookings.ask')}
+      onPress={() =>
+        router.push(
+          session.data
+            ? { pathname: '/book', params: { sitter: sitter.id } }
+            : { pathname: '/sign-in', params: { next: `/sitters/${sitter.id}` } },
+        )
+      }
+    />
+  );
 
   return (
     <Page
@@ -79,19 +91,19 @@ function Profile({ sitter }: { sitter: PublicSitter }) {
               <Text className="text-sm">{t('sitter.from')}</Text>
               <Text variant="headline">{euros(cheapest)}</Text>
             </View>
-            <View className="flex-1">
-              <Button
-                label={t('bookings.ask')}
-                onPress={() =>
-                  router.push(
-                    session.data
-                      ? { pathname: '/book', params: { sitter: sitter.id } }
-                      : { pathname: '/sign-in', params: { next: `/sitters/${sitter.id}` } },
-                  )
-                }
-              />
-            </View>
+            <View className="flex-1">{ask}</View>
           </View>
+        )
+      }
+      aside={
+        own ? null : (
+          <>
+            <View>
+              <Text className="text-sm">{t('sitter.from')}</Text>
+              <Text variant="headline">{euros(cheapest)}</Text>
+            </View>
+            {ask}
+          </>
         )
       }
     >

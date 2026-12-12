@@ -297,6 +297,7 @@
   },
   "bookings": {
     "title": "Mis reservas",
+    "pick": "Elige una reserva de la lista para verla aquí.",
     "one": "Reserva",
     "empty": "Cuando pidas o recibas una, la verás aquí.",
     "waiting_one": "{{count}} solicitud por responder",
@@ -411,6 +412,7 @@
     }
   },
   "tabs": {
+    "label": "Navegación principal",
     "explore": "Explorar",
     "bookings": "Reservas",
     "account": "Cuenta"

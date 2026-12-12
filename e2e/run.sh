@@ -7,4 +7,4 @@ docker run --rm --network host --ipc host \
   --user "$(id -u):$(id -g)" -e HOME=/tmp -e CI="${CI:-}" \
   -v "$PWD:/repo" -w /repo/e2e \
   "mcr.microsoft.com/playwright:v${VERSION}-noble" \
-  ./node_modules/.bin/playwright test
+  ./node_modules/.bin/playwright test "$@"

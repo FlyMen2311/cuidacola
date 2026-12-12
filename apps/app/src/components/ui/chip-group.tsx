@@ -52,7 +52,7 @@ export function ChipGroup<T extends FieldValues>({
                     aria-checked={on}
                     onPress={() => toggle(option.value)}
                     className={`min-h-12 min-w-12 items-center justify-center rounded-full border px-4 ${
-                      on ? 'border-forest bg-forest' : 'border-line bg-surface'
+                      on ? 'border-forest bg-forest' : 'border-line bg-surface hover:bg-forest-soft'
                     }`}
                   >
                     <Text className={`font-semibold ${on ? 'text-surface' : 'text-ink'}`}>

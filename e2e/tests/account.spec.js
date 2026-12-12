@@ -34,7 +34,7 @@ async function linkSentTo(request, email, subject) {
   return link;
 }
 
-test('sign up, confirm the email, and sign in again', async ({ page, request }) => {
+test('sign up, confirm the email, and sign in again', async ({ page, request }, testInfo) => {
   const email = `e2e-${Date.now()}@example.com`;
   const password = `clave-de-prueba-${Date.now()}`;
 
@@ -48,7 +48,12 @@ test('sign up, confirm the email, and sign in again', async ({ page, request }) 
   );
   // Drawings get their colours, and the themed background reaches the screen.
   await expect(page.locator('[fill="undefined"], [stroke="undefined"]')).toHaveCount(0);
-  await expect(page.getByTestId('screen')).toHaveCSS('background-color', 'rgb(31, 111, 84)');
+  // A phone gets the green welcome; from tablet width up the screen is cream (`md:bg-cream`).
+  const green = testInfo.project.name === 'mobile-web';
+  await expect(page.getByTestId('screen')).toHaveCSS(
+    'background-color',
+    green ? 'rgb(31, 111, 84)' : 'rgb(251, 247, 242)',
+  );
   await page.getByRole('button', { name: 'Entrar o crear cuenta' }).click();
 
   await page.getByLabel('Tu nombre').fill('Ana');

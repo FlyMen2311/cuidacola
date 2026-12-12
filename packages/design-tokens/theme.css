@@ -28,6 +28,15 @@
 }
 
 @theme static {
+  /* The widths the layout changes at (spec 014), the same ones Tailwind calls `sm` and `lg`:
+     phones below 640 px, tablets up to 1023 px and desktop from 1024 px. Say them here, once. */
+  --breakpoint-sm: 40rem;
+  --breakpoint-lg: 64rem;
+  /* The widest the content grows, so that a large screen gets more air and not longer lines. */
+  --container-page: 80rem;
+}
+
+@theme static {
   /* Depth and quiet surfaces (spec 013). `forest-deep` is the dark end of brand gradients,
      `mist` a surface that stands out from `cream` without the weight of a border. */
   --color-forest-deep: #164f3c;

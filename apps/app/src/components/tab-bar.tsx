@@ -4,7 +4,7 @@ import Search from 'lucide-react-native/icons/search';
 import UserRound from 'lucide-react-native/icons/user-round';
 import { type ComponentProps, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { View } from 'react-native';
+import { Platform, View } from 'react-native';
 import Animated, {
   useAnimatedStyle,
   useReducedMotion,
@@ -46,7 +46,7 @@ export function TabBar({ state, emitter, navigateToTab }: TabBarProps) {
   return (
     <View
       style={{ paddingBottom: Math.max(insets.bottom, 8) }}
-      className="rounded-t-[28px] bg-surface px-3 pt-2 shadow-bar"
+      className={`rounded-t-[28px] bg-surface px-3 pt-2 shadow-bar ${Platform.OS === 'web' ? 'lg:hidden' : ''}`}
     >
       <View className="flex-row" onLayout={(event) => setWidth(event.nativeEvent.layout.width)}>
         {width ? (

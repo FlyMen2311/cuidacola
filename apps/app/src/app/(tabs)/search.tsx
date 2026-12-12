@@ -3,9 +3,9 @@ import SlidersHorizontal from 'lucide-react-native/icons/sliders-horizontal';
 import { useEffect, useRef, useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import { View } from 'react-native';
-
-import { PressableScale, Rise, Skeleton } from '../../components/motion';
+import { ScrollView, View } from 'react-native';
+import { Pet } from '../../components/illustrations/pet';
+import { Float, PressableScale, Rise, Skeleton } from '../../components/motion';
 import { Page } from '../../components/page';
 import { EmptyState } from '../../components/states';
 import { Button } from '../../components/ui/button';
@@ -16,9 +16,11 @@ import { authClient } from '../../features/auth/client';
 import { myPostalCode } from '../../features/profile/api';
 import { findSitters, type Query, type Result } from '../../features/search/api';
 import { MapScreen } from '../../features/search/map/map-screen';
+import { ResultsMap } from '../../features/search/map/results-map';
 import { ResultCard } from '../../features/search/result-card';
 import { searchSchema } from '../../features/search/schema';
 import { type ResultsView, ViewToggle } from '../../features/search/view-toggle';
+import { useDesktop } from '../../hooks/use-desktop';
 import { useThemeColor } from '../../hooks/use-theme-color';
 
 const services = ['', 'boarding', 'visits', 'walks'] as const;
@@ -41,6 +43,9 @@ export default function Search() {
   const [failure, setFailure] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [view, setView] = useState<ResultsView>('list');
+  const desktop = useDesktop();
+  // The sitter the mouse is over; the map next to the list marks them (desktop only).
+  const [pointed, setPointed] = useState<string | null>(null);
   const { control, handleSubmit, setValue, getValues } = useForm({
     resolver: zodResolver(searchSchema),
     defaultValues: {
@@ -118,7 +123,7 @@ export default function Search() {
   const canMap = Boolean(found && !editing && found.sitters.length > 0);
 
   // On the map the screen does not scroll, so it is not a `Page`.
-  if (canMap && view === 'map' && found) {
+  if (!desktop && canMap && view === 'map' && found) {
     return (
       <MapScreen
         sitters={found.sitters}
@@ -132,10 +137,8 @@ export default function Search() {
     );
   }
 
-  return (
-    <Page back={null} title={t('search.title')} error={failure && t(`errors.${failure}`)}>
-      {summaryPill}
-      {canMap ? <ViewToggle value={view} onChange={setView} /> : null}
+  const content = (
+    <>
       {editing ? (
         <View className="gap-4 rounded-card bg-surface p-4 shadow-card">
           <TextField
@@ -229,7 +232,11 @@ export default function Search() {
       ) : null}
       {found?.sitters.map((sitter, index) => (
         <Rise key={sitter.id} order={index % 5}>
-          <ResultCard sitter={sitter} />
+          <ResultCard
+            sitter={sitter}
+            active={desktop && pointed === sitter.id}
+            onHover={(over) => desktop && setPointed(over ? sitter.id : null)}
+          />
         </Rise>
       ))}
       {found?.hasMore ? (
@@ -241,6 +248,59 @@ export default function Search() {
         />
       ) : null}
       <Text className="pt-4 text-center text-xs">{t('search.credit')}</Text>
+    </>
+  );
+
+  // From the desktop width up the list and the map are side by side, each with its own scroll.
+  if (desktop) {
+    return (
+      <View className="flex-1 bg-cream">
+        <View className="w-full max-w-page flex-1 flex-row self-center">
+          <ScrollView
+            className="w-[520px] shrink-0"
+            contentContainerClassName="gap-4 px-8 py-6"
+            keyboardShouldPersistTaps="handled"
+          >
+            <Text variant="headline" accessibilityRole="header">
+              {t('search.title')}
+            </Text>
+            {failure ? (
+              <View accessibilityRole="alert" className="rounded-control bg-coral-soft p-4">
+                <Text className="text-ink">{t(`errors.${failure}`)}</Text>
+              </View>
+            ) : null}
+            {summaryPill}
+            {content}
+          </ScrollView>
+          <View className="flex-1 py-4 pr-8 pl-0">
+            <View className="flex-1 overflow-hidden rounded-card bg-mist">
+              {found && found.sitters.length > 0 && !editing ? (
+                <ResultsMap
+                  sitters={found.sitters}
+                  selectedId={pointed}
+                  onSelect={setPointed}
+                  recentre={false}
+                  reducedMotion={false}
+                />
+              ) : (
+                <View className="flex-1 items-center justify-center gap-4">
+                  <Float>
+                    <Pet kind="dog" size={160} />
+                  </Float>
+                </View>
+              )}
+            </View>
+          </View>
+        </View>
+      </View>
+    );
+  }
+
+  return (
+    <Page back={null} title={t('search.title')} error={failure && t(`errors.${failure}`)}>
+      {summaryPill}
+      {canMap ? <ViewToggle value={view} onChange={setView} /> : null}
+      {content}
     </Page>
   );
 }

@@ -59,7 +59,7 @@ function Conversation({ id }: { id: string }) {
   return (
     <SafeArea className="flex-1 bg-cream">
       <KeyboardAvoidingView
-        className="w-full max-w-md flex-1 self-center"
+        className="w-full max-w-md flex-1 self-center lg:max-w-3xl"
         behavior={Platform.OS === 'web' ? undefined : 'padding'}
       >
         <View className="gap-3 bg-surface px-5 pt-3 pb-3 shadow-card">
@@ -143,6 +143,14 @@ function Conversation({ id }: { id: string }) {
               onChangeText={setTyped}
               multiline
               maxLength={2000}
+              // On a keyboard, Enter sends and Shift+Enter makes a new line.
+              onKeyPress={(event) => {
+                const key = event.nativeEvent as unknown as { key: string; shiftKey?: boolean };
+                if (Platform.OS === 'web' && key.key === 'Enter' && !key.shiftKey) {
+                  event.preventDefault();
+                  submit();
+                }
+              }}
               className="max-h-32 min-h-13 flex-1 rounded-3xl bg-surface px-4 py-3 font-body text-base text-ink shadow-card"
             />
             <PressableScale

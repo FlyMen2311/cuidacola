@@ -11,5 +11,12 @@ export default defineConfig({
     locale: 'es-ES',
     trace: 'retain-on-failure',
   },
-  projects: [{ name: 'mobile-web', use: { ...devices['Pixel 7'] } }],
+  projects: [
+    { name: 'mobile-web', use: { ...devices['Pixel 7'] } },
+    // The same journeys on a desktop browser: the screens are laid out differently (spec 014).
+    {
+      name: 'desktop-web',
+      use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } },
+    },
+  ],
 });

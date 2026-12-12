@@ -25,7 +25,13 @@ import {
 } from './map-style';
 
 /** The results on a map: clusters, a circle around each sitter and the price. Phone version. */
-export function ResultsMap({ sitters, selectedId, onSelect, reducedMotion }: MapProps) {
+export function ResultsMap({
+  sitters,
+  selectedId,
+  onSelect,
+  recentre = true,
+  reducedMotion,
+}: MapProps) {
   const { t } = useTranslation();
   const camera = useRef<CameraRef>(null);
   const source = useRef<GeoJSONSourceRef>(null);
@@ -46,13 +52,13 @@ export function ResultsMap({ sitters, selectedId, onSelect, reducedMotion }: Map
   // A new selection: bring it to the middle.
   useEffect(() => {
     const chosen = sitters.find((one) => one.id === selectedId);
-    if (chosen) {
+    if (chosen && recentre) {
       camera.current?.easeTo({
         center: [chosen.area.lng, chosen.area.lat],
         duration: reducedMotion ? 0 : 350,
       });
     }
-  }, [selectedId, sitters, reducedMotion]);
+  }, [selectedId, sitters, recentre, reducedMotion]);
 
   return (
     <View
