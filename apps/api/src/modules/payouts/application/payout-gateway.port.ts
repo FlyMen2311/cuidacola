@@ -12,4 +12,6 @@ export abstract class PayoutGateway {
     urls: { returnUrl: string; refreshUrl: string },
   ): Promise<{ url: string }>;
   abstract account(accountId: string): Promise<ProviderAccount>;
+  /** Closes the account for good. Safe to repeat: one that is already closed is not an error. */
+  abstract closeAccount(accountId: string): Promise<void>;
 }

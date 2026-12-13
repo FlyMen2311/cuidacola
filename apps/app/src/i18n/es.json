@@ -374,11 +374,12 @@
     "send": "Enviar solicitud",
     "status": {
       "requested": "Pendiente",
-      "accepted": "Aceptada",
+      "accepted": "Confirmada",
       "declined": "Rechazada",
       "cancelled": "Cancelada",
       "expired": "Caducada",
-      "completed": "Terminada"
+      "completed": "Terminada",
+      "awaiting_payment": "Pendiente de pago"
     },
     "as": {
       "owner": "Pides",
@@ -401,7 +402,10 @@
       "owner": "Cancelada por el dueño",
       "sitter": "Cancelada por el cuidador"
     },
-    "findAnother": "Buscar otro cuidador"
+    "findAnother": "Buscar otro cuidador",
+    "payWaiting": "Falta el pago del dueño, que tiene hasta el {{when}}. No empieces el cuidado hasta que figure Confirmada.",
+    "paidTitle": "¡Reserva confirmada!",
+    "paidBody": "El dinero queda retenido hasta que termine el cuidado."
   },
   "chat": {
     "title": "Chat",
@@ -415,7 +419,8 @@
     "send": "Enviar",
     "closed": "Esta conversación ya está cerrada.",
     "pay": "Pagar {{amount}}",
-    "safe": "Habla y paga dentro de la app: así la reserva queda protegida."
+    "safe": "Habla y paga dentro de la app. Si pagas fuera, la reserva no tiene reseñas, ni reportes, ni devolución.",
+    "payWaiting": "El pago está pendiente. No empieces el cuidado hasta que la reserva figure Confirmada."
   },
   "reviews": {
     "title": "Valoraciones",
@@ -474,7 +479,8 @@
       "frozen": "Hay una disputa abierta: el dinero sigue retenido hasta que se decida.",
       "pending": "El dueño está pagando."
     },
-    "continuePay": "Seguir con el pago de {{amount}}"
+    "continuePay": "Seguir con el pago de {{amount}}",
+    "deadline": "Tienes hasta el {{when}} para pagar. Si no, la reserva caduca."
   },
   "tabs": {
     "label": "Navegación principal",

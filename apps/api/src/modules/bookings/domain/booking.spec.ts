@@ -1,6 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import type { SitterOffer } from '../../sitters/domain/sitter-offer.js';
-import { type Booking, choices, daysOf, hasRoom, requestProblem, shownStatus } from './booking.js';
+import {
+  type Booking,
+  choices,
+  daysOf,
+  hasRoom,
+  lapsed,
+  payDeadline,
+  requestProblem,
+  shownStatus,
+} from './booking.js';
 import { today, weekday } from './dates.js';
 
 const offer: SitterOffer = {
@@ -76,9 +85,40 @@ describe('booking', () => {
   });
 
   it('moves on with time', () => {
+    const paid = { ...booking, status: 'accepted' as const, paid: true };
     expect(shownStatus(booking, '2027-03-02')).toBe('expired');
-    expect(shownStatus({ ...booking, status: 'accepted' }, '2027-03-04')).toBe('accepted');
-    expect(shownStatus({ ...booking, status: 'accepted' }, '2027-03-05')).toBe('completed');
+    expect(shownStatus(paid, '2027-03-04')).toBe('accepted');
+    expect(shownStatus(paid, '2027-03-05')).toBe('completed');
+  });
+
+  describe('the time to pay', () => {
+    const acceptedAt = new Date('2027-02-20T10:00:00Z');
+    const unpaid = { ...booking, status: 'accepted' as const, acceptedAt, paid: false };
+
+    it('waits for payment for a day after the sitter accepts', () => {
+      expect(shownStatus(unpaid, '2027-02-20', new Date('2027-02-21T09:59:00Z'))).toBe(
+        'awaiting_payment',
+      );
+      expect(payDeadline(unpaid)?.toISOString()).toBe('2027-02-21T10:00:00.000Z');
+    });
+
+    it('lapses once the day is over, and when the stay begins unpaid', () => {
+      expect(shownStatus(unpaid, '2027-02-21', new Date('2027-02-21T10:01:00Z'))).toBe('expired');
+      expect(lapsed(unpaid, '2027-03-02', new Date('2027-02-20T11:00:00Z'))).toBe(true);
+      expect(
+        lapsed({ ...unpaid, paid: true }, '2027-03-02', new Date('2027-03-01T00:00:00Z')),
+      ).toBe(false);
+    });
+
+    it('is never completed without having been paid', () => {
+      expect(shownStatus(unpaid, '2027-03-10', new Date('2027-03-10T00:00:00Z'))).toBe('expired');
+    });
+
+    it('can still be cancelled while it waits for payment', () => {
+      const at = new Date('2027-02-20T12:00:00Z');
+      expect(choices(unpaid, 'owner', '2027-02-20', at)).toEqual(['cancelled']);
+      expect(choices(unpaid, 'sitter', '2027-02-20', at)).toEqual(['cancelled']);
+    });
   });
 
   it('lets each side do only its part', () => {

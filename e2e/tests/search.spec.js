@@ -209,9 +209,11 @@ test('ask a sitter for a walk, and have it accepted', async ({ page, playwright 
 
   // The address in the emails works on its own.
   await page.goto(url);
-  await expect(page.getByText('Aceptada', { exact: true }).first()).toBeVisible();
+  // Accepted, but only confirmed once it is paid.
+  await expect(page.getByText('Pendiente de pago', { exact: true }).first()).toBeVisible();
   await page.getByRole('button', { name: 'Pagar 9,50 €' }).click();
   await expect(page.getByText('Pagado: 9,50 € retenidos')).toBeVisible();
+  await expect(page.getByText('Confirmada', { exact: true }).first()).toBeVisible();
 
   // Cancelling says what happens to the money before it is done: the day is far ahead, so all of it.
   await page.getByRole('button', { name: 'Cancelar reserva' }).click();

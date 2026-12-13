@@ -10,7 +10,7 @@ import type { Booking } from './api';
 import { period } from './calendar';
 import { StatusTag } from './status';
 
-const alive = ['requested', 'accepted'];
+const alive = ['requested', 'awaiting_payment', 'accepted'];
 
 /** What is still ahead first; the rest, newest first. */
 export const inOrder = (all: Booking[]) => [

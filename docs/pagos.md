@@ -9,6 +9,10 @@ de mentira): la API rechaza una clave real (`sk_live_…`) hasta la spec 012.
    Nosotros nunca vemos la tarjeta.
 2. Stripe cobra **a la cuenta de la plataforma** y avisa a `POST /v1/webhooks/stripe` con un mensaje firmado. Solo entonces el
    pago pasa de «en curso» a «retenido». Lo que diga la pantalla al volver no cuenta.
+   **Plazo para pagar:** el dueño tiene 24 horas desde que el cuidador acepta (y nunca más allá del inicio de la estancia). Hasta que
+   paga figura «Pendiente de pago»; pasado el plazo, «Caducada», y las fechas del cuidador quedan libres. Solo una reserva pagada
+   figura «Confirmada» y puede terminar, recibir valoraciones o entregarse. Un pago que llega tarde se acepta si las fechas siguen
+   libres y, si no, se devuelve entero.
 3. Dos días después de terminar el cuidado (para dar tiempo a reclamar) la API **transfiere** al cuidador su parte, menos el
    15 % de comisión. Si se cancela antes, se hace un **reembolso** según la política de cancelación; las disputas reparten el
    dinero como decida la administración.
@@ -57,5 +61,6 @@ ideal es una clave restringida con solo los permisos que usamos.
 ## Límites conocidos
 
 - No hay conciliación automática: si un aviso se perdiera del todo, un pago en curso no se confirmaría solo.
-- Al borrar su cuenta, la cuenta conectada del cuidador en Stripe no se cierra sola.
+- Al borrar la cuenta de un cuidador se cierra su cuenta conectada en Stripe; si Stripe se niega (por ejemplo, saldo pendiente de
+  pagar al banco), no se borra nada y se puede reintentar.
 - Las facturas y el IVA de la comisión quedan fuera (spec 008).

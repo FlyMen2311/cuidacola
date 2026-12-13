@@ -2,18 +2,51 @@ import { Inject, Injectable } from '@nestjs/common';
 import { and, asc, count, eq, gt, inArray, isNotNull, lt, ne, or, sql } from 'drizzle-orm';
 import { DATABASE, type Database } from '../../../database/database.module.js';
 import { DELETED_ACCOUNT } from '../../../database/deleted-account.js';
-import { booking, chatMessage, pet, profile, user } from '../../../database/schema.js';
+import {
+  booking,
+  chatMessage,
+  payment,
+  pet,
+  profile,
+  sitterOffer,
+  user,
+} from '../../../database/schema.js';
 import {
   type BookingRecord,
   BookingRepository,
   type Decision,
 } from '../application/booking-repository.port.js';
-import { type Booking, MAX_PENDING } from '../domain/booking.js';
+import { type Booking, hasRoom, lapsed, MAX_PENDING } from '../domain/booking.js';
 import { today } from '../domain/dates.js';
 import { toBooking } from './booking-columns.js';
 import { unreadBy } from './unread.js';
 
 type Transaction = Parameters<Parameters<Database['transaction']>[0]>[0];
+
+/** A payment that is more than a payment page opened: the money is held, or was already handed over. */
+const settled = sql`exists (select 1 from ${payment} where ${payment.bookingId} = ${booking.id} and ${payment.status} <> 'pending')`;
+
+/** What the payment says about these bookings, which the booking itself does not keep. */
+async function withPaid(
+  db: Database | Transaction,
+  rows: (typeof booking.$inferSelect)[],
+): Promise<Booking[]> {
+  if (rows.length === 0) return [];
+  const paid = await db
+    .select({ id: payment.bookingId })
+    .from(payment)
+    .where(
+      and(
+        inArray(
+          payment.bookingId,
+          rows.map((row) => row.id),
+        ),
+        ne(payment.status, 'pending'),
+      ),
+    );
+  const ids = new Set(paid.map((one) => one.id));
+  return rows.map((row) => ({ ...toBooking(row), paid: ids.has(row.id) }));
+}
 
 const takingPart = (userId: string) =>
   or(eq(booking.ownerId, userId), eq(booking.sitterId, userId));
@@ -75,7 +108,7 @@ export class DrizzleBookingRepository extends BookingRepository {
 
   async get(id: string): Promise<Booking | null> {
     const [row] = await this.db.select().from(booking).where(eq(booking.id, id));
-    return row ? toBooking(row) : null;
+    return row ? ((await withPaid(this.db, [row]))[0] ?? null) : null;
   }
 
   private async read(userId: string, id?: string): Promise<BookingRecord[]> {
@@ -101,8 +134,12 @@ export class DrizzleBookingRepository extends BookingRepository {
       .where(and(takingPart(userId), id ? eq(booking.id, id) : undefined))
       .orderBy(asc(booking.fromDate), asc(booking.createdAt), asc(booking.id));
 
-    const found = rows.map((row) => ({
-      ...toBooking(row.booking),
+    const bookings = await withPaid(
+      this.db,
+      rows.map((row) => row.booking),
+    );
+    const found = rows.map((row, index) => ({
+      ...(bookings[index] as Booking),
       // Nothing joins when the person has deleted their account: the booking stays without them.
       other: row.other ?? { firstName: DELETED_ACCOUNT, lastName: '', city: '', photoKey: null },
       unread: row.unread,
@@ -122,6 +159,62 @@ export class DrizzleBookingRepository extends BookingRepository {
           .map((photo) => [photo.id, photo.photoKey as string]),
       ),
     }));
+  }
+
+  async claimPayReminders(): Promise<Booking[]> {
+    const rows = await this.db
+      .update(booking)
+      .set({ payReminderSentAt: sql`now()` })
+      .where(
+        and(
+          eq(booking.status, 'accepted'),
+          sql`${booking.payReminderSentAt} is null`,
+          sql`${booking.acceptedAt} <= now() - interval '12 hours'`,
+          sql`${booking.acceptedAt} > now() - interval '24 hours'`,
+          sql`${booking.fromDate} >= ${today()}`,
+          sql`not ${settled}`,
+        ),
+      )
+      .returning();
+    return rows.map(toBooking);
+  }
+
+  async claimLapses(): Promise<Booking[]> {
+    const rows = await this.db
+      .update(booking)
+      .set({ lapseNoticeSentAt: sql`now()` })
+      .where(
+        and(
+          eq(booking.status, 'accepted'),
+          sql`${booking.lapseNoticeSentAt} is null`,
+          sql`(${booking.acceptedAt} <= now() - interval '24 hours' or ${booking.fromDate} < ${today()})`,
+          sql`not ${settled}`,
+        ),
+      )
+      .returning();
+    return rows.map(toBooking);
+  }
+
+  async fits(id: string): Promise<boolean> {
+    const [wanted] = await this.db.select().from(booking).where(eq(booking.id, id));
+    if (!wanted) return false;
+    const [offer] = await this.db
+      .select({ maxPets: sitterOffer.maxPets })
+      .from(sitterOffer)
+      .where(eq(sitterOffer.userId, wanted.sitterId));
+    if (!offer) return false;
+    const others = await this.db
+      .select()
+      .from(booking)
+      .where(
+        and(
+          eq(booking.sitterId, wanted.sitterId),
+          eq(booking.status, 'accepted'),
+          ne(booking.id, id),
+        ),
+      );
+    const keeping = (await withPaid(this.db, others)).filter((one) => !lapsed(one, today()));
+    return hasRoom(toBooking(wanted), keeping, offer.maxPets);
   }
 
   change<Refusal extends string>(
@@ -148,20 +241,27 @@ export class DrizzleBookingRepository extends BookingRepository {
           ),
         );
 
-      const current = toBooking(row);
-      const decided = decide(current, accepted.map(toBooking));
+      const [current] = await withPaid(tx, [row]);
+      // A booking nobody paid in time has let go of its dates.
+      const keeping = (await withPaid(tx, accepted)).filter((one) => !lapsed(one, today()));
+      const decided = decide(current as Booking, keeping);
       if (typeof decided === 'string') return decided;
       await tx
         .update(booking)
         .set({
           status: decided.status,
+          ...(decided.status === 'accepted' && { acceptedAt: sql`now()` }),
           cancelledBy: decided.cancellation?.by,
           cancelledOn: decided.cancellation?.on,
           refundCents: decided.cancellation?.refundCents,
           updatedAt: sql`now()`,
         })
         .where(eq(booking.id, id));
-      return { ...current, status: decided.status, cancellation: decided.cancellation ?? null };
+      return {
+        ...(current as Booking),
+        status: decided.status,
+        cancellation: decided.cancellation ?? null,
+      };
     });
   }
 }

@@ -4,6 +4,8 @@ import { Mailer } from '../identity/application/mailer.port.js';
 import { IdentityModule } from '../identity/identity.module.js';
 import { PhotoLibrary } from '../media/application/photo-library.js';
 import { MediaModule } from '../media/media.module.js';
+import { PayoutAccountCloser } from '../payouts/application/payout-account-closer.port.js';
+import { PayoutsModule } from '../payouts/payouts.module.js';
 import { DrizzleAccountStore } from './adapters/drizzle-account-store.js';
 import { DrizzleProfileRepository } from './adapters/drizzle-profile-repository.js';
 import { MyDataController } from './adapters/my-data.controller.js';
@@ -19,7 +21,7 @@ import { ProfileRepository } from './application/profile-repository.port.js';
 import { Profiles } from './application/profiles.js';
 
 @Module({
-  imports: [IdentityModule, MediaModule],
+  imports: [IdentityModule, MediaModule, PayoutsModule],
   controllers: [ProfilesController, ProfilePhotoController, MyDataController],
   providers: [
     { provide: AccountStore, useClass: DrizzleAccountStore },
@@ -34,11 +36,14 @@ import { Profiles } from './application/profiles.js';
         mailer: Mailer,
         photos: PhotoLibrary,
         ledger: ErasureLedger,
+        payouts: PayoutAccountCloser,
       ) => {
         const logger = new Logger('MyData');
-        return new MyData(store, mailer, photos, ledger, (message) => logger.error(message));
+        return new MyData(store, mailer, photos, ledger, payouts, (message) =>
+          logger.error(message),
+        );
       },
-      inject: [AccountStore, Mailer, PhotoLibrary, ErasureLedger],
+      inject: [AccountStore, Mailer, PhotoLibrary, ErasureLedger, PayoutAccountCloser],
     },
     {
       provide: Photos,

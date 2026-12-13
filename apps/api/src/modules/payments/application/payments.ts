@@ -1,5 +1,5 @@
 import type { BookingRepository } from '../../bookings/application/booking-repository.port.js';
-import { choices, type Role } from '../../bookings/domain/booking.js';
+import { choices, lapsed, type Role } from '../../bookings/domain/booking.js';
 import { refundFor } from '../../bookings/domain/cancellation.js';
 import { today } from '../../bookings/domain/dates.js';
 import type { PayoutReadiness } from '../../payouts/application/payout-readiness.port.js';
@@ -157,11 +157,17 @@ export class Payments {
       await this.repository.abandon(notice.bookingId, notice.checkout);
       return;
     }
-    if (
-      payment?.status === 'pending' &&
-      (await this.repository.confirm(notice.bookingId, notice.reference))
-    ) {
-      return;
+    if (payment?.status === 'pending') {
+      const booking = await this.bookings.get(notice.bookingId);
+      // Paid just after the time ran out: it stands if the dates are still free, and goes back whole if not.
+      const late = booking !== null && lapsed(booking, today());
+      if (late && booking.status === 'accepted' && !(await this.bookings.fits(booking.id))) {
+        if (await this.repository.abandon(notice.bookingId, payment.reference)) {
+          await this.gateway.refund(notice.reference, notice.amountCents);
+        }
+        return;
+      }
+      if (await this.repository.confirm(notice.bookingId, notice.reference)) return;
     }
     // Already held with this very charge: the same notice again.
     if (payment?.reference === notice.reference) return;

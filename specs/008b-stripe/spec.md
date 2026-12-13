@@ -1,7 +1,7 @@
 # Spec 008b: Pagos con Stripe (sandbox)
 
-Estado: aprobada el 2026-12-11, **salvo la historia 4 y las reglas FR-010 a FR-012, añadidas
-después y pendientes de aprobar**. Continúa la 008, que dejó el pago con pasarela simulada y sacó
+Estado: aprobada el 2026-12-11. La historia 4 y las reglas FR-010 a FR-012, añadidas después, se
+aprobaron el 2026-12-13 al ordenar el product owner seguir con las tareas T004 a T008 tal como estaban. Continúa la 008, que dejó el pago con pasarela simulada y sacó
 de su alcance «Stripe real y alta del cuidador». Esta spec lo recoge, **solo en el sandbox de
 Stripe**: se usan tarjetas de prueba y no se mueve dinero real. Pasar a dinero real queda para la 012.
 

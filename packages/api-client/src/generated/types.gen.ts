@@ -282,6 +282,38 @@ export type PhotoResponses = {
 
 export type PhotoResponse = PhotoResponses[keyof PhotoResponses];
 
+export type MyPayoutsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/v1/me/payouts';
+};
+
+export type MyPayoutsResponses = {
+    200: {
+        simulated: boolean;
+        status: 'not_started' | 'pending' | 'active';
+        missing: Array<string>;
+    };
+};
+
+export type MyPayoutsResponse = MyPayoutsResponses[keyof MyPayoutsResponses];
+
+export type StartOnboardingData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/v1/me/payouts/onboarding';
+};
+
+export type StartOnboardingResponses = {
+    200: {
+        url: string;
+    };
+};
+
+export type StartOnboardingResponse = StartOnboardingResponses[keyof StartOnboardingResponses];
+
 export type MyOfferData = {
     body?: never;
     path?: never;
@@ -587,7 +619,7 @@ export type ListBookingsResponses = {
         bookings: Array<{
             id: string;
             role: 'owner' | 'sitter';
-            status: 'requested' | 'accepted' | 'declined' | 'cancelled' | 'expired' | 'completed';
+            status: 'requested' | 'accepted' | 'declined' | 'cancelled' | 'expired' | 'completed' | 'awaiting_payment';
             choices: Array<'requested' | 'accepted' | 'declined' | 'cancelled'>;
             service: 'boarding' | 'visits' | 'walks';
             from: string;
@@ -596,6 +628,7 @@ export type ListBookingsResponses = {
             unitCents: number;
             totalCents: number;
             sitterId: string;
+            payBy: string | null;
             cancelledBy: 'owner' | 'sitter' | null;
             unread: number;
             other: {
@@ -653,7 +686,7 @@ export type BookingResponses = {
     200: {
         id: string;
         role: 'owner' | 'sitter';
-        status: 'requested' | 'accepted' | 'declined' | 'cancelled' | 'expired' | 'completed';
+        status: 'requested' | 'accepted' | 'declined' | 'cancelled' | 'expired' | 'completed' | 'awaiting_payment';
         choices: Array<'requested' | 'accepted' | 'declined' | 'cancelled'>;
         service: 'boarding' | 'visits' | 'walks';
         from: string;
@@ -662,6 +695,7 @@ export type BookingResponses = {
         unitCents: number;
         totalCents: number;
         sitterId: string;
+        payBy: string | null;
         cancelledBy: 'owner' | 'sitter' | null;
         unread: number;
         other: {
@@ -813,38 +847,6 @@ export type UnblockPersonResponses = {
 };
 
 export type UnblockPersonResponse = UnblockPersonResponses[keyof UnblockPersonResponses];
-
-export type MyPayoutsData = {
-    body?: never;
-    path?: never;
-    query?: never;
-    url: '/v1/me/payouts';
-};
-
-export type MyPayoutsResponses = {
-    200: {
-        simulated: boolean;
-        status: 'not_started' | 'pending' | 'active';
-        missing: Array<string>;
-    };
-};
-
-export type MyPayoutsResponse = MyPayoutsResponses[keyof MyPayoutsResponses];
-
-export type StartOnboardingData = {
-    body?: never;
-    path?: never;
-    query?: never;
-    url: '/v1/me/payouts/onboarding';
-};
-
-export type StartOnboardingResponses = {
-    200: {
-        url: string;
-    };
-};
-
-export type StartOnboardingResponse = StartOnboardingResponses[keyof StartOnboardingResponses];
 
 export type BookingReviewData = {
     body?: never;

@@ -3,7 +3,14 @@ import type { Booking, Status } from '../../bookings/domain/booking.js';
 import { canReview, directionOf, ratingOf, revealed, smoothed } from './review.js';
 
 const booking = (status: Status) =>
-  ({ status, ownerId: 'o', sitterId: 's', from: '2027-03-01', to: '2027-03-04' }) as Booking;
+  ({
+    status,
+    paid: true,
+    ownerId: 'o',
+    sitterId: 's',
+    from: '2027-03-01',
+    to: '2027-03-04',
+  }) as Booking;
 
 describe('review', () => {
   it('is written by whoever took part, about the other', () => {

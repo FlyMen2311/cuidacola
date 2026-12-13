@@ -14,9 +14,10 @@ describe('payment', () => {
     }
   });
 
-  it('is paid only when accepted and before it starts', () => {
+  it('is paid only when accepted and up to the first day of the stay', () => {
     expect(payable(booking('accepted'), '2027-03-09')).toBe(true);
-    expect(payable(booking('accepted'), '2027-03-10')).toBe(false);
+    expect(payable(booking('accepted'), '2027-03-10')).toBe(true);
+    expect(payable(booking('accepted'), '2027-03-11')).toBe(false);
     expect(payable(booking('requested'), '2027-03-01')).toBe(false);
     expect(payable(booking('cancelled'), '2027-03-01')).toBe(false);
   });

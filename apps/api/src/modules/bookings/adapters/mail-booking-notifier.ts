@@ -5,7 +5,7 @@ import { DATABASE, type Database } from '../../../database/database.module.js';
 import { user } from '../../../database/schema.js';
 import { Mailer } from '../../identity/application/mailer.port.js';
 import { BookingNotifier } from '../application/booking-notifier.port.js';
-import type { Booking, Status } from '../domain/booking.js';
+import { type Booking, PAY_WINDOW_HOURS, type Status } from '../domain/booking.js';
 
 const subjects: Record<Status, string> = {
   requested: 'Tienes una solicitud de reserva',
@@ -30,6 +30,16 @@ export class MailBookingNotifier extends BookingNotifier {
   notify(userId: string, booking: Booking): void {
     const what = subjects[booking.status];
     const dates = `del ${spoken(booking.from)} al ${spoken(booking.to)}`;
+    if (booking.status === 'accepted') {
+      this.post(
+        userId,
+        what,
+        `${what} ${dates}. Para confirmarla tienes ${PAY_WINDOW_HOURS} horas para pagarla. Si no, caduca y las fechas ` +
+          'vuelven a quedar libres. El cuidador no empezará hasta que figure como Confirmada.',
+        `/bookings/${booking.id}`,
+      );
+      return;
+    }
     if (booking.status === 'cancelled' && booking.cancellation?.by === 'sitter') {
       this.sitterCancelled(userId, booking, what, dates);
       return;
@@ -45,6 +55,29 @@ export class MailBookingNotifier extends BookingNotifier {
       `El cuidador ha cancelado la reserva ${dates}. Te devolvemos todo el dinero que hayas pagado.\n\n` +
       `Para buscar a otra persona con el mismo servicio y tipo de mascota:\n${env().WEB_ORIGINS[0]}/search?${search}`;
     this.post(userId, what, body, `/bookings/${booking.id}`);
+  }
+
+  payReminder(userId: string, booking: Booking): void {
+    const dates = `del ${spoken(booking.from)} al ${spoken(booking.to)}`;
+    this.post(
+      userId,
+      'Te queda medio día para pagar tu reserva',
+      `Tu reserva ${dates} sigue sin pagar y caducará si no la pagas a tiempo.`,
+      `/bookings/${booking.id}`,
+    );
+  }
+
+  lapsed(userId: string, booking: Booking): void {
+    const dates = `del ${spoken(booking.from)} al ${spoken(booking.to)}`;
+    const mine = userId === booking.ownerId;
+    this.post(
+      userId,
+      'Una reserva ha caducado sin pago',
+      mine
+        ? `Tu reserva ${dates} ha caducado porque no se pagó a tiempo. Puedes pedirla de nuevo.`
+        : `La reserva ${dates} ha caducado porque no se pagó a tiempo. Tus fechas vuelven a estar libres.`,
+      `/bookings/${booking.id}`,
+    );
   }
 
   newMessage(userId: string, booking: Booking): void {

@@ -7,6 +7,7 @@ import type { Booking } from './api';
 const tones: Record<Booking['status'], string> = {
   requested: 'bg-sun',
   accepted: 'bg-forest',
+  awaiting_payment: 'bg-sun',
   completed: 'bg-cream',
   declined: 'bg-coral-soft',
   cancelled: 'bg-coral-soft',

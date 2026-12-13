@@ -8,6 +8,7 @@ import { DrizzlePayoutRepository } from './adapters/drizzle-payout-repository.js
 import { PayoutsController } from './adapters/payouts.controller.js';
 import { SimulatedPayoutGateway } from './adapters/simulated-payout-gateway.js';
 import { StripePayoutGateway } from './adapters/stripe-payout-gateway.js';
+import { PayoutAccountCloser } from './application/payout-account-closer.port.js';
 import { PayoutGateway } from './application/payout-gateway.port.js';
 import { PayoutReadiness } from './application/payout-readiness.port.js';
 import { PayoutRepository } from './application/payout-repository.port.js';
@@ -16,7 +17,7 @@ import { Payouts } from './application/payouts.js';
 @Module({
   imports: [IdentityModule, SittersModule],
   controllers: [PayoutsController],
-  exports: [PayoutReadiness, Payouts, PayoutGateway, PayoutRepository],
+  exports: [PayoutReadiness, PayoutAccountCloser, Payouts, PayoutGateway, PayoutRepository],
   providers: [
     { provide: PayoutRepository, useClass: DrizzlePayoutRepository },
     {
@@ -43,6 +44,7 @@ import { Payouts } from './application/payouts.js';
       inject: [PayoutGateway, PayoutRepository, SitterRepository],
     },
     { provide: PayoutReadiness, useExisting: Payouts },
+    { provide: PayoutAccountCloser, useExisting: Payouts },
   ],
 })
 export class PayoutsModule {}

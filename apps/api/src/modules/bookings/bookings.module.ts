@@ -1,4 +1,4 @@
-import { Module } from '@nestjs/common';
+import { Module, type OnModuleDestroy, type OnModuleInit } from '@nestjs/common';
 import { Blocks } from '../blocks/application/blocks.js';
 import { BlocksModule } from '../blocks/blocks.module.js';
 import { IdentityModule } from '../identity/identity.module.js';
@@ -19,6 +19,8 @@ import { BookingRepository } from './application/booking-repository.port.js';
 import { Bookings } from './application/bookings.js';
 import { Chat } from './application/chat.js';
 import { ChatRepository } from './application/chat-repository.port.js';
+
+const EVERY_MS = 5 * 60_000;
 
 @Module({
   imports: [IdentityModule, PetsModule, SittersModule, BlocksModule, PayoutsModule],
@@ -55,4 +57,20 @@ import { ChatRepository } from './application/chat-repository.port.js';
     },
   ],
 })
-export class BookingsModule {}
+export class BookingsModule implements OnModuleInit, OnModuleDestroy {
+  private timer?: NodeJS.Timeout;
+
+  constructor(private readonly bookings: Bookings) {}
+
+  onModuleInit() {
+    // Reminds and closes what went unpaid even when nobody opens the booking.
+    this.timer = setInterval(() => {
+      this.bookings.sweepPayments().catch((error) => console.error('sweep failed', error));
+    }, EVERY_MS);
+    this.timer.unref();
+  }
+
+  onModuleDestroy() {
+    clearInterval(this.timer);
+  }
+}

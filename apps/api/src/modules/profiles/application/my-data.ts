@@ -1,6 +1,7 @@
 import { accountDeletedMail } from '../../identity/application/account-mails.js';
 import type { Mailer } from '../../identity/application/mailer.port.js';
 import type { PhotoLibrary } from '../../media/application/photo-library.js';
+import type { PayoutAccountCloser } from '../../payouts/application/payout-account-closer.port.js';
 import { isRecentSignIn } from '../domain/account.js';
 import type { AccountStore, PersonalData } from './account-store.port.js';
 import type { ErasureLedger } from './erasure-ledger.port.js';
@@ -11,6 +12,7 @@ export class MyData {
     private readonly mailer: Mailer,
     private readonly photos: Pick<PhotoLibrary, 'discard'>,
     private readonly ledger: ErasureLedger,
+    private readonly payouts: Pick<PayoutAccountCloser, 'close'>,
     private readonly reportError: (message: string) => void,
   ) {}
 
@@ -39,6 +41,19 @@ export class MyData {
       await this.ledger.record(person.id, new Date());
     } catch (error) {
       this.reportError(`Erasure not recorded: ${(error as Error).message}`);
+      return 'TRY_LATER';
+    }
+    // A sitter's account at the payment provider goes with theirs. If the provider refuses, nothing has
+    // been erased and they can try again.
+    try {
+      await this.payouts.close(person.id);
+    } catch (error) {
+      await this.ledger
+        .forget(person.id)
+        .catch((problem: Error) =>
+          this.reportError(`Erasure entry not taken back: ${problem.message}`),
+        );
+      this.reportError(`Payout account not closed: ${(error as Error).message}`);
       return 'TRY_LATER';
     }
     let photoKeys: (string | null)[];

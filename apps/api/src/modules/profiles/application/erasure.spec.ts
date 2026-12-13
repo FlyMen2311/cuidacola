@@ -22,7 +22,7 @@ class MemoryLedger extends ErasureLedger {
 
 const person = { id: 'u-1', email: 'ana@example.com', signedInAt: new Date() };
 
-function setup(options: { eraseFails?: boolean } = {}) {
+function setup(options: { eraseFails?: boolean; closeFails?: boolean } = {}) {
   const ledger = new MemoryLedger();
   const log: string[] = [];
   const reports: string[] = [];
@@ -39,7 +39,15 @@ function setup(options: { eraseFails?: boolean } = {}) {
   const photos = {
     discard: async (...keys: (string | null)[]) => void log.push(`discard ${keys}`),
   };
-  const data = new MyData(store, mailer, photos, ledger, (message) => reports.push(message));
+  const payouts = {
+    close: async (id: string) => {
+      if (options.closeFails) throw new Error('balance not empty');
+      log.push(`close ${id}`);
+    },
+  };
+  const data = new MyData(store, mailer, photos, ledger, payouts, (message) =>
+    reports.push(message),
+  );
   return { data, ledger, log, reports };
 }
 
@@ -51,8 +59,17 @@ describe('erasing an account leaves a trace outside the database', () => {
       ledger.entries.set(id, at);
     };
     expect(await data.delete(person)).toBe('DELETED');
-    expect(log).toEqual(['record', 'erase u-1', 'discard a.webp,']);
+    expect(log).toEqual(['record', 'close u-1', 'erase u-1', 'discard a.webp,']);
     expect([...ledger.entries.keys()]).toEqual(['u-1']);
+  });
+
+  it('erases nothing when the payment provider will not close the sitter account', async () => {
+    const { data, ledger, log, reports } = setup({ closeFails: true });
+    expect(await data.delete(person)).toBe('TRY_LATER');
+    expect(log).toEqual([]);
+    // The entry that had been written is taken back: the person is still here.
+    expect(ledger.entries.size).toBe(0);
+    expect(reports.join(' ')).toMatch(/Payout account not closed/);
   });
 
   it('erases nothing when it cannot be written down, and says to try later', async () => {
