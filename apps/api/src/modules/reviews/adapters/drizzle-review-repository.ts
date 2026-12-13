@@ -40,6 +40,20 @@ export class DrizzleReviewRepository extends ReviewRepository {
     }));
   }
 
+  async hideReply(bookingId: string, direction: Direction) {
+    const hidden = await this.db
+      .update(reviewReply)
+      .set({ hiddenAt: new Date() })
+      .where(
+        and(
+          isNull(reviewReply.hiddenAt),
+          sql`${reviewReply.reviewId} in (select id from review where booking_id = ${bookingId} and direction = ${direction})`,
+        ),
+      )
+      .returning({ id: reviewReply.id });
+    return hidden.length > 0;
+  }
+
   async writtenAt(bookingId: string): Promise<WrittenAt[]> {
     const rows = await this.db
       .select({ direction: review.direction, at: review.createdAt })

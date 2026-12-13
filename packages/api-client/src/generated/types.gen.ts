@@ -1219,6 +1219,22 @@ export type DecideDisputeResponses = {
 
 export type DecideDisputeResponse = DecideDisputeResponses[keyof DecideDisputeResponses];
 
+export type HideReplyData = {
+    body?: never;
+    path: {
+        id: string;
+        direction: string;
+    };
+    query?: never;
+    url: '/v1/admin/bookings/{id}/reviews/{direction}/reply/hidden';
+};
+
+export type HideReplyResponses = {
+    204: void;
+};
+
+export type HideReplyResponse = HideReplyResponses[keyof HideReplyResponses];
+
 export type AdminReportsData = {
     body?: never;
     path?: never;

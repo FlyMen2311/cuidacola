@@ -29,6 +29,10 @@ class FakeReviews extends ReviewRepository {
     return this.replies;
   }
 
+  async hideReply() {
+    return false;
+  }
+
   async writtenAt(): Promise<WrittenAt[]> {
     return this.dates;
   }

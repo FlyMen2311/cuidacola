@@ -25,7 +25,7 @@ Pruebas primero en cada tarea. Al cambiar un endpoint o su esquema: `pnpm api:ge
 - [x] T010 Aviso a quien escribió la valoración cuando le responden. (FR-009)
 ## Moderación y datos
 
-- [ ] T011 Denunciar una respuesta con el flujo de la 011 y acción de «ocultar respuesta» en el panel; una respuesta oculta no
+- [x] T011 Denunciar una respuesta con el flujo de la 011 y acción de «ocultar respuesta» en el panel; una respuesta oculta no
       sale en ninguna parte. (historia 2.3, decisión 8)
 - [ ] T012 Borrado de cuenta y exportación de datos incluyen las respuestas, con su prueba. (FR-007)
 ## Cierre
