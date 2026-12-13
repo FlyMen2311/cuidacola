@@ -46,6 +46,7 @@ export default function ForgotPassword() {
             control={control}
             name="email"
             label={t('fields.email')}
+            placeholder={t('fields.emailPlaceholder')}
             keyboardType="email-address"
             autoCorrect={false}
             spellCheck={false}
