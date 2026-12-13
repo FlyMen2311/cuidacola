@@ -4,6 +4,7 @@ import { DATABASE, type Database } from '../../../database/database.module.js';
 import { visibleReview } from '../../../database/review-visibility.js';
 import { booking, profile, review, reviewReply } from '../../../database/schema.js';
 import {
+  type BookingReply,
   type PublicReview,
   ReviewRepository,
   type WrittenAt,
@@ -21,17 +22,22 @@ export class DrizzleReviewRepository extends ReviewRepository {
     return rows.map((row) => ({ ...row, direction: row.direction as Direction }));
   }
 
-  async repliesOf(bookingId: string): Promise<ShownReply[]> {
+  async repliesOf(bookingId: string): Promise<BookingReply[]> {
     const rows = await this.db
       .select({
         direction: review.direction,
         body: reviewReply.body,
         writtenAt: reviewReply.createdAt,
+        hiddenAt: reviewReply.hiddenAt,
       })
       .from(reviewReply)
       .innerJoin(review, eq(review.id, reviewReply.reviewId))
-      .where(and(eq(review.bookingId, bookingId), isNull(reviewReply.hiddenAt)));
-    return rows.map((row) => ({ ...row, direction: row.direction as Direction }));
+      .where(eq(review.bookingId, bookingId));
+    return rows.map(({ hiddenAt, ...row }) => ({
+      ...row,
+      direction: row.direction as Direction,
+      hidden: hiddenAt !== null,
+    }));
   }
 
   async writtenAt(bookingId: string): Promise<WrittenAt[]> {
@@ -73,7 +79,7 @@ export class DrizzleReviewRepository extends ReviewRepository {
     return added.length > 0 ? ('ADDED' as const) : ('ALREADY_REVIEWED' as const);
   }
 
-  about(
+  async about(
     subjectId: string,
     direction: Direction,
     limit: number,
@@ -92,17 +98,15 @@ export class DrizzleReviewRepository extends ReviewRepository {
       .from(review)
       .innerJoin(booking, eq(booking.id, review.bookingId))
       .innerJoin(profile, eq(profile.userId, review.authorId))
-      .leftJoin(
-        reviewReply,
-        and(eq(reviewReply.reviewId, review.id), isNull(reviewReply.hiddenAt)),
-      )
+      .leftJoin(reviewReply, and(eq(reviewReply.reviewId, review.id), isNull(reviewReply.hiddenAt)))
       .where(and(eq(review.subjectId, subjectId), eq(review.direction, direction), visibleReview))
       .orderBy(desc(review.createdAt), desc(review.id))
       .limit(limit)
       .offset(offset);
     return rows.map(({ replyBody, replyAt, ...one }) => ({
       ...one,
-      reply: replyBody && replyAt ? { body: replyBody, writtenAt: replyAt } : null,
+      reply:
+        replyBody !== null && replyAt !== null ? { body: replyBody, writtenAt: replyAt } : null,
     }));
   }
 

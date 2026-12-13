@@ -214,6 +214,6 @@ describe('answering a review', () => {
     await reply(vera, id, 'owner_to_sitter', 'Fuera de lugar');
     await sql.query('update review_reply set hidden_at = now()');
     expect((await publicReviews(vera)).reviews[0].reply).toBeNull();
-    expect((await state(vera, id)).theirs).toMatchObject({ reply: null });
+    expect((await state(vera, id)).theirs).toMatchObject({ canReply: false, reply: null });
   });
 });

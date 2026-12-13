@@ -6,6 +6,7 @@ import { Button } from '../../components/ui/button';
 import { Field } from '../../components/ui/field';
 import { Text } from '../../components/ui/text';
 import { sendReview, useBookingReview } from './api';
+import { ReplyBlock } from './reply-block';
 import { RatingTag, Stars } from './stars';
 
 /** On a finished booking: write yours, see what the other wrote, and how they are rated. */
@@ -82,6 +83,7 @@ export function ReviewSection({
           <Text variant="label">{t('reviews.yours')}</Text>
           <Stars value={mine.rating} />
           {mine.comment ? <Text className="text-ink">{mine.comment}</Text> : null}
+          {mine.reply ? <ReplyBlock label={t('reviews.theirReply')} reply={mine.reply} /> : null}
         </View>
       ) : null}
       {mine && !theirs ? <Text className="text-sm">{t('reviews.waiting')}</Text> : null}
@@ -90,6 +92,7 @@ export function ReviewSection({
           <Text variant="label">{t('reviews.theirs')}</Text>
           <Stars value={theirs.rating} />
           {theirs.comment ? <Text className="text-ink">{theirs.comment}</Text> : null}
+          {theirs.reply ? <ReplyBlock label={t('reviews.yourReply')} reply={theirs.reply} /> : null}
         </View>
       ) : null}
     </View>

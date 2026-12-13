@@ -10,11 +10,12 @@ export interface PublicReview {
   reply: { body: string; writtenAt: Date } | null;
 }
 
-/** An answer that may be shown: the team has not hidden it. */
-export interface ShownReply {
+/** An answer written on a booking; if `hidden`, it is never shown, yet it still counts as answered. */
+export interface BookingReply {
   direction: Direction;
   body: string;
   writtenAt: Date;
+  hidden: boolean;
 }
 
 /** When each side wrote about a booking, so the answers know when a review could first be read. */
@@ -24,8 +25,8 @@ export interface WrittenAt {
 }
 
 export abstract class ReviewRepository {
-  /** The answers of a booking that may be shown, one per review at most. */
-  abstract repliesOf(bookingId: string): Promise<ShownReply[]>;
+  /** The answers of a booking, one per review at most (including hidden ones, so callers know not to offer a second). */
+  abstract repliesOf(bookingId: string): Promise<BookingReply[]>;
   /** When each side wrote about a booking. */
   abstract writtenAt(bookingId: string): Promise<WrittenAt[]>;
   /** Saves the answer to the review written in `direction`; one per review, whatever arrives together. */

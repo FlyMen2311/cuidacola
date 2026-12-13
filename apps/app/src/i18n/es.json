@@ -445,7 +445,10 @@
     "blind": "No se verá hasta que valoréis los dos o pasen 14 días, y no se puede cambiar.",
     "yours": "Tu valoración",
     "theirs": "Su valoración",
-    "waiting": "Se mostrará su valoración cuando también valore, o pasados 14 días."
+    "waiting": "Se mostrará su valoración cuando también valore, o pasados 14 días.",
+    "replyBy": "Respuesta de {{name}}",
+    "yourReply": "Tu respuesta",
+    "theirReply": "Su respuesta"
   },
   "reports": {
     "open": "Denunciar un problema",

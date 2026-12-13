@@ -898,10 +898,20 @@ export type BookingReviewResponses = {
         mine: {
             rating: number;
             comment: string | null;
+            reply: {
+                body: string;
+                writtenAt: string;
+            } | null;
+            canReply: boolean;
         } | null;
         theirs: {
             rating: number;
             comment: string | null;
+            reply: {
+                body: string;
+                writtenAt: string;
+            } | null;
+            canReply: boolean;
         } | null;
         about: {
             average: number;
@@ -971,6 +981,10 @@ export type SitterReviewsResponses = {
             comment: string | null;
             author: string;
             writtenAt: string;
+            reply: {
+                body: string;
+                writtenAt: string;
+            } | null;
         }>;
     };
 };

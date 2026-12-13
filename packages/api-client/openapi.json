@@ -3392,11 +3392,33 @@
                         "comment": {
                           "nullable": true,
                           "type": "string"
+                        },
+                        "reply": {
+                          "nullable": true,
+                          "type": "object",
+                          "properties": {
+                            "body": {
+                              "type": "string"
+                            },
+                            "writtenAt": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "body",
+                            "writtenAt"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "canReply": {
+                          "type": "boolean"
                         }
                       },
                       "required": [
                         "rating",
-                        "comment"
+                        "comment",
+                        "reply",
+                        "canReply"
                       ],
                       "additionalProperties": false
                     },
@@ -3410,11 +3432,33 @@
                         "comment": {
                           "nullable": true,
                           "type": "string"
+                        },
+                        "reply": {
+                          "nullable": true,
+                          "type": "object",
+                          "properties": {
+                            "body": {
+                              "type": "string"
+                            },
+                            "writtenAt": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "body",
+                            "writtenAt"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "canReply": {
+                          "type": "boolean"
                         }
                       },
                       "required": [
                         "rating",
-                        "comment"
+                        "comment",
+                        "reply",
+                        "canReply"
                       ],
                       "additionalProperties": false
                     },
@@ -3634,13 +3678,31 @@
                           },
                           "writtenAt": {
                             "type": "string"
+                          },
+                          "reply": {
+                            "nullable": true,
+                            "type": "object",
+                            "properties": {
+                              "body": {
+                                "type": "string"
+                              },
+                              "writtenAt": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "body",
+                              "writtenAt"
+                            ],
+                            "additionalProperties": false
                           }
                         },
                         "required": [
                           "rating",
                           "comment",
                           "author",
-                          "writtenAt"
+                          "writtenAt",
+                          "reply"
                         ],
                         "additionalProperties": false
                       }
