@@ -5,7 +5,6 @@ import type { SitterRepository } from '../../sitters/application/sitter-reposito
 import {
   type Booking,
   choices,
-  daysOf,
   hasRoom,
   type RequestProblem,
   type Role,
@@ -15,6 +14,7 @@ import {
 } from '../domain/booking.js';
 import { refundFor } from '../domain/cancellation.js';
 import { today } from '../domain/dates.js';
+import { totalFor } from '../domain/substitute.js';
 import type { BookingNotifier } from './booking-notifier.port.js';
 import type { BookingRecord, BookingRepository } from './booking-repository.port.js';
 
@@ -79,7 +79,7 @@ export class Bookings {
       pets,
       message: message?.trim() || null,
       unitCents,
-      totalCents: unitCents * daysOf(stay).length * pets.length,
+      totalCents: totalFor(stay, pets.length, sitter.offer),
     };
     const added = await this.repository.add(booking);
     if (added !== 'ADDED') return added;
