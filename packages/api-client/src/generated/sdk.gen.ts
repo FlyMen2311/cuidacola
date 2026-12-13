@@ -119,6 +119,26 @@ export const exportData = <ThrowOnError extends boolean = false>(options?: Optio
 
 export const photo = <ThrowOnError extends boolean = false>(options: Options<PhotoData, ThrowOnError>): RequestResult<PhotoResponses, unknown, ThrowOnError> => (options.client ?? client).get<PhotoResponses, unknown, ThrowOnError>({ url: '/v1/photos/{key}', ...options });
 
+export const myPayouts = <ThrowOnError extends boolean = false>(options?: Options<MyPayoutsData, ThrowOnError>): RequestResult<MyPayoutsResponses, unknown, ThrowOnError> => (options?.client ?? client).get<MyPayoutsResponses, unknown, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'better-auth.session_token',
+            type: 'apiKey'
+        }],
+    url: '/v1/me/payouts',
+    ...options
+});
+
+export const startOnboarding = <ThrowOnError extends boolean = false>(options?: Options<StartOnboardingData, ThrowOnError>): RequestResult<StartOnboardingResponses, unknown, ThrowOnError> => (options?.client ?? client).post<StartOnboardingResponses, unknown, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'better-auth.session_token',
+            type: 'apiKey'
+        }],
+    url: '/v1/me/payouts/onboarding',
+    ...options
+});
+
 export const myOffer = <ThrowOnError extends boolean = false>(options?: Options<MyOfferData, ThrowOnError>): RequestResult<MyOfferResponses, unknown, ThrowOnError> => (options?.client ?? client).get<MyOfferResponses, unknown, ThrowOnError>({
     security: [{
             in: 'cookie',
@@ -335,26 +355,6 @@ export const unblockPerson = <ThrowOnError extends boolean = false>(options: Opt
             type: 'apiKey'
         }],
     url: '/v1/me/blocks/{id}',
-    ...options
-});
-
-export const myPayouts = <ThrowOnError extends boolean = false>(options?: Options<MyPayoutsData, ThrowOnError>): RequestResult<MyPayoutsResponses, unknown, ThrowOnError> => (options?.client ?? client).get<MyPayoutsResponses, unknown, ThrowOnError>({
-    security: [{
-            in: 'cookie',
-            name: 'better-auth.session_token',
-            type: 'apiKey'
-        }],
-    url: '/v1/me/payouts',
-    ...options
-});
-
-export const startOnboarding = <ThrowOnError extends boolean = false>(options?: Options<StartOnboardingData, ThrowOnError>): RequestResult<StartOnboardingResponses, unknown, ThrowOnError> => (options?.client ?? client).post<StartOnboardingResponses, unknown, ThrowOnError>({
-    security: [{
-            in: 'cookie',
-            name: 'better-auth.session_token',
-            type: 'apiKey'
-        }],
-    url: '/v1/me/payouts/onboarding',
     ...options
 });
 
