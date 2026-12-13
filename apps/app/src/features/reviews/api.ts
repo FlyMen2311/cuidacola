@@ -1,6 +1,7 @@
 import {
   type BookingReviewResponse,
   bookingReview,
+  replyToReview,
   type SitterReviewsResponse,
   sitterReviews,
   writeReview,
@@ -19,6 +20,21 @@ export async function sendReview(id: string, rating: number, comment: string | n
     const { response } = await writeReview({ path: { id }, body: { rating, comment } });
     if (!response) return 'offline';
     return response.ok ? null : response.status === 409 ? 'reviewClosed' : 'unknown';
+  } catch {
+    return 'offline';
+  }
+}
+
+/** Answers the review written about you. `direction` is the one of that review. */
+export async function sendReply(
+  id: string,
+  direction: 'owner_to_sitter' | 'sitter_to_owner',
+  body: string,
+) {
+  try {
+    const { response } = await replyToReview({ path: { id, direction }, body: { body } });
+    if (!response) return 'offline';
+    return response.ok ? null : response.status === 409 ? 'replyClosed' : 'unknown';
   } catch {
     return 'offline';
   }

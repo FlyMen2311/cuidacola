@@ -123,6 +123,7 @@
     "bookingNoPet": "Elige al menos una mascota",
     "bookingNoDates": "Elige las fechas",
     "reviewNoRating": "Elige de 1 a 5 estrellas",
+    "replyClosed": "Ya no se puede responder a esta valoración.",
     "reviewClosed": "Ya no se puede valorar esta reserva",
     "reportNoReason": "Elige un motivo",
     "alreadyReported": "Ya habías denunciado esta reserva",
@@ -448,7 +449,11 @@
     "waiting": "Se mostrará su valoración cuando también valore, o pasados 14 días.",
     "replyBy": "Respuesta de {{name}}",
     "yourReply": "Tu respuesta",
-    "theirReply": "Su respuesta"
+    "theirReply": "Su respuesta",
+    "replyTitle": "Responde a su valoración",
+    "replyCount": "{{count}} / 1000",
+    "replySend": "Publicar respuesta",
+    "replyOnce": "Se publica al momento, es pública y no se puede cambiar. Solo puedes responder una vez."
   },
   "reports": {
     "open": "Denunciar un problema",

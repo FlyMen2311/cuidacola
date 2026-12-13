@@ -5,7 +5,7 @@ import { View } from 'react-native';
 import { Button } from '../../components/ui/button';
 import { Field } from '../../components/ui/field';
 import { Text } from '../../components/ui/text';
-import { sendReview, useBookingReview } from './api';
+import { sendReply, sendReview, useBookingReview } from './api';
 import { ReplyBlock } from './reply-block';
 import { RatingTag, Stars } from './stars';
 
@@ -25,6 +25,9 @@ export function ReviewSection({
   const [comment, setComment] = useState('');
   const [failure, setFailure] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [answer, setAnswer] = useState('');
+  const [replyFailure, setReplyFailure] = useState<string | null>(null);
+  const [replying, setReplying] = useState(false);
 
   if (!state) return null;
   const { canReview, mine, theirs, about } = state;
@@ -39,6 +42,18 @@ export function ReviewSection({
     setBusy(false);
   };
 
+  const reply = async () => {
+    if (!theirs || replying || !answer.trim()) return;
+    setReplying(true);
+    const failed = await sendReply(
+      id,
+      role === 'sitter' ? 'owner_to_sitter' : 'sitter_to_owner',
+      answer.trim(),
+    );
+    setReplyFailure(failed);
+    if (!failed) await reload();
+    setReplying(false);
+  };
   return (
     <View className="gap-3 rounded-card bg-surface p-4 shadow-card">
       <Text variant="title">{t('reviews.title')}</Text>
@@ -93,6 +108,27 @@ export function ReviewSection({
           <Stars value={theirs.rating} />
           {theirs.comment ? <Text className="text-ink">{theirs.comment}</Text> : null}
           {theirs.reply ? <ReplyBlock label={t('reviews.yourReply')} reply={theirs.reply} /> : null}
+          {theirs.canReply ? (
+            <View className="mt-2 gap-2">
+              <Text variant="label">{t('reviews.replyTitle')}</Text>
+              <Field
+                box="short"
+                accessibilityLabel={t('reviews.replyTitle')}
+                value={answer}
+                onChangeText={setAnswer}
+                multiline
+                maxLength={1000}
+              />
+              <Text className="text-sm">{t('reviews.replyCount', { count: answer.length })}</Text>
+              {replyFailure ? (
+                <Text accessibilityRole="alert" className="text-sm text-danger">
+                  {t(`errors.${replyFailure}`)}
+                </Text>
+              ) : null}
+              <Button label={t('reviews.replySend')} loading={replying} onPress={reply} />
+              <Text className="text-sm">{t('reviews.replyOnce')}</Text>
+            </View>
+          ) : null}
         </View>
       ) : null}
     </View>
