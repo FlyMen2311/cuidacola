@@ -1,6 +1,6 @@
 # Spec 012: Lanzamiento
 
-Estado: **por aprobar**. No se implementa nada hasta que el product owner la apruebe.
+Estado: **aprobada el 2026-12-13** por el product owner. Las tareas que piden dominio o cuentas esperan a T001–T003.
 
 ## Qué y para qué
 
