@@ -157,7 +157,13 @@ describe('reviews', () => {
       rating: { average: 5, count: 1 },
       hasMore: false,
       reviews: [
-        { rating: 5, comment: 'Un encanto', author: 'Ana S.', writtenAt: expect.any(String) },
+        {
+          rating: 5,
+          comment: 'Un encanto',
+          author: 'Ana S.',
+          writtenAt: expect.any(String),
+          reply: null,
+        },
       ],
     });
   });

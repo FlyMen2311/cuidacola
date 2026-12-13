@@ -18,10 +18,8 @@ export interface WrittenOn {
  * after the review window closed if only one did. It follows `revealed` in the review domain.
  */
 export function visibleFrom(booking: Booking, written: WrittenOn[]): string {
-  const days = written.map((one) => one.on);
-  return days.length >= 2
-    ? days.reduce((later, day) => (day > later ? day : later))
-    : addDays(booking.to, REVIEW_WINDOW_DAYS + 1);
+  const days = written.map((one) => one.on).sort();
+  return days.length >= 2 ? (days.at(-1) as string) : addDays(booking.to, REVIEW_WINDOW_DAYS + 1);
 }
 
 export type ReplyProblem = 'NOT_THE_SUBJECT' | 'NO_REVIEW' | 'NOT_VISIBLE' | 'TOO_LATE';

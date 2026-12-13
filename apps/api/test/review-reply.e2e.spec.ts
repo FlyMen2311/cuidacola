@@ -188,4 +188,32 @@ describe('answering a review', () => {
     expect((await reply(vera, id, 'nobody_to_nobody', 'Hola')).statusCode).toBe(422);
     expect((await reply(vera, id, 'owner_to_sitter', 'x'.repeat(1000))).statusCode).toBe(204);
   });
+  const publicReviews = async (whom: Person) =>
+    (await app.inject({ url: `/v1/sitters/${whom.id}/reviews` })).json();
+  const state = async (who: Person, id: string) =>
+    (await who.call('GET', `/me/bookings/${id}/review`)).json();
+
+  it('shows the answer under the review, in the sitter page and in the booking', async () => {
+    const { vera, ana, id } = await reviewed();
+    expect((await publicReviews(vera)).reviews[0].reply).toBeNull();
+    expect((await state(vera, id)).theirs).toMatchObject({ canReply: true, reply: null });
+    await reply(vera, id, 'owner_to_sitter', '  Hubo un atasco  ');
+    expect((await publicReviews(vera)).reviews[0].reply).toMatchObject({ body: 'Hubo un atasco' });
+    // The sitter sees what they answered and cannot answer again; the author sees the answer to theirs.
+    expect((await state(vera, id)).theirs).toMatchObject({
+      canReply: false,
+      reply: { body: 'Hubo un atasco' },
+    });
+    expect((await state(ana, id)).mine).toMatchObject({ reply: { body: 'Hubo un atasco' } });
+    // Nothing for the other side, who has not been answered.
+    expect((await state(ana, id)).theirs).toMatchObject({ canReply: true, reply: null });
+  });
+
+  it('shows no answer that the team hid', async () => {
+    const { vera, id } = await reviewed();
+    await reply(vera, id, 'owner_to_sitter', 'Fuera de lugar');
+    await sql.query('update review_reply set hidden_at = now()');
+    expect((await publicReviews(vera)).reviews[0].reply).toBeNull();
+    expect((await state(vera, id)).theirs).toMatchObject({ canReply: false, reply: null });
+  });
 });

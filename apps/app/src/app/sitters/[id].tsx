@@ -17,6 +17,7 @@ import { authClient } from '../../features/auth/client';
 import { CancellationPolicy } from '../../features/bookings/cancellation-policy';
 import { photoUrl } from '../../features/media/photo';
 import { useSitterReviews } from '../../features/reviews/api';
+import { ReplyBlock, reviewMonth } from '../../features/reviews/reply-block';
 import { RatingTag, Stars } from '../../features/reviews/stars';
 import { findSitter, type PublicSitter } from '../../features/search/api';
 import { loadSitter, sitterJsonLd, sitterMetadata } from '../../features/search/sitter-seo';
@@ -83,8 +84,6 @@ export default function SitterPage() {
     </Screen>
   );
 }
-
-const reviewMonth = new Intl.DateTimeFormat('es-ES', { month: 'long', year: 'numeric' });
 
 function Profile({ sitter }: { sitter: PublicSitter }) {
   const { t } = useTranslation();
@@ -227,12 +226,12 @@ function Profile({ sitter }: { sitter: PublicSitter }) {
         </View>
       </Rise>
 
-      <Reviews id={sitter.id} />
+      <Reviews id={sitter.id} sitterName={sitter.firstName} />
     </Page>
   );
 }
 
-function Reviews({ id }: { id: string }) {
+function Reviews({ id, sitterName }: { id: string; sitterName: string }) {
   const { t } = useTranslation();
   const state = useSitterReviews(id);
   if (!state || state.reviews.length === 0) return null;
@@ -250,6 +249,9 @@ function Reviews({ id }: { id: string }) {
           <Text className="text-sm">
             {`${one.author} · ${reviewMonth.format(new Date(one.writtenAt))}`}
           </Text>
+          {one.reply ? (
+            <ReplyBlock label={t('reviews.replyBy', { name: sitterName })} reply={one.reply} />
+          ) : null}
         </View>
       ))}
     </View>

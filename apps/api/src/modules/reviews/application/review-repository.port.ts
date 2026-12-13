@@ -6,6 +6,16 @@ export interface PublicReview {
   authorFirstName: string;
   authorLastName: string;
   writtenAt: Date;
+  /** What the person reviewed answered, unless the team hid it. */
+  reply: { body: string; writtenAt: Date } | null;
+}
+
+/** An answer written on a booking; if `hidden`, it is never shown, yet it still counts as answered. */
+export interface BookingReply {
+  direction: Direction;
+  body: string;
+  writtenAt: Date;
+  hidden: boolean;
 }
 
 /** When each side wrote about a booking, so the answers know when a review could first be read. */
@@ -15,6 +25,8 @@ export interface WrittenAt {
 }
 
 export abstract class ReviewRepository {
+  /** The answers of a booking, one per review at most (including hidden ones, so callers know not to offer a second). */
+  abstract repliesOf(bookingId: string): Promise<BookingReply[]>;
   /** When each side wrote about a booking. */
   abstract writtenAt(bookingId: string): Promise<WrittenAt[]>;
   /** Saves the answer to the review written in `direction`; one per review, whatever arrives together. */

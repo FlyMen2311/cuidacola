@@ -11,7 +11,15 @@ export const replyBody = z.strictObject({ body: z.string().trim().min(1).max(MAX
 
 export const ratingResponse = z.object({ average: z.number(), count: z.number() });
 
-const said = z.object({ rating: z.number(), comment: z.string().nullable() });
+const reply = z.object({ body: z.string(), writtenAt: z.string() });
+const said = z.object({
+  rating: z.number(),
+  comment: z.string().nullable(),
+  /** What the person reviewed answered, if the team has not hidden it. */
+  reply: reply.nullable(),
+  /** Whether the person asking may answer this one now (only what is about them). */
+  canReply: z.boolean(),
+});
 
 export const bookingReviewResponse = z.object({
   canReview: z.boolean(),
@@ -30,6 +38,7 @@ export const sitterReviewsResponse = z.object({
       comment: z.string().nullable(),
       author: z.string(),
       writtenAt: z.string(),
+      reply: reply.nullable(),
     }),
   ),
 });

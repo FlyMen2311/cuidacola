@@ -6,8 +6,6 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vites
 import { AppModule } from '../src/app.module.js';
 import { configureApp } from '../src/configure-app.js';
 import { runMigrations } from '../src/database/migrate.js';
-import { BookingNotifier } from '../src/modules/bookings/application/booking-notifier.port.js';
-import { Bookings } from '../src/modules/bookings/application/bookings.js';
 import { addDays, today } from '../src/modules/bookings/domain/dates.js';
 
 const WEB = 'http://localhost:8080';

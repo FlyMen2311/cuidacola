@@ -34,15 +34,42 @@ export class Reviews {
     const theirs = written.find((one) => one.direction !== mine);
     const other: Direction = mine === 'owner_to_sitter' ? 'owner_to_sitter' : 'sitter_to_owner';
     const aboutThem = mine === 'owner_to_sitter' ? booking.sitterId : booking.ownerId;
+    const replies = await this.repository.repliesOf(bookingId);
+    const replyTo = (direction: Direction) => {
+      const found = replies.find((one) => one.direction === direction && !one.hidden);
+      return found ? { body: found.body, writtenAt: found.writtenAt.toISOString() } : null;
+    };
+    // The other side's, only once it may be seen. It is about me, so I am the one who may answer it.
+    const seen = theirs && revealed(booking, Boolean(mineWritten), today()) ? theirs : null;
+    const theirsReplied = seen ? replies.some((one) => one.direction === seen.direction) : false;
+    const days =
+      seen && !theirsReplied
+        ? (await this.repository.writtenAt(bookingId)).map(({ direction, at }) => ({
+            direction,
+            on: today(at),
+          }))
+        : [];
     return {
       canReview: !mineWritten && canReview(booking, today()),
-      mine: mineWritten ? pick(mineWritten) : null,
-      // The other side's, only once it may be seen.
-      theirs: theirs && revealed(booking, Boolean(mineWritten), today()) ? pick(theirs) : null,
+      mine: mineWritten ? { ...pick(mineWritten), reply: replyTo(mine), canReply: false } : null,
+      theirs: seen
+        ? {
+            ...pick(seen),
+            reply: replyTo(seen.direction),
+            canReply:
+              !theirsReplied &&
+              replyProblem({
+                userId,
+                booking,
+                direction: seen.direction,
+                written: days,
+                now: today(),
+              }) === null,
+          }
+        : null,
       about: await this.repository.rating(aboutThem, other),
     };
   }
-
   async write(userId: string, bookingId: string, said: Said): Promise<ReviewRefusal | null> {
     const booking = await this.bookings.find(userId, bookingId);
     if (!booking) return 'NOT_FOUND';
