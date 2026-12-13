@@ -4,9 +4,9 @@ Pruebas primero en cada tarea. Al cambiar un endpoint o su esquema: `pnpm api:ge
 
 ## Sustituto al cancelar
 
-- [ ] T001 Dominio: quién puede cubrir unas fechas (servicio activo, días de la semana, hueco con `hasRoom`, mascotas) y
+- [x] T001 Dominio: quién puede cubrir unas fechas (servicio activo, días de la semana, hueco con `hasRoom`, mascotas) y
       diferencia de precio. Pruebas unitarias. (FR-002, FR-003)
-- [ ] T002 Caso de uso `Substitutes` y `GET /v1/me/bookings/{id}/substitutes` (solo el dueño, solo reservas canceladas por el
+- [x] T002 Caso de uso `Substitutes` y `GET /v1/me/bookings/{id}/substitutes` (solo el dueño, solo reservas canceladas por el
       cuidador). Excluye al que canceló, sancionados y bloqueos en los dos sentidos. E2E con base de datos real. (FR-001, FR-003)
 - [ ] T003 Pantalla: lista de sustitutos en la reserva cancelada, con precio y diferencia, y estado «nadie libre» con las
       opciones de ampliar zona o ajustar fechas. 360 px y escritorio. (historia 1)

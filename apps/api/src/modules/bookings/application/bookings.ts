@@ -2,6 +2,8 @@ import type { Blocks } from '../../blocks/application/blocks.js';
 import type { PayoutReadiness } from '../../payouts/application/payout-readiness.port.js';
 import type { PetRepository } from '../../pets/application/pet-repository.port.js';
 import type { SitterRepository } from '../../sitters/application/sitter-repository.port.js';
+import type { DogSize } from '../../sitters/domain/sitter-offer.js';
+import { DEFAULT_RADIUS_KM, PAGE_SIZE } from '../../sitters/domain/sitter-search.js';
 import {
   type Booking,
   choices,
@@ -14,7 +16,7 @@ import {
 } from '../domain/booking.js';
 import { refundFor } from '../domain/cancellation.js';
 import { today } from '../domain/dates.js';
-import { totalFor } from '../domain/substitute.js';
+import { substituteFor, totalFor } from '../domain/substitute.js';
 import type { BookingNotifier } from './booking-notifier.port.js';
 import type { BookingRecord, BookingRepository } from './booking-repository.port.js';
 
@@ -36,6 +38,17 @@ export type BookingRefusal =
   | 'REFUND_CHANGED'
   | 'PAYOUTS_REQUIRED'
   | 'NOT_FOUND';
+
+export interface Substitute {
+  sitterId: string;
+  firstName: string;
+  lastName: string;
+  city: string;
+  photoKey: string;
+  rating: { average: number; count: number } | null;
+  totalCents: number;
+  differenceCents: number;
+}
 
 export class Bookings {
   constructor(
@@ -85,6 +98,70 @@ export class Bookings {
     if (added !== 'ADDED') return added;
     this.notifier.notify(sitterId, booking);
     return { id: booking.id };
+  }
+
+  /**
+   * Who can cover the stay of a booking its sitter cancelled, best first (spec 016). Worked out when asked,
+   * because the calendars keep changing. The owner still has to ask: nothing is sent from here.
+   */
+  async substitutes(
+    ownerId: string,
+    id: string,
+  ): Promise<Substitute[] | 'NOT_FOUND' | 'NOT_CANCELLED_BY_SITTER'> {
+    const found = await this.repository.find(ownerId, id);
+    if (!found || found.ownerId !== ownerId) return 'NOT_FOUND';
+    if (found.status !== 'cancelled' || found.cancellation?.by !== 'sitter') {
+      return 'NOT_CANCELLED_BY_SITTER';
+    }
+    const postalCode = await this.sitters.postalCodeOf(ownerId);
+    if (!postalCode) return [];
+    const kinds = new Set(found.pets.map((pet) => pet.species));
+    const sizes = new Set(found.pets.map((pet) => pet.size));
+    const candidates =
+      (await this.sitters.search(
+        {
+          origin: { postalCode },
+          radiusKm: DEFAULT_RADIUS_KM,
+          service: found.service,
+          // The search can only ask for one kind of animal; the request rules check the rest.
+          ...(kinds.size === 1 && { pet: [...kinds][0] }),
+          ...(kinds.has('dog') &&
+            sizes.size === 1 &&
+            sizes.values().next().value && {
+              dogSize: sizes.values().next().value as DogSize,
+            }),
+          sort: 'best',
+          page: 0,
+        },
+        PAGE_SIZE,
+        0,
+      )) ?? [];
+    const now = today();
+    const covering: Substitute[] = [];
+    for (const candidate of candidates) {
+      if (candidate.id === found.sitterId || (await this.blocks.between(ownerId, candidate.id))) {
+        continue;
+      }
+      const sitter = await this.sitters.find(candidate.id);
+      if (!sitter?.enabled || !sitter.offer) continue;
+      const fit = substituteFor(
+        found,
+        sitter.offer,
+        await this.repository.acceptedOf(candidate.id),
+        now,
+      );
+      if (!fit) continue;
+      covering.push({
+        sitterId: candidate.id,
+        firstName: candidate.firstName,
+        lastName: candidate.lastName,
+        city: candidate.city,
+        photoKey: candidate.photoKey,
+        rating: candidate.rating,
+        ...fit,
+      });
+    }
+    return covering;
   }
 
   /** Reminds and tells about what went unpaid; run on a timer, and safe to run twice: each is told once. */

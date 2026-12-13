@@ -2851,6 +2851,105 @@
         ]
       }
     },
+    "/v1/me/bookings/{id}/substitutes": {
+      "get": {
+        "operationId": "substitutes",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "substitutes": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "sitterId": {
+                            "type": "string"
+                          },
+                          "firstName": {
+                            "type": "string"
+                          },
+                          "lastInitial": {
+                            "type": "string"
+                          },
+                          "city": {
+                            "type": "string"
+                          },
+                          "photo": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "rating": {
+                            "nullable": true,
+                            "type": "object",
+                            "properties": {
+                              "average": {
+                                "type": "number"
+                              },
+                              "count": {
+                                "type": "number"
+                              }
+                            },
+                            "required": [
+                              "average",
+                              "count"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "totalCents": {
+                            "type": "number"
+                          },
+                          "differenceCents": {
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "sitterId",
+                          "firstName",
+                          "lastInitial",
+                          "city",
+                          "photo",
+                          "rating",
+                          "totalCents",
+                          "differenceCents"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "substitutes"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "tags": [
+          "Bookings"
+        ]
+      }
+    },
     "/v1/me/bookings/{id}/status": {
       "put": {
         "operationId": "answerBooking",

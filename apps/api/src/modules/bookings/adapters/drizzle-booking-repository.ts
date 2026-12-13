@@ -195,6 +195,14 @@ export class DrizzleBookingRepository extends BookingRepository {
     return rows.map(toBooking);
   }
 
+  async acceptedOf(sitterId: string): Promise<Booking[]> {
+    const rows = await this.db
+      .select()
+      .from(booking)
+      .where(and(eq(booking.sitterId, sitterId), eq(booking.status, 'accepted')));
+    return (await withPaid(this.db, rows)).filter((one) => !lapsed(one, today()));
+  }
+
   async fits(id: string): Promise<boolean> {
     const [wanted] = await this.db.select().from(booking).where(eq(booking.id, id));
     if (!wanted) return false;

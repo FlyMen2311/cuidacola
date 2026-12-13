@@ -34,6 +34,8 @@ export abstract class BookingRepository {
   /** Those the person takes part in, soonest first. */
   abstract list(userId: string): Promise<BookingRecord[]>;
   abstract find(userId: string, id: string): Promise<BookingRecord | null>;
+  /** What the sitter has accepted and still keeps: not lapsed for lack of payment. */
+  abstract acceptedOf(sitterId: string): Promise<Booking[]>;
   /** Any booking, for whoever may look at all of them: an administrator deciding a dispute. */
   abstract get(id: string): Promise<Booking | null>;
   /**

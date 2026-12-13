@@ -14,6 +14,8 @@ export interface Sitter {
 export abstract class SitterRepository {
   /** Null when the person has no profile. */
   abstract find(userId: string): Promise<Sitter | null>;
+  /** Where the person says they live, to search around them. Null when they have no profile. */
+  abstract postalCodeOf(userId: string): Promise<string | null>;
   /** What clients say of them, as far as it may be seen already. */
   abstract rating(userId: string): Promise<{ average: number; count: number } | null>;
   /**

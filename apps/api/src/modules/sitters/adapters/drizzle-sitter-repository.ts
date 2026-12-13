@@ -66,6 +66,14 @@ export class DrizzleSitterRepository extends SitterRepository {
     return row ? { ...row, offer: row.offer && toOffer(row.offer) } : null;
   }
 
+  async postalCodeOf(userId: string): Promise<string | null> {
+    const [row] = await this.db
+      .select({ postalCode: profile.postalCode })
+      .from(profile)
+      .where(eq(profile.userId, userId));
+    return row?.postalCode ?? null;
+  }
+
   async cancellations(userId: string) {
     const [row] = await this.db
       .select({

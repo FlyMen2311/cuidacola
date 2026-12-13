@@ -25,6 +25,7 @@ import {
   SessionGuard,
   type SessionUser,
 } from '../../identity/adapters/session.guard.js';
+import { photoPath } from '../../media/adapters/photo-path.js';
 import { type BookingRefusal, Bookings } from '../application/bookings.js';
 import {
   bookingBody,
@@ -32,6 +33,7 @@ import {
   bookingResponse,
   shownBooking,
   statusBody,
+  substitutesResponse,
 } from './booking.schemas.js';
 
 const validate = new StandardSchemaValidationPipe({
@@ -80,6 +82,23 @@ export class BookingsController {
     return found ? shownBooking(found) : refuse('NOT_FOUND');
   }
 
+  @Get(':id/substitutes')
+  @ApiOkResponse({ standardSchema: substitutesResponse })
+  async substitutes(
+    @CurrentUser() user: SessionUser,
+    @Param('id') id: string,
+  ): Promise<z.infer<typeof substitutesResponse>> {
+    const result = await this.bookings.substitutes(user.id, id);
+    if (result === 'NOT_FOUND') return refuse('NOT_FOUND');
+    if (result === 'NOT_CANCELLED_BY_SITTER') throw new ConflictException(result);
+    return {
+      substitutes: result.map(({ lastName, photoKey, ...one }) => ({
+        ...one,
+        lastInitial: lastName.slice(0, 1),
+        photo: photoPath(photoKey),
+      })),
+    };
+  }
   @Post()
   @ApiCreatedResponse({ standardSchema: created })
   async requestBooking(
