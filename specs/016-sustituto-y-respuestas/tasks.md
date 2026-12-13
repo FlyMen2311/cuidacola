@@ -30,6 +30,6 @@ Pruebas primero en cada tarea. Al cambiar un endpoint o su esquema: `pnpm api:ge
 - [x] T012 Borrado de cuenta y exportación de datos incluyen las respuestas, con su prueba. (FR-007)
 ## Cierre
 
-- [ ] T013 Revisión renderizada (móvil 360 px y escritorio), accesibilidad (etiquetas, foco, objetivos táctiles) y `pnpm check`.
-- [ ] T014 Documentación: roadmap (016 pasa a «Hecha»), `docs/competencia.md` (las dos quejas pasan a «resueltas») y
+- [x] T013 Revisión renderizada (móvil 360 px y escritorio), accesibilidad (etiquetas, foco, objetivos táctiles) y `pnpm check`.
+- [x] T014 Documentación: roadmap (016 pasa a «Hecha»), `docs/competencia.md` (las dos quejas pasan a «resueltas») y
       `docs/arquitectura.md` si cambia algo.
