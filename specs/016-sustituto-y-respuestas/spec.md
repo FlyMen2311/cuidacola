@@ -1,7 +1,7 @@
 # Spec 016: Sustituto al cancelar y respuesta a valoraciones
 
-Estado: **borrador** (2026-12-13), con las tres preguntas resueltas; pendiente de aprobar por el product owner. Antes
-de implementar hacen falta `plan.md` y `tasks.md` aprobados.
+Estado: **aprobada el 2026-12-13** por el product owner, con las tres decisiones de más abajo. Antes de implementar
+hacen falta `plan.md` y `tasks.md`.
 Depende de la 006 (reservas), 008 (pagos), 009 (valoraciones), 010 (cancelaciones) y 011 (denuncias), todas hechas.
 
 ## Qué y para qué
