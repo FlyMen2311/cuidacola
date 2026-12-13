@@ -27,3 +27,14 @@ The rules above, the constitution and the specs win over any skill (Superpowers 
   `vercel-react-native-skills`, `vercel-composition-patterns` and `web-design-guidelines` apply; ignore the
   Next.js, deploy and Vercel CLI ones.
 - Remotion, Archify and video skills are not part of this project.
+
+## Handoff between agents
+
+Several agents work on this repo (Claude Code, Antigravity, others). At the end of every task,
+and whenever you are asked to stop:
+
+1. Tick the finished items in the current `specs/NNN-*/tasks.md`.
+2. Run `pnpm check` and write the result.
+3. Update `HANDOFF.md`: branch, spec, last task done, next task, open problems, what to verify.
+4. Commit with Conventional Commits on the current branch (never on `main`).
+   When you start, read `HANDOFF.md` first and continue from "Next task".
