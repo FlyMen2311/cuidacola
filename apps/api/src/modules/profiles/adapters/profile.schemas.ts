@@ -95,6 +95,15 @@ export const exportResponse = z.object({
       written: z.boolean(),
     }),
   ),
+  replies: z.array(
+    z.object({
+      bookingId: z.string(),
+      direction: z.string(),
+      body: z.string(),
+      createdAt: date,
+      written: z.boolean(),
+    }),
+  ),
   bookings: z.array(
     bookingResponse
       .pick({

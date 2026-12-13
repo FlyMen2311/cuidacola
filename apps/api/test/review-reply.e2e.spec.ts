@@ -248,4 +248,22 @@ describe('answering a review', () => {
     expect(review.rating).toBe(3);
     expect((await hide(eva)).statusCode).toBe(404);
   });
+
+  it('goes into the data export of both, and goes away with the account that wrote it', async () => {
+    const { vera, ana, id } = await reviewed();
+    await reply(vera, id, 'owner_to_sitter', 'Para mi archivo');
+    const exported = async (who: Person) => (await who.call('GET', '/me/export')).json().replies;
+    expect(await exported(vera)).toMatchObject([{ body: 'Para mi archivo', written: true }]);
+    expect(await exported(ana)).toMatchObject([{ body: 'Para mi archivo', written: false }]);
+    // Hidden by the team: it stays out of the export of the author of the review.
+    await sql.query('update review_reply set hidden_at = now()');
+    expect(await exported(ana)).toEqual([]);
+    expect(await exported(vera)).toHaveLength(1);
+    expect((await vera.call('DELETE', '/me')).statusCode).toBe(204);
+    const left = await sql.query(
+      'select count(*)::int as n from review_reply where review_id in (select id from review where booking_id = $1)',
+      [id],
+    );
+    expect(left.rows[0].n).toBe(0);
+  });
 });

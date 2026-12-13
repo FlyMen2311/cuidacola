@@ -31,6 +31,14 @@ export interface PersonalData {
     createdAt: Date;
     written: boolean;
   }[];
+  /** The answers they wrote, and those to their reviews that may be seen. */
+  replies: {
+    bookingId: string;
+    direction: string;
+    body: string;
+    createdAt: Date;
+    written: boolean;
+  }[];
   signInMethods: { provider: string; createdAt: Date }[];
   sessions: {
     ipAddress: string | null;

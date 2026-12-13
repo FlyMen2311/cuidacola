@@ -27,7 +27,7 @@ Pruebas primero en cada tarea. Al cambiar un endpoint o su esquema: `pnpm api:ge
 
 - [x] T011 Denunciar una respuesta con el flujo de la 011 y acción de «ocultar respuesta» en el panel; una respuesta oculta no
       sale en ninguna parte. (historia 2.3, decisión 8)
-- [ ] T012 Borrado de cuenta y exportación de datos incluyen las respuestas, con su prueba. (FR-007)
+- [x] T012 Borrado de cuenta y exportación de datos incluyen las respuestas, con su prueba. (FR-007)
 ## Cierre
 
 - [ ] T013 Revisión renderizada (móvil 360 px y escritorio), accesibilidad (etiquetas, foco, objetivos táctiles) y `pnpm check`.
