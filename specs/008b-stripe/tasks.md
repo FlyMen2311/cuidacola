@@ -15,3 +15,7 @@ La rama `feat/stripe` (11 dic) se puso al día sobre `main` en `feat/stripe-sand
 devolución reescritos para convivir con los reembolsos parciales y las disputas que `main` ya tiene (la versión antigua solo
 devolvía el pago entero). El pago pasa por Stripe Checkout; el dinero queda «retenido» solo cuando llega el aviso firmado; los
 reembolsos y las transferencias miran antes lo que Stripe ya hizo. Guía: `docs/pagos.md`.
+
+Comprobado contra el sandbox real (2026-12-13): pago con la tarjeta 4242 → «retenido» por el aviso firmado (9,50 €: 1,43 € de
+comisión, 8,07 € para la cuidadora); transferencia de 8,07 € a su cuenta conectada al vencer el plazo, sin repetirse al releer;
+cancelación con la política del 50 % → devolución de 4,75 € en Stripe, sin repetirse al releer. Queda T004 a T008.
