@@ -8,9 +8,9 @@ Pruebas primero en cada tarea. Al cambiar un endpoint o su esquema: `pnpm api:ge
       diferencia de precio. Pruebas unitarias. (FR-002, FR-003)
 - [x] T002 Caso de uso `Substitutes` y `GET /v1/me/bookings/{id}/substitutes` (solo el dueño, solo reservas canceladas por el
       cuidador). Excluye al que canceló, sancionados y bloqueos en los dos sentidos. E2E con base de datos real. (FR-001, FR-003)
-- [ ] T003 Pantalla: lista de sustitutos en la reserva cancelada, con precio y diferencia, y estado «nadie libre» con las
+- [x] T003 Pantalla: lista de sustitutos en la reserva cancelada, con precio y diferencia, y estado «nadie libre» con las
       opciones de ampliar zona o ajustar fechas. 360 px y escritorio. (historia 1)
-- [ ] T004 La pantalla de reservar acepta servicio, fechas, cuidador y mascotas por la dirección y los rellena; el envío sigue
+- [x] T004 La pantalla de reservar acepta servicio, fechas, cuidador y mascotas por la dirección y los rellena; el envío sigue
       siendo del dueño. (FR-004)
 - [ ] T005 El correo de cancelación enlaza a la reserva (con los sustitutos) y conserva el enlace de búsqueda como segunda
       opción. (decisión 6)

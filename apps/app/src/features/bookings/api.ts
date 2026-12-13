@@ -6,6 +6,7 @@ import {
   listBookings,
   type RequestBookingData,
   requestBooking,
+  substitutes,
 } from '@cuidacola/api-client';
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
@@ -81,3 +82,5 @@ export const useBookings = () => useFresh(readAll);
 export function useBooking(id: string) {
   return useFresh(useCallback(() => send(() => booking({ path: { id } })), [id]));
 }
+/** Who can cover the stay of a booking its sitter cancelled (spec 016). */
+export const readSubstitutes = (id: string) => send(() => substitutes({ path: { id } }));

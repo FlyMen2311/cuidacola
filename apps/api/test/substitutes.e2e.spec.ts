@@ -141,7 +141,13 @@ describe('substitutes for a booking the sitter cancelled', () => {
     const cheaper = await sitterWith('Cris', boarding(1500));
     const answer = await substitutes(owner, id);
     expect(answer.statusCode).toBe(200);
-    const { substitutes: found } = answer.json();
+    const { substitutes: found, stay } = answer.json();
+    expect(stay).toMatchObject({
+      service: 'boarding',
+      from: addDays(today(), 10),
+      to: addDays(today(), 12),
+    });
+    expect(stay.petIds).toHaveLength(1);
     expect(found.map((one: { sitterId: string }) => one.sitterId).sort()).toEqual(
       [dearer.id, cheaper.id].sort(),
     );

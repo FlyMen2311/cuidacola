@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
@@ -16,6 +16,7 @@ import { askFor } from '../features/bookings/api';
 import { chosen, countOf, period, type Range, today } from '../features/bookings/calendar';
 import { CancellationPolicy } from '../features/bookings/cancellation-policy';
 import { DatePicker } from '../features/bookings/date-picker';
+import { type Prefill, prefillFrom } from '../features/bookings/prefill';
 import { type Pet, usePets } from '../features/pets/api';
 import { SignedIn } from '../features/profile/signed-in';
 import { findSitter, type PublicSitter } from '../features/search/api';
@@ -28,15 +29,25 @@ const services = ['boarding', 'visits', 'walks'] as const;
 export const generateMetadata = () => noindex('Pedir reserva');
 
 export default function Book() {
-  const { sitter } = useLocalSearchParams<{ sitter: string }>();
+  const params = useLocalSearchParams<{
+    sitter: string;
+    service?: string;
+    from?: string;
+    to?: string;
+    pets?: string;
+  }>();
+  // A substitute for a cancelled booking arrives with the stay already filled in (spec 016).
+  const prefill = prefillFrom(params);
   return (
     <SignedIn>
-      {(me) => (me.profile ? <Load id={sitter} /> : <Redirect href="/profile" />)}
+      {(me) =>
+        me.profile ? <Load id={params.sitter} prefill={prefill} /> : <Redirect href="/profile" />
+      }
     </SignedIn>
   );
 }
 
-function Load({ id }: { id: string }) {
+function Load({ id, prefill }: { id: string; prefill: Prefill }) {
   const { t } = useTranslation();
   const router = useRouter();
   const { state: pets } = usePets();
@@ -48,7 +59,7 @@ function Load({ id }: { id: string }) {
 
   if (sitter && 'data' in sitter && pets && 'data' in pets) {
     const welcome = pets.data.pets.filter((pet) => takes(sitter.data, pet));
-    if (welcome.length > 0) return <Form sitter={sitter.data} pets={welcome} />;
+    if (welcome.length > 0) return <Form sitter={sitter.data} pets={welcome} prefill={prefill} />;
     return (
       <Page back={back} title={t('bookings.ask')}>
         <Text className="text-base">{t('bookings.noPets')}</Text>
@@ -78,17 +89,18 @@ const schema = z.object({
   message: z.string().max(500, 'tooLong'),
 });
 
-function Form({ sitter, pets }: { sitter: PublicSitter; pets: Pet[] }) {
+function Form({ sitter, pets, prefill }: { sitter: PublicSitter; pets: Pet[]; prefill: Prefill }) {
   const { t } = useTranslation();
   const router = useRouter();
   const offered = services.filter((service) => sitter.prices[service] !== null);
-  const [range, setRange] = useState<Range>({ from: null, to: null });
+  const [range, setRange] = useState<Range>(prefill.range ?? { from: null, to: null });
+  const prefilled = pets.filter((pet) => prefill.petIds.includes(pet.id)).map((pet) => pet.id);
   const [failure, setFailure] = useState<string | null>(null);
   const { control, handleSubmit, formState } = useForm({
     resolver: zodResolver(schema),
     defaultValues: {
-      service: offered[0],
-      petIds: pets.length === 1 ? pets.map((pet) => pet.id) : [],
+      service: offered.find((one) => one === prefill.service) ?? offered[0],
+      petIds: prefilled.length > 0 ? prefilled : pets.length === 1 ? pets.map((pet) => pet.id) : [],
       message: '',
     },
   });
@@ -98,9 +110,15 @@ function Form({ sitter, pets }: { sitter: PublicSitter; pets: Pet[] }) {
   const count = stay ? countOf(stay, nights) : 0;
   const unit = (service && sitter.prices[service]) || 0;
 
-  // A stay picked for one service need not make sense for another.
+  // A stay picked for one service need not make sense for another. Not when the form opens: it may
+  // come with the stay of a cancelled booking already in it.
+  const opened = useRef(true);
   // biome-ignore lint/correctness/useExhaustiveDependencies: only when the service changes.
   useEffect(() => {
+    if (opened.current) {
+      opened.current = false;
+      return;
+    }
     setRange({ from: null, to: null });
   }, [nights]);
 

@@ -53,6 +53,7 @@ export {
   sitemap,
   sitterReviews,
   startOnboarding,
+  substitutes,
   unblockPerson,
   updatePet,
   uploadPhoto,

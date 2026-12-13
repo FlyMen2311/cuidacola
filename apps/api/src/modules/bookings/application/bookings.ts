@@ -107,14 +107,24 @@ export class Bookings {
   async substitutes(
     ownerId: string,
     id: string,
-  ): Promise<Substitute[] | 'NOT_FOUND' | 'NOT_CANCELLED_BY_SITTER'> {
+  ): Promise<
+    | { stay: Stay & { petIds: string[] }; substitutes: Substitute[] }
+    | 'NOT_FOUND'
+    | 'NOT_CANCELLED_BY_SITTER'
+  > {
     const found = await this.repository.find(ownerId, id);
     if (!found || found.ownerId !== ownerId) return 'NOT_FOUND';
     if (found.status !== 'cancelled' || found.cancellation?.by !== 'sitter') {
       return 'NOT_CANCELLED_BY_SITTER';
     }
+    const stay = {
+      service: found.service,
+      from: found.from,
+      to: found.to,
+      petIds: found.pets.map((pet) => pet.id),
+    };
     const postalCode = await this.sitters.postalCodeOf(ownerId);
-    if (!postalCode) return [];
+    if (!postalCode) return { stay, substitutes: [] };
     const kinds = new Set(found.pets.map((pet) => pet.species));
     const sizes = new Set(found.pets.map((pet) => pet.size));
     const candidates =
@@ -161,7 +171,7 @@ export class Bookings {
         ...fit,
       });
     }
-    return covering;
+    return { stay, substitutes: covering };
   }
 
   /** Reminds and tells about what went unpaid; run on a timer, and safe to run twice: each is told once. */

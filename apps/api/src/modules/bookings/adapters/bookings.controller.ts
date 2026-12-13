@@ -92,7 +92,8 @@ export class BookingsController {
     if (result === 'NOT_FOUND') return refuse('NOT_FOUND');
     if (result === 'NOT_CANCELLED_BY_SITTER') throw new ConflictException(result);
     return {
-      substitutes: result.map(({ lastName, photoKey, ...one }) => ({
+      stay: result.stay,
+      substitutes: result.substitutes.map(({ lastName, photoKey, ...one }) => ({
         ...one,
         lastInitial: lastName.slice(0, 1),
         photo: photoPath(photoKey),
