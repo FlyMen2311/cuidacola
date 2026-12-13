@@ -41,6 +41,7 @@ export interface PersonalData {
 }
 
 export abstract class AccountStore {
+  abstract exists(userId: string): Promise<boolean>;
   abstract read(userId: string): Promise<PersonalData | null>;
   /** Removes the account and everything that hangs from it, and says which photos it had. */
   /**

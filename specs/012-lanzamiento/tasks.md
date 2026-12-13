@@ -15,21 +15,35 @@ Quién: **yo** lo hago sin más; **tú** es de tu cuenta, tarjeta o firma; **amb
 - [ ] T006 Almacenamiento de objetos para las fotos, con versiones activadas. **Ambos.**
 - [ ] T007 Correo saliente: SPF, DKIM y DMARC del dominio, y un envío de prueba que no caiga en spam. **Ambos.**
 - [ ] T008 Secretos de producción generados y guardados solo en el gestor; guía de rotación. **Yo.**
+      Hecho: la guía (`docs/produccion.md`) y el guardián que impide arrancar la API en producción con secretos
+      de ejemplo, direcciones locales o protecciones apagadas (`APP_ENV=production`). Falta generarlos y
+      guardarlos cuando exista el gestor (T004).
 
 ## Despliegue
 
 - [ ] T009 Publicar las imágenes desde CI en un registro y desplegar con aviso al gestor, con migraciones
       previas y vuelta atrás si la versión nueva no pasa la comprobación de salud. **Yo.**
-- [ ] T010 Entorno de ensayo con el mismo despliegue. **Yo.**
+      Hecho: `.github/workflows/release.yml` (a mano, no publica nada hasta que se lance; acciones fijadas por SHA)
+      y `compose.production.yaml` (solo API y web, todo obligatorio, sin puertos publicados). La imagen de la web se
+      construye para un entorno, porque Expo incrusta la dirección de la API (`EXPO_PUBLIC_API_URL`). Falta
+      probarlo en el gestor real y la vuelta atrás.
+- [ ] T010 Entorno de ensayo con el mismo despliegue. **Yo.** Se despliega con el mismo `compose.production.yaml`
+      y otros valores; espera al servidor (T004).
 - [ ] T011 `TRUST_PROXY=1`, límites activos y `PUBLIC_API_URL` / `PUBLIC_SITE_URL` de producción; prueba de que
-      la IP del cliente es la real. **Yo.**
+      la IP del cliente es la real. **Yo.** Hecho: el guardián exige `TRUST_PROXY` y `docs/produccion.md` dice cómo
+      comprobar la IP; la prueba real espera al proxy (T004).
 
 ## Datos y avisos
 
 - [ ] T012 Copias automáticas de base de datos y fotos fuera del servidor, y **restauración probada** en
       ensayo, con el procedimiento escrito (incluida la regla de las cuentas borradas). **Yo.**
+      Hecho: al borrar una cuenta la API anota su identificador en el almacén de objetos (no se revierte con la
+      base de datos), `reapply-erasures` vuelve a borrar tras restaurar, el procedimiento (`docs/copias.md`) y un
+      ensayo reproducible (`node scripts/restore-drill.mjs`). Falta programar las copias automáticas y el aviso
+      de que falta una, que dependen del proveedor (T005, T006).
 - [ ] T013 Comprobación externa de que responde, registro de errores y métricas, con avisos al canal que
-      elijas. **Ambos:** tú eliges el canal, yo lo monto.
+      elijas. **Ambos:** tú eliges el canal, yo lo monto. La API ya responde a `/v1/health` comprobando la base de
+      datos y la web a `/healthz`; falta el servicio que los mire desde fuera y el registro de errores.
 
 ## Cuentas externas que dependen del dominio
 
@@ -37,7 +51,11 @@ Quién: **yo** lo hago sin más; **tú** es de tu cuenta, tarjeta o firma; **amb
       publicada; cliente de OAuth de producción con las direcciones reales. **Ambos.**
 - [ ] T015 Enlaces universales (Android App Links y asociación de iOS) para que el enlace del correo abra la
       app ya con sesión sin depender del esquema propio (cierra lo que T019 de la 002 dejó preparado). **Yo,**
-      con el dominio y los identificadores de las apps.
+      con el dominio y los identificadores de las apps. Hecho: la web publica `assetlinks.json` y
+      `apple-app-site-association` cuando se le dan las huellas de firma de Android y el identificador de la app
+      de iOS (`ANDROID_SHA256_FINGERPRINTS`, `IOS_APP_ID`), y `app.config.js` añade los dominios asociados al
+      construir con `SITE_HOST`. Falta el dominio, las huellas y el identificador, y probarlo en móviles reales:
+      que el navegador abra la app al seguir la redirección del correo depende del sistema (T020 de la 002).
 - [ ] T016 Tiendas: cuentas de Apple Developer y Google Play (de pago, **tú**), fichas, capturas, política de
       privacidad y envío a revisión. **Ambos.**
 - [ ] T017 Stripe en modo real (008 T002/T003) y textos legales con asesor (002 T017). **Tú**, con mi ayuda

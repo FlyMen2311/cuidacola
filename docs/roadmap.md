@@ -16,7 +16,7 @@
 | 012 | Lanzamiento              | Hosting (Hetzner + Scaleway), copias, observabilidad, tiendas, legal; spec aprobada      | Pendiente |
 | 013 | Rediseño visual          | Sistema de diseño, pantallas, movimiento y accesibilidad                                 | Hecha     |
 | 014 | Web de escritorio        | Navegación, búsqueda con mapa, ficha y paneles para pantallas grandes                    | Hecha     |
-| 015 | Pulido visual            | Segundo repaso de web y móvil: escritorio, tipografía, formularios                       | En curso  |
+| 015 | Pulido visual            | Segundo repaso de web y móvil: escritorio, tipografía, formularios                       | Hecha     |
 
 Pendientes que dependen de cuentas o decisiones externas:
 

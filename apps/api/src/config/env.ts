@@ -21,6 +21,9 @@ const schema = z.object({
   SMTP_URL: z.url().default('smtp://localhost:1025'),
   MAIL_FROM: z.string().default('Cuidacola <hola@cuidacola.local>'),
   PASSWORD_BREACH_CHECK: z.stringbool().default(true),
+  // Keeps who was erased in the object store, so a restored copy of the database can erase them again.
+  // Only machines with no object store turn it off (the tests); production refuses that.
+  ERASURE_LEDGER: z.stringbool().default(true),
   // Any S3-compatible store keeps the photos.
   S3_ENDPOINT: z.url().default('http://localhost:3900'),
   S3_REGION: z.string().default('garage'),
@@ -108,6 +111,11 @@ const productionProblems = (config: z.infer<typeof schema>) => {
   need('API_RATE_LIMIT', config.API_RATE_LIMIT, 'must be on');
   need('AUTH_RATE_LIMIT', config.AUTH_RATE_LIMIT, 'must be on');
   need('PASSWORD_BREACH_CHECK', config.PASSWORD_BREACH_CHECK, 'must be on');
+  need(
+    'ERASURE_LEDGER',
+    config.ERASURE_LEDGER,
+    'must be on: without it an account erased after a backup comes back with the restore',
+  );
   need(
     'EXTRA_TRUSTED_ORIGINS',
     config.EXTRA_TRUSTED_ORIGINS === undefined,

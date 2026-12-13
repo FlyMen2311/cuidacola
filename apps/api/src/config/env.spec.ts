@@ -58,6 +58,7 @@ describe('configuration', () => {
     ['API_RATE_LIMIT', 'false'],
     ['AUTH_RATE_LIMIT', 'false'],
     ['PASSWORD_BREACH_CHECK', 'false'],
+    ['ERASURE_LEDGER', 'false'],
     ['EXTRA_TRUSTED_ORIGINS', 'exp://192.168.1.5:8081'],
     ['GOOGLE_CLIENT_ID', 'only-the-id.apps.googleusercontent.com'],
   ])('refuses production with %s set to %j', (key, value) => {

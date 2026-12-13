@@ -7,6 +7,25 @@ import { AppModule } from '../src/app.module.js';
 import { configureApp } from '../src/configure-app.js';
 import { runMigrations } from '../src/database/migrate.js';
 import { type Mail, Mailer } from '../src/modules/identity/application/mailer.port.js';
+import { AccountStore } from '../src/modules/profiles/application/account-store.port.js';
+import { ErasureLedger } from '../src/modules/profiles/application/erasure-ledger.port.js';
+import { reapplyErasures } from '../src/modules/profiles/application/reapply-erasures.js';
+
+/** The object store of the real thing, played by memory. */
+class MemoryLedger extends ErasureLedger {
+  entries = new Set<string>();
+  failing = false;
+  async record(userId: string) {
+    if (this.failing) throw new Error('store down');
+    this.entries.add(userId);
+  }
+  async forget(userId: string) {
+    this.entries.delete(userId);
+  }
+  async all() {
+    return [...this.entries];
+  }
+}
 
 const WEB = 'http://localhost:8080';
 const password = 'una-clave-larga-y-rara-42';
@@ -23,6 +42,7 @@ describe('my data', () => {
   let app: NestFastifyApplication;
   let sql: pg.Client;
   const inbox: Mail[] = [];
+  const ledger = new MemoryLedger();
   let address = 0;
 
   beforeAll(async () => {
@@ -35,6 +55,8 @@ describe('my data', () => {
     vi.stubEnv('AUTH_SECRET', 'test-secret-that-is-at-least-32-characters');
     vi.stubEnv('PASSWORD_BREACH_CHECK', 'false');
     const module = await Test.createTestingModule({ imports: [AppModule] })
+      .overrideProvider(ErasureLedger)
+      .useValue(ledger)
       .overrideProvider(Mailer)
       .useValue({ send: async (mail: Mail) => void inbox.push(mail) })
       .compile();
@@ -166,5 +188,49 @@ describe('my data', () => {
         true,
       ),
     );
+  });
+  it('leaves the erasure written down outside the database, and does not erase when it cannot', async () => {
+    const cookie = await signedIn('fina@example.com');
+    const id = await idOf('fina@example.com');
+
+    ledger.failing = true;
+    const refused = await call('DELETE', '/me', cookie);
+    ledger.failing = false;
+    expect(refused.statusCode).toBe(503);
+    expect(await traces(id)).toBeGreaterThan(0);
+    expect(ledger.entries.has(id)).toBe(false);
+
+    expect((await call('DELETE', '/me', cookie)).statusCode).toBe(204);
+    expect(ledger.entries.has(id)).toBe(true);
+  });
+
+  it('erases again, after a restore, whoever the restore brought back', async () => {
+    const cookie = await signedIn('gema@example.com');
+    const kept = await signedIn('hugo@example.com');
+    const id = await idOf('gema@example.com');
+    // She asked to be erased after the backup was made: the restored database still has her.
+    ledger.entries.add(id);
+    expect(await traces(id)).toBeGreaterThan(0);
+
+    const result = await reapplyErasures({
+      ledger,
+      store: app.get(AccountStore),
+      photos: { discard: async () => {} },
+    });
+
+    expect(result.erasedAgain).toBeGreaterThanOrEqual(1);
+    expect(await traces(id)).toBe(0);
+    expect((await call('GET', '/me', cookie)).statusCode).toBe(401);
+    expect((await call('GET', '/me', kept)).statusCode).toBe(200);
+    // Running it again finds nothing left to do.
+    expect(
+      (
+        await reapplyErasures({
+          ledger,
+          store: app.get(AccountStore),
+          photos: { discard: async () => {} },
+        })
+      ).erasedAgain,
+    ).toBe(0);
   });
 });

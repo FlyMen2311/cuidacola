@@ -79,6 +79,7 @@ services:
       dockerfile: apps/app/Dockerfile
       args:
         EXPO_PUBLIC_GOOGLE_SIGN_IN: ${EXPO_PUBLIC_GOOGLE_SIGN_IN:-false}
+        EXPO_PUBLIC_API_URL: ${EXPO_PUBLIC_API_URL:-http://localhost:3000}
     environment:
       # The server renders the sitter pages with data, so it reaches the API by its own address.
       API_INTERNAL_URL: http://api:3000

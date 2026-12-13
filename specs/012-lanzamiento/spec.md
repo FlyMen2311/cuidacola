@@ -43,7 +43,8 @@ en local con `compose.yaml`; esta spec lo lleva a producción sin cambiar el pro
 1. **Dado** que se pierde el servidor o se corrompe la base de datos, **entonces** se puede volver a un
    punto reciente sin perder reservas, pagos ni cuentas, con un procedimiento escrito y probado.
 2. **Dado** que se borra una cuenta (RGPD), **entonces** sus datos tampoco reaparecen al restaurar una
-   copia antigua: el procedimiento de restauración lo tiene en cuenta.
+   copia antigua: al borrarla se anota su identificador fuera de la base de datos y, tras restaurar, un
+   comando la vuelve a borrar (`docs/copias.md`). Si no se puede anotar, no se borra y se reintenta.
 
 ### 3. Enterarse de los fallos antes que los usuarios (P1)
 
@@ -73,6 +74,8 @@ en local con `compose.yaml`; esta spec lo lleva a producción sin cambiar el pro
   restauraciones sin tocar datos reales. Puede ser el mismo servidor con otra instancia.
 - FR-007 Observabilidad mínima: comprobación externa de que responde, registro de errores, y métricas del
   servidor (CPU, memoria, disco). Los avisos llegan por un canal que el product owner mira.
+- FR-009 El registro de borrados guarda solo un identificador opaco y una fecha, vive en el almacén de
+  objetos y debe estar activo en producción (`ERASURE_LEDGER`).
 - FR-008 Pagos reales solo después de Stripe en modo real (008 T002/T003) y de los textos legales.
 
 ## Fuera de alcance

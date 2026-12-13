@@ -4,6 +4,7 @@ import path from 'node:path';
 import compression from 'compression';
 import { createRequestHandler } from 'expo-server/adapter/express';
 import express from 'express';
+import { androidAssetLinks, appleAssociation } from './app-links.mjs';
 
 const root = process.cwd();
 const port = Number(process.env.PORT ?? 8080);
@@ -24,6 +25,18 @@ app.use((_request, response, next) => {
 
 app.get('/healthz', (_request, response) => {
   response.type('text/plain').send('ok');
+});
+
+// Links that open the app (spec 012, T015). Each is published only when its identifiers are set.
+const assetLinks = androidAssetLinks(process.env);
+const association = appleAssociation(process.env);
+app.get('/.well-known/assetlinks.json', (_request, response) => {
+  if (assetLinks) response.json(assetLinks);
+  else response.sendStatus(404);
+});
+app.get('/.well-known/apple-app-site-association', (_request, response) => {
+  if (association) response.type('application/json').send(JSON.stringify(association));
+  else response.sendStatus(404);
 });
 
 // A sitter that is not public is a page that does not exist: the 404 is what tells a search engine
