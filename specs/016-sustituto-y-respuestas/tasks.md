@@ -21,7 +21,7 @@ Pruebas primero en cada tarea. Al cambiar un endpoint o su esquema: `pnpm api:ge
       `POST /v1/me/bookings/{id}/reviews/{direction}/reply`. E2E: responder, repetir (409), antes de ser visible, fuera de plazo.
 - [x] T008 Las valoraciones públicas de la ficha incluyen la respuesta (campo opcional) y la respuesta se ve bajo cada valoración
       en la ficha y en la reserva. (historia 2.4)
-- [ ] T009 Pantalla: caja de respuesta (una vez, con contador de caracteres y botón que se desactiva al enviar). (historia 2.1, 2.2)
+- [x] T009 Pantalla: caja de respuesta (una vez, con contador de caracteres y botón que se desactiva al enviar). (historia 2.1, 2.2)
 - [ ] T010 Aviso a quien escribió la valoración cuando le responden. (FR-009)
 ## Moderación y datos
 
