@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { and, count, desc, eq, sql, sum } from 'drizzle-orm';
+import { and, count, desc, eq, isNull, sql, sum } from 'drizzle-orm';
 import { DATABASE, type Database } from '../../../database/database.module.js';
 import { visibleReview } from '../../../database/review-visibility.js';
 import { booking, profile, review, reviewReply } from '../../../database/schema.js';
@@ -18,6 +18,19 @@ export class DrizzleReviewRepository extends ReviewRepository {
 
   async ofBooking(bookingId: string): Promise<Review[]> {
     const rows = await this.db.select().from(review).where(eq(review.bookingId, bookingId));
+    return rows.map((row) => ({ ...row, direction: row.direction as Direction }));
+  }
+
+  async repliesOf(bookingId: string): Promise<ShownReply[]> {
+    const rows = await this.db
+      .select({
+        direction: review.direction,
+        body: reviewReply.body,
+        writtenAt: reviewReply.createdAt,
+      })
+      .from(reviewReply)
+      .innerJoin(review, eq(review.id, reviewReply.reviewId))
+      .where(and(eq(review.bookingId, bookingId), isNull(reviewReply.hiddenAt)));
     return rows.map((row) => ({ ...row, direction: row.direction as Direction }));
   }
 
@@ -66,21 +79,31 @@ export class DrizzleReviewRepository extends ReviewRepository {
     limit: number,
     offset: number,
   ): Promise<PublicReview[]> {
-    return this.db
+    const rows = await this.db
       .select({
         rating: review.rating,
         comment: review.comment,
         authorFirstName: profile.firstName,
         authorLastName: profile.lastName,
         writtenAt: review.createdAt,
+        replyBody: reviewReply.body,
+        replyAt: reviewReply.createdAt,
       })
       .from(review)
       .innerJoin(booking, eq(booking.id, review.bookingId))
       .innerJoin(profile, eq(profile.userId, review.authorId))
+      .leftJoin(
+        reviewReply,
+        and(eq(reviewReply.reviewId, review.id), isNull(reviewReply.hiddenAt)),
+      )
       .where(and(eq(review.subjectId, subjectId), eq(review.direction, direction), visibleReview))
       .orderBy(desc(review.createdAt), desc(review.id))
       .limit(limit)
       .offset(offset);
+    return rows.map(({ replyBody, replyAt, ...one }) => ({
+      ...one,
+      reply: replyBody && replyAt ? { body: replyBody, writtenAt: replyAt } : null,
+    }));
   }
 
   async rating(subjectId: string, direction: Direction) {
