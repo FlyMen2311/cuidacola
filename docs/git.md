@@ -14,6 +14,8 @@ Una PR con la spec (se aprueba antes de implementar) y una o varias con la imple
 
 ## Protecciones
 
-Los hooks (`lefthook`) comprueban formato, secretos y mensaje, e impiden empujar a `main`.
+Los hooks (`lefthook`) comprueban formato y secretos al confirmar, el mensaje del commit, e impiden empujar a `main`.
+Antes de empujar también ejecutan `pnpm typecheck`, `pnpm arch` y `pnpm test`; tardan, y se pueden saltar con `--no-verify`
+si el CI va a hacer lo mismo (la PR no se fusiona sin el CI en verde).
 Se pueden saltar: GitHub no permite proteger ramas en repositorios privados del plan gratuito.
 Con GitHub Pro se activará la protección en el servidor.
