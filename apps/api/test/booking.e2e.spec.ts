@@ -181,6 +181,9 @@ describe('bookings', () => {
     });
     // The owner is told, with everything coming back and a link to the same kind of search.
     await vi.waitFor(() => expect(mailsTo(ana).at(-1)?.text).toContain('Te devolvemos todo'));
+    // First the booking, where the sitters free those days are listed; the plain search stays as a second way.
+    expect(mailsTo(ana).at(-1)?.text).toContain('quién puede cubrir esas mismas fechas');
+    expect(mailsTo(ana).at(-1)?.text).toContain(`/bookings/${dropped}`);
     expect(mailsTo(ana).at(-1)?.text).toContain('/search?service=boarding&pet=dog');
     const mine = (await ana.call('GET', `/bookings/${dropped}`)).json();
     expect(mine).toMatchObject({ status: 'cancelled', cancelledBy: 'sitter' });

@@ -12,7 +12,7 @@ Pruebas primero en cada tarea. Al cambiar un endpoint o su esquema: `pnpm api:ge
       opciones de ampliar zona o ajustar fechas. 360 px y escritorio. (historia 1)
 - [x] T004 La pantalla de reservar acepta servicio, fechas, cuidador y mascotas por la dirección y los rellena; el envío sigue
       siendo del dueño. (FR-004)
-- [ ] T005 El correo de cancelación enlaza a la reserva (con los sustitutos) y conserva el enlace de búsqueda como segunda
+- [x] T005 El correo de cancelación enlaza a la reserva (con los sustitutos) y conserva el enlace de búsqueda como segunda
       opción. (decisión 6)
 ## Respuesta a valoraciones
 
