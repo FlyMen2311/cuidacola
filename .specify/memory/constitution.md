@@ -9,6 +9,12 @@ sobre cualquier spec, plan o línea de código. Lo que está en **DEBE** no se n
 Ninguna funcionalidad se implementa sin `spec.md` aprobada por el propietario del producto, seguida de
 `plan.md` y `tasks.md`. Una spec cada vez, una rama por spec. La spec describe qué y por qué; el plan, cómo.
 
+Todo cambio que altere el comportamiento visible, los datos, el dinero o un contrato de la API pasa por
+Spec Kit: o es una spec nueva, o es una enmienda aprobada de la spec a la que pertenece (con su `plan.md` y
+`tasks.md` al día) antes de tocar el código. Solo se salta la spec lo que no cambia ese comportamiento:
+erratas, comentarios, formato, actualización de dependencias sin efecto visible, regeneración del cliente de la API
+y arreglos que devuelven al código lo que la spec ya dice. En la duda, se trata como cambio y pasa por la spec.
+
 ### II. El dinero es sagrado
 - Cuidacola NUNCA custodia dinero en cuentas propias: lo retiene el proveedor de pagos regulado (Stripe Connect).
   Nuestro sistema registra y gobierna cuándo se libera.
@@ -81,4 +87,4 @@ Documentación y specs en español. Código, nombres y commits en inglés.
 La constitución prevalece. Enmendarla requiere un commit propio, motivo y subida de versión
 (mayor: se quita o cambia un principio; menor: se añade; parche: redacción).
 
-**Versión**: 1.3.0 | **Ratificada**: 2026-12-11 | **Última enmienda**: 2026-12-11
+**Versión**: 1.4.0 | **Ratificada**: 2026-12-11 | **Última enmienda**: 2026-12-13
