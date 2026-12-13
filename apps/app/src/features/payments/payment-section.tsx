@@ -5,7 +5,12 @@ import { View } from 'react-native';
 import { Button } from '../../components/ui/button';
 import { Text } from '../../components/ui/text';
 import { euros } from '../sitter/money';
-import { sendPayment, useBookingPayment } from './api';
+import { goTo, sendPayment, useBookingPayment } from './api';
+import { PayoutSetup } from './payout-setup';
+
+/** While the gateway has not confirmed the payment, the screen asks again every few seconds, for a minute. */
+const POLL_MS = 3000;
+const POLL_TIMES = 20;
 
 /** The money of a booking: pay it, and see it held, handed over or returned. */
 export function PaymentSection({
@@ -30,14 +35,33 @@ export function PaymentSection({
     reload();
   }, [cancelled, refresh, reload]);
   const [busy, setBusy] = useState(false);
+  const pending = state?.status === 'pending';
+  useEffect(() => {
+    if (!pending) return;
+    let left = POLL_TIMES;
+    const timer = setInterval(() => {
+      reload();
+      if (--left <= 0) clearInterval(timer);
+    }, POLL_MS);
+    return () => clearInterval(timer);
+  }, [pending, reload]);
 
-  // Nothing to say before the booking is accepted, unless money already moved.
+  // Nothing to say before the booking is accepted, unless money already moved. The sitter has nothing to see
+  // while the owner is still on the payment page.
   if (!state || (state.status === 'unpaid' && !state.canPay)) return null;
+  if (state.status === 'pending' && role === 'sitter') return null;
 
   const pay = async () => {
     setBusy(true);
-    const failed = await sendPayment(id);
-    setFailure(failed);
+    const sent = await sendPayment(id);
+    if ('failure' in sent) {
+      setFailure(sent.failure);
+    } else if (sent.url) {
+      goTo(sent.url);
+      return;
+    } else {
+      setFailure(null);
+    }
     await reload();
     setBusy(false);
   };
@@ -61,10 +85,17 @@ export function PaymentSection({
               {t(`errors.${failure}`)}
             </Text>
           ) : null}
-          <Button label={t('payments.pay', { amount })} loading={busy} onPress={pay} />
+          <Button
+            label={t(state.status === 'pending' ? 'payments.continuePay' : 'payments.pay', {
+              amount,
+            })}
+            loading={busy}
+            onPress={pay}
+          />
           <Text className="text-sm">{t('payments.heldNote')}</Text>
         </>
       ) : null}
+      {state.payoutBlocked ? <PayoutSetup waiting /> : null}
       {state.simulated ? (
         <View className="rounded-control bg-sun-soft px-3 py-2">
           <Text className="text-sm text-ink">{t('payments.simulated')}</Text>

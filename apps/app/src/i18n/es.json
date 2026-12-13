@@ -148,7 +148,8 @@
     "linkGone": "Este enlace no es válido o ya ha caducado.",
     "appealShort": "Cuéntanos un poco más (mínimo 20 caracteres).",
     "appealClosed": "Ya has pedido la revisión o ya no se puede pedir.",
-    "openBooking": "No puedes borrar la cuenta mientras haya una solicitud sin responder o una reserva por llegar: alguien cuenta con ella. Cancélala o espera a que termine, y podrás hacerlo."
+    "openBooking": "No puedes borrar la cuenta mientras haya una solicitud sin responder o una reserva por llegar: alguien cuenta con ella. Cancélala o espera a que termine, y podrás hacerlo.",
+    "payoutsRequired": "Para aceptar reservas con pago, termina antes de configurar tus cobros en la pestaña Cuenta."
   },
   "profile": {
     "welcome": "Hola, {{name}}",
@@ -457,7 +458,8 @@
       "refunded": "Reserva cancelada: te hemos devuelto {{amount}}.",
       "partly_refunded": "Reserva cancelada: te hemos devuelto {{refund}}. El resto es para el cuidador.",
       "cancelledKept": "Reserva cancelada con menos de 2 días: los {{amount}} son para el cuidador.",
-      "frozen": "Hay una disputa abierta: {{amount}} retenidos hasta que se decida."
+      "frozen": "Hay una disputa abierta: {{amount}} retenidos hasta que se decida.",
+      "pending": "Esperando a que se confirme el pago de {{amount}}. Si cerraste la página de pago, puedes volver a abrirla."
     },
     "sitter": {
       "unpaid": "Cuando el dueño pague, recibirás {{amount}}.",
@@ -466,8 +468,10 @@
       "refunded": "Reserva cancelada: se ha devuelto el pago al dueño.",
       "partly_refunded": "Reserva cancelada por el dueño: recibirás {{amount}}, la parte que no se devolvió, menos la comisión.",
       "cancelledKept": "Reserva cancelada por el dueño: recibes {{amount}}.",
-      "frozen": "Hay una disputa abierta: el dinero sigue retenido hasta que se decida."
-    }
+      "frozen": "Hay una disputa abierta: el dinero sigue retenido hasta que se decida.",
+      "pending": "El dueño está pagando."
+    },
+    "continuePay": "Seguir con el pago de {{amount}}"
   },
   "tabs": {
     "label": "Navegación principal",
@@ -696,5 +700,14 @@
     "decided": "Ya está revisado. Te lo hemos enviado por correo.",
     "closed": "Ya no se puede pedir una revisión de esta suspensión.",
     "home": "Ir al inicio"
+  },
+  "payouts": {
+    "title": "Cobros",
+    "pending": "Te falta terminar un paso para poder cobrar. Continúa donde lo dejaste.",
+    "waiting": "Hay dinero retenido para ti, pero no puedes cobrarlo hasta que termines de configurar tus cobros. Hazlo cuando quieras: no se pierde.",
+    "setUp": "Configurar cobros",
+    "continue": "Continuar la configuración",
+    "not_started": "Para recibir el dinero de tus reservas, indica a nuestro proveedor de pagos tus datos y la cuenta bancaria donde cobrar. Se hace una sola vez y los datos los guarda él, no Cuidacola.",
+    "active": "Todo listo: cobrarás en tu cuenta bancaria."
   }
 }

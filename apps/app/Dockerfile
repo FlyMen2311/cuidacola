@@ -4,7 +4,8 @@ RUN npm install -g pnpm@12.29.0
 ENV CI=true
 # The store (packages) and the metadata of the registry live in caches that outlive the build, so each is
 # downloaded once. `pnpm deploy` cannot run offline: it needs the metadata, which the second cache keeps.
-ENV npm_config_store_dir=/pnpm-store npm_config_cache_dir=/pnpm-cache
+# pnpm 12 reads only `pnpm_config_*` (the `npm_config_*` names are ignored and the store ends up outside the cache).
+ENV pnpm_config_store_dir=/pnpm-store pnpm_config_cache_dir=/pnpm-cache
 WORKDIR /repo
 # Dependencies come from the lockfile alone: a change in the code does not download them again.
 COPY pnpm-lock.yaml pnpm-workspace.yaml ./

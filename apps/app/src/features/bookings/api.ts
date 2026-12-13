@@ -27,6 +27,7 @@ const reasons: Record<string, string> = {
   NO_ROOM: 'bookingNoRoom',
   NOT_ALLOWED: 'bookingChanged',
   REFUND_CHANGED: 'refundChanged',
+  PAYOUTS_REQUIRED: 'payoutsRequired',
   SITTER_NOT_FOUND: 'bookingSitterGone',
 };
 

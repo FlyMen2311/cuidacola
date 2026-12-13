@@ -3,7 +3,8 @@ import { addDays } from '../../bookings/domain/dates.js';
 
 export const COMMISSION_PERCENT = 15;
 
-export type PaymentStatus = 'held' | 'released' | 'refunded' | 'partly_refunded';
+/** `pending` while the owner pays on the gateway's page: no money is held yet. */
+export type PaymentStatus = 'pending' | 'held' | 'released' | 'refunded' | 'partly_refunded';
 
 export interface Payment {
   bookingId: string;
@@ -13,7 +14,7 @@ export interface Payment {
   refundCents: number;
   feeCents: number;
   payoutCents: number;
-  /** What the gateway calls it. */
+  /** What the gateway calls it: the checkout while pending, the charge once held. */
   reference: string;
 }
 

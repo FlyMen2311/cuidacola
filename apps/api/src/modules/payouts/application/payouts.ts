@@ -52,6 +52,15 @@ export class Payouts extends PayoutReadiness {
     return (await this.state(sitterId)).status === 'active';
   }
 
+  /** The account to pay into, only when the provider says it can receive transfers right now. */
+  async accountFor(userId: string): Promise<string | null> {
+    const stored = await this.repository.find(userId);
+    if (!stored) return null;
+    const active = isActive(await this.gateway.account(stored.stripeAccountId));
+    if (active !== stored.active) await this.repository.setActive(userId, active);
+    return active ? stored.stripeAccountId : null;
+  }
+
   private async createdAccount(userId: string, email: string): Promise<string> {
     const { id } = await this.gateway.createAccount(userId, email);
     await this.repository.add(userId, id);

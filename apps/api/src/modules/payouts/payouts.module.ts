@@ -36,8 +36,8 @@ import { Payouts } from './application/payouts.js';
         // The sitter comes back to the app through the web address, which can then open the app.
         const web = env().WEB_ORIGINS[0];
         return new Payouts(gateway, repository, sitters, {
-          returnUrl: `${web}/profile?payouts=return`,
-          refreshUrl: `${web}/profile?payouts=refresh`,
+          returnUrl: `${web}/account?payouts=return`,
+          refreshUrl: `${web}/account?payouts=refresh`,
         });
       },
       inject: [PayoutGateway, PayoutRepository, SitterRepository],

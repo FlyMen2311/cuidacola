@@ -176,6 +176,13 @@
       "when": 1797101842263,
       "tag": "0024_deleted_account",
       "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1797154176973,
+      "tag": "0025_broad_snowbird",
+      "breakpoints": true
     }
   ]
 }

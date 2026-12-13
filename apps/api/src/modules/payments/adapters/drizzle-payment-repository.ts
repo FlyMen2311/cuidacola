@@ -31,9 +31,41 @@ export class DrizzlePaymentRepository extends PaymentRepository {
     return added.length > 0 ? ('ADDED' as const) : ('ALREADY_PAID' as const);
   }
 
+  async confirm(bookingId: string, reference: string) {
+    const done = await this.db
+      .update(payment)
+      .set({ status: 'held', reference, updatedAt: new Date() })
+      .where(and(eq(payment.bookingId, bookingId), eq(payment.status, 'pending')))
+      .returning({ id: payment.bookingId });
+    return done.length > 0;
+  }
+
+  async abandon(bookingId: string, checkout: string) {
+    const gone = await this.db
+      .delete(payment)
+      .where(
+        and(
+          eq(payment.bookingId, bookingId),
+          eq(payment.status, 'pending'),
+          eq(payment.reference, checkout),
+        ),
+      )
+      .returning({ id: payment.bookingId });
+    return gone.length > 0;
+  }
+
+  async retarget(bookingId: string, checkout: string) {
+    const done = await this.db
+      .update(payment)
+      .set({ reference: checkout, updatedAt: new Date() })
+      .where(and(eq(payment.bookingId, bookingId), eq(payment.status, 'pending')))
+      .returning({ id: payment.bookingId });
+    return done.length > 0;
+  }
+
   async close(
     bookingId: string,
-    status: Exclude<PaymentStatus, 'held'>,
+    status: Exclude<PaymentStatus, 'held' | 'pending'>,
     settled?: { refundCents: number; feeCents: number; payoutCents: number },
   ) {
     const closed = await this.db

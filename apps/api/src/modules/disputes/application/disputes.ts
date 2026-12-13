@@ -1,7 +1,10 @@
 import type { BookingRepository } from '../../bookings/application/booking-repository.port.js';
 import type { Booking, Role } from '../../bookings/domain/booking.js';
 import { today } from '../../bookings/domain/dates.js';
-import type { PaymentGateway } from '../../payments/application/payment-gateway.port.js';
+import {
+  type PaymentGateway,
+  PayoutNotReadyError,
+} from '../../payments/application/payment-gateway.port.js';
 import type { PaymentRepository } from '../../payments/application/payment-repository.port.js';
 import { divide } from '../../payments/domain/payment.js';
 import {
@@ -28,6 +31,7 @@ export type DecideRefusal =
   | 'CONFLICT_OF_INTEREST'
   | 'ALREADY_DECIDED'
   | 'NOTHING_HELD'
+  | 'PAYOUT_NOT_READY'
   | 'SAME_REVIEWER'
   | DecisionProblem;
 export type ReviewRefusal = 'NOT_FOUND' | 'NOT_ALLOWED';
@@ -176,8 +180,14 @@ export class Disputes {
       done = await this.repository.decide(decision);
     } else {
       // The gateway is safe to repeat, so a failure after it is retried without paying twice.
-      if (money.refundCents > 0) await this.gateway.refund(held.reference, money.refundCents);
-      if (money.payoutCents > 0) await this.gateway.release(held.reference, money.payoutCents);
+      try {
+        if (money.refundCents > 0) await this.gateway.refund(held.reference, money.refundCents);
+        if (money.payoutCents > 0) await this.gateway.release(held.reference, money.payoutCents);
+      } catch (error) {
+        // The sitter has not set up where they are paid yet: nothing is decided until they do.
+        if (error instanceof PayoutNotReadyError) return 'PAYOUT_NOT_READY';
+        throw error;
+      }
       done = await this.repository.review(decision, money);
     }
     if (done === 'ALREADY_DECIDED') return 'ALREADY_DECIDED';
@@ -222,8 +232,14 @@ export class Disputes {
       const held = await this.payments.find(decision.bookingId);
       if (held?.status !== 'held') continue;
       const money = divide(held.amountCents, decision.refundCents);
-      if (money.refundCents > 0) await this.gateway.refund(held.reference, money.refundCents);
-      if (money.payoutCents > 0) await this.gateway.release(held.reference, money.payoutCents);
+      try {
+        if (money.refundCents > 0) await this.gateway.refund(held.reference, money.refundCents);
+        if (money.payoutCents > 0) await this.gateway.release(held.reference, money.payoutCents);
+      } catch (error) {
+        // Held until the sitter sets up where they are paid; tried again at the next round.
+        if (error instanceof PayoutNotReadyError) continue;
+        throw error;
+      }
       if (await this.repository.finish(decision.bookingId, money, now)) done++;
     }
     return done;

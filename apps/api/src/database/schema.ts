@@ -408,7 +408,8 @@ export const payment = pgTable('payment', {
   bookingId: text('booking_id')
     .primaryKey()
     .references(() => booking.id, { onDelete: 'cascade' }),
-  // held, then released to the sitter, refunded to the owner, or split when a cancellation is partial.
+  // pending while the owner pays on the gateway's page, then held; then released to the sitter, refunded to the
+  // owner, or split when a cancellation is partial.
   status: text('status').notNull(),
   amountCents: integer('amount_cents').notNull(),
   // What went back to the owner; the fee and the payout are of what stayed.

@@ -814,6 +814,38 @@ export type UnblockPersonResponses = {
 
 export type UnblockPersonResponse = UnblockPersonResponses[keyof UnblockPersonResponses];
 
+export type MyPayoutsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/v1/me/payouts';
+};
+
+export type MyPayoutsResponses = {
+    200: {
+        simulated: boolean;
+        status: 'not_started' | 'pending' | 'active';
+        missing: Array<string>;
+    };
+};
+
+export type MyPayoutsResponse = MyPayoutsResponses[keyof MyPayoutsResponses];
+
+export type StartOnboardingData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/v1/me/payouts/onboarding';
+};
+
+export type StartOnboardingResponses = {
+    200: {
+        url: string;
+    };
+};
+
+export type StartOnboardingResponse = StartOnboardingResponses[keyof StartOnboardingResponses];
+
 export type BookingReviewData = {
     body?: never;
     path: {
@@ -920,13 +952,14 @@ export type BookingPaymentData = {
 export type BookingPaymentResponses = {
     200: {
         simulated: boolean;
-        status: 'unpaid' | 'held' | 'released' | 'refunded' | 'partly_refunded';
+        status: 'unpaid' | 'pending' | 'held' | 'released' | 'refunded' | 'partly_refunded';
         amountCents: number;
         refundCents: number;
         feeCents: number;
         payoutCents: number;
         frozen: boolean;
         canPay: boolean;
+        payoutBlocked: boolean;
     };
 };
 
@@ -942,7 +975,9 @@ export type PayBookingData = {
 };
 
 export type PayBookingResponses = {
-    204: void;
+    200: {
+        url: string | null;
+    };
 };
 
 export type PayBookingResponse = PayBookingResponses[keyof PayBookingResponses];
@@ -968,6 +1003,22 @@ export type BookingCancellationResponses = {
 };
 
 export type BookingCancellationResponse = BookingCancellationResponses[keyof BookingCancellationResponses];
+
+export type StripeData = {
+    body?: never;
+    headers: {
+        'stripe-signature': string;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/webhooks/stripe';
+};
+
+export type StripeResponses = {
+    204: void;
+};
+
+export type StripeResponse = StripeResponses[keyof StripeResponses];
 
 export type AdminSessionData = {
     body?: never;

@@ -3,7 +3,8 @@ import { z } from 'zod';
 export const paymentResponse = z.object({
   /** True while no real money moves. */
   simulated: z.boolean(),
-  status: z.enum(['unpaid', 'held', 'released', 'refunded', 'partly_refunded']),
+  /** `pending`: the owner is paying on the payment page and nothing is held yet. */
+  status: z.enum(['unpaid', 'pending', 'held', 'released', 'refunded', 'partly_refunded']),
   amountCents: z.number(),
   /** What went back to the owner, once the booking was cancelled and settled. */
   refundCents: z.number(),
@@ -12,6 +13,15 @@ export const paymentResponse = z.object({
   /** Held back by a dispute until an administrator decides it. */
   frozen: z.boolean(),
   canPay: z.boolean(),
+  /** For the sitter: there is money held for them and they have not finished setting up where they are paid. */
+  payoutBlocked: z.boolean(),
+});
+
+export const payBody = z.object({});
+
+export const payResponse = z.object({
+  /** The payment page to send the owner to; null when it was paid right away (the simulated gateway). */
+  url: z.string().nullable(),
 });
 
 export const cancellationResponse = z.object({

@@ -2,6 +2,7 @@ import type { BookingRepository } from '../../bookings/application/booking-repos
 import { choices, type Role } from '../../bookings/domain/booking.js';
 import { refundFor } from '../../bookings/domain/cancellation.js';
 import { today } from '../../bookings/domain/dates.js';
+import type { PayoutReadiness } from '../../payouts/application/payout-readiness.port.js';
 import {
   cancelledSplit,
   due,
@@ -11,17 +12,29 @@ import {
   returnable,
   split,
 } from '../domain/payment.js';
-import type { PaymentGateway } from './payment-gateway.port.js';
+import {
+  type GatewayNotice,
+  type PaymentGateway,
+  PayoutNotReadyError,
+} from './payment-gateway.port.js';
 import type { PaymentRepository } from './payment-repository.port.js';
 
 export type PaymentRefusal = 'NOT_FOUND' | 'NOT_PAYABLE' | 'ALREADY_PAID';
+
+const DESCRIPTION = 'Cuidado de mascotas en Cuidacola';
 
 export class Payments {
   constructor(
     private readonly bookings: BookingRepository,
     private readonly repository: PaymentRepository,
     private readonly gateway: PaymentGateway,
+    private readonly payouts: PayoutReadiness,
   ) {}
+
+  /** True while no real money moves. */
+  get simulated() {
+    return this.gateway.simulated;
+  }
 
   /** Where the money of a booking stands, for either side. */
   async state(userId: string, bookingId: string) {
@@ -39,7 +52,16 @@ export class Payments {
       // The sitter sees what they will get; the owner, what they pay.
       payoutCents: payment?.payoutCents ?? split(amount).payoutCents,
       feeCents: payment?.feeCents ?? split(amount).feeCents,
-      canPay: !payment && userId === booking.ownerId && payable(booking, today()),
+      // A payment that is still pending can be started again: the owner may have closed the page.
+      canPay:
+        (!payment || payment.status === 'pending') &&
+        userId === booking.ownerId &&
+        payable(booking, today()),
+      // The sitter is told when money is waiting for them to set up where they are paid.
+      payoutBlocked:
+        userId === booking.sitterId &&
+        payment?.status === 'held' &&
+        !(await this.payouts.ready(userId)),
     };
   }
 
@@ -71,22 +93,80 @@ export class Payments {
     };
   }
 
-  async pay(userId: string, bookingId: string): Promise<PaymentRefusal | null> {
+  /**
+   * Starts the payment. With a real gateway the owner pays on the gateway's page (`url`) and nothing is held
+   * until it says so; the simulated one holds at once (`url` is null).
+   */
+  async pay(
+    userId: string,
+    bookingId: string,
+    returnUrl: string,
+  ): Promise<PaymentRefusal | { url: string | null }> {
     const booking = await this.bookings.find(userId, bookingId);
     if (!booking || booking.ownerId !== userId) return 'NOT_FOUND';
-    if (!payable(booking, today()))
-      return (await this.repository.find(bookingId)) ? 'ALREADY_PAID' : 'NOT_PAYABLE';
-    if (await this.repository.find(bookingId)) return 'ALREADY_PAID';
-    const { reference } = await this.gateway.hold(bookingId, booking.totalCents);
+    const existing = await this.repository.find(bookingId);
+    if (existing && existing.status !== 'pending') return 'ALREADY_PAID';
+    if (!payable(booking, today())) return 'NOT_PAYABLE';
+    const outcome = await this.gateway.collect({
+      bookingId,
+      sitterId: booking.sitterId,
+      amountCents: booking.totalCents,
+      returnUrl,
+      previous: existing?.reference,
+      description: DESCRIPTION,
+    });
+    if (outcome.kind === 'paid') {
+      if (existing) {
+        if (!(await this.repository.confirm(bookingId, outcome.reference))) return 'ALREADY_PAID';
+      } else if (!(await this.add(booking.totalCents, bookingId, 'held', outcome.reference))) {
+        return 'ALREADY_PAID';
+      }
+      return { url: null };
+    }
+    if (!existing) {
+      if (!(await this.add(booking.totalCents, bookingId, 'pending', outcome.reference))) {
+        return 'ALREADY_PAID';
+      }
+    } else if (existing.reference !== outcome.reference) {
+      await this.repository.retarget(bookingId, outcome.reference);
+    }
+    return { url: outcome.url };
+  }
+
+  private async add(
+    amountCents: number,
+    bookingId: string,
+    status: 'held' | 'pending',
+    reference: string,
+  ) {
     const payment: Payment = {
       bookingId,
-      status: 'held',
-      amountCents: booking.totalCents,
+      status,
+      amountCents,
       refundCents: 0,
-      ...split(booking.totalCents),
+      ...split(amountCents),
       reference,
     };
-    return (await this.repository.add(payment)) === 'ADDED' ? null : 'ALREADY_PAID';
+    return (await this.repository.add(payment)) === 'ADDED';
+  }
+
+  /** What the gateway says happened to a payment (already checked to be genuine). Repeating it changes nothing. */
+  async notified(notice: GatewayNotice): Promise<void> {
+    const payment = await this.repository.find(notice.bookingId);
+    if (notice.kind === 'abandoned') {
+      await this.repository.abandon(notice.bookingId, notice.checkout);
+      return;
+    }
+    if (
+      payment?.status === 'pending' &&
+      (await this.repository.confirm(notice.bookingId, notice.reference))
+    ) {
+      return;
+    }
+    // Already held with this very charge: the same notice again.
+    if (payment?.reference === notice.reference) return;
+    // Paid twice (two pages open), or for something that no longer exists: what came second goes back.
+    await this.gateway.refund(notice.reference, notice.amountCents);
   }
 
   /** Hands over or returns what is due, once each, for one booking or all. */
@@ -98,14 +178,26 @@ export class Payments {
         const { status, ...divided } = cancelledSplit(booking, payment.amountCents);
         if (divided.refundCents > 0)
           await this.gateway.refund(payment.reference, divided.refundCents);
-        if (divided.payoutCents > 0)
-          await this.gateway.release(payment.reference, divided.payoutCents);
+        if (divided.payoutCents > 0) {
+          if (!(await this.release(payment.reference, divided.payoutCents))) continue;
+        }
         if (await this.repository.close(payment.bookingId, status, divided)) done++;
       } else if (due(booking, today())) {
-        await this.gateway.release(payment.reference, payment.payoutCents);
+        if (!(await this.release(payment.reference, payment.payoutCents))) continue;
         if (await this.repository.close(payment.bookingId, 'released')) done++;
       }
     }
     return done;
+  }
+
+  /** False when the sitter has not set up where they are paid: the money stays held and is tried again. */
+  private async release(reference: string, payoutCents: number) {
+    try {
+      await this.gateway.release(reference, payoutCents);
+      return true;
+    } catch (error) {
+      if (error instanceof PayoutNotReadyError) return false;
+      throw error;
+    }
   }
 }
