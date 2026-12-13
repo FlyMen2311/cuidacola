@@ -17,6 +17,7 @@
 | 013 | Rediseño visual          | Sistema de diseño, pantallas, movimiento y accesibilidad                                 | Hecha     |
 | 014 | Web de escritorio        | Navegación, búsqueda con mapa, ficha y paneles para pantallas grandes                    | Hecha     |
 | 015 | Pulido visual            | Segundo repaso de web y móvil: escritorio, tipografía, formularios                       | Hecha     |
+| 016 | Sustituto y respuestas   | Sustitutos cuando cancela el cuidador y respuesta a valoraciones; spec aprobada          | Pendiente |
 
 Pendientes que dependen de cuentas o decisiones externas:
 
