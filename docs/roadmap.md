@@ -13,10 +13,10 @@
 | 009 | Valoraciones y ranking   | Reseñas mutuas y orden de cuidadores                                                     | Hecha     |
 | 010 | Cancelaciones y disputas | Políticas, panel de administración, fotos de prueba                                      | Hecha     |
 | 011 | Confianza y seguridad    | Reportes, moderación, sanciones y revisión, bloqueo; verificación de identidad pendiente | En curso  |
-| 012 | Lanzamiento              | Tiendas, observabilidad, copias de seguridad, legal                                      | Pendiente |
+| 012 | Lanzamiento              | Hosting (Hetzner + Scaleway), copias, observabilidad, tiendas, legal; spec aprobada      | Pendiente |
 | 013 | Rediseño visual          | Sistema de diseño, pantallas, movimiento y accesibilidad                                 | Hecha     |
 | 014 | Web de escritorio        | Navegación, búsqueda con mapa, ficha y paneles para pantallas grandes                    | Hecha     |
-| 015 | Pulido visual            | Segundo repaso de web y móvil: escritorio, tipografía, formularios                       | En curso  |
+| 015 | Pulido visual            | Segundo repaso de web y móvil: escritorio, tipografía, formularios                       | Hecha     |
 
 Pendientes que dependen de cuentas o decisiones externas:
 

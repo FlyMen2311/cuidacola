@@ -1,4 +1,5 @@
 import { Logger, Module } from '@nestjs/common';
+import { env } from '../../config/env.js';
 import { Mailer } from '../identity/application/mailer.port.js';
 import { IdentityModule } from '../identity/identity.module.js';
 import { PhotoLibrary } from '../media/application/photo-library.js';
@@ -6,9 +7,12 @@ import { MediaModule } from '../media/media.module.js';
 import { DrizzleAccountStore } from './adapters/drizzle-account-store.js';
 import { DrizzleProfileRepository } from './adapters/drizzle-profile-repository.js';
 import { MyDataController } from './adapters/my-data.controller.js';
+import { NoErasureLedger } from './adapters/no-erasure-ledger.js';
 import { ProfilePhotoController } from './adapters/profile-photo.controller.js';
 import { ProfilesController } from './adapters/profiles.controller.js';
+import { S3ErasureLedger } from './adapters/s3-erasure-ledger.js';
 import { AccountStore } from './application/account-store.port.js';
+import { ErasureLedger } from './application/erasure-ledger.port.js';
 import { MyData } from './application/my-data.js';
 import { Photos } from './application/photos.js';
 import { ProfileRepository } from './application/profile-repository.port.js';
@@ -20,12 +24,21 @@ import { Profiles } from './application/profiles.js';
   providers: [
     { provide: AccountStore, useClass: DrizzleAccountStore },
     {
+      provide: ErasureLedger,
+      useFactory: () => (env().ERASURE_LEDGER ? new S3ErasureLedger() : new NoErasureLedger()),
+    },
+    {
       provide: MyData,
-      useFactory: (store: AccountStore, mailer: Mailer, photos: PhotoLibrary) => {
+      useFactory: (
+        store: AccountStore,
+        mailer: Mailer,
+        photos: PhotoLibrary,
+        ledger: ErasureLedger,
+      ) => {
         const logger = new Logger('MyData');
-        return new MyData(store, mailer, photos, (message) => logger.error(message));
+        return new MyData(store, mailer, photos, ledger, (message) => logger.error(message));
       },
-      inject: [AccountStore, Mailer, PhotoLibrary],
+      inject: [AccountStore, Mailer, PhotoLibrary, ErasureLedger],
     },
     {
       provide: Photos,

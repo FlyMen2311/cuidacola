@@ -6,6 +6,7 @@ import {
   Get,
   HttpCode,
   NotFoundException,
+  ServiceUnavailableException,
   UseGuards,
 } from '@nestjs/common';
 import { ApiCookieAuth, ApiNoContentResponse, ApiOkResponse } from '@nestjs/swagger';
@@ -56,5 +57,6 @@ export class MyDataController {
     const result = await this.myData.delete(user);
     if (result === 'SIGN_IN_AGAIN') throw new ForbiddenException(result);
     if (result === 'MONEY_HELD' || result === 'OPEN_BOOKING') throw new ConflictException(result);
+    if (result === 'TRY_LATER') throw new ServiceUnavailableException(result);
   }
 }

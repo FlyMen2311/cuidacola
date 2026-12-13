@@ -157,6 +157,11 @@ export class DrizzleAccountStore extends AccountStore {
     return one !== undefined;
   }
 
+  async exists(userId: string): Promise<boolean> {
+    const [one] = await this.db.select({ id: user.id }).from(user).where(eq(user.id, userId));
+    return one !== undefined;
+  }
+
   async hasOpenBooking(userId: string): Promise<boolean> {
     const [one] = await this.db
       .select({ id: booking.id })
