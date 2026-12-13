@@ -20,3 +20,10 @@
 textarea {
   resize: none;
 }
+
+/* The list and panels that scroll on their own keep a slim, quiet bar and not the system's grey
+   one with arrows, which looks like a 2005 desktop next to the rest of the screen. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--color-ink) 28%, transparent) transparent;
+}
