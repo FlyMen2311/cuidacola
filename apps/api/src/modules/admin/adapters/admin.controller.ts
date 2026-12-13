@@ -31,6 +31,8 @@ import {
   SessionGuard,
   type SessionUser,
 } from '../../identity/adapters/session.guard.js';
+import { Reviews } from '../../reviews/application/reviews.js';
+import { DIRECTIONS } from '../../reviews/domain/review.js';
 import { AdminGuard } from './admin.guard.js';
 
 const adminSessionResponse = z.object({ admin: z.literal(true) });
@@ -46,6 +48,7 @@ export class AdminController {
   constructor(
     private readonly disputes: Disputes,
     private readonly links: EvidenceLinks,
+    private readonly reviews: Reviews,
   ) {}
 
   /** Whether this person may use the panel now: the screen asks before showing anything. */
@@ -125,5 +128,15 @@ export class AdminController {
       throw new UnprocessableEntityException(refusal);
     }
     if (refusal) throw new ConflictException(refusal);
+  }
+
+  /** Hides the answer to a review after a report. The review and its rating stay. */
+  @Put('bookings/:id/reviews/:direction/reply/hidden')
+  @HttpCode(204)
+  @ApiNoContentResponse()
+  async hideReply(@Param('id') id: string, @Param('direction') direction: string): Promise<void> {
+    const side = DIRECTIONS.find((one) => one === direction);
+    if (!side) throw new UnprocessableEntityException('DIRECTION');
+    if (!(await this.reviews.hideReply(id, side))) throw new NotFoundException('NOT_FOUND');
   }
 }

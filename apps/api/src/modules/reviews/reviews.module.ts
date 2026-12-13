@@ -23,5 +23,6 @@ import { Reviews } from './application/reviews.js';
       inject: [BookingRepository, ReviewRepository, BookingNotifier],
     },
   ],
+  exports: [Reviews],
 })
 export class ReviewsModule {}
