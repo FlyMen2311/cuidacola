@@ -6,6 +6,15 @@ const list = z
   .transform((value) => value.split(',').map((item) => item.trim()))
   .pipe(z.array(z.string().min(1)).min(1));
 
+// Compose passes an unset variable as an empty string, which means "not configured".
+const optionalKey = (prefix: string) =>
+  z
+    .string()
+    .trim()
+    .transform((value) => value || undefined)
+    .pipe(z.string().startsWith(prefix).optional())
+    .optional();
+
 const schema = z.object({
   // `NODE_ENV` is `production` in the local Docker image too, so it cannot tell where this runs. This does:
   // only `production` turns on the checks at the end of this file.
@@ -43,6 +52,11 @@ const schema = z.object({
   INTERNAL_API_KEY: z.union([z.literal(''), z.string().min(16)]).optional(),
   API_RATE_LIMIT: z.stringbool().default(true),
   API_RATE_LIMIT_PER_MINUTE: z.coerce.number().int().min(1).default(300),
+  // Without a secret key, payments use the simulated gateway. Only sandbox keys are accepted
+  // until spec 012: a live key would move real money.
+  STRIPE_SECRET_KEY: optionalKey('sk_test_'),
+  // Signs the notices Stripe sends; from `stripe listen` locally.
+  STRIPE_WEBHOOK_SECRET: optionalKey('whsec_'),
   // Only the browser journeys turn this off: they sign in many times from one address.
   AUTH_RATE_LIMIT: z.stringbool().default(true),
 });

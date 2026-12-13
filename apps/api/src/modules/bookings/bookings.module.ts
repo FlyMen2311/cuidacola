@@ -2,6 +2,8 @@ import { Module } from '@nestjs/common';
 import { Blocks } from '../blocks/application/blocks.js';
 import { BlocksModule } from '../blocks/blocks.module.js';
 import { IdentityModule } from '../identity/identity.module.js';
+import { PayoutReadiness } from '../payouts/application/payout-readiness.port.js';
+import { PayoutsModule } from '../payouts/payouts.module.js';
 import { PetRepository } from '../pets/application/pet-repository.port.js';
 import { PetsModule } from '../pets/pets.module.js';
 import { SitterRepository } from '../sitters/application/sitter-repository.port.js';
@@ -19,7 +21,7 @@ import { Chat } from './application/chat.js';
 import { ChatRepository } from './application/chat-repository.port.js';
 
 @Module({
-  imports: [IdentityModule, PetsModule, SittersModule, BlocksModule],
+  imports: [IdentityModule, PetsModule, SittersModule, BlocksModule, PayoutsModule],
   controllers: [BookingsController, ChatController, BookingBlockController],
   exports: [BookingRepository, BookingNotifier],
   providers: [
@@ -40,8 +42,16 @@ import { ChatRepository } from './application/chat-repository.port.js';
         pets: PetRepository,
         notifier: BookingNotifier,
         blocks: Blocks,
-      ) => new Bookings(repository, sitters, pets, notifier, blocks),
-      inject: [BookingRepository, SitterRepository, PetRepository, BookingNotifier, Blocks],
+        payouts: PayoutReadiness,
+      ) => new Bookings(repository, sitters, pets, notifier, blocks, payouts),
+      inject: [
+        BookingRepository,
+        SitterRepository,
+        PetRepository,
+        BookingNotifier,
+        Blocks,
+        PayoutReadiness,
+      ],
     },
   ],
 })

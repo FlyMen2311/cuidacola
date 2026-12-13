@@ -408,7 +408,8 @@ export const payment = pgTable('payment', {
   bookingId: text('booking_id')
     .primaryKey()
     .references(() => booking.id, { onDelete: 'cascade' }),
-  // held, then released to the sitter, refunded to the owner, or split when a cancellation is partial.
+  // pending while the owner pays on the gateway's page, then held; then released to the sitter, refunded to the
+  // owner, or split when a cancellation is partial.
   status: text('status').notNull(),
   amountCents: integer('amount_cents').notNull(),
   // What went back to the owner; the fee and the payout are of what stayed.
@@ -416,5 +417,14 @@ export const payment = pgTable('payment', {
   feeCents: integer('fee_cents').notNull(),
   payoutCents: integer('payout_cents').notNull(),
   reference: text('reference').notNull(),
+  ...stamps,
+});
+
+// The sitter's account at the payment provider: only its id, never bank or identity data.
+export const payoutAccount = pgTable('payout_account', {
+  userId: owner().primaryKey(),
+  stripeAccountId: text('stripe_account_id').notNull().unique(),
+  // Whether the provider says it can receive transfers and pay out to the bank.
+  active: boolean('active').notNull().default(false),
   ...stamps,
 });

@@ -4,6 +4,7 @@ import { View } from 'react-native';
 
 import { Button } from '../../components/ui/button';
 import { Text } from '../../components/ui/text';
+import { PayoutSetup } from '../payments/payout-setup';
 import { useMyOffer } from './api';
 import { euros } from './money';
 
@@ -35,6 +36,7 @@ export function SitterSection({ hasPhoto }: { hasPhoto: boolean }) {
         label={t(offer ? 'offer.edit' : 'offer.complete')}
         onPress={() => router.push('/sitter')}
       />
+      <PayoutSetup />
     </View>
   );
 }

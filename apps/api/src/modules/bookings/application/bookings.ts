@@ -1,4 +1,5 @@
 import type { Blocks } from '../../blocks/application/blocks.js';
+import type { PayoutReadiness } from '../../payouts/application/payout-readiness.port.js';
 import type { PetRepository } from '../../pets/application/pet-repository.port.js';
 import type { SitterRepository } from '../../sitters/application/sitter-repository.port.js';
 import {
@@ -33,6 +34,7 @@ export type BookingRefusal =
   | 'NOT_ALLOWED'
   | 'NO_ROOM'
   | 'REFUND_CHANGED'
+  | 'PAYOUTS_REQUIRED'
   | 'NOT_FOUND';
 
 export class Bookings {
@@ -42,6 +44,7 @@ export class Bookings {
     private readonly pets: PetRepository,
     private readonly notifier: BookingNotifier,
     private readonly blocks: Blocks,
+    private readonly payouts: PayoutReadiness,
   ) {}
 
   async request(
@@ -107,6 +110,10 @@ export class Bookings {
     const found = await this.repository.find(userId, id);
     if (!found) return 'NOT_FOUND';
     const sitter = await this.sitters.find(found.sitterId);
+    // A sitter who could not be paid must not take a booking that is going to be paid.
+    if (status === 'accepted' && userId === found.sitterId && !(await this.payouts.ready(userId))) {
+      return 'PAYOUTS_REQUIRED';
+    }
     const changed = await this.repository.change<BookingRefusal>(
       userId,
       id,

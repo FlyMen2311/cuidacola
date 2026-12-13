@@ -47,6 +47,7 @@ const conflicts: BookingRefusal[] = [
   'NOT_ALLOWED',
   'NO_ROOM',
   'REFUND_CHANGED',
+  'PAYOUTS_REQUIRED',
 ];
 
 function refuse(reason: BookingRefusal): never {

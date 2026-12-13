@@ -138,7 +138,7 @@ describe('payments', () => {
     });
     expect((await state(sitter, id)).canPay).toBe(false);
     expect((await pay(sitter, id)).statusCode).toBe(404);
-    expect((await pay(owner, id)).statusCode).toBe(204);
+    expect((await pay(owner, id)).statusCode).toBe(200);
     expect(await state(sitter, id)).toMatchObject({
       status: 'held',
       feeCents: 143,
@@ -153,7 +153,7 @@ describe('payments', () => {
     const stranger = await person('Eva');
     expect((await stranger.call('GET', `/me/bookings/${id}/payment`)).statusCode).toBe(404);
     const all = await Promise.all([pay(owner, id), pay(owner, id), pay(owner, id)]);
-    expect(all.map((one) => one.statusCode).sort()).toEqual([204, 409, 409]);
+    expect(all.map((one) => one.statusCode).sort()).toEqual([200, 409, 409]);
     const { rows } = await sql.query('select count(*) from payment where booking_id = $1', [id]);
     expect(rows[0].count).toBe('1');
   });
