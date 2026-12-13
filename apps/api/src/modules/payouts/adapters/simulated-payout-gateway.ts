@@ -17,4 +17,6 @@ export class SimulatedPayoutGateway extends PayoutGateway {
   account(): never {
     throw new Error('Payout accounts need Stripe keys');
   }
+
+  async closeAccount(): Promise<void> {}
 }

@@ -11,10 +11,12 @@ export const MAX_DAYS = 60;
 export const MAX_AHEAD_DAYS = 365;
 export const MAX_PENDING = 10;
 export const MAX_MESSAGE = 500;
+/** How long the owner has to pay once the sitter accepts (spec 008b, FR-010). */
+export const PAY_WINDOW_HOURS = 24;
 
 export type Status = (typeof STATUSES)[number];
 /** What people see: time also moves a booking on, without anyone touching it. */
-export type ShownStatus = Status | 'expired' | 'completed';
+export type ShownStatus = Status | 'expired' | 'completed' | 'awaiting_payment';
 export type Role = 'owner' | 'sitter';
 
 export interface BookedPet {
@@ -42,6 +44,10 @@ export interface Booking extends Stay {
   message: string | null;
   unitCents: number;
   totalCents: number;
+  /** When it was accepted, which starts the time to pay. Missing before it is accepted. */
+  acceptedAt?: Date | null;
+  /** Whether the money is held (or was handed over): decided by the payment, not by the booking. */
+  paid?: boolean;
   /** Only when cancelled: who, on which day (Madrid) and what the policy gave back, as decided then. */
   cancellation?: { by: Role; on: string; refundCents: number } | null;
 }
@@ -92,17 +98,40 @@ export function hasRoom(wanted: Booking, accepted: Booking[], maxPets: number): 
   });
 }
 
-export function shownStatus(booking: Booking, now: string): ShownStatus {
+/** Up to when the owner can pay: a day after the sitter accepted, and never after the first day of the stay. */
+export function payDeadline(booking: Booking): Date | null {
+  if (!booking.acceptedAt) return null;
+  return new Date(booking.acceptedAt.getTime() + PAY_WINDOW_HOURS * 3_600_000);
+}
+
+/** An accepted booking nobody paid in time, or that began without being paid. */
+export function lapsed(booking: Booking, now: string, at: Date = new Date()): boolean {
+  if (booking.status !== 'accepted' || booking.paid) return false;
+  const deadline = payDeadline(booking);
+  return booking.from < now || (deadline !== null && at > deadline);
+}
+
+/** Only the booking that was paid is kept: it is what completion, reviews, chat and payout depend on. */
+export function shownStatus(booking: Booking, now: string, at: Date = new Date()): ShownStatus {
   if (booking.status === 'requested' && booking.from < now) return 'expired';
-  if (booking.status === 'accepted' && booking.to < now) return 'completed';
+  if (booking.status === 'accepted') {
+    if (!booking.paid) return lapsed(booking, now, at) ? 'expired' : 'awaiting_payment';
+    if (booking.to < now) return 'completed';
+  }
   return booking.status;
 }
 
 /** What this side may do now. */
-export function choices(booking: Booking, role: Role, now: string): Status[] {
-  const status = shownStatus(booking, now);
+export function choices(
+  booking: Booking,
+  role: Role,
+  now: string,
+  at: Date = new Date(),
+): Status[] {
+  const status = shownStatus(booking, now, at);
   if (status === 'requested') {
     return role === 'sitter' ? ['accepted', 'declined'] : ['cancelled'];
   }
-  return status === 'accepted' && booking.from > now ? ['cancelled'] : [];
+  const live = status === 'accepted' || status === 'awaiting_payment';
+  return live && booking.from > now ? ['cancelled'] : [];
 }

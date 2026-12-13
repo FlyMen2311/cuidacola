@@ -84,6 +84,16 @@ const short = formatter({ day: 'numeric', month: 'short' });
 const long = formatter({ weekday: 'long', day: 'numeric', month: 'long' });
 const monthAndYear = formatter({ month: 'long', year: 'numeric' });
 
+/** A moment, as people in Madrid read it: "13 de diciembre, 18:30". */
+const moment = new Intl.DateTimeFormat('es-ES', {
+  day: 'numeric',
+  month: 'long',
+  hour: '2-digit',
+  minute: '2-digit',
+  timeZone: 'Europe/Madrid',
+});
+export const shownMoment = (iso: string) => moment.format(new Date(iso));
+
 export const shortDay = (day: string) => short.format(at(day));
 export const longDay = (day: string) => long.format(at(day));
 export function monthName(month: string) {

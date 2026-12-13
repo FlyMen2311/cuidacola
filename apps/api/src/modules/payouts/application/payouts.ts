@@ -1,5 +1,6 @@
 import type { SitterRepository } from '../../sitters/application/sitter-repository.port.js';
 import { isActive, type PayoutStatus, statusOf } from '../domain/payout-status.js';
+import { PayoutAccountCloser } from './payout-account-closer.port.js';
 import type { PayoutGateway } from './payout-gateway.port.js';
 import { PayoutReadiness } from './payout-readiness.port.js';
 import type { PayoutRepository } from './payout-repository.port.js';
@@ -50,6 +51,11 @@ export class Payouts extends PayoutReadiness {
     if (stored.active) return true;
     // Just back from the provider: there is no need to wait for any notice.
     return (await this.state(sitterId)).status === 'active';
+  }
+
+  async close(userId: string): Promise<void> {
+    const stored = await this.repository.find(userId);
+    if (stored) await this.gateway.closeAccount(stored.stripeAccountId);
   }
 
   /** The account to pay into, only when the provider says it can receive transfers right now. */

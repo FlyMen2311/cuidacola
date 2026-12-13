@@ -184,6 +184,18 @@ describe('sitter payouts', () => {
     expect(refused.json().detail ?? refused.json().message).not.toMatch(/PAYOUTS_REQUIRED/);
   });
 
+  it('closes the Stripe account when the sitter deletes theirs, and only that one', async () => {
+    const sitter = await person('Vera');
+    const other = await person('Eva');
+    await sitter.call('POST', '/me/payouts/onboarding');
+    await other.call('POST', '/me/payouts/onboarding');
+    const mine = (await accountOf(sitter.id)) as string;
+    expect((await sitter.call('DELETE', '/me')).statusCode).toBe(204);
+    expect(stripe.closed).toEqual([mine]);
+    expect(await accountOf(sitter.id)).toBeUndefined();
+    expect(await accountOf(other.id)).toBeDefined();
+  });
+
   it('wants a signed-in person', async () => {
     const res = await app.inject({ method: 'GET', url: '/v1/me/payouts' });
     expect(res.statusCode).toBe(401);

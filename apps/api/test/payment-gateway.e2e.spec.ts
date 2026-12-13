@@ -248,6 +248,77 @@ describe('payments with a real gateway', () => {
     expect((await state(owner, id)).status).toBe('held');
   });
 
+  const lapseNow = (id: string) =>
+    sql.query("update booking set accepted_at = now() - interval '25 hours' where id = $1", [id]);
+
+  it('keeps a payment that arrives just after the time ran out when the dates are still free', async () => {
+    const { owner, sitter, id } = await booked();
+    await accept(sitter, id);
+    await pay(owner, id);
+    await lapseNow(id);
+    gateway.refunds = [];
+    await notify(paidNotice(id, 'pi_late'));
+    expect(await state(owner, id)).toMatchObject({ status: 'held' });
+    expect((await owner.call('GET', `/me/bookings/${id}`)).json().status).toBe('accepted');
+    expect(gateway.refunds).toEqual([]);
+  });
+
+  it('gives a late payment back whole when someone else took the room meanwhile', async () => {
+    const sitter = await person('Vera');
+    await sitter.call('PUT', '/me/sitter', { enabled: true });
+    await sql.query('update profile set photo_key = $1 where user_id = $2', [
+      `${crypto.randomUUID()}.webp`,
+      sitter.id,
+    ]);
+    await sitter.call('PUT', '/me/sitter-offer', {
+      description: 'Tengo un patio grande y paso las tardes en casa con ellos.',
+      prices: { boarding: 3000, visits: null, walks: null },
+      pets: ['dog'],
+      dogSizes: ['medium'],
+      maxPets: 1,
+      weekdays: [1, 2, 3, 4, 5, 6, 7],
+    });
+    const ask = async (name: string) => {
+      const owner = await person(name);
+      const dog = (
+        await owner.call('POST', '/me/pets', {
+          name: 'Toby',
+          species: 'dog',
+          size: 'medium',
+          birthYear: null,
+          notes: null,
+        })
+      ).json().id;
+      const asked = await owner.call('POST', '/me/bookings', {
+        sitterId: sitter.id,
+        service: 'boarding',
+        from: addDays(today(), 10),
+        to: addDays(today(), 12),
+        petIds: [dog],
+        message: null,
+      });
+      return { owner, id: asked.json().id as string };
+    };
+    const first = await ask('Ana');
+    const second = await ask('Eva');
+    await accept(sitter, first.id);
+    await pay(first.owner, first.id);
+    await lapseNow(first.id);
+    // The room is free again, so the second one is accepted and pays.
+    expect((await accept(sitter, second.id)).statusCode).toBe(204);
+    gateway.refunds = [];
+    await notify({
+      kind: 'paid',
+      bookingId: first.id,
+      reference: 'pi_too_late',
+      amountCents: 9000,
+    });
+    expect(gateway.refunds).toEqual([['pi_too_late', 9000]]);
+    expect((await first.owner.call('GET', `/me/bookings/${first.id}`)).json().status).toBe(
+      'expired',
+    );
+  });
+
   it('keeps the money held until the sitter can be paid, then hands it over once', async () => {
     const { owner, sitter, id } = await booked();
     await accept(sitter, id);

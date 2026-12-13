@@ -130,9 +130,14 @@ function Conversation({ id }: { id: string }) {
             onContentSizeChange={() => list.current?.scrollToEnd({ animated: false })}
           >
             {messages ? null : <Loading rows={3} />}
-            <View className="self-center rounded-full bg-sun-soft px-4 py-2">
+            <View className="self-center rounded-card bg-sun-soft px-4 py-2">
               <Text className="text-center text-sm text-ink">{t('chat.safe')}</Text>
             </View>
+            {booking?.role === 'sitter' && booking.status === 'awaiting_payment' ? (
+              <View className="self-center rounded-card bg-sun-soft px-4 py-2">
+                <Text className="text-center text-sm text-ink">{t('chat.payWaiting')}</Text>
+              </View>
+            ) : null}
             {messages?.length === 0 ? (
               <Text className="text-center text-sm">{t('chat.empty')}</Text>
             ) : null}

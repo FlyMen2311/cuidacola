@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import type { Booking, Status } from './booking.js';
 import { chatOpen } from './chat.js';
 
-const booking = (status: Status) => ({ status, from: '2027-03-01', to: '2027-03-04' }) as Booking;
+const booking = (status: Status) =>
+  ({ status, paid: true, from: '2027-03-01', to: '2027-03-04' }) as Booking;
 
 describe('chat', () => {
   it.each([

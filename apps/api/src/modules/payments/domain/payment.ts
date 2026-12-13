@@ -1,4 +1,4 @@
-import type { Booking } from '../../bookings/domain/booking.js';
+import { type Booking, shownStatus } from '../../bookings/domain/booking.js';
 import { addDays } from '../../bookings/domain/dates.js';
 
 export const COMMISSION_PERCENT = 15;
@@ -24,9 +24,9 @@ export function split(totalCents: number) {
   return { feeCents, payoutCents: totalCents - feeCents };
 }
 
-/** Only the accepted bookings that have not started. */
-export const payable = (booking: Booking, now: string) =>
-  booking.status === 'accepted' && booking.from > now;
+/** Only the accepted bookings that have not started and are still inside the time to pay. */
+export const payable = (booking: Booking, now: string, at: Date = new Date()) =>
+  shownStatus(booking, now, at) === 'awaiting_payment' && booking.from > now;
 
 /**
  * Days after the last day of the care during which either side may open a dispute (spec 010, FR-006).

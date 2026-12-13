@@ -17,7 +17,7 @@ import { ReportSection } from '../reports/report-section';
 import { ReviewSection } from '../reviews/review-section';
 import { euros } from '../sitter/money';
 import { answer, type Booking } from './api';
-import { period } from './calendar';
+import { period, shownMoment } from './calendar';
 import { CancelSection } from './cancel-section';
 import { StatusTag } from './status';
 
@@ -85,6 +85,15 @@ export function BookingDetail({
       ) : next ? (
         <View className="rounded-control bg-sun-soft p-3">
           <Text className="text-ink">{next}</Text>
+        </View>
+      ) : null}
+      {booking.status === 'awaiting_payment' && booking.payBy ? (
+        <View className="rounded-control bg-sun-soft p-3">
+          <Text className="text-ink">
+            {t(booking.role === 'owner' ? 'bookings.payBy' : 'bookings.payWaiting', {
+              when: shownMoment(booking.payBy),
+            })}
+          </Text>
         </View>
       ) : null}
 

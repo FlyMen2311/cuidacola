@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { photoPath } from '../../media/adapters/photo-path.js';
 import { DOG_SIZES, PETS, SERVICES } from '../../sitters/domain/sitter-offer.js';
 import type { Bookings } from '../application/bookings.js';
-import { MAX_MESSAGE, STATUSES, shownStatus } from '../domain/booking.js';
+import { MAX_MESSAGE, payDeadline, STATUSES, shownStatus } from '../domain/booking.js';
 import { type ChatMessage, MAX_CHAT_LENGTH } from '../domain/chat.js';
 import { today } from '../domain/dates.js';
 
@@ -26,7 +26,7 @@ export const statusBody = z.strictObject({
 export const bookingResponse = z.object({
   id: z.string(),
   role: z.enum(['owner', 'sitter']),
-  status: z.enum([...STATUSES, 'expired', 'completed']),
+  status: z.enum([...STATUSES, 'expired', 'completed', 'awaiting_payment']),
   /** What the person asking may do now. */
   choices: z.array(z.enum(STATUSES)),
   service: z.enum(SERVICES),
@@ -36,6 +36,8 @@ export const bookingResponse = z.object({
   unitCents: z.number(),
   totalCents: z.number(),
   sitterId: z.string(),
+  /** Up to when the owner can still pay (ISO time), only while the booking waits for payment. */
+  payBy: z.string().nullable(),
   /** Who cancelled it, when it is. */
   cancelledBy: z.enum(['owner', 'sitter']).nullable(),
   unread: z.number(),
@@ -72,6 +74,10 @@ export const shownBooking = (one: Viewed): z.infer<typeof bookingResponse> => ({
   to: one.to,
   message: one.message,
   cancelledBy: one.cancellation?.by ?? null,
+  payBy:
+    shownStatus(one, today()) === 'awaiting_payment'
+      ? (payDeadline(one)?.toISOString() ?? null)
+      : null,
   unitCents: one.unitCents,
   totalCents: one.totalCents,
   sitterId: one.sitterId,

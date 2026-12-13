@@ -587,7 +587,7 @@ export type ListBookingsResponses = {
         bookings: Array<{
             id: string;
             role: 'owner' | 'sitter';
-            status: 'requested' | 'accepted' | 'declined' | 'cancelled' | 'expired' | 'completed';
+            status: 'requested' | 'accepted' | 'declined' | 'cancelled' | 'expired' | 'completed' | 'awaiting_payment';
             choices: Array<'requested' | 'accepted' | 'declined' | 'cancelled'>;
             service: 'boarding' | 'visits' | 'walks';
             from: string;
@@ -596,6 +596,7 @@ export type ListBookingsResponses = {
             unitCents: number;
             totalCents: number;
             sitterId: string;
+            payBy: string | null;
             cancelledBy: 'owner' | 'sitter' | null;
             unread: number;
             other: {
@@ -653,7 +654,7 @@ export type BookingResponses = {
     200: {
         id: string;
         role: 'owner' | 'sitter';
-        status: 'requested' | 'accepted' | 'declined' | 'cancelled' | 'expired' | 'completed';
+        status: 'requested' | 'accepted' | 'declined' | 'cancelled' | 'expired' | 'completed' | 'awaiting_payment';
         choices: Array<'requested' | 'accepted' | 'declined' | 'cancelled'>;
         service: 'boarding' | 'visits' | 'walks';
         from: string;
@@ -662,6 +663,7 @@ export type BookingResponses = {
         unitCents: number;
         totalCents: number;
         sitterId: string;
+        payBy: string | null;
         cancelledBy: 'owner' | 'sitter' | null;
         unread: number;
         other: {

@@ -117,6 +117,12 @@ describe('reviews', () => {
       "update booking set status = 'accepted', from_date = $2, to_date = $2 where id = $1",
       [id, addDays(today(), -daysAgo)],
     );
+    // Only a booking that was paid can be completed (spec 008b, FR-011).
+    await sql.query(
+      `insert into payment (booking_id, status, amount_cents, fee_cents, payout_cents, reference)
+       values ($1, 'released', 1000, 150, 850, 'sim_test')`,
+      [id],
+    );
     return id as string;
   }
 

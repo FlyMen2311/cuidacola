@@ -55,6 +55,17 @@ export class StripePayoutGateway extends PayoutGateway {
     return { url: link.url };
   }
 
+  async closeAccount(accountId: string): Promise<void> {
+    try {
+      await this.stripe.v2.core.accounts.close(accountId, {
+        applied_configurations: ['recipient'],
+      });
+    } catch (error) {
+      // Closing twice is fine; anything else (a balance still to pay out, say) is for the caller.
+      if (!/closed/i.test((error as Error).message)) throw error;
+    }
+  }
+
   async account(accountId: string): Promise<ProviderAccount> {
     const account = await this.stripe.v2.core.accounts.retrieve(accountId, {
       include: ['configuration.recipient', 'requirements'],

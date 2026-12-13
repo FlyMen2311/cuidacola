@@ -87,6 +87,17 @@ export class Bookings {
     return { id: booking.id };
   }
 
+  /** Reminds and tells about what went unpaid; run on a timer, and safe to run twice: each is told once. */
+  async sweepPayments(): Promise<void> {
+    for (const booking of await this.repository.claimPayReminders()) {
+      this.notifier.payReminder(booking.ownerId, booking);
+    }
+    for (const booking of await this.repository.claimLapses()) {
+      this.notifier.lapsed(booking.ownerId, booking);
+      this.notifier.lapsed(booking.sitterId, booking);
+    }
+  }
+
   async list(userId: string) {
     return (await this.repository.list(userId)).map((record) => this.view(userId, record));
   }

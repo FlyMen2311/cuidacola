@@ -30,6 +30,12 @@ export class FakePayoutGateway extends PayoutGateway {
     return account;
   }
 
+  readonly closed: string[] = [];
+
+  async closeAccount(accountId: string) {
+    this.closed.push(accountId);
+  }
+
   /** The sitter gave Stripe everything it asked for. */
   complete(accountId: string) {
     this.accounts.set(accountId, { transfersActive: true, payoutsEnabled: true, missing: [] });

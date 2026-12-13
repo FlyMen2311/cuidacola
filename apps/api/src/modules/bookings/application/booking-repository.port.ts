@@ -23,6 +23,12 @@ export interface Decision {
 }
 
 export abstract class BookingRepository {
+  /** Accepted bookings still unpaid halfway through the time to pay, marked so they are told once. */
+  abstract claimPayReminders(): Promise<Booking[]>;
+  /** Accepted bookings that went unpaid past the deadline or into their first day, marked as told. */
+  abstract claimLapses(): Promise<Booking[]>;
+  /** Whether the dates of an unpaid, lapsed booking are still free on the sitter's calendar. */
+  abstract fits(id: string): Promise<boolean>;
   /** Refuses a second pending request for the same days, and too many pending ones. */
   abstract add(booking: Booking): Promise<'ADDED' | 'DUPLICATE_REQUEST' | 'TOO_MANY_PENDING'>;
   /** Those the person takes part in, soonest first. */

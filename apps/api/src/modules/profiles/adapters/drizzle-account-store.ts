@@ -171,7 +171,18 @@ export class DrizzleAccountStore extends AccountStore {
           or(eq(booking.ownerId, userId), eq(booking.sitterId, userId)),
           or(
             and(eq(booking.status, 'requested'), gte(booking.fromDate, madridToday)),
-            and(eq(booking.status, 'accepted'), gte(booking.toDate, madridToday)),
+            and(
+              eq(booking.status, 'accepted'),
+              gte(booking.toDate, madridToday),
+              // Unpaid and out of time, it has lapsed: it no longer keeps anyone from leaving (spec 008b).
+              or(
+                sql`exists (select 1 from ${payment} where ${payment.bookingId} = ${booking.id} and ${payment.status} <> 'pending')`,
+                and(
+                  sql`${booking.acceptedAt} > now() - interval '24 hours'`,
+                  gte(booking.fromDate, madridToday),
+                ),
+              ),
+            ),
           ),
         ),
       )

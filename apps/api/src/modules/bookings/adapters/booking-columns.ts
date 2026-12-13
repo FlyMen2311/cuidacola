@@ -10,6 +10,7 @@ export const toBooking = (row: typeof booking.$inferSelect): Booking => ({
   from: row.fromDate,
   to: row.toDate,
   status: row.status as Status,
+  acceptedAt: row.acceptedAt,
   pets: row.pets as BookedPet[],
   message: row.message,
   unitCents: row.unitCents,

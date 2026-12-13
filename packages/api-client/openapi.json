@@ -2287,7 +2287,8 @@
                               "declined",
                               "cancelled",
                               "expired",
-                              "completed"
+                              "completed",
+                              "awaiting_payment"
                             ]
                           },
                           "choices": {
@@ -2329,6 +2330,10 @@
                             "type": "number"
                           },
                           "sitterId": {
+                            "type": "string"
+                          },
+                          "payBy": {
+                            "nullable": true,
                             "type": "string"
                           },
                           "cancelledBy": {
@@ -2431,6 +2436,7 @@
                           "unitCents",
                           "totalCents",
                           "sitterId",
+                          "payBy",
                           "cancelledBy",
                           "unread",
                           "other",
@@ -2587,7 +2593,8 @@
                         "declined",
                         "cancelled",
                         "expired",
-                        "completed"
+                        "completed",
+                        "awaiting_payment"
                       ]
                     },
                     "choices": {
@@ -2629,6 +2636,10 @@
                       "type": "number"
                     },
                     "sitterId": {
+                      "type": "string"
+                    },
+                    "payBy": {
+                      "nullable": true,
                       "type": "string"
                     },
                     "cancelledBy": {
@@ -2731,6 +2742,7 @@
                     "unitCents",
                     "totalCents",
                     "sitterId",
+                    "payBy",
                     "cancelledBy",
                     "unread",
                     "other",
