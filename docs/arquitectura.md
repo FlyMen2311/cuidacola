@@ -2,19 +2,19 @@
 
 ## Stack
 
-| Capa                   | Elección                                                             | Por qué                                                                       | Descartado                                                |
-| ---------------------- | -------------------------------------------------------------------- | ----------------------------------------------------------------------------- | --------------------------------------------------------- |
-| Apps web, iOS, Android | Expo SDK 58 (React Native 0.88) + Expo Router                        | Un solo código; el web se renderiza en servidor (Node, `server.mjs`) para SEO | Flutter (web floja en SEO); Next.js + app aparte (dos UI) |
-| Estilos                | Tokens propios + `StyleSheet`                                        | Cero dependencias nativas, coherencia total                                   | Librerías de estilos: se reevalúa si molesta              |
-| API                    | NestJS 12 sobre Fastify, Node 24 LTS, TypeScript 6                   | Módulos e inyección de dependencias encajan con hexagonal                     | Hono (habría que montar la estructura a mano)             |
-| Contrato               | REST + OpenAPI, cliente generado                                     | Apps antiguas siguen funcionando                                              | tRPC (acopla versiones de app y servidor)                 |
-| Datos                  | PostgreSQL 18 + PostGIS, Drizzle                                     | Búsqueda por cercanía; SQL tipado con geometría                               | Prisma (PostGIS limitado)                                 |
-| Identidad              | Better Auth (email, Google, Apple)                                   | Datos en nuestra base, integración con Expo                                   | Clerk (coste y datos fuera)                               |
-| Pagos                  | Stripe Connect: cobros y transferencias separados                    | Retener y liberar al terminar el cuidado                                      | Custodiar dinero (exige licencia de pagos)                |
-| Tareas diferidas       | pg-boss                                                              | Liberaciones y caducidades sin Redis                                          | BullMQ                                                    |
-| Fotos                  | S3 compatible (Garage en local)                                      | MinIO está archivado                                                          | MinIO                                                     |
-| Avisos / correo        | Expo Notifications / Mailpit en local                                |                                                                               |                                                           |
-| Calidad                | Biome, Vitest, dependency-cruiser, Playwright (web), Maestro (móvil) |                                                                               |                                                           |
+| Capa                   | Elección                                                                              | Por qué                                                                       | Descartado                                                |
+| ---------------------- | ------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- | --------------------------------------------------------- |
+| Apps web, iOS, Android | Expo SDK 58 (React Native 0.88) + Expo Router                                         | Un solo código; el web se renderiza en servidor (Node, `server.mjs`) para SEO | Flutter (web floja en SEO); Next.js + app aparte (dos UI) |
+| Estilos                | Tailwind con Uniwind y tokens de `packages/design-tokens/theme.css`                   | Clases en los componentes, un solo sitio para colores y tipografía            | `StyleSheet` propio (se probó y se dejó)                  |
+| API                    | NestJS 12 sobre Fastify, Node 24 LTS, TypeScript 6                                    | Módulos e inyección de dependencias encajan con hexagonal                     | Hono (habría que montar la estructura a mano)             |
+| Contrato               | REST + OpenAPI, cliente generado                                                      | Apps antiguas siguen funcionando                                              | tRPC (acopla versiones de app y servidor)                 |
+| Datos                  | PostgreSQL 18 + PostGIS, Drizzle                                                      | Búsqueda por cercanía; SQL tipado con geometría                               | Prisma (PostGIS limitado)                                 |
+| Identidad              | Better Auth (email, Google, Apple)                                                    | Datos en nuestra base, integración con Expo                                   | Clerk (coste y datos fuera)                               |
+| Pagos                  | Stripe Connect: cobros y transferencias separados                                     | Retener y liberar al terminar el cuidado                                      | Custodiar dinero (exige licencia de pagos)                |
+| Tareas diferidas       | pg-boss (aún no instalado)                                                            | Liberaciones y caducidades sin Redis                                          | BullMQ                                                    |
+| Fotos                  | S3 compatible (Garage en local)                                                       | MinIO está archivado                                                          | MinIO                                                     |
+| Avisos / correo        | Correo (Mailpit en local); Expo Notifications (aún no instalado)                      |                                                                               |                                                           |
+| Calidad                | Biome, Vitest, dependency-cruiser, Playwright (web); Maestro (móvil, aún sin pruebas) |                                                                               |                                                           |
 
 Drizzle, Better Auth, Stripe, pg-boss y almacenamiento entran con la spec que los necesite, no antes.
 TypeScript 7 existe, pero Expo y `@nestjs/swagger` todavía piden la 6.
@@ -62,3 +62,12 @@ transparencia sobre cómo se verifican las reseñas; Ley 7/2023 de bienestar ani
 
 Los cuidados son servicios del mundo real, así que se cobran con Stripe y no con compras dentro de la app.
 Apple exige borrado de cuenta en la app y, si hay login social, una opción respetuosa con la privacidad.
+
+## Lo que aún no está (a fecha 2026-12-13)
+
+- **Pruebas automáticas en móvil.** Solo hay Playwright en web. Maestro está elegido pero no hay ninguna prueba ni configuración.
+- **Compilaciones iOS y Android en CI.** El CI construye solo las imágenes de la API y de la web. Compilar las apps y
+  publicarlas en las tiendas entra con la spec 012 (T016), y para iOS exige cuenta de Apple Developer.
+- **Avisos push y tareas diferidas.** Ni Expo Notifications ni pg-boss están en ningún `package.json`: hoy los avisos
+  van por correo y los barridos de pagos corren con un temporizador de la API. Entran con la spec que los necesite.
+- **Spec Kit** está fijado en la versión 1.5.0 (`.specify/init-options.json` e `integration.json`).
