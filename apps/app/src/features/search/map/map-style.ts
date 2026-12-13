@@ -200,7 +200,14 @@ export const selectedLayers = [
   {
     id: 'price-selected',
     type: 'symbol',
-    layout: { ...priceLayout, 'text-allow-overlap': true },
+    // Below the dot, not above it: a cluster usually sits right over the sitter picked, and its
+    // count and this price would be written on top of each other.
+    layout: {
+      ...priceLayout,
+      'text-anchor': 'top',
+      'text-offset': [0, 0.9],
+      'text-allow-overlap': true,
+    },
     paint: priceText,
   },
   {
