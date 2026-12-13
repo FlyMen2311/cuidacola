@@ -8,3 +8,10 @@
 - [ ] T006 Pantallas: «Configurar cobros» y pago, con vuelta a la app en web y móvil y errores traducidos.
 - [ ] T007 Borrado de cuenta con dinero retenido o cuenta de Stripe (FR-006).
 - [ ] T008 Pruebas con Stripe falso, recorrido manual en el sandbox con la CLI de Stripe y `pnpm api:generate`.
+
+## Avance (2026-12-13)
+
+La rama `feat/stripe` (11 dic) se puso al día sobre `main` en `feat/stripe-sandbox`: T001 y T002 tal cual; T003 con el cobro y la
+devolución reescritos para convivir con los reembolsos parciales y las disputas que `main` ya tiene (la versión antigua solo
+devolvía el pago entero). El pago pasa por Stripe Checkout; el dinero queda «retenido» solo cuando llega el aviso firmado; los
+reembolsos y las transferencias miran antes lo que Stripe ya hizo. Guía: `docs/pagos.md`.

@@ -42,6 +42,8 @@ export class StripePaymentGateway extends PaymentGateway {
     const session = await this.stripe.checkout.sessions.create(
       {
         mode: 'payment',
+        // Cards only: the other methods confirm days later, and the money must be held from the notice.
+        allowed_payment_method_types: ['card'],
         client_reference_id: bookingId,
         metadata: { bookingId },
         line_items: [
