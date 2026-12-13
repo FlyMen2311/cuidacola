@@ -372,6 +372,27 @@ export const review = pgTable(
   ],
 );
 
+/** The answer of the person a review is about (spec 016). One per review; it goes with the review or its author. */
+export const reviewReply = pgTable(
+  'review_reply',
+  {
+    id: text('id').primaryKey(),
+    reviewId: text('review_id')
+      .notNull()
+      .references(() => review.id, { onDelete: 'cascade' }),
+    authorId: party('author_id'),
+    body: text('body').notNull(),
+    // Set when someone from the team hides it after a report; a hidden answer is shown nowhere.
+    hiddenAt: time('hidden_at'),
+    ...stamps,
+  },
+  (table) => [
+    // One each, whatever arrives at the same time.
+    uniqueIndex('review_reply_one_per_review_idx').on(table.reviewId),
+    index('review_reply_author_idx').on(table.authorId),
+  ],
+);
+
 export const report = pgTable(
   'report',
   {

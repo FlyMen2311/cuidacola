@@ -1,5 +1,6 @@
 import type { BookingRepository } from '../../bookings/application/booking-repository.port.js';
 import { today } from '../../bookings/domain/dates.js';
+import { type ReplyProblem, replyProblem } from '../domain/reply.js';
 import {
   canReview,
   type Direction,
@@ -11,6 +12,7 @@ import {
 import type { ReviewRepository } from './review-repository.port.js';
 
 export type ReviewRefusal = 'NOT_FOUND' | 'NOT_REVIEWABLE' | 'ALREADY_REVIEWED';
+export type ReplyRefusal = 'NOT_FOUND' | ReplyProblem | 'ALREADY_REPLIED';
 
 export const REVIEWS_PER_PAGE = 10;
 
@@ -54,6 +56,31 @@ export class Reviews {
       subjectId: direction === 'owner_to_sitter' ? booking.sitterId : booking.ownerId,
       direction,
       comment: said.comment?.trim() || null,
+    });
+    return added === 'ADDED' ? null : added;
+  }
+
+  /** The answer of the person a review is about (spec 016): once, when the review can be read, for a while. */
+  async reply(
+    userId: string,
+    bookingId: string,
+    direction: Direction,
+    body: string,
+  ): Promise<ReplyRefusal | null> {
+    const booking = await this.bookings.find(userId, bookingId);
+    if (!booking) return 'NOT_FOUND';
+    const written = (await this.repository.writtenAt(bookingId)).map(({ direction, at }) => ({
+      direction,
+      on: today(at),
+    }));
+    const problem = replyProblem({ userId, booking, direction, written, now: today() });
+    if (problem) return problem;
+    const added = await this.repository.addReply({
+      id: crypto.randomUUID(),
+      bookingId,
+      direction,
+      authorId: userId,
+      body: body.trim(),
     });
     return added === 'ADDED' ? null : added;
   }

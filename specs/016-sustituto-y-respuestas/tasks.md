@@ -16,8 +16,8 @@ Pruebas primero en cada tarea. Al cambiar un endpoint o su esquema: `pnpm api:ge
       opción. (decisión 6)
 ## Respuesta a valoraciones
 
-- [ ] T006 Dominio: quién puede responder y la ventana (visible hasta 14 días después). Pruebas unitarias. (FR-006)
-- [ ] T007 Migración de `review_reply`, puerto y adaptador del repositorio, caso de uso y
+- [x] T006 Dominio: quién puede responder y la ventana (visible hasta 14 días después). Pruebas unitarias. (FR-006)
+- [x] T007 Migración de `review_reply`, puerto y adaptador del repositorio, caso de uso y
       `POST /v1/me/bookings/{id}/reviews/{direction}/reply`. E2E: responder, repetir (409), antes de ser visible, fuera de plazo.
 - [ ] T008 Las valoraciones públicas de la ficha incluyen la respuesta (campo opcional) y la respuesta se ve bajo cada valoración
       en la ficha y en la reserva. (historia 2.4)

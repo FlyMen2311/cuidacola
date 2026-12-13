@@ -42,7 +42,7 @@ Sin dependencias nuevas, sin cambios en pagos, comisión ni política de cancela
    toque en un sustituto lleva a esa pantalla; nada se envía sin que el dueño pulse.
 6. **Aviso:** el correo de cancelación deja de enlazar a la búsqueda y enlaza a la reserva (que muestra los
    sustitutos); conserva el enlace antiguo como segunda opción.
-7. **Respuestas: tabla propia `review_reply`**, clave única `(booking_id, direction)`. La responde la persona
+7. **Respuestas: tabla propia `review_reply`**, clave única `review_id`. La responde la persona
    valorada. Ventana: desde que la valoración es visible hasta 14 días después (visible = la fecha de la segunda
    valoración, o fin + 14 días si solo escribió una parte).
 8. **Moderación:** una respuesta se denuncia con el flujo de la 011 (sobre la reserva y la persona que escribió).

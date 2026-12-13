@@ -2,8 +2,12 @@ import { Inject, Injectable } from '@nestjs/common';
 import { and, count, desc, eq, sql, sum } from 'drizzle-orm';
 import { DATABASE, type Database } from '../../../database/database.module.js';
 import { visibleReview } from '../../../database/review-visibility.js';
-import { booking, profile, review } from '../../../database/schema.js';
-import { type PublicReview, ReviewRepository } from '../application/review-repository.port.js';
+import { booking, profile, review, reviewReply } from '../../../database/schema.js';
+import {
+  type PublicReview,
+  ReviewRepository,
+  type WrittenAt,
+} from '../application/review-repository.port.js';
 import { type Direction, type Review, ratingOf } from '../domain/review.js';
 
 @Injectable()
@@ -15,6 +19,35 @@ export class DrizzleReviewRepository extends ReviewRepository {
   async ofBooking(bookingId: string): Promise<Review[]> {
     const rows = await this.db.select().from(review).where(eq(review.bookingId, bookingId));
     return rows.map((row) => ({ ...row, direction: row.direction as Direction }));
+  }
+
+  async writtenAt(bookingId: string): Promise<WrittenAt[]> {
+    const rows = await this.db
+      .select({ direction: review.direction, at: review.createdAt })
+      .from(review)
+      .where(eq(review.bookingId, bookingId));
+    return rows.map((row) => ({ ...row, direction: row.direction as Direction }));
+  }
+
+  async addReply(reply: {
+    id: string;
+    bookingId: string;
+    direction: Direction;
+    authorId: string;
+    body: string;
+  }) {
+    const [written] = await this.db
+      .select({ id: review.id })
+      .from(review)
+      .where(and(eq(review.bookingId, reply.bookingId), eq(review.direction, reply.direction)));
+    if (!written) return 'NO_REVIEW' as const;
+    // The unique index decides when two arrive together.
+    const added = await this.db
+      .insert(reviewReply)
+      .values({ id: reply.id, reviewId: written.id, authorId: reply.authorId, body: reply.body })
+      .onConflictDoNothing()
+      .returning({ id: reviewReply.id });
+    return added.length > 0 ? ('ADDED' as const) : ('ALREADY_REPLIED' as const);
   }
 
   async add(one: Review) {

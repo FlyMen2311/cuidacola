@@ -41,6 +41,7 @@ export {
   removePet,
   removePetPhoto,
   removePhoto,
+  replyToReview,
   reportBooking,
   requestBooking,
   requestReview,

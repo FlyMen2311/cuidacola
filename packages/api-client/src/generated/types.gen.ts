@@ -930,6 +930,24 @@ export type WriteReviewResponses = {
 
 export type WriteReviewResponse = WriteReviewResponses[keyof WriteReviewResponses];
 
+export type ReplyToReviewData = {
+    body: {
+        body: string;
+    };
+    path: {
+        id: string;
+        direction: string;
+    };
+    query?: never;
+    url: '/v1/me/bookings/{id}/reviews/{direction}/reply';
+};
+
+export type ReplyToReviewResponses = {
+    204: void;
+};
+
+export type ReplyToReviewResponse = ReplyToReviewResponses[keyof ReplyToReviewResponses];
+
 export type SitterReviewsData = {
     body?: never;
     path: {
