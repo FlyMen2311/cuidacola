@@ -1,10 +1,13 @@
 import { z } from 'zod';
+import { MAX_REPLY } from '../domain/reply.js';
 import { MAX_COMMENT } from '../domain/review.js';
 
 export const reviewBody = z.strictObject({
   rating: z.number().int().min(1).max(5),
   comment: z.string().trim().max(MAX_COMMENT).nullable(),
 });
+
+export const replyBody = z.strictObject({ body: z.string().trim().min(1).max(MAX_REPLY) });
 
 export const ratingResponse = z.object({ average: z.number(), count: z.number() });
 
