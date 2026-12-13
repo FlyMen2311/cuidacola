@@ -228,6 +228,13 @@ export type ExportDataResponses = {
             createdAt: string;
             written: boolean;
         }>;
+        replies: Array<{
+            bookingId: string;
+            direction: string;
+            body: string;
+            createdAt: string;
+            written: boolean;
+        }>;
         bookings: Array<{
             id: string;
             role: 'owner' | 'sitter';
