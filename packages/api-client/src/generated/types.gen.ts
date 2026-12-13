@@ -717,6 +717,35 @@ export type BookingResponses = {
 
 export type BookingResponse = BookingResponses[keyof BookingResponses];
 
+export type SubstitutesData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/me/bookings/{id}/substitutes';
+};
+
+export type SubstitutesResponses = {
+    200: {
+        substitutes: Array<{
+            sitterId: string;
+            firstName: string;
+            lastInitial: string;
+            city: string;
+            photo: string | null;
+            rating: {
+                average: number;
+                count: number;
+            } | null;
+            totalCents: number;
+            differenceCents: number;
+        }>;
+    };
+};
+
+export type SubstitutesResponse = SubstitutesResponses[keyof SubstitutesResponses];
+
 export type AnswerBookingData = {
     body: {
         status: 'accepted' | 'declined' | 'cancelled';

@@ -115,3 +115,21 @@ export const shownMessage = (userId: string, { id, senderId, body, sentAt }: Cha
   body,
   sentAt: sentAt.toISOString(),
 });
+
+/** Who can cover a stay its sitter cancelled (spec 016). The same name and photo the search shows. */
+export const substitutesResponse = z.object({
+  substitutes: z.array(
+    z.object({
+      sitterId: z.string(),
+      firstName: z.string(),
+      lastInitial: z.string(),
+      city: z.string(),
+      photo: z.string().nullable(),
+      rating: z.object({ average: z.number(), count: z.number() }).nullable(),
+      /** What the whole stay would cost with them. */
+      totalCents: z.number(),
+      /** That total less the cancelled one: positive when they cost more. */
+      differenceCents: z.number(),
+    }),
+  ),
+});
