@@ -85,6 +85,12 @@ export class MailBookingNotifier extends BookingNotifier {
     );
   }
 
+  replied(userId: string, booking: Booking): void {
+    // The answer is public in the app; the mail only says there is one.
+    const what = 'Han respondido a tu valoración';
+    this.post(userId, what, `${what}.`, `/bookings/${booking.id}`);
+  }
+
   newMessage(userId: string, booking: Booking): void {
     // The text of the message stays in the app.
     const what = 'Tienes un mensaje nuevo';
