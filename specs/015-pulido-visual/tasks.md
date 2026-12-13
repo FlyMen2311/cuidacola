@@ -98,4 +98,6 @@ borrados se añadieron después de la revisión anterior.
   con el indicador de carga y desactivado mientras espera, y con el mensaje de error y la salida por correo si falla.
 - Lighthouse móvil: rendimiento **76** (inicio) y **78** (búsqueda), accesibilidad, buenas prácticas y SEO a **100**, LCP 0,6 s,
   CLS 0, TBT de 1,0 a 1,2 s: igual que antes, sin regresión.
-- Sin revisar: la pantalla de aceptar términos tras entrar con Google en un móvil, y todo lo que exige un móvil real (002 T020).
+- La pantalla «Un último paso» (mayoría de edad y términos), que ve quien entra por primera vez con Google, con una cuenta sin
+  consentimiento: 360, 390 y 1280 px, axe sin fallos, sin desborde y sin objetivos táctiles pequeños.
+- Sin revisar: todo lo que exige un móvil real (002 T020).
