@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { BookingNotifier } from '../bookings/application/booking-notifier.port.js';
 import { BookingRepository } from '../bookings/application/booking-repository.port.js';
 import { BookingsModule } from '../bookings/bookings.module.js';
 import { IdentityModule } from '../identity/identity.module.js';
@@ -14,9 +15,12 @@ import { Reviews } from './application/reviews.js';
     { provide: ReviewRepository, useClass: DrizzleReviewRepository },
     {
       provide: Reviews,
-      useFactory: (bookings: BookingRepository, repository: ReviewRepository) =>
-        new Reviews(bookings, repository),
-      inject: [BookingRepository, ReviewRepository],
+      useFactory: (
+        bookings: BookingRepository,
+        repository: ReviewRepository,
+        notifier: BookingNotifier,
+      ) => new Reviews(bookings, repository, notifier),
+      inject: [BookingRepository, ReviewRepository, BookingNotifier],
     },
   ],
 })

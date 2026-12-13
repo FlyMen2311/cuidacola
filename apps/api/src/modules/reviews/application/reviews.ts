@@ -1,3 +1,4 @@
+import type { BookingNotifier } from '../../bookings/application/booking-notifier.port.js';
 import type { BookingRepository } from '../../bookings/application/booking-repository.port.js';
 import { today } from '../../bookings/domain/dates.js';
 import { type ReplyProblem, replyProblem } from '../domain/reply.js';
@@ -22,6 +23,7 @@ export class Reviews {
   constructor(
     private readonly bookings: BookingRepository,
     private readonly repository: ReviewRepository,
+    private readonly notifier: BookingNotifier,
   ) {}
 
   /** Where a booking stands for this person: may they write, what was written, how the other is rated. */
@@ -84,7 +86,10 @@ export class Reviews {
       direction,
       comment: said.comment?.trim() || null,
     });
-    return added === 'ADDED' ? null : added;
+    if (added !== 'ADDED') return added;
+    // The author of the review, who is the other party of the booking.
+    this.notifier.replied(userId === booking.ownerId ? booking.sitterId : booking.ownerId, booking);
+    return null;
   }
 
   /** The answer of the person a review is about (spec 016): once, when the review can be read, for a while. */

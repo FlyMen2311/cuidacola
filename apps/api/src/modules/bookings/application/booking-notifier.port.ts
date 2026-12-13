@@ -7,6 +7,8 @@ export abstract class BookingNotifier {
   abstract payReminder(userId: string, booking: Booking): void;
   /** Tells `userId` that the booking lapsed for lack of payment and the sitter's dates are free again. */
   abstract lapsed(userId: string, booking: Booking): void;
+  /** Tells `userId` that the person they reviewed answered their review. */
+  abstract replied(userId: string, booking: Booking): void;
   /** Tells `userId` that there is something to read, without saying what. */
   abstract newMessage(userId: string, booking: Booking): void;
 }

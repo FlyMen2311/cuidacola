@@ -7,6 +7,7 @@ import { AppModule } from '../src/app.module.js';
 import { configureApp } from '../src/configure-app.js';
 import { runMigrations } from '../src/database/migrate.js';
 import { addDays, today } from '../src/modules/bookings/domain/dates.js';
+import { type Mail, Mailer } from '../src/modules/identity/application/mailer.port.js';
 
 const WEB = 'http://localhost:8080';
 const password = 'una-clave-muy-larga-1';
@@ -16,6 +17,7 @@ describe('answering a review', () => {
   let app: NestFastifyApplication;
   let sql: pg.Client;
   let people = 0;
+  const inbox: Mail[] = [];
 
   beforeAll(async () => {
     database = await new PostgreSqlContainer('postgis/postgis:18-3.7-alpine').start();
@@ -25,7 +27,10 @@ describe('answering a review', () => {
     vi.stubEnv('DATABASE_URL', database.getConnectionUri());
     vi.stubEnv('AUTH_SECRET', 'test-secret-that-is-at-least-32-characters');
     vi.stubEnv('PASSWORD_BREACH_CHECK', 'false');
-    const module = await Test.createTestingModule({ imports: [AppModule] }).compile();
+    const module = await Test.createTestingModule({ imports: [AppModule] })
+      .overrideProvider(Mailer)
+      .useValue({ send: async (mail: Mail) => void inbox.push(mail) })
+      .compile();
     app = module.createNestApplication<NestFastifyApplication>(new FastifyAdapter());
     configureApp(app);
     await app.init();
@@ -69,7 +74,7 @@ describe('answering a review', () => {
       phone: null,
     });
     const { rows } = await sql.query('select id from "user" where email = $1', [email]);
-    return { id: rows[0].id as string, call };
+    return { id: rows[0].id as string, email, call };
   }
 
   type Person = Awaited<ReturnType<typeof person>>;
@@ -148,6 +153,17 @@ describe('answering a review', () => {
     const second = await reply(vera, id, 'owner_to_sitter', 'Otra vez');
     expect(second.statusCode).toBe(409);
     expect(second.json().detail).toBe('ALREADY_REPLIED');
+  });
+
+  it('tells the author of the review that it was answered, without the text', async () => {
+    const { vera, ana, id } = await reviewed();
+    await reply(vera, id, 'owner_to_sitter', 'Respuesta privada de prueba');
+    await vi.waitFor(() => {
+      const mail = inbox.filter((one) => one.to === ana.email).at(-1);
+      expect(mail?.subject).toContain('respondido');
+      expect(mail?.text).toContain(`/bookings/${id}`);
+      expect(mail?.text).not.toContain('Respuesta privada');
+    });
   });
 
   it('is only for the person the review is about', async () => {

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import type { BookingNotifier } from '../../bookings/application/booking-notifier.port.js';
 import type { BookingRepository } from '../../bookings/application/booking-repository.port.js';
 import type { Booking } from '../../bookings/domain/booking.js';
 import { addDays, today } from '../../bookings/domain/dates.js';
@@ -97,11 +98,14 @@ const writtenDates = (daysAgo = 1): WrittenAt[] => {
   ];
 };
 
+const noNotice = { replied: () => undefined } as unknown as BookingNotifier;
+
 describe('Reviews.ofBooking', () => {
   it('lets the reviewed person reply when visible and not yet answered', async () => {
     const useCase = new Reviews(
       fakeBookings(completedBooking()),
       new FakeReviews(twoReviews, [], writtenDates(1)),
+      noNotice,
     );
     const state = await useCase.ofBooking('sitter', 'b1');
     expect(state?.theirs).toEqual({
@@ -123,6 +127,7 @@ describe('Reviews.ofBooking', () => {
     const useCase = new Reviews(
       fakeBookings(completedBooking()),
       new FakeReviews(twoReviews, [hidden], writtenDates(1)),
+      noNotice,
     );
     const sitterState = await useCase.ofBooking('sitter', 'b1');
     expect(sitterState?.theirs).toEqual({
@@ -145,6 +150,7 @@ describe('Reviews.ofBooking', () => {
     const useCase = new Reviews(
       fakeBookings(completedBooking()),
       new FakeReviews(twoReviews, [shown], writtenDates(1)),
+      noNotice,
     );
     const sitterState = await useCase.ofBooking('sitter', 'b1');
     expect(sitterState?.theirs).toEqual({
@@ -164,6 +170,7 @@ describe('Reviews.ofBooking', () => {
     const useCase = new Reviews(
       fakeBookings(completedBooking(20)),
       new FakeReviews(twoReviews, [], writtenDates(15)),
+      noNotice,
     );
     const state = await useCase.ofBooking('sitter', 'b1');
     expect(state?.theirs?.canReply).toBe(false);
