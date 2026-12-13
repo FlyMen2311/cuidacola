@@ -403,6 +403,14 @@
       "sitter": "Cancelada por el cuidador"
     },
     "findAnother": "Buscar otro cuidador",
+    "substitutesTitle": "Cuidadores libres esas fechas",
+    "substitutesHint": "Pueden cubrir las mismas fechas, el mismo servicio y a tus animales. Eliges tú y revisas la solicitud antes de enviarla.",
+    "substitutesNone": "Ahora mismo no hay nadie libre esas fechas. Puedes buscar con otra zona u otras fechas.",
+    "substitutesFailed": "No hemos podido cargar los cuidadores libres.",
+    "sameTotal": "Mismo precio",
+    "moreBy": "{{amount}} más",
+    "lessBy": "{{amount}} menos",
+    "substituteLabel": "{{name}}, {{total}}. Pedir reserva",
     "payWaiting": "Falta el pago del dueño, que tiene hasta el {{when}}. No empieces el cuidado hasta que figure Confirmada.",
     "paidTitle": "¡Reserva confirmada!",
     "paidBody": "El dinero queda retenido hasta que termine el cuidado."

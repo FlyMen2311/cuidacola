@@ -2872,6 +2872,40 @@
                 "schema": {
                   "type": "object",
                   "properties": {
+                    "stay": {
+                      "type": "object",
+                      "properties": {
+                        "service": {
+                          "type": "string",
+                          "enum": [
+                            "boarding",
+                            "visits",
+                            "walks"
+                          ]
+                        },
+                        "from": {
+                          "type": "string",
+                          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                        },
+                        "to": {
+                          "type": "string",
+                          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                        },
+                        "petIds": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      },
+                      "required": [
+                        "service",
+                        "from",
+                        "to",
+                        "petIds"
+                      ],
+                      "additionalProperties": false
+                    },
                     "substitutes": {
                       "type": "array",
                       "items": {
@@ -2932,6 +2966,7 @@
                     }
                   },
                   "required": [
+                    "stay",
                     "substitutes"
                   ],
                   "additionalProperties": false

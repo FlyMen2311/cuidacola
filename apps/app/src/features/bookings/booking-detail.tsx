@@ -20,6 +20,7 @@ import { answer, type Booking } from './api';
 import { period, shownMoment } from './calendar';
 import { CancelSection } from './cancel-section';
 import { StatusTag } from './status';
+import { SubstitutesSection } from './substitutes-section';
 
 /** What there is to see and do about a booking, on a phone page or in the desktop panel. */
 export function BookingDetail({
@@ -180,18 +181,7 @@ export function BookingDetail({
       {booking.status === 'cancelled' &&
       booking.cancelledBy === 'sitter' &&
       booking.role === 'owner' ? (
-        <Button
-          label={t('bookings.findAnother')}
-          onPress={() =>
-            router.push({
-              pathname: '/search',
-              params: {
-                service: booking.service,
-                ...(booking.pets[0] && { pet: booking.pets[0].species }),
-              },
-            })
-          }
-        />
+        <SubstitutesSection booking={booking} />
       ) : null}
       {may('cancelled') ? (
         <CancelSection booking={booking} onDone={reload} onFailure={setFailure} />

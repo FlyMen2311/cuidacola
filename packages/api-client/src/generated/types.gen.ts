@@ -728,6 +728,12 @@ export type SubstitutesData = {
 
 export type SubstitutesResponses = {
     200: {
+        stay: {
+            service: 'boarding' | 'visits' | 'walks';
+            from: string;
+            to: string;
+            petIds: Array<string>;
+        };
         substitutes: Array<{
             sitterId: string;
             firstName: string;

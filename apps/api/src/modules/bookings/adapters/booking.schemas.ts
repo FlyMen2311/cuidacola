@@ -118,6 +118,13 @@ export const shownMessage = (userId: string, { id, senderId, body, sentAt }: Cha
 
 /** Who can cover a stay its sitter cancelled (spec 016). The same name and photo the search shows. */
 export const substitutesResponse = z.object({
+  /** The stay to ask for again with whoever is picked: what was booked, and for which animals. */
+  stay: z.object({
+    service: z.enum(SERVICES),
+    from: day,
+    to: day,
+    petIds: z.array(z.string()),
+  }),
   substitutes: z.array(
     z.object({
       sitterId: z.string(),
