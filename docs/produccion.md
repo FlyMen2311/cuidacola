@@ -1,0 +1,59 @@
+# Producción: configuración y secretos
+
+Spec 012 (T008, T011). Todo se inyecta desde el gestor del servidor (Coolify o Dokploy): nada de esto va al
+repositorio ni a las imágenes. Los valores de producción son **distintos** de los de local.
+
+## La API se niega a arrancar mal configurada
+
+Con `APP_ENV=production` la API comprueba su configuración al arrancar y, si algo está mal, no arranca y lo
+lista **todo junto** (`apps/api/src/config/env.ts`). Rechaza:
+
+| Variable                                                     | Rechaza                                                                                |
+| ------------------------------------------------------------ | -------------------------------------------------------------------------------------- |
+| `PUBLIC_API_URL`, `WEB_ORIGINS`                              | cualquier dirección que no sea https pública (localhost, `.local`, nombres de compose) |
+| `AUTH_SECRET`                                                | el valor de ejemplo del `.env.example`                                                 |
+| `SMTP_URL`, `MAIL_FROM`                                      | el cazador de correo local y los remitentes `.local`                                   |
+| `S3_ENDPOINT`, `S3_ACCESS_KEY`, `S3_SECRET_KEY`              | direcciones locales, http y las claves de ejemplo                                      |
+| `INTERNAL_API_KEY`                                           | vacía o de menos de 16 caracteres                                                      |
+| `TRUST_PROXY`                                                | vacía o `false`: hay que decir qué hay delante (`1` con un solo proxy)                 |
+| `API_RATE_LIMIT`, `AUTH_RATE_LIMIT`, `PASSWORD_BREACH_CHECK` | apagadas                                                                               |
+| `EXTRA_TRUSTED_ORIGINS`                                      | cualquier valor: es solo para desarrollo                                               |
+| `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET`                  | uno sin el otro                                                                        |
+
+En local no se pide nada de esto (`APP_ENV` vale `local` por defecto). `NODE_ENV` no sirve para distinguirlo,
+porque la imagen de Docker lo fija a `production` también en tu máquina.
+
+## Qué hay que generar
+
+| Secreto                        | Cómo                                                    | Dónde vive                              |
+| ------------------------------ | ------------------------------------------------------- | --------------------------------------- |
+| `AUTH_SECRET`                  | `openssl rand -base64 48`                               | API                                     |
+| `INTERNAL_API_KEY`             | `openssl rand -hex 24`                                  | API **y** servidor web (el mismo valor) |
+| Contraseña de la base de datos | la crea el proveedor o `openssl rand -base64 32`        | API (`DATABASE_URL`)                    |
+| Claves del almacén de fotos    | las crea el proveedor, con permiso solo sobre el bucket | API                                     |
+| `GOOGLE_CLIENT_SECRET`         | consola de Google (`specs/002-identidad/google.md`)     | API                                     |
+| Claves de Stripe               | panel de Stripe, en modo real                           | API                                     |
+
+## Rotar
+
+Rotar es lo normal si una clave se ha visto donde no debía (por ejemplo, en una captura o un registro).
+
+- **`AUTH_SECRET`.** Cierra **todas las sesiones**, invalida los enlaces sin usar de verificación y de
+  restablecer contraseña, los de revisión de sanciones (7 días) y los de las fotos de prueba, y **cambia el
+  desplazamiento del área aproximada de cada cuidador** (se calcula con este secreto), de modo que el punto
+  mostrado se mueve. Hazlo solo si hace falta y no a menudo. Avisa antes de rotar: la gente tendrá que volver a entrar.
+- **`INTERNAL_API_KEY`.** Cambia el valor en la API y en la web a la vez. Durante el cambio, las páginas que
+  la web renderiza pueden contarse contra una sola dirección unos segundos; no hay otro efecto.
+- **Contraseña de la base de datos.** Crea un usuario nuevo con los mismos permisos, cambia `DATABASE_URL`,
+  despliega, y borra el usuario viejo.
+- **Claves del almacén de fotos.** Crea unas nuevas, despliega, comprueba que se suben y se ven fotos, y
+  borra las viejas.
+- **Google.** Crea un secreto nuevo en la consola, cámbialo en la API, despliega y borra el viejo (Google
+  permite dos a la vez para no cortar el servicio).
+
+## Delante de la API
+
+Un solo proxy (el del gestor): `TRUST_PROXY=1`. Se comprueba una vez desplegado, antes de abrir: haz una
+petición a `https://<api>/v1/health` desde tu casa y mira el registro de la API. Debe mostrar **tu** dirección
+como la del cliente, no la del proxy; si ves la del proxy, `TRUST_PROXY` está vacío o mal puesto y todo el
+mundo compartiría el mismo límite de peticiones.
