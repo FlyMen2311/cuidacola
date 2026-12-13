@@ -66,14 +66,12 @@ export function ResultCard({ sitter, active = false, onHover }: Props) {
               {`${sitter.city} · ${distance}`}
             </Text>
           </View>
-          {sitter.rating ? (
-            <RatingTag rating={sitter.rating} />
-          ) : (
-            <Badge tone="sun" label={t('search.newSitter')} />
-          )}
+          {sitter.rating ? <RatingTag rating={sitter.rating} /> : null}
         </View>
         <View className="gap-1">
+          {/* "New" sits with the services, so the badges share one row and the card stays short. */}
           <View className="flex-row flex-wrap gap-1">
+            {sitter.rating ? null : <Badge tone="sun" label={t('search.newSitter')} />}
             {offered.map((service) => (
               <Badge key={service} tone="forest" label={t(`sitter.${service}`)} />
             ))}

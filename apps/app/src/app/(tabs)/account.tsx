@@ -91,10 +91,11 @@ function MyProfile({ photo, email, profile, preview, reload }: Props) {
                 numberOfLines={1}
               >{`${profile.firstName} ${profile.lastName}`}</Text>
               <Text className="text-sm">{`${profile.postalCode} ${profile.city}`}</Text>
-              {/* A long address wraps instead of being cut: it is the one thing they check here. */}
-              <Text className="break-all text-sm">{email}</Text>
             </View>
           </View>
+          {/* On its own line, with the whole width of the card: a long address wraps instead of
+              being cut, and rarely needs to (it is the one thing they check here). */}
+          <Text className="break-all text-sm">{email}</Text>
           <View className="flex-row flex-wrap gap-2">
             <View className="min-w-36 flex-1">
               <Button
@@ -160,7 +161,7 @@ function MyProfile({ photo, email, profile, preview, reload }: Props) {
         <Text className="text-sm">{t('account.privacy')}</Text>
       </View>
 
-      <View className="gap-2 lg:col-span-2 lg:flex-row lg:justify-center lg:gap-4">
+      <View className="gap-2 lg:col-span-2 lg:flex-row lg:justify-start lg:gap-2">
         <Button variant="ghost" label={t('account.data')} onPress={() => router.push('/data')} />
         <Button
           variant="ghost"

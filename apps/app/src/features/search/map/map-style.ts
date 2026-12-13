@@ -113,7 +113,7 @@ const priceLayout = {
   'text-offset': [0, -0.9],
   'text-allow-overlap': false,
   // A little air between prices, so that two never touch.
-  'text-padding': 6,
+  'text-padding': 10,
 };
 const priceText = {
   'text-color': COLORS.ink,
@@ -164,13 +164,6 @@ export const layers = [
     paint: { 'text-color': COLORS.surface },
   },
   {
-    id: 'price',
-    type: 'symbol',
-    filter: single,
-    layout: priceLayout,
-    paint: priceText,
-  },
-  {
     id: 'dot',
     type: 'circle',
     filter: single,
@@ -180,6 +173,14 @@ export const layers = [
       'circle-stroke-color': COLORS.surface,
       'circle-stroke-width': 2.5,
     },
+  },
+  // Above the dots: a price is never half hidden by the dot of the sitter next to it.
+  {
+    id: 'price',
+    type: 'symbol',
+    filter: single,
+    layout: priceLayout,
+    paint: priceText,
   },
 ] as const;
 
