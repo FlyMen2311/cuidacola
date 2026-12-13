@@ -1,6 +1,5 @@
 import type { SitterRepository } from '../../sitters/application/sitter-repository.port.js';
 import { isActive, type PayoutStatus, statusOf } from '../domain/payout-status.js';
-import { PayoutAccountCloser } from './payout-account-closer.port.js';
 import type { PayoutGateway } from './payout-gateway.port.js';
 import { PayoutReadiness } from './payout-readiness.port.js';
 import type { PayoutRepository } from './payout-repository.port.js';
