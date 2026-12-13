@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { Inject, Injectable } from '@nestjs/common';
-import { and, asc, eq, exists, gte, inArray, or, sql } from 'drizzle-orm';
+import { and, asc, eq, exists, gte, inArray, isNull, or, sql } from 'drizzle-orm';
 import { DATABASE, type Database } from '../../../database/database.module.js';
 import { DELETED_ACCOUNT } from '../../../database/deleted-account.js';
 import { madridToday, visibleReview } from '../../../database/review-visibility.js';
@@ -15,6 +15,7 @@ import {
   profile,
   report,
   review,
+  reviewReply,
   session,
   sitterOffer,
   user,
@@ -113,6 +114,22 @@ export class DrizzleAccountStore extends AccountStore {
       .from(review)
       .innerJoin(booking, eq(booking.id, review.bookingId))
       .where(or(eq(review.authorId, userId), and(eq(review.subjectId, userId), visibleReview)));
+    const replies = await this.db
+      .select({
+        bookingId: review.bookingId,
+        direction: review.direction,
+        body: reviewReply.body,
+        createdAt: reviewReply.createdAt,
+        written: sql<boolean>`${reviewReply.authorId} = ${userId}`,
+      })
+      .from(reviewReply)
+      .innerJoin(review, eq(review.id, reviewReply.reviewId))
+      .where(
+        or(
+          eq(reviewReply.authorId, userId),
+          and(eq(review.authorId, userId), isNull(reviewReply.hiddenAt)),
+        ),
+      );
     const reports = await this.db
       .select({
         bookingId: report.bookingId,
@@ -130,6 +147,7 @@ export class DrizzleAccountStore extends AccountStore {
       sitterOffer: offered ? toOffer(offered) : null,
       pets: pets.map(toPet),
       reviews,
+      replies,
       reports,
       // The animals in someone else's request are their owner's data, not the sitter's.
       bookings: booked.map(toBooking).map((one) => ({
