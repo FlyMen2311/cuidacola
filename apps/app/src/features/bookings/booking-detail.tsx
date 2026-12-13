@@ -39,6 +39,7 @@ export function BookingDetail({
   const [busy, setBusy] = useState<string | null>(null);
   // Bumped when a dispute is opened or answered, so that the money block reads itself again.
   const [moneyVersion, setMoneyVersion] = useState(0);
+  const [justPaid, setJustPaid] = useState(false);
 
   const say = async (status: 'accepted' | 'declined') => {
     setBusy(status);
@@ -53,6 +54,22 @@ export function BookingDetail({
     booking.status === 'requested'
       ? t(booking.role === 'sitter' ? 'bookings.nextAccept' : 'bookings.nextWait')
       : null;
+
+  // While it waits for payment, the owner has the payment first: it is the one thing left to do.
+  const payFirst = booking.status === 'awaiting_payment' && booking.role === 'owner';
+  const money = (
+    <PaymentSection
+      id={booking.id}
+      role={booking.role}
+      cancelled={booking.status === 'cancelled'}
+      refresh={moneyVersion}
+      payBy={booking.payBy}
+      onChange={(status) => {
+        if (status === 'held') setJustPaid(true);
+        reload();
+      }}
+    />
+  );
 
   return (
     <>
@@ -87,15 +104,17 @@ export function BookingDetail({
           <Text className="text-ink">{next}</Text>
         </View>
       ) : null}
-      {booking.status === 'awaiting_payment' && booking.payBy ? (
+      {booking.status === 'awaiting_payment' && booking.role === 'sitter' && booking.payBy ? (
         <View className="rounded-control bg-sun-soft p-3">
           <Text className="text-ink">
-            {t(booking.role === 'owner' ? 'bookings.payBy' : 'bookings.payWaiting', {
-              when: shownMoment(booking.payBy),
-            })}
+            {t('bookings.payWaiting', { when: shownMoment(booking.payBy) })}
           </Text>
         </View>
       ) : null}
+      {justPaid ? (
+        <Celebration title={t('bookings.paidTitle')} body={t('bookings.paidBody')} />
+      ) : null}
+      {payFirst ? money : null}
 
       <Rise order={1}>
         <View className="gap-1 rounded-card bg-surface p-4 shadow-card">
@@ -127,12 +146,7 @@ export function BookingDetail({
         </View>
       ))}
 
-      <PaymentSection
-        id={booking.id}
-        role={booking.role}
-        cancelled={booking.status === 'cancelled'}
-        refresh={moneyVersion}
-      />
+      {payFirst ? null : money}
 
       {may('accepted') ? (
         <Button

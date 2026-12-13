@@ -24,9 +24,9 @@ export function split(totalCents: number) {
   return { feeCents, payoutCents: totalCents - feeCents };
 }
 
-/** Only the accepted bookings that have not started and are still inside the time to pay. */
+/** Only the accepted bookings that are still inside the time to pay, up to the first day of the stay. */
 export const payable = (booking: Booking, now: string, at: Date = new Date()) =>
-  shownStatus(booking, now, at) === 'awaiting_payment' && booking.from > now;
+  shownStatus(booking, now, at) === 'awaiting_payment' && booking.from >= now;
 
 /**
  * Days after the last day of the care during which either side may open a dispute (spec 010, FR-006).

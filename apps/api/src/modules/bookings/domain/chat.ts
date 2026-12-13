@@ -16,6 +16,7 @@ export interface ChatMessage {
 /** Whether the two sides may still write to each other. Reading is always possible. */
 export function chatOpen(booking: Booking, now: string): boolean {
   const status = shownStatus(booking, now);
-  if (status === 'requested' || status === 'accepted') return true;
+  // They still have to agree while the payment is pending.
+  if (status === 'requested' || status === 'awaiting_payment' || status === 'accepted') return true;
   return status === 'completed' && now <= addDays(booking.to, DAYS_OPEN_AFTER);
 }

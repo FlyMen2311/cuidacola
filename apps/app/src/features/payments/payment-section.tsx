@@ -1,9 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
 import { Button } from '../../components/ui/button';
 import { Text } from '../../components/ui/text';
+import { shownMoment } from '../bookings/calendar';
 import { euros } from '../sitter/money';
 import { goTo, sendPayment, useBookingPayment } from './api';
 import { PayoutSetup } from './payout-setup';
@@ -18,6 +19,8 @@ export function PaymentSection({
   role,
   cancelled = false,
   refresh = 0,
+  payBy = null,
+  onChange,
 }: {
   id: string;
   role: 'owner' | 'sitter';
@@ -25,6 +28,10 @@ export function PaymentSection({
   cancelled?: boolean;
   /** Bumped when something around the money changes, like a dispute that holds it. */
   refresh?: number;
+  /** The last moment to pay, while the booking waits for it. */
+  payBy?: string | null;
+  /** Called when the money moves on (paid, handed over, returned), so the booking is read again too. */
+  onChange?: (status: string) => void;
 }) {
   const { t } = useTranslation();
   const { state, reload } = useBookingPayment(id);
@@ -36,6 +43,14 @@ export function PaymentSection({
   }, [cancelled, refresh, reload]);
   const [busy, setBusy] = useState(false);
   const pending = state?.status === 'pending';
+  // What the booking says depends on whether it was paid: when the payment moves on, it is read again.
+  const shown = state?.status ?? null;
+  const last = useRef<string | null>(null);
+  useEffect(() => {
+    if (shown === null) return;
+    if (last.current !== null && last.current !== shown) onChange?.(shown);
+    last.current = shown;
+  }, [shown, onChange]);
   useEffect(() => {
     if (!pending) return;
     let left = POLL_TIMES;
@@ -78,6 +93,13 @@ export function PaymentSection({
     <View className="gap-3 rounded-card bg-surface p-4 shadow-card">
       <Text variant="title">{t('payments.title')}</Text>
       <Text className="text-ink">{t(`payments.${role}.${key}`, { amount, refund })}</Text>
+      {state.canPay && payBy ? (
+        <View className="rounded-control bg-sun-soft p-3">
+          <Text className="font-semibold text-ink">
+            {t('payments.deadline', { when: shownMoment(payBy) })}
+          </Text>
+        </View>
+      ) : null}
       {state.canPay ? (
         <>
           {failure ? (
