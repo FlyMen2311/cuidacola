@@ -24,6 +24,8 @@ export interface PersonalData {
   reports: { bookingId: string; reason: string; details: string | null; createdAt: Date }[];
   /** What they reported about answers to reviews. */
   replyReports: { replyId: string; reason: string; details: string | null; createdAt: Date }[];
+  /** What they reported about reviews. */
+  reviewReports: { reviewId: string; reason: string; details: string | null; createdAt: Date }[];
   /** Those they wrote, and those about them that may be seen already. */
   reviews: {
     bookingId: string;

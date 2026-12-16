@@ -85,6 +85,14 @@ export const exportResponse = z.object({
       createdAt: date,
     }),
   ),
+  reviewReports: z.array(
+    z.object({
+      reviewId: z.string(),
+      reason: z.string(),
+      details: z.string().nullable(),
+      createdAt: date,
+    }),
+  ),
   reports: z.array(
     z.object({
       bookingId: z.string(),

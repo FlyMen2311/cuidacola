@@ -220,6 +220,12 @@ export type ExportDataResponses = {
             details: string | null;
             createdAt: string;
         }>;
+        reviewReports: Array<{
+            reviewId: string;
+            reason: string;
+            details: string | null;
+            createdAt: string;
+        }>;
         reports: Array<{
             bookingId: string;
             reason: string;

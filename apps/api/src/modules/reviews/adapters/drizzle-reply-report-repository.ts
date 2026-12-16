@@ -247,6 +247,11 @@ export class DrizzleReplyReportRepository extends ReplyReportRepository {
                 .from(reviewReply)
                 .where(lt(reviewReply.hiddenAt, before)),
             ),
+            // The same while a review was being withdrawn. With only its comment hidden it still waits.
+            inArray(
+              textReport.reviewId,
+              this.db.select({ id: review.id }).from(review).where(lt(review.withdrawnAt, before)),
+            ),
           ),
         ),
       );

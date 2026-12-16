@@ -8,6 +8,7 @@ import { configureApp } from '../src/configure-app.js';
 import { runMigrations } from '../src/database/migrate.js';
 import { addDays, today } from '../src/modules/bookings/domain/dates.js';
 import { type Mail, Mailer } from '../src/modules/identity/application/mailer.port.js';
+import { ReplyReports } from '../src/modules/reviews/application/reply-reports.js';
 
 const WEB = 'http://localhost:8080';
 const password = 'una-clave-muy-larga-1';
@@ -287,4 +288,79 @@ describe('reporting a review', () => {
     }
     expect(codes).toEqual([204, 204, 204, 204, 204, 429]);
   });
+
+  it('goes into the data of whoever made it, and away with their account', async () => {
+    const { ana, vera, id, reviewId } = await published();
+    const pepe = await person('Pepe');
+    await report(pepe, reviewId, 'other', 'Habla de mi casa');
+    const exported = async (who: Person) => (await who.call('GET', '/me/export')).json();
+    expect((await exported(pepe)).reviewReports).toMatchObject([
+      { reviewId, reason: 'other', details: 'Habla de mi casa' },
+    ]);
+    // Neither the author nor the person it is about finds out through their own data (FR-012).
+    for (const one of [ana, vera]) {
+      const own = await one.call('GET', '/me/export');
+      expect(own.json().reviewReports).toEqual([]);
+      expect(own.body).not.toContain('Habla de mi casa');
+    }
+    // Those about answers stay in their own list.
+    await reply(vera, id, 'owner_to_sitter', 'Hubo un atasco');
+    const replyId = (await ofSitter(vera)).reviews[0].reply.id;
+    await pepe.call('POST', `/review-replies/${replyId}/reports`, { reason: 'spam' });
+    const both = await exported(pepe);
+    expect(both.reviewReports).toHaveLength(1);
+    expect(both.replyReports).toMatchObject([{ replyId, reason: 'spam' }]);
+
+    expect((await pepe.call('DELETE', '/me')).statusCode).toBe(204);
+    expect(await saved(reviewId)).toEqual([]);
+  });
+
+  it('takes the name and email left without an account away with the review', async () => {
+    for (const leaver of ['ana', 'vera'] as const) {
+      const all = await published();
+      await visit(all.reviewId, eva);
+      expect((await all[leaver].call('DELETE', '/me')).statusCode).toBe(204);
+      expect(await saved(all.reviewId)).toEqual([]);
+    }
+  });
+
+  it('forgets the name and email left without an account 6 months after the decision', async () => {
+    const all = [];
+    for (let i = 0; i < 5; i++) all.push((await published()).reviewId);
+    const [due, recent, open, late, hidden] = all as [string, string, string, string, string];
+    for (const reviewId of all) await visit(reviewId, eva);
+    const resolved = (reviewId: string, ago: string) =>
+      sql.query(
+        "update text_report set status = 'resolved', updated_at = now() - $2::interval where review_id = $1",
+        [reviewId, ago],
+      );
+    await resolved(due, '6 months 1 day');
+    await resolved(recent, '5 months 20 days');
+    // Never decided, however long it takes: we still have to answer them.
+    await sql.query(
+      "update text_report set updated_at = now() - interval '1 year' where review_id = any($1)",
+      [[open, hidden]],
+    );
+    // It arrived while the review was being withdrawn, so no decision ever closed it.
+    await sql.query("update review set withdrawn_at = now() - interval '7 months' where id = $1", [
+      late,
+    ]);
+    // With only the comment hidden it can still be decided, so it still waits for an answer.
+    await sql.query(
+      "update review set comment_hidden_at = now() - interval '7 months' where id = $1",
+      [hidden],
+    );
+
+    await app.get(ReplyReports).forgetContacts();
+    const contact = async (reviewId: string) => {
+      const [one] = await saved(reviewId);
+      return [one?.name, one?.email, one?.reason];
+    };
+    const kept = ['Eva', 'eva@example.com', 'personal_data'];
+    expect(await contact(due)).toEqual([null, null, 'personal_data']);
+    expect(await contact(late)).toEqual([null, null, 'personal_data']);
+    expect(await contact(recent)).toEqual(kept);
+    expect(await contact(open)).toEqual(kept);
+    expect(await contact(hidden)).toEqual(kept);
+  }, 30_000);
 });
