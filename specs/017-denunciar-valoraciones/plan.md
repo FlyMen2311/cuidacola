@@ -58,6 +58,7 @@ si se hacen las dos cosas a la vez.
 ## Contratos (solo añadidos)
 
 - En la ficha y en la reserva, cada valoración gana `id` y `commentHidden`. En la reserva, la propia gana `withdrawn`.
+  La reserva gana también `waiting`: dice si aún se espera la valoración de la otra parte, para no prometer una retirada.
 - `POST /v1/reviews/{id}/reports` con `{ reason, details, name?, email? }`. 204, 404, 409, 422 y 429, como en la 016.
 - `GET /v1/admin/review-reports` y `GET /v1/admin/review-reports/{reviewId}`: cola y ficha. La ficha trae la respuesta, los datos
   de la reserva (fechas, si se pagó, si hubo disputa), si denuncia la persona valorada, y la nota con y sin esa valoración.

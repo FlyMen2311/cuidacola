@@ -3,7 +3,12 @@ import { Inject, Injectable } from '@nestjs/common';
 import { and, asc, eq, exists, gte, inArray, isNull, or, sql } from 'drizzle-orm';
 import { DATABASE, type Database } from '../../../database/database.module.js';
 import { DELETED_ACCOUNT } from '../../../database/deleted-account.js';
-import { madridToday, visibleReview } from '../../../database/review-visibility.js';
+import {
+  commentHidden,
+  madridToday,
+  shownComment,
+  visibleReview,
+} from '../../../database/review-visibility.js';
 import {
   account,
   booking,
@@ -108,7 +113,11 @@ export class DrizzleAccountStore extends AccountStore {
         bookingId: review.bookingId,
         direction: review.direction,
         rating: review.rating,
-        comment: review.comment,
+        comment: sql<
+          string | null
+        >`case when ${review.authorId} = ${userId} then ${review.comment} else ${shownComment} end`,
+        commentHidden,
+        withdrawn: sql<boolean>`${review.withdrawnAt} is not null`,
         createdAt: review.createdAt,
         written: sql<boolean>`${review.authorId} = ${userId}`,
       })
@@ -128,7 +137,11 @@ export class DrizzleAccountStore extends AccountStore {
       .where(
         or(
           eq(reviewReply.authorId, userId),
-          and(eq(review.authorId, userId), isNull(reviewReply.hiddenAt)),
+          and(
+            eq(review.authorId, userId),
+            isNull(reviewReply.hiddenAt),
+            isNull(review.withdrawnAt),
+          ),
         ),
       );
     const reports = await this.db

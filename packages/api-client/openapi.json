@@ -791,6 +791,12 @@
                             "nullable": true,
                             "type": "string"
                           },
+                          "commentHidden": {
+                            "type": "boolean"
+                          },
+                          "withdrawn": {
+                            "type": "boolean"
+                          },
                           "createdAt": {
                             "type": "string",
                             "format": "date-time",
@@ -805,6 +811,8 @@
                           "direction",
                           "rating",
                           "comment",
+                          "commentHidden",
+                          "withdrawn",
                           "createdAt",
                           "written"
                         ],
@@ -3451,12 +3459,18 @@
                       "nullable": true,
                       "type": "object",
                       "properties": {
+                        "id": {
+                          "type": "string"
+                        },
                         "rating": {
                           "type": "number"
                         },
                         "comment": {
                           "nullable": true,
                           "type": "string"
+                        },
+                        "commentHidden": {
+                          "type": "boolean"
                         },
                         "reply": {
                           "nullable": true,
@@ -3481,13 +3495,19 @@
                         },
                         "canReply": {
                           "type": "boolean"
+                        },
+                        "withdrawn": {
+                          "type": "boolean"
                         }
                       },
                       "required": [
+                        "id",
                         "rating",
                         "comment",
+                        "commentHidden",
                         "reply",
-                        "canReply"
+                        "canReply",
+                        "withdrawn"
                       ],
                       "additionalProperties": false
                     },
@@ -3495,12 +3515,18 @@
                       "nullable": true,
                       "type": "object",
                       "properties": {
+                        "id": {
+                          "type": "string"
+                        },
                         "rating": {
                           "type": "number"
                         },
                         "comment": {
                           "nullable": true,
                           "type": "string"
+                        },
+                        "commentHidden": {
+                          "type": "boolean"
                         },
                         "reply": {
                           "nullable": true,
@@ -3528,12 +3554,17 @@
                         }
                       },
                       "required": [
+                        "id",
                         "rating",
                         "comment",
+                        "commentHidden",
                         "reply",
                         "canReply"
                       ],
                       "additionalProperties": false
+                    },
+                    "waiting": {
+                      "type": "boolean"
                     },
                     "about": {
                       "nullable": true,
@@ -3557,6 +3588,7 @@
                     "canReview",
                     "mine",
                     "theirs",
+                    "waiting",
                     "about"
                   ],
                   "additionalProperties": false
@@ -3739,12 +3771,18 @@
                       "items": {
                         "type": "object",
                         "properties": {
+                          "id": {
+                            "type": "string"
+                          },
                           "rating": {
                             "type": "number"
                           },
                           "comment": {
                             "nullable": true,
                             "type": "string"
+                          },
+                          "commentHidden": {
+                            "type": "boolean"
                           },
                           "author": {
                             "type": "string"
@@ -3775,8 +3813,10 @@
                           }
                         },
                         "required": [
+                          "id",
                           "rating",
                           "comment",
+                          "commentHidden",
                           "author",
                           "writtenAt",
                           "reply"

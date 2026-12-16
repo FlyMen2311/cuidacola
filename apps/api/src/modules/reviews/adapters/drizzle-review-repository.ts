@@ -1,13 +1,14 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { and, count, desc, eq, isNull, sql, sum } from 'drizzle-orm';
 import { DATABASE, type Database } from '../../../database/database.module.js';
-import { visibleReview } from '../../../database/review-visibility.js';
+import { commentHidden, shownComment, visibleReview } from '../../../database/review-visibility.js';
 import { booking, profile, review, reviewReply } from '../../../database/schema.js';
 import {
   type BookingReply,
   type PublicReview,
   ReviewRepository,
   type WrittenAt,
+  type WrittenReview,
 } from '../application/review-repository.port.js';
 import { type Direction, type Review, ratingOf } from '../domain/review.js';
 
@@ -17,9 +18,14 @@ export class DrizzleReviewRepository extends ReviewRepository {
     super();
   }
 
-  async ofBooking(bookingId: string): Promise<Review[]> {
+  async ofBooking(bookingId: string): Promise<WrittenReview[]> {
     const rows = await this.db.select().from(review).where(eq(review.bookingId, bookingId));
-    return rows.map((row) => ({ ...row, direction: row.direction as Direction }));
+    return rows.map(({ commentHiddenAt, withdrawnAt, ...row }) => ({
+      ...row,
+      direction: row.direction as Direction,
+      commentHidden: commentHiddenAt !== null,
+      withdrawn: withdrawnAt !== null,
+    }));
   }
 
   async repliesOf(bookingId: string): Promise<BookingReply[]> {
@@ -43,7 +49,11 @@ export class DrizzleReviewRepository extends ReviewRepository {
 
   async writtenAt(bookingId: string): Promise<WrittenAt[]> {
     const rows = await this.db
-      .select({ direction: review.direction, at: review.createdAt })
+      .select({
+        direction: review.direction,
+        at: review.createdAt,
+        withdrawn: sql<boolean>`${review.withdrawnAt} is not null`,
+      })
       .from(review)
       .where(eq(review.bookingId, bookingId));
     return rows.map((row) => ({ ...row, direction: row.direction as Direction }));
@@ -59,7 +69,13 @@ export class DrizzleReviewRepository extends ReviewRepository {
     const [written] = await this.db
       .select({ id: review.id })
       .from(review)
-      .where(and(eq(review.bookingId, reply.bookingId), eq(review.direction, reply.direction)));
+      .where(
+        and(
+          eq(review.bookingId, reply.bookingId),
+          eq(review.direction, reply.direction),
+          isNull(review.withdrawnAt),
+        ),
+      );
     if (!written) return 'NO_REVIEW' as const;
     // The unique index decides when two arrive together.
     const added = await this.db
@@ -88,8 +104,10 @@ export class DrizzleReviewRepository extends ReviewRepository {
   ): Promise<PublicReview[]> {
     const rows = await this.db
       .select({
+        id: review.id,
         rating: review.rating,
-        comment: review.comment,
+        comment: shownComment,
+        commentHidden,
         authorFirstName: profile.firstName,
         authorLastName: profile.lastName,
         writtenAt: review.createdAt,

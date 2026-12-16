@@ -10,7 +10,7 @@ import {
   type Review,
   revealed,
 } from '../domain/review.js';
-import type { ReviewRepository } from './review-repository.port.js';
+import type { ReviewRepository, WrittenReview } from './review-repository.port.js';
 
 export type ReviewRefusal = 'NOT_FOUND' | 'NOT_REVIEWABLE' | 'ALREADY_REVIEWED';
 export type ReplyRefusal = 'NOT_FOUND' | ReplyProblem | 'ALREADY_REPLIED';
@@ -44,21 +44,32 @@ export class Reviews {
         : null;
     };
     // The other side's, only once it may be seen. It is about me, so I am the one who may answer it.
-    const seen = theirs && revealed(booking, Boolean(mineWritten), today()) ? theirs : null;
+    const open = revealed(booking, Boolean(mineWritten && theirs), today());
+    const seen = theirs && !theirs.withdrawn && open ? theirs : null;
     const theirsReplied = seen ? replies.some((one) => one.direction === seen.direction) : false;
     const days =
       seen && !theirsReplied
-        ? (await this.repository.writtenAt(bookingId)).map(({ direction, at }) => ({
+        ? (await this.repository.writtenAt(bookingId)).map(({ direction, at, withdrawn }) => ({
             direction,
             on: today(at),
+            withdrawn,
           }))
         : [];
     return {
       canReview: !mineWritten && canReview(booking, today()),
-      mine: mineWritten ? { ...pick(mineWritten), reply: replyTo(mine), canReply: false } : null,
+      mine: mineWritten
+        ? {
+            ...pick(mineWritten),
+            withdrawn: mineWritten.withdrawn,
+            reply: mineWritten.withdrawn ? null : replyTo(mine),
+            canReply: false,
+          }
+        : null,
+      waiting: Boolean(mineWritten) && !open,
       theirs: seen
         ? {
             ...pick(seen),
+            comment: seen.commentHidden ? null : seen.comment,
             reply: replyTo(seen.direction),
             canReply:
               !theirsReplied &&
@@ -100,10 +111,13 @@ export class Reviews {
   ): Promise<ReplyRefusal | null> {
     const booking = await this.bookings.find(userId, bookingId);
     if (!booking) return 'NOT_FOUND';
-    const written = (await this.repository.writtenAt(bookingId)).map(({ direction, at }) => ({
-      direction,
-      on: today(at),
-    }));
+    const written = (await this.repository.writtenAt(bookingId)).map(
+      ({ direction, at, withdrawn }) => ({
+        direction,
+        on: today(at),
+        withdrawn,
+      }),
+    );
     const problem = replyProblem({ userId, booking, direction, written, now: today() });
     if (problem) return problem;
     const added = await this.repository.addReply({
@@ -134,4 +148,9 @@ export class Reviews {
   }
 }
 
-const pick = ({ rating, comment }: Review): Said => ({ rating, comment });
+const pick = ({ id, rating, comment, commentHidden }: WrittenReview) => ({
+  id,
+  rating,
+  comment,
+  commentHidden,
+});

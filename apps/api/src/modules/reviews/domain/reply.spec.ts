@@ -18,8 +18,8 @@ const booking = {
 } as Booking;
 // Care ended on 2027-03-04, so the review window (14 days) closes on 2027-03-18.
 const both = [
-  { direction: 'owner_to_sitter' as const, on: '2027-03-05' },
-  { direction: 'sitter_to_owner' as const, on: '2027-03-06' },
+  { direction: 'owner_to_sitter' as const, on: '2027-03-05', withdrawn: false },
+  { direction: 'sitter_to_owner' as const, on: '2027-03-06', withdrawn: false },
 ];
 const onlyOwner = [both[0] as (typeof both)[number]];
 const ask = (over: Partial<Parameters<typeof replyProblem>[0]> = {}) =>
@@ -58,6 +58,11 @@ describe('replyProblem', () => {
   it('waits until what was written can be read (nobody answers what is still hidden)', () => {
     expect(ask({ written: onlyOwner, now: '2027-03-10' })).toBe('NOT_VISIBLE');
     expect(ask({ written: onlyOwner, now: '2027-03-19' })).toBeNull();
+  });
+  it('is not for a review that was withdrawn, which still counts for when the other is read', () => {
+    const written = both.map((one) => ({ ...one, withdrawn: one.direction === 'owner_to_sitter' }));
+    expect(ask({ written })).toBe('NO_REVIEW');
+    expect(ask({ written, userId: 'owner', direction: 'sitter_to_owner' })).toBeNull();
   });
   it('lasts 14 days from when it became visible', () => {
     expect(ask({ now: '2027-03-20' })).toBeNull();

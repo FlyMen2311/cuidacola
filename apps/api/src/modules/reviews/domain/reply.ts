@@ -7,10 +7,11 @@ export const MAX_REPLY = 1000;
 /** How long the one reviewed has to answer, counted from when the review could first be read. */
 export const REPLY_WINDOW_DAYS = 14;
 
-/** The day each review was written, in Madrid time. */
+/** The day each review was written, in Madrid time, and whether the team withdrew it since. */
 export interface WrittenOn {
   direction: Direction;
   on: string;
+  withdrawn: boolean;
 }
 
 /**
@@ -38,7 +39,7 @@ export function replyProblem(args: {
   const { userId, booking, direction, written, now } = args;
   const subject = direction === 'owner_to_sitter' ? booking.sitterId : booking.ownerId;
   if (userId !== subject) return 'NOT_THE_SUBJECT';
-  if (!written.some((one) => one.direction === direction)) return 'NO_REVIEW';
+  if (!written.some((one) => one.direction === direction && !one.withdrawn)) return 'NO_REVIEW';
   const from = visibleFrom(booking, written);
   if (now < from) return 'NOT_VISIBLE';
   if (now > addDays(from, REPLY_WINDOW_DAYS)) return 'TOO_LATE';

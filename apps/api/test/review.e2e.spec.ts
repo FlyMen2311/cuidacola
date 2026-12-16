@@ -158,8 +158,10 @@ describe('reviews', () => {
       hasMore: false,
       reviews: [
         {
+          id: expect.any(String),
           rating: 5,
           comment: 'Un encanto',
+          commentHidden: false,
           author: 'Ana S.',
           writtenAt: expect.any(String),
           reply: null,

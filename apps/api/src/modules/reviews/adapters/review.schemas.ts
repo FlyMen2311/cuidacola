@@ -73,9 +73,15 @@ export const replyDecisionBody = z.strictObject({
 export const ratingResponse = z.object({ average: z.number(), count: z.number() });
 
 const reply = z.object({ id: z.string(), body: z.string(), writtenAt: z.string() });
-const said = z.object({
+const shown = {
+  id: z.string(),
   rating: z.number(),
+  /** Not there if the team hid it, except for whoever wrote it. */
   comment: z.string().nullable(),
+  commentHidden: z.boolean(),
+};
+const said = z.object({
+  ...shown,
   /** What the person reviewed answered, if the team has not hidden it. */
   reply: reply.nullable(),
   /** Whether the person asking may answer this one now (only what is about them). */
@@ -84,8 +90,11 @@ const said = z.object({
 
 export const bookingReviewResponse = z.object({
   canReview: z.boolean(),
-  mine: said.nullable(),
+  /** Whoever wrote it still sees it when the team withdrew it; nobody else does. */
+  mine: said.extend({ withdrawn: z.boolean() }).nullable(),
   theirs: said.nullable(),
+  /** The person asking wrote theirs and may not read yet whether the other side did. */
+  waiting: z.boolean(),
   /** How the other side of the booking is rated by everyone else. */
   about: ratingResponse.nullable(),
 });
@@ -95,8 +104,7 @@ export const sitterReviewsResponse = z.object({
   hasMore: z.boolean(),
   reviews: z.array(
     z.object({
-      rating: z.number(),
-      comment: z.string().nullable(),
+      ...shown,
       author: z.string(),
       writtenAt: z.string(),
       reply: reply.nullable(),
