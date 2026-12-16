@@ -115,4 +115,9 @@ export abstract class ProfileReportRepository {
     decision: ProfileDecision & { print: string | null; today: string },
     check: (state: ProfileState, involved: boolean) => Problem | null,
   ): Promise<Problem | 'NOT_FOUND' | 'PROFILE_CHANGED' | ProfileDecided>;
+  /**
+   * Erases the copies whose last report was decided over `months` ago. Returns the private photos that
+   * no copy needs now.
+   */
+  abstract forgetCopies(months: number): Promise<string[]>;
 }

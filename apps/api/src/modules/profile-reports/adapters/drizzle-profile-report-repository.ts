@@ -7,10 +7,13 @@ import {
   desc,
   eq,
   getTableColumns,
+  gte,
   inArray,
   isNotNull,
   max,
   min,
+  ne,
+  notExists,
   or,
   sql,
 } from 'drizzle-orm';
@@ -365,6 +368,43 @@ export class DrizzleProfileReportRepository extends ProfileReportRepository {
       });
   }
 
+  async forgetCopies(months: number) {
+    const before = sql`now() - make_interval(months => ${months})`;
+    // Nothing else changes a report after the decision that closed it.
+    const due = notExists(
+      this.db
+        .select({ id: textReport.id })
+        .from(textReport)
+        .where(
+          and(
+            eq(textReport.copyId, profileCopy.id),
+            or(ne(textReport.status, 'resolved'), gte(textReport.updatedAt, before)),
+          ),
+        ),
+    );
+    return this.db.transaction(async (tx) => {
+      const locked = await tx
+        .select({ id: profileCopy.id })
+        .from(profileCopy)
+        .where(due)
+        .for('update', { skipLocked: true });
+      if (locked.length === 0) return [];
+      // Asked again now that nobody can report over them: a report may have come in meanwhile.
+      const ids = locked.map((one) => one.id);
+      const gone = await tx
+        .delete(profileCopy)
+        .where(and(inArray(profileCopy.id, ids), due))
+        .returning({ key: profileCopy.photoKey });
+      const keys = [...new Set(gone.flatMap((one) => one.key ?? []))];
+      if (keys.length === 0) return [];
+      const shared = await tx
+        .select({ key: profileCopy.photoKey })
+        .from(profileCopy)
+        .where(inArray(profileCopy.photoKey, keys));
+      return keys.filter((key) => !shared.some((one) => one.key === key));
+    });
+  }
+
   /** The copy of what the profile shows: the last one, if nothing changed since. */
   private async copy(tx: Pick<Database, 'select' | 'insert'>, now: ShownProfile): Promise<string> {
     const { sitterId } = now;
@@ -380,7 +420,9 @@ export class DrizzleProfileReportRepository extends ProfileReportRepository {
       .from(profileCopy)
       .where(eq(profileCopy.sitterId, sitterId))
       .orderBy(desc(profileCopy.createdAt))
-      .limit(1);
+      .limit(1)
+      // Not one that is being erased.
+      .for('key share');
     const parts = Object.keys(shown) as (keyof typeof shown)[];
     if (last && parts.every((part) => last[part] === shown[part])) return last.id;
     const id = crypto.randomUUID();

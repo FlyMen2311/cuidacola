@@ -8,6 +8,8 @@ import { configureApp } from '../src/configure-app.js';
 import { runMigrations } from '../src/database/migrate.js';
 import { type Mail, Mailer } from '../src/modules/identity/application/mailer.port.js';
 import { PhotoStorage } from '../src/modules/media/application/photo-storage.port.js';
+import { ProfileReports } from '../src/modules/profile-reports/application/profile-reports.js';
+import { ReplyReports } from '../src/modules/reviews/application/reply-reports.js';
 
 const WEB = 'http://localhost:8080';
 const password = 'una-clave-muy-larga-1';
@@ -289,5 +291,133 @@ describe('reporting the profile of a sitter', () => {
       );
     }
     expect(codes).toEqual([204, 204, 204, 204, 204, 429]);
+  });
+
+  it('goes into the data of whoever made it, and away with their account', async () => {
+    const [vera, pepe] = [await sitterWith('Vera', boarding(2000)), await person('Pepe')];
+    await report(pepe, vera, 'false_claims', 'No es veterinaria');
+    expect((await pepe.call('GET', '/me/export')).json()).toMatchObject({
+      profileReports: [{ sitterId: vera.id, reason: 'false_claims', details: 'No es veterinaria' }],
+      measure: null,
+    });
+    // Nobody tells the sitter that there is one, let alone whose it is.
+    const own = await vera.call('GET', '/me/export');
+    expect(own.json()).toMatchObject({ profileReports: [], measure: null });
+    expect(own.body).not.toContain(pepe.id);
+
+    expect((await pepe.call('DELETE', '/me')).statusCode).toBe(204);
+    expect(await saved(vera)).toEqual([]);
+  });
+
+  it('shows the sitter the measure in their data, without who took it', async () => {
+    const vera = await sitterWith('Vera', boarding(2000));
+    await sql.query(
+      `insert into profile_measure
+         (user_id, hidden_description, hidden_by, hidden_at, hidden_reason, photo_hash, photo_by, photo_at, photo_reason)
+       values ($1, $2, 'quien-decide', now(), 'Dice que es veterinaria', 'huella', 'quien-decide', now(), 'No es ella')`,
+      [vera.id, DESCRIPTION],
+    );
+    const own = await vera.call('GET', '/me/export');
+    expect(own.json().measure).toEqual({
+      hiddenName: null,
+      hiddenDescription: DESCRIPTION,
+      hiddenReason: 'Dice que es veterinaria',
+      hiddenAt: expect.any(String),
+      photoReason: 'No es ella',
+      photoAt: expect.any(String),
+    });
+    expect(own.body).not.toContain('quien-decide');
+    // Once undone there is nothing left to show.
+    await sql.query(
+      `update profile_measure set hidden_description = null, hidden_by = null, hidden_at = null,
+         hidden_reason = null, photo_hash = null, photo_by = null, photo_at = null, photo_reason = null`,
+    );
+    expect((await vera.call('GET', '/me/export')).json().measure).toBeNull();
+  });
+
+  it('erases every copy and its photo with the account of the sitter', async () => {
+    const vera = await sitterWith('Vera', boarding(2000));
+    await visit(vera, eva);
+    await photo(vera);
+    await visit(vera, { ...eva, email: 'otra@example.com' });
+    const keys = (await saved(vera)).map((one) => one.photo_key);
+    expect(keys.filter((key) => files.has(key))).toHaveLength(2);
+
+    expect((await vera.call('DELETE', '/me')).statusCode).toBe(204);
+    expect(keys.filter((key) => files.has(key))).toEqual([]);
+    expect((await sql.query('select id from profile_copy')).rows).toEqual([]);
+    expect(await saved(vera)).toEqual([]);
+  });
+
+  describe('six months after the decision', () => {
+    const resolved = (sitter: Person, ago: string) =>
+      sql.query(
+        "update text_report set status = 'resolved', updated_at = now() - $2::interval where sitter_id = $1 and status = 'open'",
+        [sitter.id, ago],
+      );
+    const forget = async () => {
+      await app.get(ReplyReports).forgetContacts();
+      await app.get(ProfileReports).forgetCopies();
+    };
+
+    it('erases the contact, the copy and its photo, and keeps the report', async () => {
+      const [due, recent, open] = [
+        await sitterWith('Vera', boarding(2000)),
+        await sitterWith('Luz', boarding(2000)),
+        await sitterWith('Ana', boarding(2000)),
+      ];
+      for (const one of [due, recent, open]) await visit(one, eva);
+      const keys = new Map<string, string>();
+      for (const one of [due, recent, open]) keys.set(one.id, (await saved(one))[0].photo_key);
+      await resolved(due, '6 months 1 day');
+      await resolved(recent, '5 months 20 days');
+      // Never decided, however long it takes: the team still needs to see it.
+      await sql.query(
+        "update text_report set created_at = now() - interval '1 year', updated_at = now() - interval '1 year' where sitter_id = $1",
+        [open.id],
+      );
+
+      await forget();
+      expect(await saved(due)).toMatchObject([
+        { name: null, email: null, reason: 'impersonation', copy_id: null },
+      ]);
+      expect(files.has(keys.get(due.id) as string)).toBe(false);
+      for (const one of [recent, open]) {
+        expect(await saved(one)).toMatchObject([
+          { email: 'eva@example.com', description: DESCRIPTION, photo_key: keys.get(one.id) },
+        ]);
+        expect(files.has(keys.get(one.id) as string)).toBe(true);
+      }
+    });
+
+    it('waits for the last decision about the same copy', async () => {
+      const vera = await sitterWith('Vera', boarding(2000));
+      await visit(vera, eva);
+      await resolved(vera, '7 months');
+      await visit(vera, { ...eva, email: 'otra@example.com' });
+      const [first, second] = await saved(vera);
+      expect(second.copy_id).toBe(first.copy_id);
+      await forget();
+      expect((await saved(vera))[1].copy_id).toBe(first.copy_id);
+      await resolved(vera, '1 month');
+      await forget();
+      expect((await saved(vera))[1].copy_id).toBe(first.copy_id);
+      expect(files.has(first.photo_key)).toBe(true);
+    });
+
+    it('leaves the photo that a newer copy still shows', async () => {
+      const vera = await sitterWith('Vera', boarding(2000));
+      await visit(vera, eva);
+      await resolved(vera, '7 months');
+      await write(vera, 'Otra presentación muy distinta de la anterior.');
+      await visit(vera, { ...eva, email: 'otra@example.com' });
+      const [old, newer] = await saved(vera);
+      expect(newer.photo_key).toBe(old.photo_key);
+      await forget();
+      const [after, kept] = await saved(vera);
+      expect(after.copy_id).toBeNull();
+      expect(kept.copy_id).toBe(newer.copy_id);
+      expect(files.has(newer.photo_key)).toBe(true);
+    });
   });
 });

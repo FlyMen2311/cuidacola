@@ -26,6 +26,17 @@ export interface PersonalData {
   replyReports: { replyId: string; reason: string; details: string | null; createdAt: Date }[];
   /** What they reported about reviews. */
   reviewReports: { reviewId: string; reason: string; details: string | null; createdAt: Date }[];
+  /** What they reported about profiles of sitters. */
+  profileReports: { sitterId: string; reason: string; details: string | null; createdAt: Date }[];
+  /** What the team did about their own profile and is still in force. */
+  measure: {
+    hiddenName: string | null;
+    hiddenDescription: string | null;
+    hiddenReason: string | null;
+    hiddenAt: Date | null;
+    photoReason: string | null;
+    photoAt: Date | null;
+  } | null;
   /** Those they wrote, and those about them that may be seen already. */
   reviews: {
     bookingId: string;

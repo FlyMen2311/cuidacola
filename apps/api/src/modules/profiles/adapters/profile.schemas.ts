@@ -103,6 +103,24 @@ export const exportResponse = z.object({
       createdAt: date,
     }),
   ),
+  profileReports: z.array(
+    z.object({
+      sitterId: z.string(),
+      reason: z.string(),
+      details: z.string().nullable(),
+      createdAt: date,
+    }),
+  ),
+  measure: z
+    .object({
+      hiddenName: z.string().nullable(),
+      hiddenDescription: z.string().nullable(),
+      hiddenReason: z.string().nullable(),
+      hiddenAt: date.nullable(),
+      photoReason: z.string().nullable(),
+      photoAt: date.nullable(),
+    })
+    .nullable(),
   reports: z.array(
     z.object({
       bookingId: z.string(),

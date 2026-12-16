@@ -4,7 +4,7 @@ import type { PhotoLibrary } from '../../media/application/photo-library.js';
 import type { Moderation } from '../../moderation/application/moderation.js';
 import { decisionProblem } from '../../moderation/domain/moderation.js';
 import { type Reporting, takeReport } from '../../reports/application/take-report.js';
-import { isOverdue } from '../../reports/domain/text-report.js';
+import { CONTACT_MONTHS, isOverdue } from '../../reports/domain/text-report.js';
 import {
   isForAnother,
   type ProfileDecisionProblem,
@@ -152,6 +152,11 @@ export class ProfileReports {
       const measure = { hidden: toChange?.parts ?? [], photoRemoved: removedPhoto !== null };
       this.send(profileMeasureMail(sitterEmail, measure, toChange?.reason ?? reason, this.editUrl));
     }
+  }
+
+  /** Run from time to time: what the profile showed is only needed while the decision can be discussed. */
+  async forgetCopies(): Promise<void> {
+    await this.photos.discard(...(await this.repository.forgetCopies(CONTACT_MONTHS)));
   }
 
   /** Worth less than the report: without it the team still has the words and what the profile shows now. */
