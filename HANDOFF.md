@@ -1,13 +1,14 @@
 # Handoff
 
 - Folder: `~/Projects/cuidacola` inside WSL. Do not work in `/mnt/c/Projects/cuidacola`: it is the old copy.
-- Branch: `feat/reply-mails` (T018).
-- Spec: `specs/016-sustituto-y-respuestas/`, amendment A (approved). T001 to T018 are ticked; T019 to T023 are left.
-- Last task done: T018, the emails (`reviews/application/reply-report-mails.ts`).
-- Next task: T019, "Denunciar" on every answer in the app, on the sitter page and in the booking, with and without an account.
-- `pnpm check`: passes on `feat/reply-mails` (app 77 tests, API 415).
+- Branch: `feat/reply-report-screen` (T019).
+- Spec: `specs/016-sustituto-y-respuestas/`, amendment A (approved). T001 to T019 are ticked; T020 to T023 are left.
+- Last task done: T019, "Denunciar" under each answer (`apps/app/src/features/reviews/reply-report-form.tsx`), tried in the
+  browser at 360 and 1280 px with and without an account.
+- Next task: T020, the admin tab: queue, file, decision and the mark for over 48 hours. The API is ready (T017).
+- `pnpm check`: passes on `feat/reply-report-screen` (app 80 tests, API 415).
 - Open problems:
-  - The app has no button until T019 and no admin tab until T020. The reason an administrator writes is emailed as it is to the
+  - There is no admin tab until T020. The reason an administrator writes is emailed as it is to the
     author and to who reported: the tab must say so, and ask not to name who reported.
   - A stale incremental build of `apps/api` can make `pnpm api:generate` pass locally and fail in CI; delete
     `apps/api/dist` and regenerate if CI says the client is stale.

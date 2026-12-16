@@ -2,11 +2,11 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
-import { PressableScale } from '../../components/motion';
 import { Button } from '../../components/ui/button';
 import { Field } from '../../components/ui/field';
 import { Text } from '../../components/ui/text';
 import { REASONS, type Reason, sendReport } from './api';
+import { ReasonPicker } from './reason-picker';
 
 /** A quiet way to tell us something went wrong with the other person. */
 export function ReportSection({ id }: { id: string }) {
@@ -35,22 +35,12 @@ export function ReportSection({ id }: { id: string }) {
   return (
     <View className="gap-3 rounded-card bg-surface p-4 shadow-card">
       <Text variant="title">{t('reports.title')}</Text>
-      <View accessibilityRole="radiogroup" className="gap-2">
-        {REASONS.map((one) => (
-          <PressableScale
-            key={one}
-            accessibilityRole="radio"
-            accessibilityState={{ checked: one === reason }}
-            aria-checked={one === reason}
-            onPress={() => setReason(one)}
-            className={`min-h-12 justify-center rounded-2xl border px-4 py-2 ${
-              one === reason ? 'border-forest bg-forest-soft' : 'border-line bg-surface'
-            }`}
-          >
-            <Text className="text-ink">{t(`reports.reason.${one}`)}</Text>
-          </PressableScale>
-        ))}
-      </View>
+      <ReasonPicker
+        label={t('reports.title')}
+        options={REASONS.map((one) => ({ value: one, label: t(`reports.reason.${one}`) }))}
+        value={reason}
+        onChange={setReason}
+      />
       <Field
         box="short"
         accessibilityLabel={t('reports.details')}

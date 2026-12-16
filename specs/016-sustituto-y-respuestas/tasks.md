@@ -47,7 +47,7 @@ denunciar desde la ficha y ocultar no pedía motivo. Estas tareas lo completan.
       a la vez, conflicto de interés, y que la nota no cambia. (historia 4, FR-018)
 - [x] T018 Correos: recepción y decisión a quien denuncia; motivo y cómo recurrir al autor. Prueba de que el autor no sabe
       quién denunció y de que no se le avisa si se mantiene. (FR-015)
-- [ ] T019 Pantalla: «Denunciar» en cada respuesta, en la ficha y en la reserva, con y sin cuenta. (historia 3)
+- [x] T019 Pantalla: «Denunciar» en cada respuesta, en la ficha y en la reserva, con y sin cuenta. (historia 3)
 - [ ] T020 Panel: pestaña de respuestas denunciadas, con la ficha, la decisión y el aviso de más de 48 horas. (historia 4)
 - [ ] T021 Datos personales: exportación, borrado de cuenta y borrado a los 6 meses de nombre y correo. Con prueba. (FR-017)
 - [ ] T022 Revisión en navegador (360 px y escritorio), recorrido e2e de las historias 3 y 4, accesibilidad y `pnpm check`.
