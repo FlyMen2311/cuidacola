@@ -2,7 +2,7 @@
 
 Estado: **aprobada el 2026-12-13** por el product owner, con las tres decisiones de más abajo. Antes de implementar
 hacen falta `plan.md` y `tasks.md`.
-**Ampliación A** (denunciar y ocultar respuestas): **aprobada el 2026-12-16**. Está al final.
+**Ampliación A** (denunciar y ocultar respuestas): **aprobada y hecha el 2026-12-16**. Está al final.
 Depende de la 006 (reservas), 008 (pagos), 009 (valoraciones), 010 (cancelaciones) y 011 (denuncias), todas hechas.
 
 ## Qué y para qué
@@ -83,7 +83,7 @@ Estado: **aprobada el 2026-12-16** por el product owner, con las tres decisiones
 
 ## Qué falta y por qué
 
-La historia 2.3 promete que una respuesta inadecuada se puede denunciar y que el equipo la decide. Hoy no se cumple:
+La historia 2.3 promete que una respuesta inadecuada se puede denunciar y que el equipo la decide. Antes de esta ampliación no se cumplía:
 
 1. **Solo pueden denunciar las dos partes**, y lo que denuncian es la reserva entera (011 FR-001). Quien lee la ficha
    pública no puede. Además, quien ya denunció esa reserva no puede denunciar después la respuesta.

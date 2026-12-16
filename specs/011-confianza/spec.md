@@ -20,6 +20,8 @@ equipo lo revise.
 
 - FR-001 Solo puede denunciar quien participa en la reserva (así no se puede acosar a desconocidos).
   Se denuncia a la otra parte de la reserva.
+  Excepción (016, ampliación A, FR-010): la respuesta pública a una valoración la puede denunciar cualquiera que la lea,
+  porque se denuncia un texto publicado y no a una persona.
 - FR-002 Motivos: `no_show` (no se presentó), `unsafe` (puso en riesgo al animal o a personas),
   `harassment` (trato abusivo), `fraud` (intento de estafa o de pagar fuera), `other`.
 - FR-003 Detalle opcional de hasta 1000 caracteres. Una denuncia por persona y reserva.

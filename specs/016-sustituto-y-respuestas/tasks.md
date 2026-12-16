@@ -51,4 +51,4 @@ denunciar desde la ficha y ocultar no pedía motivo. Estas tareas lo completan.
 - [x] T020 Panel: pestaña de respuestas denunciadas, con la ficha, la decisión y el aviso de más de 48 horas. (historia 4)
 - [x] T021 Datos personales: exportación, borrado de cuenta y borrado a los 6 meses de nombre y correo. Con prueba. (FR-017)
 - [x] T022 Revisión en navegador (360 px y escritorio), recorrido e2e de las historias 3 y 4, accesibilidad y `pnpm check`.
-- [ ] T023 Documentación: roadmap, `docs/competencia.md`, `docs/arquitectura.md` y nota en la 011 FR-001.
+- [x] T023 Documentación: roadmap, `docs/competencia.md`, `docs/arquitectura.md` y nota en la 011 FR-001.
