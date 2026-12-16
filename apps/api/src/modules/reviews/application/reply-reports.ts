@@ -1,3 +1,4 @@
+import type { Mail, Mailer } from '../../identity/application/mailer.port.js';
 import {
   decisionProblem,
   hasConflict,
@@ -7,6 +8,12 @@ import {
   type Reporter,
   reportProblem,
 } from '../domain/reply-report.js';
+import {
+  replyHiddenMail,
+  replyRestoredMail,
+  reportDecidedMail,
+  reportReceivedMail,
+} from './reply-report-mails.js';
 import type { ReplyDecision, ReplyReportRepository } from './reply-report-repository.port.js';
 
 export type ReplyReportRefusal =
@@ -24,11 +31,13 @@ const HIDDEN_LISTED = 50;
 export class ReplyReports {
   constructor(
     private readonly repository: ReplyReportRepository,
+    private readonly mailer: Mailer,
+    private readonly log: (message: string) => void,
     private readonly now: () => Date = () => new Date(),
   ) {}
 
   async file(
-    reporter: Reporter,
+    reporter: Reporter & { email: string },
     replyId: string,
     said: { reason: ReplyReportReason; details: string | null },
   ): Promise<ReplyReportRefusal | null> {
@@ -38,16 +47,23 @@ export class ReplyReports {
     if (!reply) return 'NOT_FOUND';
     const problem = reportProblem(reply, reporter, said.reason, said.details);
     if (problem) return problem;
+    const email = reporter.email.trim().toLowerCase();
+    // The author without signing in, or someone using their address: an email would tell them that there
+    // is a report, and a refusal whose address it is.
+    if (visitor && email === reply.authorEmail.toLowerCase()) return null;
     const added = await this.repository.add({
       id: crypto.randomUUID(),
       replyId,
       reporterId: account,
       name: visitor?.name.trim() ?? null,
-      email: visitor?.email.trim().toLowerCase() ?? null,
+      email: visitor && email,
       reason: said.reason,
       details: said.details?.trim() || null,
     });
-    if (added === 'ADDED') return null;
+    if (added === 'ADDED') {
+      this.send(reportReceivedMail(email));
+      return null;
+    }
     // Without an account it is answered like the first time: telling them apart would let the author try
     // emails until finding who reported them (FR-015).
     return account ? 'ALREADY_REPORTED' : null;
@@ -80,8 +96,23 @@ export class ReplyReports {
   async decide(decision: ReplyDecision): Promise<ReplyDecisionRefusal | null> {
     const { adminId, outcome } = decision;
     const reason = decision.reason.trim();
-    return this.repository.decide({ ...decision, reason }, (state) =>
+    const decided = await this.repository.decide({ ...decision, reason }, (state) =>
       decisionProblem(state, adminId, outcome, reason),
     );
+    if (typeof decided === 'string') return decided;
+    const { author, reporters } = decided;
+    // Nobody tells the author about reports that came to nothing (FR-015).
+    if (outcome === 'hidden') this.send(replyHiddenMail(author.email, author.body, reason));
+    if (outcome === 'restored') this.send(replyRestoredMail(author.email, author.body, reason));
+    // Someone may have reported it with their account and without it: one email is enough.
+    for (const [email, at] of new Map(reporters.map((one) => [one.email, one.reportedAt]))) {
+      this.send(reportDecidedMail(email, outcome, at, reason));
+    }
+    return null;
+  }
+
+  /** After saving and without waiting: what was decided stands even if the email does not go out. */
+  private send(mail: Mail) {
+    this.mailer.send(mail).catch((error: Error) => this.log(`Mail not sent: ${error.message}`));
   }
 }

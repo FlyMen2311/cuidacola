@@ -45,7 +45,7 @@ denunciar desde la ficha y ocultar no pedía motivo. Estas tareas lo completan.
       cuenta, sin cuenta, repetida, propia, oculta, en doble ciego, de una reserva ajena y límite de envíos. (historia 3)
 - [x] T017 Cola, ficha y decisión en la API; se retira la ruta que oculta sin motivo. E2E: ocultar, mantener, volver a mostrar, dos
       a la vez, conflicto de interés, y que la nota no cambia. (historia 4, FR-018)
-- [ ] T018 Correos: recepción y decisión a quien denuncia; motivo y cómo recurrir al autor. Prueba de que el autor no sabe
+- [x] T018 Correos: recepción y decisión a quien denuncia; motivo y cómo recurrir al autor. Prueba de que el autor no sabe
       quién denunció y de que no se le avisa si se mantiene. (FR-015)
 - [ ] T019 Pantalla: «Denunciar» en cada respuesta, en la ficha y en la reserva, con y sin cuenta. (historia 3)
 - [ ] T020 Panel: pestaña de respuestas denunciadas, con la ficha, la decisión y el aviso de más de 48 horas. (historia 4)

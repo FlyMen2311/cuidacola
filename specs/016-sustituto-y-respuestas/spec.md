@@ -132,7 +132,10 @@ podido localizar.
 - FR-014 Toda decisión lleva motivo de al menos 20 caracteres y queda registrada con quién y cuándo. El registro no se edita
   ni se borra, como el de la 011.
 - FR-015 El autor nunca sabe quién denunció. Por eso, al denunciar **sin cuenta** se contesta siempre lo mismo, aunque ese
-  correo ya la hubiera denunciado: si no, el autor podría probar correos hasta dar con quien fue. Si la respuesta se mantiene, no se le avisa de que hubo una denuncia.
+  correo ya la hubiera denunciado: si no, el autor podría probar correos hasta dar con quien fue. Si la respuesta se mantiene, no se le avisa de que hubo
+  una denuncia. Y si el correo que se deja es el del propio autor, no se guarda ni se envía nada: le avisaría de la denuncia.
+  Los correos a quien denuncia no repiten la respuesta, el nombre ni el detalle, porque sin cuenta cualquiera puede poner el
+  correo de otra persona. Si la respuesta vuelve a verse, se avisa también a quienes la denunciaron.
 - FR-016 No decide quien escribió la respuesta o la valoración que contesta. Volver a mostrarla lo decide un administrador
   distinto del que la ocultó.
 - FR-017 Las denuncias hechas con cuenta salen en los datos de esa persona y se borran con ella. El nombre y el correo de quien

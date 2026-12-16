@@ -21,6 +21,7 @@ import {
   replyReport,
   review,
   reviewReply,
+  user,
 } from '../../../database/schema.js';
 import {
   type NewReplyReport,
@@ -40,10 +41,15 @@ export class DrizzleReplyReportRepository extends ReplyReportRepository {
 
   async readable(replyId: string, viewerId: string | null) {
     const [found] = await this.db
-      .select({ authorId: reviewReply.authorId, reviewAuthorId: review.authorId })
+      .select({
+        authorId: reviewReply.authorId,
+        reviewAuthorId: review.authorId,
+        authorEmail: user.email,
+      })
       .from(reviewReply)
       .innerJoin(review, eq(review.id, reviewReply.reviewId))
       .innerJoin(booking, eq(booking.id, review.bookingId))
+      .innerJoin(user, eq(user.id, reviewReply.authorId))
       .where(
         and(
           eq(reviewReply.id, replyId),
@@ -157,7 +163,7 @@ export class DrizzleReplyReportRepository extends ReplyReportRepository {
     };
   }
 
-  async decide<Problem>(
+  async decide<Problem extends string>(
     { replyId, adminId, outcome, reason }: ReplyDecision,
     check: (state: ReplyState) => Problem | null,
   ) {
@@ -170,8 +176,9 @@ export class DrizzleReplyReportRepository extends ReplyReportRepository {
         .for('update');
       if (!reply) return 'NOT_FOUND' as const;
       const [written] = await tx
-        .select({ authorId: review.authorId })
+        .select({ authorId: review.authorId, replyAuthorEmail: user.email })
         .from(review)
+        .innerJoin(user, eq(user.id, reply.authorId))
         .where(eq(review.id, reply.reviewId));
       if (!written) return 'NOT_FOUND' as const;
       const open = and(eq(replyReport.replyId, replyId), eq(replyReport.status, 'open'));
@@ -184,6 +191,21 @@ export class DrizzleReplyReportRepository extends ReplyReportRepository {
       });
       if (problem) return problem;
 
+      const reporters = await tx
+        .select({
+          email: sql<string>`coalesce(${user.email}, ${replyReport.email})`,
+          reportedAt: replyReport.createdAt,
+        })
+        .from(replyReport)
+        .leftJoin(user, eq(user.id, replyReport.reporterId))
+        .where(
+          and(
+            outcome === 'restored' ? eq(replyReport.replyId, replyId) : open,
+            // Those without an account are erased some time after the decision (FR-017).
+            or(isNotNull(user.email), isNotNull(replyReport.email)),
+          ),
+        );
+
       const now = new Date();
       await tx
         .insert(replyDecision)
@@ -195,7 +217,7 @@ export class DrizzleReplyReportRepository extends ReplyReportRepository {
           .where(eq(reviewReply.id, replyId));
       }
       await tx.update(replyReport).set({ status: 'resolved', updatedAt: now }).where(open);
-      return null;
+      return { author: { email: written.replyAuthorEmail, body: reply.body }, reporters };
     });
   }
 

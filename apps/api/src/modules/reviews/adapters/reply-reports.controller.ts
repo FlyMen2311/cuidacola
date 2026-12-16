@@ -43,7 +43,9 @@ export class ReplyReportsController {
   ): Promise<void> {
     const { name, email, reason, details = null } = body;
     if (!user && !(name && email)) throw new UnprocessableEntityException('CONTACT_REQUIRED');
-    const reporter = user ? { userId: user.id } : { name: name ?? '', email: email ?? '' };
+    const reporter = user
+      ? { userId: user.id, email: user.email }
+      : { name: name ?? '', email: email ?? '' };
     const refusal = await this.reports.file(reporter, id, { reason, details });
     if (!refusal) return;
     if (refusal === 'NOT_FOUND') throw new NotFoundException(refusal);
