@@ -11,7 +11,12 @@ import {
   type Outcome,
   statementProblem,
 } from '../domain/moderation.js';
-import { appealDecidedMail, suspensionMail, warningMail } from './moderation-mails.js';
+import {
+  appealDecidedMail,
+  suspensionLiftedMail,
+  suspensionMail,
+  warningMail,
+} from './moderation-mails.js';
 import type { Decided, ModerationRepository, Sanction } from './moderation-repository.port.js';
 
 export type ModerationRefusal = DecisionProblem | 'NOT_FOUND' | 'ALREADY_DECIDED';
@@ -94,8 +99,11 @@ export class Moderation {
     }
   }
 
-  lift(suspensionId: string): Promise<boolean> {
-    return this.repository.lift(suspensionId);
+  /** False when it is not in force. Whoever had asked for a review is told that it is over (FR-006). */
+  async lift(suspensionId: string): Promise<boolean> {
+    const lifted = await this.repository.lift(suspensionId);
+    if (lifted?.email) this.send(suspensionLiftedMail(lifted.email));
+    return lifted !== null;
   }
 
   /** What the person sees through their link: the reason, and whether they may still ask. */

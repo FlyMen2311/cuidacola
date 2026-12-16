@@ -811,6 +811,7 @@
       "untilLabel": "Hasta",
       "indefinite": "Hasta que se levante",
       "seeReport": "Ver la denuncia",
+      "closed": "Alguien del equipo levantó la suspensión, así que ya no hay nada que decidir.",
       "mine": "Esta suspensión la decidiste tú: la tiene que revisar otra persona del equipo.",
       "decision": "Decisión final",
       "lifted": "Levantar la suspensión",

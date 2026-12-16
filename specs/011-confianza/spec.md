@@ -30,6 +30,9 @@ equipo lo revise.
 - FR-004 La otra persona nunca sabe quién la ha denunciado ni ve la denuncia.
 - FR-005 Las denuncias que hago salen en mis datos; se borran con mi cuenta. Las que recibo no se
   muestran, pero se conservan mientras no se borre la cuenta de quien las recibe.
+- FR-006 (añadida y aprobada por el product owner el 2026-12-17) Si el equipo levanta una suspensión mientras hay una revisión
+  pendiente, la revisión se cierra: sale de «Revisiones», ya no se puede decidir y la persona recibe un correo que dice que
+  su cuenta vuelve a estar activa.
 
 ## Fuera de alcance (partes siguientes)
 
