@@ -3,12 +3,16 @@ import {
   type AdminAppealsResponse,
   type AdminDisputeResponse,
   type AdminDisputesResponse,
+  type AdminRepliesResponse,
+  type AdminReplyResponse,
   type AdminReportResponse,
   type AdminReportsResponse,
   adminAppeal,
   adminAppeals,
   adminDispute,
   adminDisputes,
+  adminReplies,
+  adminReply,
   adminReport,
   adminReports,
   adminSession,
@@ -16,6 +20,7 @@ import {
   type DecideReportData,
   decideAppeal,
   decideDispute,
+  decideReply,
   decideReport,
   liftSuspension,
 } from '@cuidacola/api-client';
@@ -224,6 +229,69 @@ export async function decideAboutAppeal(id: string, outcome: 'upheld' | 'lifted'
     if (response.status === 422) return 'decisionReason';
     if (detail === 'CONFLICT_OF_INTEREST') return 'decisionInterest';
     if (detail === 'ALREADY_DECIDED') return 'decisionAlready';
+    return 'unknown';
+  } catch {
+    return 'offline';
+  }
+}
+
+export type ReplyFile = AdminReplyResponse;
+export type ReplyOutcome = ReplyFile['decisions'][number]['outcome'];
+
+/** The reported answers that wait for a decision, and the ones hidden now. */
+export function useReplyQueue() {
+  const [state, setState] = useState<Loaded<AdminRepliesResponse>>(null);
+  const reload = useCallback(async () => {
+    try {
+      const { data, response } = await adminReplies();
+      if (response?.ok && data) return setState({ data });
+      setState({ failure: response?.status === 403 ? 'signInAgain' : 'offline' });
+    } catch {
+      setState({ failure: 'offline' });
+    }
+  }, []);
+  useEffect(() => {
+    reload();
+  }, [reload]);
+  return { state, reload };
+}
+
+export function useReplyFile(id: string) {
+  const [state, setState] = useState<Loaded<ReplyFile>>(null);
+  const reload = useCallback(async () => {
+    try {
+      const { data, response } = await adminReply({ path: { replyId: id } });
+      if (response?.ok && data) return setState({ data });
+      setState({
+        failure:
+          response?.status === 404
+            ? 'replyDeleted'
+            : response?.status === 403
+              ? 'signInAgain'
+              : 'offline',
+      });
+    } catch {
+      setState({ failure: 'offline' });
+    }
+  }, [id]);
+  useEffect(() => {
+    reload();
+  }, [reload]);
+  return { state, reload };
+}
+
+/** The translation key of why a decision was refused, or null when it went through. */
+export async function decideAboutReply(id: string, outcome: ReplyOutcome, reason: string) {
+  try {
+    const { response, error } = await decideReply({ path: { id }, body: { outcome, reason } });
+    if (!response) return 'offline';
+    if (response.ok) return null;
+    const detail = (error as { detail?: string } | undefined)?.detail;
+    if (detail === 'CONFLICT_OF_INTEREST') return 'replyConflict';
+    if (response.status === 403) return 'signInAgain';
+    if (response.status === 404) return 'replyDeleted';
+    if (response.status === 409) return 'replyDecided';
+    if (response.status === 422) return 'decisionReason';
     return 'unknown';
   } catch {
     return 'offline';

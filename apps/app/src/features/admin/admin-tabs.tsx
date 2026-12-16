@@ -6,17 +6,18 @@ import { PressableScale } from '../../components/motion';
 import { Text } from '../../components/ui/text';
 
 const TABS = [
-  { key: 'disputes', href: '/admin' },
-  { key: 'reports', href: '/admin/reports' },
-  { key: 'appeals', href: '/admin/appeals' },
+  { key: 'disputes', label: 'tabDisputes', href: '/admin' },
+  { key: 'reports', label: 'tabReports', href: '/admin/reports' },
+  { key: 'replies', label: 'tabReplies', href: '/admin/replies' },
+  { key: 'appeals', label: 'tabAppeals', href: '/admin/appeals' },
 ] as const;
 
-/** What the panel has to look at: the disputes about money and the reports about people. */
+/** What the panel has to look at: the disputes about money, and the reports about people and answers. */
 export function AdminTabs({ current }: { current: (typeof TABS)[number]['key'] }) {
   const { t } = useTranslation();
   const router = useRouter();
   return (
-    <View accessibilityRole="tablist" className="flex-row gap-2">
+    <View accessibilityRole="tablist" className="flex-row flex-wrap gap-2">
       {TABS.map((tab) => {
         const on = tab.key === current;
         return (
@@ -28,9 +29,7 @@ export function AdminTabs({ current }: { current: (typeof TABS)[number]['key'] }
             className={`min-h-10 justify-center rounded-full px-4 ${on ? 'bg-forest' : 'bg-surface'}`}
           >
             <Text className={`font-semibold ${on ? 'text-surface' : 'text-ink'}`}>
-              {t(
-                `admin.tab${tab.key === 'disputes' ? 'Disputes' : tab.key === 'reports' ? 'Reports' : 'Appeals'}`,
-              )}
+              {t(`admin.${tab.label}`)}
             </Text>
           </PressableScale>
         );
