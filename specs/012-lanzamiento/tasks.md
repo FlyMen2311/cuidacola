@@ -62,8 +62,8 @@ Quién: **yo** lo hago sin más; **tú** es de tu cuenta, tarjeta o firma; **amb
       privacidad y envío a revisión. **Ambos.**
 - [ ] T017 Stripe en modo real (008 T002/T003) y textos legales con asesor (002 T017). De la 016, además:
       los artículos 16 y 17 del reglamento de servicios digitales, los 6 meses de FR-017 y si el detalle de las denuncias
-      también debe borrarse. **Tú**, con mi ayuda
-      para dejar el código listo.
+      también debe borrarse. De la 017: el texto «Cómo funcionan las valoraciones». Y decidir si se puede denunciar un
+      perfil sin tener una reserva con esa persona. **Tú**, con mi ayuda para dejar el código listo.
 
 ## Antes de abrir al público
 

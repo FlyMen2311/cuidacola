@@ -43,3 +43,6 @@ los cuidadores.
 ## Fuera de alcance
 
 Responder a una valoración, denunciar o moderar comentarios (011), fotos en valoraciones.
+
+> Ampliado después: responder y denunciar respuestas, en la 016; denunciar valoraciones, en la 017. Desde la 017, una
+> valoración retirada no se ve ni cuenta en la media, y un comentario oculto deja sus estrellas.

@@ -1,7 +1,6 @@
 # Spec 017: Denunciar valoraciones
 
-Estado: **aprobada el 2026-12-16** por el product owner, con las tres decisiones del final. Antes de implementar hacen falta
-`plan.md` y `tasks.md`.
+Estado: **aprobada y hecha el 2026-12-16**, con las tres decisiones del product owner que están al final.
 Depende de la 009 (valoraciones), la 011 (denuncias) y la 016 (denuncia de respuestas), todas en uso.
 
 ## Qué y para qué

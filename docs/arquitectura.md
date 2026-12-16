@@ -46,10 +46,13 @@ solicitada → aceptada → pagada (retenida) → en curso → terminada → [48
 - Valoraciones: doble ciego, se publican cuando ambos valoran o a los 14 días. La persona valorada puede responder una vez,
   en público, durante 14 días desde que se ve (tabla `review_reply`, separada de la valoración). El equipo puede ocultar
   una respuesta sin tocar la nota.
-- Denuncias de respuestas: las puede hacer quien la lee, también sin cuenta (`text_report`, aparte de las denuncias de
-  personas). Nada se oculta solo. Cada decisión lleva su motivo en `text_decision`, que no se edita ni se borra, y volver a
-  mostrar una respuesta le toca a otro administrador. El nombre y el correo de quien denunció
-  sin cuenta se borran solos 6 meses después de la decisión.
+- Denuncias de valoraciones y de respuestas: las puede hacer quien las lee, también sin cuenta (`text_report`, aparte de las
+  denuncias de personas). Nada se oculta solo. Cada decisión lleva su motivo en `text_decision`, que no se edita ni se borra, y
+  deshacer una medida le toca a otro administrador. El nombre y el correo de quien denunció sin cuenta se borran solos 6
+  meses después de la decisión, o de la medida si la denuncia llegó a la vez.
+- Medidas sobre una valoración (017): **ocultar el comentario** (`comment_hidden_at`) deja las estrellas en la media;
+  **retirarla** (`withdrawn_at`) la quita de la ficha, de la media y del orden de la búsqueda, y exige una causa. Toda
+  consulta que enseñe o cuente valoraciones pasa por la misma condición de visibilidad.
 - Ranking: media bayesiana + reservas completadas + tasa de respuesta, para que un único 5★ no gane a 80 de 4,9★.
 
 ### Riesgos a confirmar antes de la spec 008
