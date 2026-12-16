@@ -8,6 +8,7 @@ import { Text } from '../../components/ui/text';
 import { authClient } from '../auth/client';
 import { ReasonPicker } from '../reports/reason-picker';
 import { sendReplyReport, sendReviewReport } from './api';
+import { REVIEW_DAYS } from './review-days';
 import {
   needsDetails,
   REPLY_REASONS,
@@ -131,7 +132,7 @@ function TextReportForm<Reason extends ReviewReason>({
       />
       {reason === DISAGREE ? (
         <Text accessibilityRole="alert" className="text-sm text-ink">
-          {t('textReport.disagree')}
+          {t('textReport.disagree', { days: REVIEW_DAYS })}
         </Text>
       ) : (
         <>

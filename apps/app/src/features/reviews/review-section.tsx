@@ -8,6 +8,8 @@ import { Text } from '../../components/ui/text';
 import { sendReply, sendReview, useBookingReview } from './api';
 import { ReplyBlock } from './reply-block';
 import { ReviewComment } from './review-comment';
+import { REVIEW_DAYS } from './review-days';
+import { ReviewsExplained } from './reviews-explained';
 import { RatingTag, Stars } from './stars';
 import { ReviewReportForm } from './text-report-form';
 
@@ -59,6 +61,7 @@ export function ReviewSection({
   return (
     <View className="gap-3 rounded-card bg-surface p-4 shadow-card">
       <Text variant="title">{t('reviews.title')}</Text>
+      <ReviewsExplained />
       {about ? (
         <View className="gap-1">
           <Text className="text-sm">
@@ -91,7 +94,7 @@ export function ReviewSection({
             </Text>
           ) : null}
           <Button label={t('reviews.send')} loading={busy} onPress={submit} />
-          <Text className="text-sm">{t('reviews.blind')}</Text>
+          <Text className="text-sm">{t('reviews.blind', { days: REVIEW_DAYS })}</Text>
         </View>
       ) : null}
 
@@ -108,7 +111,9 @@ export function ReviewSection({
           {mine.reply ? <ReplyBlock label={t('reviews.theirReply')} reply={mine.reply} /> : null}
         </View>
       ) : null}
-      {waiting ? <Text className="text-sm">{t('reviews.waiting')}</Text> : null}
+      {waiting ? (
+        <Text className="text-sm">{t('reviews.waiting', { days: REVIEW_DAYS })}</Text>
+      ) : null}
       {theirs ? (
         <View className="gap-1">
           <Text variant="label">{t('reviews.theirs')}</Text>
