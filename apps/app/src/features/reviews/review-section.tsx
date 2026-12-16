@@ -7,7 +7,9 @@ import { Field } from '../../components/ui/field';
 import { Text } from '../../components/ui/text';
 import { sendReply, sendReview, useBookingReview } from './api';
 import { ReplyBlock } from './reply-block';
+import { ReviewComment } from './review-comment';
 import { RatingTag, Stars } from './stars';
+import { ReviewReportForm } from './text-report-form';
 
 /** On a finished booking: write yours, see what the other wrote, and how they are rated. */
 export function ReviewSection({
@@ -98,6 +100,11 @@ export function ReviewSection({
           <Text variant="label">{t('reviews.yours')}</Text>
           <Stars value={mine.rating} />
           {mine.comment ? <Text className="text-ink">{mine.comment}</Text> : null}
+          {mine.withdrawn || mine.commentHidden ? (
+            <Text className="text-sm">
+              {t(mine.withdrawn ? 'reviews.yourWithdrawn' : 'reviews.yourCommentHidden')}
+            </Text>
+          ) : null}
           {mine.reply ? <ReplyBlock label={t('reviews.theirReply')} reply={mine.reply} /> : null}
         </View>
       ) : null}
@@ -106,7 +113,8 @@ export function ReviewSection({
         <View className="gap-1">
           <Text variant="label">{t('reviews.theirs')}</Text>
           <Stars value={theirs.rating} />
-          {theirs.comment ? <Text className="text-ink">{theirs.comment}</Text> : null}
+          <ReviewComment review={theirs} />
+          <ReviewReportForm id={theirs.id} label={t('reviews.theirs')} />
           {theirs.reply ? (
             <ReplyBlock own label={t('reviews.yourReply')} reply={theirs.reply} />
           ) : null}

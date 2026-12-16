@@ -127,10 +127,12 @@
     "reviewClosed": "Ya no se puede valorar esta reserva",
     "reportNoReason": "Elige un motivo",
     "alreadyReported": "Ya habías denunciado esta reserva",
-    "reportDetails": "Cuéntanos qué pasa con esta respuesta",
+    "reportDetails": "Cuéntanos qué pasa",
     "reportName": "Escribe tu nombre",
     "reportContact": "Tu sesión ha terminado. Deja tu nombre y tu correo, o vuelve a entrar.",
     "replyGone": "Esta respuesta ya no está publicada.",
+    "reviewGone": "Esta valoración ya no está publicada.",
+    "ownReview": "Esta valoración la has escrito tú: no puedes denunciarla.",
     "replyDeleted": "Esta respuesta ya no existe.",
     "replyOutcome": "Elige qué se decide",
     "replyDecided": "Otra persona del equipo ya ha decidido sobre esta respuesta.",
@@ -455,6 +457,10 @@
     "yours": "Tu valoración",
     "theirs": "Su valoración",
     "waiting": "Se mostrará su valoración cuando también valore, o pasados 14 días.",
+    "by": "Valoración de {{name}}",
+    "commentHidden": "El equipo ha ocultado este comentario porque incumple las normas.",
+    "yourCommentHidden": "El equipo ha ocultado tu comentario: solo lo ves tú. Tus estrellas siguen contando.",
+    "yourWithdrawn": "El equipo ha retirado esta valoración: solo la ves tú y no cuenta en la nota.",
     "replyBy": "Respuesta de {{name}}",
     "yourReply": "Tu respuesta",
     "theirReply": "Su respuesta",
@@ -463,16 +469,23 @@
     "replySend": "Publicar respuesta",
     "replyOnce": "Se publica al momento, es pública y no se puede cambiar. Solo puedes responder una vez."
   },
-  "replyReport": {
+  "textReport": {
     "open": "Denunciar",
-    "openLabel": "Denunciar: {{answer}}",
-    "title": "¿Qué pasa con esta respuesta?",
+    "openLabel": "Denunciar: {{text}}",
+    "title": {
+      "reply": "¿Qué pasa con esta respuesta?",
+      "review": "¿Qué pasa con esta valoración?"
+    },
     "reason": {
       "offensive": "Es ofensiva o amenazante",
       "personal_data": "Muestra datos personales",
       "spam": "Es publicidad o una estafa",
-      "other": "Otro motivo"
+      "not_this_care": "No habla de este cuidado",
+      "fake_or_pressured": "Es falsa o se escribió bajo presión",
+      "other": "Otro motivo",
+      "disagree": "No estoy de acuerdo con la nota"
     },
+    "disagree": "No retiramos una valoración por no estar de acuerdo con la nota: es la opinión de quien tuvo la reserva. Si habla de ti, puedes responderla desde la reserva durante los 14 días siguientes a su publicación.",
     "details": "Cuéntanos más (opcional)",
     "detailsNeeded": "Cuéntanos qué pasa",
     "contact": "Te escribiremos a ese correo con lo que decidamos. No lo usamos para nada más.",
@@ -480,7 +493,10 @@
     "cancel": "Cancelar",
     "private": "Quien la escribió no sabrá quién la ha denunciado.",
     "thanks": "Gracias. La revisaremos en un plazo de 48 horas y te escribiremos con la decisión.",
-    "already": "Ya habías denunciado esta respuesta. La decisión te llega por correo."
+    "already": {
+      "reply": "Ya habías denunciado esta respuesta. La decisión te llega por correo.",
+      "review": "Ya habías denunciado esta valoración. La decisión te llega por correo."
+    }
   },
   "reports": {
     "open": "Denunciar un problema",
