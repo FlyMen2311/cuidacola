@@ -236,22 +236,6 @@ describe('answering a review', () => {
     expect((await state(vera, id)).theirs).toMatchObject({ canReply: false, reply: null });
   });
 
-  it('lets an administrator hide an answer for good, and only that', async () => {
-    const { vera, ana, id } = await reviewed();
-    await reply(vera, id, 'owner_to_sitter', 'Fuera de lugar');
-    const hide = (who: Person) =>
-      who.call('PUT', `/admin/bookings/${id}/reviews/owner_to_sitter/reply/hidden`);
-    expect((await hide(ana)).statusCode).toBe(404);
-    expect((await publicReviews(vera)).reviews[0].reply).not.toBeNull();
-    const eva = await person('Eva');
-    await sql.query('insert into admin (user_id) values ($1)', [eva.id]);
-    expect((await hide(eva)).statusCode).toBe(204);
-    const review = (await publicReviews(vera)).reviews[0];
-    expect(review.reply).toBeNull();
-    expect(review.rating).toBe(3);
-    expect((await hide(eva)).statusCode).toBe(404);
-  });
-
   it('goes into the data export of both, and goes away with the account that wrote it', async () => {
     const { vera, ana, id } = await reviewed();
     await reply(vera, id, 'owner_to_sitter', 'Para mi archivo');

@@ -28,8 +28,6 @@ export interface WrittenAt {
 export abstract class ReviewRepository {
   /** The answers of a booking, one per review at most (including hidden ones, so callers know not to offer a second). */
   abstract repliesOf(bookingId: string): Promise<BookingReply[]>;
-  /** Hides the answer to a review from everyone; false when there is none (or it already is). */
-  abstract hideReply(bookingId: string, direction: Direction): Promise<boolean>;
   /** When each side wrote about a booking. */
   abstract writtenAt(bookingId: string): Promise<WrittenAt[]>;
   /** Saves the answer to the review written in `direction`; one per review, whatever arrives together. */

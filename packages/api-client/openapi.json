@@ -4605,42 +4605,6 @@
         ]
       }
     },
-    "/v1/admin/bookings/{id}/reviews/{direction}/reply/hidden": {
-      "put": {
-        "operationId": "hideReply",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "direction",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "204": {
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "cookie": []
-          }
-        ],
-        "tags": [
-          "Admin"
-        ]
-      }
-    },
     "/v1/admin/reports": {
       "get": {
         "operationId": "adminReports",
@@ -5242,6 +5206,319 @@
         ],
         "tags": [
           "Moderation"
+        ]
+      }
+    },
+    "/v1/admin/reply-reports": {
+      "get": {
+        "operationId": "adminReplies",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "open": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "body": {
+                            "type": "string"
+                          },
+                          "authorName": {
+                            "type": "string"
+                          },
+                          "reports": {
+                            "type": "number"
+                          },
+                          "since": {
+                            "type": "string"
+                          },
+                          "overdue": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "body",
+                          "authorName",
+                          "reports",
+                          "since",
+                          "overdue"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "hidden": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "body": {
+                            "type": "string"
+                          },
+                          "authorName": {
+                            "type": "string"
+                          },
+                          "hiddenAt": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "body",
+                          "authorName",
+                          "hiddenAt"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "open",
+                    "hidden"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "tags": [
+          "AdminReplies"
+        ]
+      }
+    },
+    "/v1/admin/reply-reports/{replyId}": {
+      "get": {
+        "operationId": "adminReply",
+        "parameters": [
+          {
+            "name": "replyId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "reply": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "body": {
+                          "type": "string"
+                        },
+                        "authorName": {
+                          "type": "string"
+                        },
+                        "writtenAt": {
+                          "type": "string"
+                        },
+                        "hidden": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "body",
+                        "authorName",
+                        "writtenAt",
+                        "hidden"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "review": {
+                      "type": "object",
+                      "properties": {
+                        "rating": {
+                          "type": "number"
+                        },
+                        "comment": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "authorName": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "rating",
+                        "comment",
+                        "authorName"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "reports": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "reason": {
+                            "type": "string"
+                          },
+                          "details": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "withAccount": {
+                            "type": "boolean"
+                          },
+                          "open": {
+                            "type": "boolean"
+                          },
+                          "createdAt": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "reason",
+                          "details",
+                          "withAccount",
+                          "open",
+                          "createdAt"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "decisions": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "outcome": {
+                            "type": "string",
+                            "enum": [
+                              "hidden",
+                              "kept",
+                              "restored"
+                            ]
+                          },
+                          "reason": {
+                            "type": "string"
+                          },
+                          "decidedAt": {
+                            "type": "string"
+                          },
+                          "byMe": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "outcome",
+                          "reason",
+                          "decidedAt",
+                          "byMe"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "conflict": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "reply",
+                    "review",
+                    "reports",
+                    "decisions",
+                    "conflict"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "tags": [
+          "AdminReplies"
+        ]
+      }
+    },
+    "/v1/admin/review-replies/{id}/decision": {
+      "put": {
+        "operationId": "decideReply",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "outcome": {
+                    "type": "string",
+                    "enum": [
+                      "hidden",
+                      "kept",
+                      "restored"
+                    ]
+                  },
+                  "reason": {
+                    "type": "string",
+                    "maxLength": 2000
+                  }
+                },
+                "required": [
+                  "outcome",
+                  "reason"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "tags": [
+          "AdminReplies"
         ]
       }
     },

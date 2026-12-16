@@ -1249,22 +1249,6 @@ export type DecideDisputeResponses = {
 
 export type DecideDisputeResponse = DecideDisputeResponses[keyof DecideDisputeResponses];
 
-export type HideReplyData = {
-    body?: never;
-    path: {
-        id: string;
-        direction: string;
-    };
-    query?: never;
-    url: '/v1/admin/bookings/{id}/reviews/{direction}/reply/hidden';
-};
-
-export type HideReplyResponses = {
-    204: void;
-};
-
-export type HideReplyResponse = HideReplyResponses[keyof HideReplyResponses];
-
 export type AdminReportsData = {
     body?: never;
     path?: never;
@@ -1442,6 +1426,94 @@ export type DecideAppealResponses = {
 };
 
 export type DecideAppealResponse = DecideAppealResponses[keyof DecideAppealResponses];
+
+export type AdminRepliesData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/v1/admin/reply-reports';
+};
+
+export type AdminRepliesResponses = {
+    200: {
+        open: Array<{
+            id: string;
+            body: string;
+            authorName: string;
+            reports: number;
+            since: string;
+            overdue: boolean;
+        }>;
+        hidden: Array<{
+            id: string;
+            body: string;
+            authorName: string;
+            hiddenAt: string;
+        }>;
+    };
+};
+
+export type AdminRepliesResponse = AdminRepliesResponses[keyof AdminRepliesResponses];
+
+export type AdminReplyData = {
+    body?: never;
+    path: {
+        replyId: string;
+    };
+    query?: never;
+    url: '/v1/admin/reply-reports/{replyId}';
+};
+
+export type AdminReplyResponses = {
+    200: {
+        reply: {
+            id: string;
+            body: string;
+            authorName: string;
+            writtenAt: string;
+            hidden: boolean;
+        };
+        review: {
+            rating: number;
+            comment: string | null;
+            authorName: string;
+        };
+        reports: Array<{
+            reason: string;
+            details: string | null;
+            withAccount: boolean;
+            open: boolean;
+            createdAt: string;
+        }>;
+        decisions: Array<{
+            outcome: 'hidden' | 'kept' | 'restored';
+            reason: string;
+            decidedAt: string;
+            byMe: boolean;
+        }>;
+        conflict: boolean;
+    };
+};
+
+export type AdminReplyResponse = AdminReplyResponses[keyof AdminReplyResponses];
+
+export type DecideReplyData = {
+    body: {
+        outcome: 'hidden' | 'kept' | 'restored';
+        reason: string;
+    };
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/admin/review-replies/{id}/decision';
+};
+
+export type DecideReplyResponses = {
+    204: void;
+};
+
+export type DecideReplyResponse = DecideReplyResponses[keyof DecideReplyResponses];
 
 export type BookingDisputeData = {
     body?: never;

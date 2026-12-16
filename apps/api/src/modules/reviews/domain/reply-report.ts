@@ -29,20 +29,42 @@ export function reportProblem(
   return null;
 }
 
+/** How an answer stands when someone is about to decide. */
+export interface ReplyState extends ReplyParties {
+  hidden: boolean;
+  /** The administrator who hid it last, if any did. */
+  hiddenBy: string | null;
+  openReports: number;
+}
+
+/**
+ * Whether this administrator has to leave it to another one (FR-016): they wrote the answer or the
+ * review it answers, or they are who hid it, and showing it again is up to someone else.
+ */
+export const hasConflict = (reply: ReplyState, adminId: string): boolean =>
+  adminId === reply.authorId ||
+  adminId === reply.reviewAuthorId ||
+  (reply.hidden && adminId === reply.hiddenBy);
+
 export type ReplyDecisionProblem = 'REASON_TOO_SHORT' | 'CONFLICT_OF_INTEREST' | 'ALREADY_DECIDED';
 
 /**
- * Whether this administrator may take this decision (FR-014, FR-016): with a written reason, never on
- * what they are part of, and showing an answer again is up to another one than who hid it.
+ * Whether this administrator may take this decision now. Hiding and keeping answer the open reports,
+ * so without any there is nothing to decide: someone else got there first.
  */
 export function decisionProblem(
-  reply: ReplyParties & { hidden: boolean; hiddenBy: string | null },
+  reply: ReplyState,
   adminId: string,
   outcome: ReplyOutcome,
   reason: string,
 ): ReplyDecisionProblem | null {
   if (reason.trim().length < MIN_REASON) return 'REASON_TOO_SHORT';
-  if (adminId === reply.authorId || adminId === reply.reviewAuthorId) return 'CONFLICT_OF_INTEREST';
-  if (reply.hidden !== (outcome === 'restored')) return 'ALREADY_DECIDED';
-  return outcome === 'restored' && adminId === reply.hiddenBy ? 'CONFLICT_OF_INTEREST' : null;
+  const decidable = outcome === 'restored' ? reply.hidden : !reply.hidden && reply.openReports > 0;
+  if (!decidable) return 'ALREADY_DECIDED';
+  return hasConflict(reply, adminId) ? 'CONFLICT_OF_INTEREST' : null;
 }
+
+/** What we promise: every report is decided within this time. */
+export const DECISION_HOURS = 48;
+export const isOverdue = (reportedAt: Date, now: Date): boolean =>
+  now.getTime() - reportedAt.getTime() > DECISION_HOURS * 60 * 60 * 1000;
