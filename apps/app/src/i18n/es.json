@@ -134,8 +134,11 @@
     "reviewGone": "Esta valoración ya no está publicada.",
     "ownReview": "Esta valoración la has escrito tú: no puedes denunciarla.",
     "replyDeleted": "Esta respuesta ya no existe.",
+    "reviewDeleted": "Esta valoración ya no existe.",
     "replyOutcome": "Elige qué se decide",
     "replyDecided": "Otra persona del equipo ya ha decidido sobre esta respuesta.",
+    "reviewDecided": "Otra persona del equipo ya ha decidido sobre esta valoración.",
+    "reviewCause": "Elige por qué se retira",
     "replyConflict": "La tiene que decidir otra persona del equipo.",
     "paymentClosed": "Esta reserva ya no se puede pagar",
     "refundChanged": "El importe de la devolución ha cambiado. Revísalo y vuelve a confirmar",
@@ -676,21 +679,14 @@
     "decisionRound2": "Revisión (definitiva)",
     "tabDisputes": "Disputas",
     "tabReports": "Denuncias",
-    "tabReplies": "Respuestas",
-    "replies": {
-      "title": "Respuestas denunciadas",
+    "tabTexts": "Valoraciones",
+    "texts": {
+      "title": "Valoraciones y respuestas",
       "noneTitle": "Nada que revisar",
-      "none": "No hay respuestas denunciadas.",
-      "pick": "Elige una respuesta de la lista para verla aquí.",
-      "reports_one": "{{count}} denuncia",
-      "reports_other": "{{count}} denuncias",
+      "none": "No hay valoraciones ni respuestas denunciadas.",
+      "pick": "Elige una denuncia de la lista para verla aquí.",
+      "measured": "Ocultas o retiradas ahora",
       "overdue": "Más de 48 horas",
-      "hidden": "Ocultas ahora",
-      "hiddenOn": "Oculta desde el {{date}}",
-      "by": "Respuesta de {{name}}",
-      "isShown": "Publicada",
-      "isHidden": "Oculta",
-      "review": "Valoración de {{name}}",
       "noComment": "Sin comentario.",
       "withAccount": "Con cuenta",
       "noAccount": "Sin cuenta",
@@ -699,28 +695,90 @@
       "decisions": "Decisiones",
       "byMe": "La tomaste tú",
       "byOther": "La tomó otra persona del equipo",
-      "outcome": {
-        "hidden": "Respuesta ocultada",
-        "kept": "Respuesta mantenida",
-        "restored": "Respuesta publicada de nuevo"
-      },
       "decision": "Decisión",
-      "choose": {
-        "hidden": "Ocultar la respuesta",
-        "kept": "Mantener la respuesta",
-        "restored": "Volver a mostrar la respuesta"
-      },
       "reasonLabel": "Motivo de la decisión",
-      "reasonHint": "Mínimo 20 caracteres. Se guarda para siempre y se envía por correo, tal cual, a quien escribió la respuesta y a quienes la denunciaron.",
-      "reasonKept": "Mínimo 20 caracteres. Se guarda para siempre y se envía por correo, tal cual, a quienes la denunciaron. Quien la escribió no recibe nada.",
       "noNames": "No digas quién la ha denunciado ni copies lo que ha contado.",
       "now": "Registrar decisión",
       "confirm": "Vas a registrar: {{outcome}}. Se enviará por correo y el motivo no se podrá cambiar.",
       "confirmYes": "Sí, registrar",
       "confirmNo": "Revisar otra vez",
       "nothing": "No hay nada que decidir: todas sus denuncias están resueltas.",
+      "reports_one": "{{count}} denuncia",
+      "reports_other": "{{count}} denuncias"
+    },
+    "replies": {
+      "hiddenOn": "Oculta desde el {{date}}",
+      "by": "Respuesta de {{name}}",
+      "isShown": "Publicada",
+      "isHidden": "Oculta",
+      "review": "Valoración de {{name}}",
+      "outcome": {
+        "hidden": "Respuesta ocultada",
+        "kept": "Respuesta mantenida",
+        "restored": "Respuesta publicada de nuevo"
+      },
+      "choose": {
+        "hidden": "Ocultar la respuesta",
+        "kept": "Mantener la respuesta",
+        "restored": "Volver a mostrar la respuesta"
+      },
+      "reasonHint": "Mínimo 20 caracteres. Se guarda para siempre y se envía por correo, tal cual, a quien escribió la respuesta y a quienes la denunciaron.",
+      "reasonKept": "Mínimo 20 caracteres. Se guarda para siempre y se envía por correo, tal cual, a quienes la denunciaron. Quien la escribió no recibe nada.",
       "conflict": "La tiene que decidir otra persona del equipo, porque participas en esa reserva.",
       "conflictHidden": "Si hay que volver a mostrarla, lo decide otra persona del equipo: la ocultaste tú o participas en esa reserva."
+    },
+    "reviews": {
+      "by": "Valoración de {{author}} sobre {{subject}}",
+      "isShown": "Publicada",
+      "isCommentHidden": "Comentario oculto",
+      "isWithdrawn": "Retirada",
+      "commentHiddenOn": "Comentario oculto desde el {{date}}",
+      "withdrawnOn": "Retirada desde el {{date}}",
+      "reply": "Respuesta de {{name}}",
+      "replyHidden": "Esta respuesta está oculta.",
+      "booking": "La reserva",
+      "payment": "Pago: {{status}}",
+      "noPayment": "Sin pago.",
+      "dispute": {
+        "author": "Disputa abierta por {{name}}: {{reason}} ({{status}})",
+        "status": {
+          "open": "sin decidir",
+          "decided": "decidida",
+          "resolved": "resuelta",
+          "review": "en revisión"
+        },
+        "none": "Sin disputa."
+      },
+      "rating": "La nota de {{name}}",
+      "with": "Con esta valoración: {{rating}}",
+      "without": "Sin esta valoración: {{rating}}",
+      "average": "{{average}} ({{count}})",
+      "noRating": "sin valoraciones",
+      "bySubject": "La denuncia la persona valorada",
+      "outcome": {
+        "kept": "Valoración mantenida",
+        "comment_hidden": "Comentario ocultado",
+        "withdrawn": "Valoración retirada",
+        "restored": "Valoración publicada de nuevo, completa"
+      },
+      "choose": {
+        "kept": "Mantener la valoración",
+        "comment_hidden": "Ocultar el comentario: las estrellas siguen contando",
+        "withdrawn": "Retirar la valoración entera, con sus estrellas",
+        "restored": "Volver a mostrar la valoración completa"
+      },
+      "causeLabel": "Por qué se retira",
+      "cause": {
+        "not_this_care": "No habla de este cuidado",
+        "fake": "Cuenta algo que no ocurrió",
+        "pressured": "Se escribió bajo presión"
+      },
+      "causeHint": "Solo se retira si hay pruebas de una de estas causas. No estar de acuerdo con la nota no es motivo, ni en las malas ni en las buenas.",
+      "change": "La nota de {{name}} ahora: {{before}}. Después: {{after}}.",
+      "reasonHint": "Mínimo 20 caracteres. Se guarda para siempre y se envía por correo, tal cual, a quien escribió la valoración y a quienes la denunciaron.",
+      "reasonKept": "Mínimo 20 caracteres. Se guarda para siempre y se envía por correo, tal cual, a quienes la denunciaron. Quien la escribió no recibe nada.",
+      "conflict": "La tiene que decidir otra persona del equipo, porque participas en esa reserva.",
+      "conflictUndo": "Si hay que volver a mostrarla completa, lo decide otra persona del equipo: tomaste tú la medida o participas en esa reserva."
     },
     "tabAppeals": "Revisiones",
     "appeals": {
