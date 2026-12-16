@@ -35,6 +35,7 @@ export class Profiles {
   }
 
   async publicProfile(userId: string): Promise<PublicProfile | null> {
+    if (await this.repository.isHidden(userId)) return null;
     const profile = await this.repository.find(userId);
     return profile ? publicView(profile) : null;
   }

@@ -1,23 +1,9 @@
 import { Inject, Injectable } from '@nestjs/common';
-import {
-  and,
-  asc,
-  count,
-  desc,
-  eq,
-  gt,
-  isNotNull,
-  lte,
-  not,
-  or,
-  type SQL,
-  sql,
-  sum,
-} from 'drizzle-orm';
+import { and, asc, count, desc, eq, gt, isNotNull, lte, or, type SQL, sql, sum } from 'drizzle-orm';
 import { DATABASE, type Database } from '../../../database/database.module.js';
+import { seenAsSitter, switchedOn } from '../../../database/profile-visibility.js';
 import { madridToday, visibleReview } from '../../../database/review-visibility.js';
 import { booking, postalArea, profile, review, sitterOffer } from '../../../database/schema.js';
-import { suspendedNow } from '../../../database/suspension.js';
 import { RECORD_DAYS, SITTER_PENALTY } from '../../bookings/domain/cancellation.js';
 import { PRIOR_MEAN, PRIOR_WEIGHT, ratingOf } from '../../reviews/domain/review.js';
 import { type Sitter, SitterRepository } from '../application/sitter-repository.port.js';
@@ -56,8 +42,8 @@ export class DrizzleSitterRepository extends SitterRepository {
         lastName: profile.lastName,
         city: profile.city,
         photoKey: profile.photoKey,
-        // A suspended sitter is not offered, whatever their switch says (spec 011).
-        enabled: sql<boolean>`${profile.sitterEnabled} and not ${suspendedNow(profile.userId)}`,
+        enabled: switchedOn,
+        visible: sql<boolean>`(${seenAsSitter})`,
         offer: sitterOffer,
       })
       .from(profile)
@@ -97,12 +83,12 @@ export class DrizzleSitterRepository extends SitterRepository {
   }
 
   async listPublic(limit: number) {
-    // The same rule as the public page: the mode is on and there is an offer to show.
+    // The same rule as the public page: they are seen and there is an offer to show.
     return this.db
       .select({ id: profile.userId, updatedAt: sitterOffer.updatedAt })
       .from(profile)
       .innerJoin(sitterOffer, eq(sitterOffer.userId, profile.userId))
-      .where(and(eq(profile.sitterEnabled, true), not(suspendedNow(profile.userId))))
+      .where(seenAsSitter)
       .orderBy(desc(sitterOffer.updatedAt), asc(profile.userId))
       .limit(limit);
   }
@@ -185,8 +171,7 @@ export class DrizzleSitterRepository extends SitterRepository {
       .where(
         and(
           sql`ST_DWithin(${postalArea.location}, ${here}, ${search.radiusKm * 1000})`,
-          eq(profile.sitterEnabled, true),
-          not(suspendedNow(profile.userId)),
+          seenAsSitter,
           isNotNull(profile.photoKey),
           ...matching(search),
         ),

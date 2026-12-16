@@ -134,6 +134,9 @@ export class Reviews {
   }
 
   async ofSitter(sitterId: string, page: number) {
+    // They go with the profile while the team hides it, and come back with it (spec 018, FR-008).
+    if (await this.repository.isHidden(sitterId))
+      return { rating: null, hasMore: false, reviews: [] };
     const found = await this.repository.about(
       sitterId,
       'owner_to_sitter',

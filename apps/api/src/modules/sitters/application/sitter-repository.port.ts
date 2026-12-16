@@ -7,7 +7,10 @@ export interface Sitter {
   lastName: string;
   city: string;
   photoKey: string | null;
+  /** They can work: correct their offer and accept the requests they have. */
   enabled: boolean;
+  /** Anyone can find them and ask them for a booking. Never without `enabled`. */
+  visible: boolean;
   offer: SitterOffer | null;
 }
 
