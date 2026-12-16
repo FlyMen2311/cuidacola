@@ -68,11 +68,6 @@ const isParty = (review: ReviewParties, adminId: string) =>
 const canAnswer = (review: ReviewState) => review.openReports > 0 && !review.withdrawn;
 const canUndo = (review: ReviewState) => review.commentHidden || review.withdrawn;
 
-/** Whether there is something here for this administrator to decide, to say so before they write. */
-export const mayDecideOnReview = (review: ReviewState, adminId: string): boolean =>
-  !isParty(review, adminId) &&
-  (canAnswer(review) || (canUndo(review) && !review.measuresBy.includes(adminId)));
-
 export type ReviewDecisionProblem =
   | 'REASON_TOO_SHORT'
   | 'CAUSE_REQUIRED'
@@ -97,4 +92,24 @@ export function reviewDecisionProblem(
   if (outcome !== 'comment_hidden') return null;
   if (!review.hasComment) return 'NO_COMMENT';
   return review.commentHidden ? 'ALREADY_DECIDED' : null;
+}
+
+/** What this administrator may decide now, to offer nothing that would be refused. */
+export const reviewOptions = (review: ReviewState, adminId: string): ReviewOutcome[] =>
+  REVIEW_OUTCOMES.filter((outcome) => {
+    const complete = { outcome, reason: 'x'.repeat(MIN_REASON), cause: WITHDRAWAL_CAUSES[0] };
+    return reviewDecisionProblem(review, adminId, complete) === null;
+  });
+
+/** Whether there is something to decide, only not for this administrator. */
+export const isForAnother = (review: ReviewState, adminId: string): boolean =>
+  (canAnswer(review) || canUndo(review)) && reviewOptions(review, adminId).length === 0;
+
+/** Who took the measures in force, given every decision from the oldest: showing it again ends them all. */
+export function measuresInForce(decisions: { decidedBy: string; outcome: ReviewOutcome }[]) {
+  const since = decisions.findLastIndex((one) => one.outcome === 'restored') + 1;
+  return decisions
+    .slice(since)
+    .filter((one) => one.outcome !== 'kept')
+    .map((one) => one.decidedBy);
 }

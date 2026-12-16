@@ -52,7 +52,7 @@ const EVERY_MS = 60 * 60_000;
       inject: [BookingRepository, ReviewRepository, BookingNotifier],
     },
   ],
-  exports: [ReplyReports],
+  exports: [ReplyReports, ReviewReports],
 })
 export class ReviewsModule implements OnModuleInit, OnModuleDestroy {
   private timer?: NodeJS.Timeout;

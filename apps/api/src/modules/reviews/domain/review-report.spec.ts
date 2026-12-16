@@ -1,9 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { MIN_REASON } from './reply-report.js';
 import {
-  mayDecideOnReview,
+  isForAnother,
+  measuresInForce,
+  type ReviewOutcome,
   type ReviewState,
   reviewDecisionProblem,
+  reviewOptions,
   reviewReportProblem,
 } from './review-report.js';
 
@@ -111,16 +114,41 @@ describe('reviewDecisionProblem', () => {
     for (const admin of ['owner', 'sitter']) {
       expect(ask(reported, 'kept', { admin })).toBe('CONFLICT_OF_INTEREST');
       expect(ask(hidden, 'restored', { admin })).toBe('CONFLICT_OF_INTEREST');
-      expect(mayDecideOnReview(reported, admin)).toBe(false);
+      expect(reviewOptions(reported, admin)).toEqual([]);
     }
   });
 
-  it('tells beforehand whether there is something for this administrator to do', () => {
-    expect(mayDecideOnReview(reported, 'admin')).toBe(true);
+  it('tells beforehand what this administrator may decide', () => {
+    expect(reviewOptions(reported, 'admin')).toEqual(['kept', 'comment_hidden', 'withdrawn']);
+    expect(reviewOptions({ ...reported, hasComment: false }, 'admin')).toEqual([
+      'kept',
+      'withdrawn',
+    ]);
     // Who hid it may answer a new report, but not undo it.
-    expect(mayDecideOnReview({ ...hidden, openReports: 1 }, 'admin')).toBe(true);
-    expect(mayDecideOnReview(hidden, 'admin')).toBe(false);
-    expect(mayDecideOnReview(hidden, 'other')).toBe(true);
-    expect(mayDecideOnReview(withdrawn, 'admin')).toBe(false);
+    const again = { ...hidden, openReports: 1 };
+    expect(reviewOptions(again, 'admin')).toEqual(['kept', 'withdrawn']);
+    expect(reviewOptions(again, 'other')).toEqual(['kept', 'withdrawn', 'restored']);
+    expect(reviewOptions(withdrawn, 'other')).toEqual(['restored']);
+  });
+
+  it('tells apart having nothing to decide from having to leave it to someone else', () => {
+    expect(isForAnother(hidden, 'admin')).toBe(true);
+    expect(isForAnother(hidden, 'other')).toBe(false);
+    expect(isForAnother(reported, 'sitter')).toBe(true);
+    expect(isForAnother({ ...reported, openReports: 0 }, 'admin')).toBe(false);
+  });
+});
+
+describe('measuresInForce', () => {
+  const by = (decidedBy: string, outcome: ReviewOutcome) => ({ decidedBy, outcome });
+
+  it('is who hid or withdrew it since it was last shown again', () => {
+    expect(measuresInForce([by('eva', 'kept')])).toEqual([]);
+    const both = [by('eva', 'comment_hidden'), by('ana', 'kept'), by('leo', 'withdrawn')];
+    expect(measuresInForce(both)).toEqual(['eva', 'leo']);
+    expect(measuresInForce([...both, by('mar', 'restored')])).toEqual([]);
+    expect(measuresInForce([...both, by('mar', 'restored'), by('mar', 'withdrawn')])).toEqual([
+      'mar',
+    ]);
   });
 });

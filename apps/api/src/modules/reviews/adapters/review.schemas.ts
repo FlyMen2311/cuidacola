@@ -6,7 +6,11 @@ import {
   REPLY_REPORT_REASONS,
 } from '../domain/reply-report.js';
 import { MAX_COMMENT } from '../domain/review.js';
-import { REVIEW_REPORT_REASONS } from '../domain/review-report.js';
+import {
+  REVIEW_OUTCOMES,
+  REVIEW_REPORT_REASONS,
+  WITHDRAWAL_CAUSES,
+} from '../domain/review-report.js';
 
 export const reviewBody = z.strictObject({
   rating: z.number().int().min(1).max(5),
@@ -81,6 +85,76 @@ export const replyDecisionBody = z.strictObject({
 });
 
 export const ratingResponse = z.object({ average: z.number(), count: z.number() });
+
+const listedReview = {
+  id: z.string(),
+  rating: z.number(),
+  /** Always here, also when nobody else reads it. */
+  comment: z.string().nullable(),
+  commentHidden: z.boolean(),
+  withdrawn: z.boolean(),
+  authorName: z.string(),
+  subjectName: z.string(),
+};
+
+export const reviewQueueResponse = z.object({
+  open: z.array(
+    z.object({
+      ...listedReview,
+      reports: z.number(),
+      /** When the oldest open report was made, and whether it has waited longer than we promise. */
+      since: z.string(),
+      overdue: z.boolean(),
+    }),
+  ),
+  /** With the comment hidden or withdrawn now. */
+  measured: z.array(z.object({ ...listedReview, measuredAt: z.string() })),
+});
+
+export const reviewFileResponse = z.object({
+  review: z.object({ ...listedReview, direction: z.string(), writtenAt: z.string() }),
+  reply: z.object({ id: z.string(), body: z.string(), hidden: z.boolean() }).nullable(),
+  booking: z.object({
+    service: z.string(),
+    from: z.string(),
+    to: z.string(),
+    payment: z.string().nullable(),
+    dispute: z.object({ reason: z.string(), status: z.string(), byAuthor: z.boolean() }).nullable(),
+  }),
+  /** The rating of the person it is about, counting this review and not counting it. */
+  rating: z.object({ with: ratingResponse.nullable(), without: ratingResponse.nullable() }),
+  reports: z.array(
+    z.object({
+      reason: z.string(),
+      details: z.string().nullable(),
+      withAccount: z.boolean(),
+      /** Made by the person it is about. */
+      bySubject: z.boolean(),
+      open: z.boolean(),
+      createdAt: z.string(),
+    }),
+  ),
+  decisions: z.array(
+    z.object({
+      outcome: z.enum(REVIEW_OUTCOMES),
+      cause: z.enum(WITHDRAWAL_CAUSES).nullable(),
+      reason: z.string(),
+      decidedAt: z.string(),
+      byMe: z.boolean(),
+    }),
+  ),
+  /** What the person looking may decide now. */
+  options: z.array(z.enum(REVIEW_OUTCOMES)),
+  /** There is something to decide, but another administrator has to. */
+  conflict: z.boolean(),
+});
+
+export const reviewDecisionBody = z.strictObject({
+  outcome: z.enum(REVIEW_OUTCOMES),
+  reason: z.string().max(2000),
+  /** Needed to withdraw it. */
+  cause: z.enum(WITHDRAWAL_CAUSES).optional(),
+});
 
 const reply = z.object({ id: z.string(), body: z.string(), writtenAt: z.string() });
 const shown = {
