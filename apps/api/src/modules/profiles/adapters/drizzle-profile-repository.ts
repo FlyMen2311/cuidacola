@@ -1,9 +1,10 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { eq, sql } from 'drizzle-orm';
 import { DATABASE, type Database } from '../../../database/database.module.js';
-import { profile, profileMeasure } from '../../../database/schema.js';
-import { ProfileRepository } from '../application/profile-repository.port.js';
-import type { Profile, ProfileData } from '../domain/profile.js';
+import { profile, profileMeasure, sitterOffer } from '../../../database/schema.js';
+import { hiddenParts } from '../../profile-reports/domain/profile-report.js';
+import { ProfileRepository, type ToChange } from '../application/profile-repository.port.js';
+import { type Profile, type ProfileData, publicName } from '../domain/profile.js';
 
 const columns = {
   userId: profile.userId,
@@ -44,6 +45,35 @@ export class DrizzleProfileRepository extends ProfileRepository {
       .where(eq(profile.userId, userId))
       .returning(columns);
     return row ?? null;
+  }
+
+  async toChange(userId: string): Promise<ToChange | null> {
+    const [row] = await this.db
+      .select({
+        firstName: profile.firstName,
+        lastName: profile.lastName,
+        photoKey: profile.photoKey,
+        description: sitterOffer.description,
+        measure: profileMeasure,
+      })
+      .from(profileMeasure)
+      .innerJoin(profile, eq(profile.userId, profileMeasure.userId))
+      .leftJoin(sitterOffer, eq(sitterOffer.userId, profileMeasure.userId))
+      .where(eq(profileMeasure.userId, userId));
+    if (!row) return null;
+    const { measure } = row;
+    const hidden = hiddenParts(
+      { name: measure.hiddenName, description: measure.hiddenDescription },
+      { name: publicName(row.firstName, row.lastName), description: row.description ?? '' },
+    );
+    const photo = measure.photoHash !== null && row.photoKey === null;
+    if (hidden.length === 0 && !photo) return null;
+    const reasons = [hidden.length > 0 && measure.hiddenReason, photo && measure.photoReason];
+    return {
+      hidden,
+      photo,
+      reasons: [...new Set(reasons.filter((one) => typeof one === 'string'))],
+    };
   }
 
   async removedPhoto(userId: string): Promise<string | null> {

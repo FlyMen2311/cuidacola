@@ -594,4 +594,16 @@ describe('deciding about a reported profile', () => {
     await told(vera.email, /suspendida/);
     expect(about(vera.email)).toEqual([]);
   });
+
+  it('tells the sitter in their account what to change, until they do', async () => {
+    const [leo, { vera }] = [await admin('Leo'), await reportedBy()];
+    const measure = async () => (await vera.call('GET', '/me')).json().measure;
+    expect(await measure()).toBeNull();
+    await decide(leo, vera, ['hidden', 'photo_removed']);
+    expect(await measure()).toEqual({ hidden: ['description'], photo: true, reasons: [why] });
+    await upload(vera, Buffer.from('another picture'));
+    expect(await measure()).toEqual({ hidden: ['description'], photo: false, reasons: [why] });
+    await write(vera, 'Ahora sin ningún teléfono en la presentación.');
+    expect(await measure()).toBeNull();
+  });
 });

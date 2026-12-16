@@ -16,12 +16,12 @@ import { Text } from '../../components/ui/text';
 import { authClient } from '../../features/auth/client';
 import { CancellationPolicy } from '../../features/bookings/cancellation-policy';
 import { photoUrl } from '../../features/media/photo';
+import { ProfileReportForm, ReviewReportForm } from '../../features/reports/text-report-form';
 import { useSitterReviews } from '../../features/reviews/api';
 import { ReplyBlock, reviewMonth } from '../../features/reviews/reply-block';
 import { ReviewComment } from '../../features/reviews/review-comment';
 import { ReviewsExplained } from '../../features/reviews/reviews-explained';
 import { RatingTag, Stars } from '../../features/reviews/stars';
-import { ReviewReportForm } from '../../features/reviews/text-report-form';
 import { findSitter, type PublicSitter } from '../../features/search/api';
 import { loadSitter, sitterJsonLd, sitterMetadata } from '../../features/search/sitter-seo';
 import { useSitterSeed } from '../../features/search/use-sitter-seed';
@@ -230,6 +230,7 @@ function Profile({ sitter }: { sitter: PublicSitter }) {
       </Rise>
 
       <Reviews id={sitter.id} sitterName={sitter.firstName} own={own} />
+      {own ? null : <ProfileReportForm id={sitter.id} />}
     </Page>
   );
 }

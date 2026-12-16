@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { bookingResponse, chatMessageResponse } from '../../bookings/adapters/booking.schemas.js';
 import { STATUSES } from '../../bookings/domain/booking.js';
 import { petResponse } from '../../pets/adapters/pet.schemas.js';
+import { PROFILE_PARTS } from '../../profile-reports/domain/profile-report.js';
 import { offerResponse } from '../../sitters/adapters/sitter.schemas.js';
 import { normalizePhone } from '../domain/profile.js';
 
@@ -56,6 +57,15 @@ export const meResponse = z.object({
   photo: z.string().nullable(),
   /** What others see of this profile. */
   preview: publicProfileResponse.nullable(),
+  /** What the team asks them to change in their profile as a sitter, until they do. */
+  measure: z
+    .object({
+      hidden: z.array(z.enum(PROFILE_PARTS)),
+      /** Their photo was removed and there is no other yet. */
+      photo: z.boolean(),
+      reasons: z.array(z.string()),
+    })
+    .nullable(),
 });
 
 const date = z.iso.datetime();

@@ -13,8 +13,24 @@ export const REVIEW_REASONS = [
 ] as const;
 export type ReviewReason = (typeof REVIEW_REASONS)[number];
 
-/** These say that something did not happen as written, so they have to say what. */
-const NEED_DETAILS: readonly string[] = ['not_this_care', 'fake_or_pressured', 'other'];
+export const PROFILE_REASONS = [
+  'offensive',
+  'personal_data',
+  'impersonation',
+  'outside_or_spam',
+  'danger',
+  'false_claims',
+  'other',
+] as const;
+export type ProfileReason = (typeof PROFILE_REASONS)[number];
+
+/** Nobody can check these without knowing what is meant. */
+const NEED_DETAILS: readonly string[] = [
+  'not_this_care',
+  'fake_or_pressured',
+  'false_claims',
+  'other',
+];
 export const needsDetails = (reason: string | null) =>
   reason !== null && NEED_DETAILS.includes(reason);
 

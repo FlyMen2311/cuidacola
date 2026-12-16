@@ -10,6 +10,7 @@ export type PhotoFailure =
   | 'photoTooBig'
   | 'photoUnreadable'
   | 'photoRefused'
+  | 'photoRemoved'
   | 'offline'
   | 'unknown';
 
@@ -44,13 +45,20 @@ export async function choosePhoto(
     const picture = picked.assets?.[0];
     if (picked.canceled || !picture) return null;
 
-    const status = await sendPhoto(
+    const response = await sendPhoto(
       `${API_URL}${path}`,
       picture.uri,
       picture.mimeType ?? 'image/jpeg',
       evidence ? 'POST' : 'PUT',
     );
-    return status === 200 || status === 201 ? null : (failures[status] ?? 'unknown');
+    const { status } = response;
+    if (status === 200 || status === 201) return null;
+    if (status === 422) {
+      const { detail } = (await response.json()) as { detail?: string };
+      // The team took this one away, and it is not accepted again (spec 018).
+      if (detail === 'PHOTO_REMOVED') return 'photoRemoved';
+    }
+    return failures[status] ?? 'unknown';
   } catch {
     return 'offline';
   }

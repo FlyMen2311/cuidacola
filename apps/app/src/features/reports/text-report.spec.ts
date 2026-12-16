@@ -15,8 +15,8 @@ describe('textReportProblem', () => {
     expect(textReportProblem({ ...said, reason: 'other', details: 'Habla de mí' })).toBeNull();
   });
 
-  it.each(['not_this_care', 'fake_or_pressured'] as const)(
-    'asks what happened when a review is reported for %s',
+  it.each(['not_this_care', 'fake_or_pressured', 'false_claims'] as const)(
+    'asks what is wrong when it is reported for %s',
     (reason) => {
       expect(textReportProblem({ ...said, reason })).toBe('reportDetails');
       expect(textReportProblem({ ...said, reason, details: 'Nunca vino' })).toBeNull();

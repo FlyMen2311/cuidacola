@@ -1,3 +1,4 @@
+import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, View } from 'react-native';
@@ -6,11 +7,13 @@ import { Button } from '../../components/ui/button';
 import { Field } from '../../components/ui/field';
 import { Text } from '../../components/ui/text';
 import { authClient } from '../auth/client';
-import { ReasonPicker } from '../reports/reason-picker';
-import { sendReplyReport, sendReviewReport } from './api';
-import { REVIEW_DAYS } from './review-days';
+import { REVIEW_DAYS } from '../reviews/review-days';
+import { ReasonPicker } from './reason-picker';
+import { sendProfileReport, sendReplyReport, sendReviewReport } from './send-text-report';
 import {
   needsDetails,
+  PROFILE_REASONS,
+  type ProfileReason,
   REPLY_REASONS,
   REVIEW_REASONS,
   type ReviewReason,
@@ -42,28 +45,47 @@ export function ReviewReportForm({ id, label }: { id: string; label: string }) {
   );
 }
 
-/** Not a reason to take a review away: offered to explain why, and never sent (spec 017, D8). */
-const DISAGREE = 'disagree';
+/** Says that the public profile of a sitter should not be as it is (spec 018). */
+export function ProfileReportForm({ id }: { id: string }) {
+  return (
+    <TextReportForm
+      about="profile"
+      reasons={PROFILE_REASONS}
+      send={(report) => sendProfileReport(id, report)}
+    />
+  );
+}
+
+/**
+ * Not reasons to report it here, but people look for them: they explain what to do instead, and are
+ * never sent. Not agreeing with a rating (spec 017, D8), or how a sitter behaved (spec 018, story 1).
+ */
+const ELSEWHERE = { review: 'disagree', profile: 'behaviour', reply: null } as const;
+type Elsewhere = 'disagree' | 'behaviour';
+const isElsewhere = (reason: string | null): reason is Elsewhere =>
+  reason === 'disagree' || reason === 'behaviour';
 
 /**
  * Reports a published text without leaving the page. With an account it takes a reason; without one,
  * also a name and an email to answer to.
  */
-function TextReportForm<Reason extends ReviewReason>({
+function TextReportForm<Reason extends ReviewReason | ProfileReason>({
   about,
   label,
   reasons,
   send,
 }: {
-  about: 'reply' | 'review';
-  label: string;
+  about: 'reply' | 'review' | 'profile';
+  /** Which one it is, where there are several. */
+  label?: string;
   reasons: readonly Reason[];
   send: (report: TextReport<Reason> & { reason: Reason }) => Promise<string | null>;
 }) {
   const { t } = useTranslation();
+  const router = useRouter();
   const session = authClient.useSession();
   const [open, setOpen] = useState(false);
-  const [reason, setReason] = useState<Reason | typeof DISAGREE | null>(null);
+  const [reason, setReason] = useState<Reason | Elsewhere | null>(null);
   const [details, setDetails] = useState('');
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -84,24 +106,26 @@ function TextReportForm<Reason extends ReviewReason>({
     return (
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={t('textReport.openLabel', { text: label })}
+        accessibilityLabel={label && t('textReport.openLabel', { text: label })}
         onPress={() => setOpen(true)}
         className="min-h-11 justify-center self-start"
       >
-        <Text className="text-sm underline">{t('textReport.open')}</Text>
+        <Text className="text-sm underline">
+          {t(about === 'profile' ? 'textReport.openProfile' : 'textReport.open')}
+        </Text>
       </Pressable>
     );
   }
 
   const contact = asked || (!session.isPending && !session.data) ? { name, email } : null;
 
-  const choose = (one: Reason | typeof DISAGREE) => {
+  const choose = (one: Reason | Elsewhere) => {
     setReason(one);
     setFailure(null);
   };
 
   const submit = async () => {
-    if (reason === DISAGREE) return;
+    if (isElsewhere(reason)) return;
     const problem = textReportProblem({ reason, details, contact });
     setFailure(problem);
     if (problem || !reason) return;
@@ -114,8 +138,8 @@ function TextReportForm<Reason extends ReviewReason>({
     setFailure(result);
   };
 
-  const choices: (Reason | typeof DISAGREE)[] =
-    about === 'review' ? [...reasons, DISAGREE] : [...reasons];
+  const elsewhere = ELSEWHERE[about];
+  const choices: (Reason | Elsewhere)[] = elsewhere ? [...reasons, elsewhere] : [...reasons];
   const detailsLabel = t(needsDetails(reason) ? 'textReport.detailsNeeded' : 'textReport.details');
 
   return (
@@ -125,15 +149,24 @@ function TextReportForm<Reason extends ReviewReason>({
         label={t(`textReport.title.${about}`)}
         options={choices.map((one) => ({
           value: one,
-          label: t(`textReport.reason.${one as ReviewReason | typeof DISAGREE}`),
+          label: t(`textReport.reason.${one as ReviewReason | ProfileReason | Elsewhere}`),
         }))}
         value={reason}
         onChange={choose}
       />
-      {reason === DISAGREE ? (
-        <Text accessibilityRole="alert" className="text-sm text-ink">
-          {t('textReport.disagree', { days: REVIEW_DAYS })}
-        </Text>
+      {isElsewhere(reason) ? (
+        <>
+          <Text accessibilityRole="alert" className="text-sm text-ink">
+            {t(`textReport.${reason}`, { days: REVIEW_DAYS })}
+          </Text>
+          {reason === 'behaviour' ? (
+            <Button
+              variant="soft"
+              label={t('textReport.toBookings')}
+              onPress={() => router.navigate('/bookings')}
+            />
+          ) : null}
+        </>
       ) : (
         <>
           <Field
@@ -182,7 +215,11 @@ function TextReportForm<Reason extends ReviewReason>({
         </>
       )}
       <Button variant="ghost" label={t('textReport.cancel')} onPress={() => setOpen(false)} />
-      {reason === DISAGREE ? null : <Text className="text-sm">{t('textReport.private')}</Text>}
+      {isElsewhere(reason) ? null : (
+        <Text className="text-sm">
+          {t(about === 'profile' ? 'textReport.privateProfile' : 'textReport.private')}
+        </Text>
+      )}
     </View>
   );
 }

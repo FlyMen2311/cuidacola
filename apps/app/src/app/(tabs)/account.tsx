@@ -14,6 +14,7 @@ import { authClient } from '../../features/auth/client';
 import { useBookings } from '../../features/bookings/api';
 import { choosePhoto, deletePhoto, photoUrl } from '../../features/media/photo';
 import { type Me, updateSitter } from '../../features/profile/api';
+import { MeasureNotice } from '../../features/profile/measure-notice';
 import { SignedIn } from '../../features/profile/signed-in';
 import { SitterCard } from '../../features/profile/sitter-card';
 import { noindex } from '../../features/seo/site';
@@ -34,6 +35,7 @@ export default function Account() {
             email={me.account.email}
             profile={me.profile}
             preview={me.preview}
+            measure={me.measure}
             reload={reload}
           />
         ) : (
@@ -50,10 +52,11 @@ type Props = {
   email: string;
   profile: NonNullable<Me['profile']>;
   preview: NonNullable<Me['preview']>;
+  measure: Me['measure'];
   reload: () => void;
 };
 
-function MyProfile({ photo, email, profile, preview, reload }: Props) {
+function MyProfile({ photo, email, profile, preview, measure, reload }: Props) {
   const { t } = useTranslation();
   const router = useRouter();
   const [busy, setBusy] = useState(false);
@@ -79,6 +82,7 @@ function MyProfile({ photo, email, profile, preview, reload }: Props) {
 
   return (
     <Page back={null} columns title={t('account.title')} error={failure && t(`errors.${failure}`)}>
+      {measure ? <MeasureNotice measure={measure} /> : null}
       <BookingsButton />
 
       <Rise>

@@ -5,13 +5,13 @@ import { View } from 'react-native';
 import { Button } from '../../components/ui/button';
 import { Field } from '../../components/ui/field';
 import { Text } from '../../components/ui/text';
+import { ReviewReportForm } from '../reports/text-report-form';
 import { sendReply, sendReview, useBookingReview } from './api';
 import { ReplyBlock } from './reply-block';
 import { ReviewComment } from './review-comment';
 import { REVIEW_DAYS } from './review-days';
 import { ReviewsExplained } from './reviews-explained';
 import { RatingTag, Stars } from './stars';
-import { ReviewReportForm } from './text-report-form';
 
 /** On a finished booking: write yours, see what the other wrote, and how they are rated. */
 export function ReviewSection({

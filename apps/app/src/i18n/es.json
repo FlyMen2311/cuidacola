@@ -166,7 +166,10 @@
     "appealShort": "Cuéntanos un poco más (mínimo 20 caracteres).",
     "appealClosed": "Ya has pedido la revisión o ya no se puede pedir.",
     "openBooking": "No puedes borrar la cuenta mientras haya una solicitud sin responder o una reserva por llegar: alguien cuenta con ella. Cancélala o espera a que termine, y podrás hacerlo.",
-    "payoutsRequired": "Para aceptar reservas con pago, termina antes de configurar tus cobros en la pestaña Cuenta."
+    "payoutsRequired": "Para aceptar reservas con pago, termina antes de configurar tus cobros en la pestaña Cuenta.",
+    "profileGone": "Esta ficha ya no está publicada.",
+    "ownProfile": "Esta ficha es tuya: no puedes denunciarla.",
+    "photoRemoved": "El equipo retiró esa foto y no se puede volver a subir. Elige otra."
   },
   "profile": {
     "welcome": "Hola, {{name}}",
@@ -500,7 +503,8 @@
     "openLabel": "Denunciar: {{text}}",
     "title": {
       "reply": "¿Qué pasa con esta respuesta?",
-      "review": "¿Qué pasa con esta valoración?"
+      "review": "¿Qué pasa con esta valoración?",
+      "profile": "¿Qué pasa con esta ficha?"
     },
     "reason": {
       "offensive": "Es ofensiva o amenazante",
@@ -509,7 +513,12 @@
       "not_this_care": "No habla de este cuidado",
       "fake_or_pressured": "Es falsa o se escribió bajo presión",
       "other": "Otro motivo",
-      "disagree": "No estoy de acuerdo con la nota"
+      "disagree": "No estoy de acuerdo con la nota",
+      "impersonation": "La foto no es suya o se hace pasar por otra persona",
+      "outside_or_spam": "Pide contactar o pagar por fuera, o es publicidad",
+      "danger": "Muestra algo peligroso para los animales",
+      "false_claims": "Dice algo falso sobre su experiencia o sus títulos",
+      "behaviour": "Tuve un problema con esta persona"
     },
     "disagree": "No retiramos una valoración por no estar de acuerdo con la nota: es la opinión de quien tuvo la reserva. Si habla de ti, puedes responderla desde la reserva durante los {{days}} días siguientes a su publicación.",
     "details": "Cuéntanos más (opcional)",
@@ -521,8 +530,13 @@
     "thanks": "Gracias. La revisaremos en un plazo de 48 horas y te escribiremos con la decisión.",
     "already": {
       "reply": "Ya habías denunciado esta respuesta. La decisión te llega por correo.",
-      "review": "Ya habías denunciado esta valoración. La decisión te llega por correo."
-    }
+      "review": "Ya habías denunciado esta valoración. La decisión te llega por correo.",
+      "profile": "Ya habías denunciado esta ficha y la estamos revisando. La decisión te llega por correo."
+    },
+    "openProfile": "Denunciar esta ficha",
+    "behaviour": "Si tuviste un problema en una reserva, denúncialo desde esa reserva: así vemos los mensajes y los pagos, y podemos ayudarte mejor.",
+    "toBookings": "Ver mis reservas",
+    "privateProfile": "El cuidador no sabrá quién ha denunciado su ficha."
   },
   "reports": {
     "open": "Denunciar un problema",
@@ -905,5 +919,17 @@
     "continue": "Continuar la configuración",
     "not_started": "Para recibir el dinero de tus reservas, indica a nuestro proveedor de pagos tus datos y la cuenta bancaria donde cobrar. Se hace una sola vez y los datos los guarda él, no Cuidacola.",
     "active": "Todo listo: cobrarás en tu cuenta bancaria."
+  },
+  "measure": {
+    "hiddenTitle": "Tu ficha está oculta",
+    "photoTitle": "Hemos retirado tu foto",
+    "hidden": "Nadie más la ve ni puede enviarte solicitudes nuevas. En cuanto cambies lo que te pedimos, volverá a verse. Tus reservas y las solicitudes que ya tenías siguen adelante.",
+    "photo": "Sin foto no sales en la búsqueda ni recibes solicitudes nuevas. Añade otra: la que retiramos no se puede volver a subir.",
+    "reason": "Motivo",
+    "change": {
+      "name": "Cambiar mi nombre",
+      "description": "Cambiar mi presentación"
+    },
+    "appeal": "¿Crees que es un error? Responde al correo que te enviamos y lo revisará otra persona del equipo."
   }
 }

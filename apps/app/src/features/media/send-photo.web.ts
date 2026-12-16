@@ -4,13 +4,12 @@ export async function sendPhoto(
   uri: string,
   mimeType: string,
   method: 'PUT' | 'POST' = 'PUT',
-): Promise<number> {
+): Promise<{ status: number; json(): Promise<unknown> }> {
   const body = await (await fetch(uri)).blob();
-  const response = await fetch(url, {
+  return fetch(url, {
     method,
     headers: { 'content-type': mimeType },
     credentials: 'include',
     body,
   });
-  return response.status;
 }

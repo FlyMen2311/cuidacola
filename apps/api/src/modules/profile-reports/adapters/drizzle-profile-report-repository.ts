@@ -31,7 +31,7 @@ import {
 import { suspendedNow, suspensionInForce } from '../../../database/suspension.js';
 import { reportedKey } from '../../media/domain/photo.js';
 import { suspend } from '../../moderation/adapters/suspend.js';
-import { initial } from '../../profiles/domain/profile.js';
+import { initial, publicName } from '../../profiles/domain/profile.js';
 import type { NewReport } from '../../reports/application/take-report.js';
 import {
   type ProfileDecided,
@@ -56,9 +56,6 @@ const listed = {
   lastName: profile.lastName,
   photoKey: profile.photoKey,
 };
-
-/** The name as everyone sees it, which is what `hiddenNow` compares. */
-const publicName = (firstName: string, lastName: string) => `${firstName} ${initial(lastName)}`;
 
 @Injectable()
 export class DrizzleProfileReportRepository extends ProfileReportRepository {
