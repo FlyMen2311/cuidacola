@@ -1,4 +1,9 @@
-import type { ReplyParties, ReplyReportReason } from '../domain/reply-report.js';
+import type {
+  ReplyOutcome,
+  ReplyParties,
+  ReplyReportReason,
+  ReplyState,
+} from '../domain/reply-report.js';
 
 export interface NewReplyReport {
   id: string;
@@ -11,7 +16,58 @@ export interface NewReplyReport {
   details: string | null;
 }
 
+export interface ReportedReply {
+  id: string;
+  body: string;
+  authorName: string;
+  /** Its open reports, and when the oldest was made. */
+  reports: number;
+  since: Date;
+}
+
+export interface HiddenReply {
+  id: string;
+  body: string;
+  authorName: string;
+  hiddenAt: Date;
+}
+
+export interface ReplyFile {
+  state: ReplyState;
+  reply: { id: string; body: string; authorName: string; writtenAt: Date; hidden: boolean };
+  review: { rating: number; comment: string | null; authorName: string };
+  /** Never who made them: deciding does not need it. */
+  reports: {
+    reason: string;
+    details: string | null;
+    withAccount: boolean;
+    open: boolean;
+    createdAt: Date;
+  }[];
+  decisions: { outcome: ReplyOutcome; reason: string; decidedAt: Date; decidedBy: string }[];
+}
+
+export interface ReplyDecision {
+  replyId: string;
+  adminId: string;
+  outcome: ReplyOutcome;
+  reason: string;
+}
+
 export abstract class ReplyReportRepository {
+  /** The answers with open reports, the one waiting longest first. */
+  abstract queue(): Promise<ReportedReply[]>;
+  /** The answers hidden now, the last one first. */
+  abstract hidden(limit: number): Promise<HiddenReply[]>;
+  abstract file(replyId: string): Promise<ReplyFile | null>;
+  /**
+   * Records a decision, hides or shows the answer and closes its open reports, all or nothing.
+   * `check` sees how the answer stands with nobody else able to change it, and may refuse.
+   */
+  abstract decide<Problem>(
+    decision: ReplyDecision,
+    check: (state: ReplyState) => Problem | null,
+  ): Promise<Problem | 'NOT_FOUND' | null>;
   /**
    * Who is behind an answer, only if this person can read it now: not hidden, its review already
    * shown, and public or of a booking of theirs. `viewerId` is empty without an account.

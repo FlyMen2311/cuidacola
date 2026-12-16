@@ -43,7 +43,7 @@ denunciar desde la ficha y ocultar no pedía motivo. Estas tareas lo completan.
       unitarias. (FR-010, FR-011, FR-014, FR-016)
 - [x] T016 Migración de `reply_report` y `reply_decision` (con disparador), repositorio y `POST /v1/review-replies/{id}/reports`. E2E: con
       cuenta, sin cuenta, repetida, propia, oculta, en doble ciego, de una reserva ajena y límite de envíos. (historia 3)
-- [ ] T017 Cola, ficha y decisión en la API; se retira la ruta que oculta sin motivo. E2E: ocultar, mantener, volver a mostrar, dos
+- [x] T017 Cola, ficha y decisión en la API; se retira la ruta que oculta sin motivo. E2E: ocultar, mantener, volver a mostrar, dos
       a la vez, conflicto de interés, y que la nota no cambia. (historia 4, FR-018)
 - [ ] T018 Correos: recepción y decisión a quien denuncia; motivo y cómo recurrir al autor. Prueba de que el autor no sabe
       quién denunció y de que no se le avisa si se mantiene. (FR-015)

@@ -119,11 +119,6 @@ export class Reviews {
     return null;
   }
 
-  /** For the team, after a report: nobody sees the answer from now on, and the review stays. */
-  hideReply(bookingId: string, direction: Direction): Promise<boolean> {
-    return this.repository.hideReply(bookingId, direction);
-  }
-
   async ofSitter(sitterId: string, page: number) {
     const found = await this.repository.about(
       sitterId,

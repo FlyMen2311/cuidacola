@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { decisionProblem, MIN_REASON, reportProblem } from './reply-report.js';
+import { decisionProblem, isOverdue, MIN_REASON, reportProblem } from './reply-report.js';
 
 const reply = { authorId: 'sitter', reviewAuthorId: 'owner' };
 const account = { userId: 'reader' };
@@ -26,8 +26,8 @@ describe('reportProblem', () => {
 
 describe('decisionProblem', () => {
   const reason = 'x'.repeat(MIN_REASON);
-  const shown = { ...reply, hiddenBy: null, hidden: false };
-  const hidden = { ...reply, hiddenBy: 'admin', hidden: true };
+  const shown = { ...reply, hiddenBy: null, hidden: false, openReports: 1 };
+  const hidden = { ...reply, hiddenBy: 'admin', hidden: true, openReports: 0 };
 
   it('needs a written reason, and spaces do not count', () => {
     expect(decisionProblem(shown, 'admin', 'hidden', 'x'.repeat(MIN_REASON - 1))).toBe(
@@ -54,5 +54,19 @@ describe('decisionProblem', () => {
     expect(decisionProblem(hidden, 'other-admin', 'hidden', reason)).toBe('ALREADY_DECIDED');
     expect(decisionProblem(hidden, 'other-admin', 'kept', reason)).toBe('ALREADY_DECIDED');
     expect(decisionProblem(shown, 'admin', 'restored', reason)).toBe('ALREADY_DECIDED');
+  });
+
+  it('refuses a second decision on the same reports, also when the first one kept the answer', () => {
+    const decided = { ...shown, openReports: 0 };
+    expect(decisionProblem(decided, 'admin', 'hidden', reason)).toBe('ALREADY_DECIDED');
+    expect(decisionProblem(decided, 'admin', 'kept', reason)).toBe('ALREADY_DECIDED');
+  });
+});
+
+describe('isOverdue', () => {
+  it('is after 48 hours without a decision', () => {
+    const now = new Date('2026-12-16T12:00:00Z');
+    expect(isOverdue(new Date('2026-12-14T12:00:00Z'), now)).toBe(false);
+    expect(isOverdue(new Date('2026-12-14T11:59:59Z'), now)).toBe(true);
   });
 });
