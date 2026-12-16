@@ -1,87 +1,8 @@
 import { expect, test } from '@playwright/test';
 
-import { API, audit, confirmationFor, MAIL, origin, owner, query, sitter } from './helpers.js';
+import { audit } from './helpers.js';
+import { answered, decide, panel, subjects } from './reviews.js';
 import { unique } from './unique.js';
-
-const EVERY_DAY = [1, 2, 3, 4, 5, 6, 7];
-const day = (days) => new Date(Date.now() + days * 86_400_000).toISOString().slice(0, 10);
-
-/** A finished booking where the owner left a review and the sitter answered it. */
-async function answered(ownerRequest, playwright) {
-  const sitterRequest = await playwright.request.newContext();
-  const email = await sitter(sitterRequest, 'Vera', EVERY_DAY);
-  const [{ id: sitterId }] = await query('select id from "user" where email = $1', [email]);
-  await owner(ownerRequest);
-  const send = async (request, path, data) => {
-    const response = await request.post(`${API}/me${path}`, { headers: { origin }, data });
-    expect(response.ok(), `${path}: ${response.status()}`).toBe(true);
-    return response;
-  };
-  const { pets } = await (await ownerRequest.get(`${API}/me/pets`)).json();
-  const booking = await send(ownerRequest, '/bookings', {
-    sitterId,
-    service: 'walks',
-    from: day(3),
-    to: day(3),
-    petIds: [pets[0].id],
-    message: null,
-  });
-  const { id } = await booking.json();
-  // Time travel: the care was two days ago, and it was paid.
-  await query(
-    "update booking set status = 'accepted', from_date = $2, to_date = $2 where id = $1",
-    [id, day(-2)],
-  );
-  await query(
-    `insert into payment (booking_id, status, amount_cents, fee_cents, payout_cents, reference)
-     values ($1, 'released', 950, 143, 807, 'sim_e2e')`,
-    [id],
-  );
-  await send(ownerRequest, `/bookings/${id}/review`, { rating: 3, comment: 'Llegó tarde' });
-  await send(sitterRequest, `/bookings/${id}/review`, { rating: 5, comment: null });
-  const answer = `No sabes tratar a un perro ${unique()}`;
-  await send(sitterRequest, `/bookings/${id}/reviews/owner_to_sitter/reply`, { body: answer });
-  await sitterRequest.dispose();
-  return { id, sitterId, answer };
-}
-
-/** The panel, open on the reported answers. It only works on a desktop, whatever the project. */
-async function panel(browser) {
-  const context = await browser.newContext({
-    viewport: { width: 1280, height: 900 },
-    isMobile: false,
-    hasTouch: false,
-  });
-  const email = `e2e-team-${unique()}@example.com`;
-  await context.request.post(`${API}/auth/sign-up/email`, {
-    headers: { origin },
-    data: {
-      email,
-      password: `clave-de-equipo-${unique()}`,
-      name: 'Eva',
-      isAdult: true,
-      acceptTerms: true,
-    },
-  });
-  await context.request.get(await confirmationFor(context.request, email), { maxRedirects: 0 });
-  await query('insert into admin (user_id) select id from "user" where email = $1', [email]);
-  const page = await context.newPage();
-  await page.goto('/admin/reviews');
-  return page;
-}
-
-async function decide(page, answer, outcome, reason) {
-  await page.getByRole('button', { name: answer }).click();
-  await page.getByRole('radio', { name: outcome }).click();
-  await page.getByLabel('Motivo de la decisión').fill(reason);
-  await page.getByRole('button', { name: 'Registrar decisión' }).click();
-  await page.getByRole('button', { name: 'Sí, registrar' }).click();
-}
-
-const subjects = async (request, email) => {
-  const found = await request.get(`${MAIL}/search`, { params: { query: `to:${email}` } });
-  return (await found.json()).messages.map((one) => one.Subject);
-};
 
 test('someone without an account reports an answer, and the team hides it', async ({
   page,
@@ -89,7 +10,7 @@ test('someone without an account reports an answer, and the team hides it', asyn
   request,
   playwright,
 }) => {
-  const { sitterId, answer } = await answered(request, playwright);
+  const { sitterId, answer } = await answered(request, await playwright.request.newContext());
   const email = `e2e-visitor-${unique()}@example.com`;
 
   await page.goto(`/sitters/${sitterId}`);
@@ -127,7 +48,10 @@ test('an answer is reported from the booking after the session ended, and the te
   browser,
   playwright,
 }) => {
-  const { id, sitterId, answer } = await answered(page.request, playwright);
+  const { id, sitterId, answer } = await answered(
+    page.request,
+    await playwright.request.newContext(),
+  );
   await page.goto(`/bookings/${id}`);
 
   // The booking itself is reported with its own reasons.

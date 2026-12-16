@@ -16,6 +16,7 @@ import { EvidenceGallery } from '../disputes/evidence';
 import { euros } from '../sitter/money';
 import { AdminTabs } from './admin-tabs';
 import { type DisputeFile, decide, type QueuedDispute, useFile, useQueue } from './api';
+import { FilePane } from './file-pane';
 
 /**
  * The disputes on a desktop: the queue on the left, the oldest first, and the one chosen on the right
@@ -51,7 +52,7 @@ export function Workspace({ selectedId }: { selectedId: string | null }) {
             </Rise>
           ))}
         </ScrollView>
-        <ScrollView className="flex-1" contentContainerClassName="max-w-2xl gap-4 py-6 pr-8 pl-2">
+        <FilePane>
           {selectedId ? (
             <Selected key={selectedId} id={selectedId} onDecided={reload} />
           ) : (
@@ -62,7 +63,7 @@ export function Workspace({ selectedId }: { selectedId: string | null }) {
               <Text className="text-center text-base">{t('admin.pick')}</Text>
             </View>
           )}
-        </ScrollView>
+        </FilePane>
       </View>
     </View>
   );

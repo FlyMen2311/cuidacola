@@ -22,6 +22,7 @@ import {
   useReportFile,
   useReportQueue,
 } from './api';
+import { FilePane } from './file-pane';
 
 /**
  * The reports on a desktop, like the disputes: the queue on the left, with whoever several people
@@ -57,7 +58,7 @@ export function ReportsWorkspace({ selectedId }: { selectedId: string | null }) 
             </Rise>
           ))}
         </ScrollView>
-        <ScrollView className="flex-1" contentContainerClassName="max-w-2xl gap-4 py-6 pr-8 pl-2">
+        <FilePane>
           {selectedId ? (
             <Selected key={selectedId} id={selectedId} onDecided={reload} />
           ) : (
@@ -68,7 +69,7 @@ export function ReportsWorkspace({ selectedId }: { selectedId: string | null }) 
               <Text className="text-center text-base">{t('admin.reports.pick')}</Text>
             </View>
           )}
-        </ScrollView>
+        </FilePane>
       </View>
     </View>
   );

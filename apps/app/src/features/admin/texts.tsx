@@ -12,6 +12,7 @@ import { moment } from '../disputes/api';
 import { Stars } from '../reviews/stars';
 import { AdminTabs } from './admin-tabs';
 import { useTextQueue } from './api';
+import { FilePane } from './file-pane';
 import { SelectedReply } from './replies';
 import { SelectedReview } from './reviews';
 import type { MeasuredText, QueuedText } from './text-queue';
@@ -72,7 +73,7 @@ export function TextsWorkspace({ selected }: { selected: ChosenText | null }) {
             </TextCard>
           ))}
         </ScrollView>
-        <ScrollView className="flex-1" contentContainerClassName="max-w-2xl gap-4 py-6 pr-8 pl-2">
+        <FilePane>
           {selected?.kind === 'reply' ? (
             <SelectedReply key={selected.id} id={selected.id} onDecided={reload} />
           ) : null}
@@ -87,7 +88,7 @@ export function TextsWorkspace({ selected }: { selected: ChosenText | null }) {
               <Text className="text-center text-base">{t('admin.texts.pick')}</Text>
             </View>
           )}
-        </ScrollView>
+        </FilePane>
       </View>
     </View>
   );
