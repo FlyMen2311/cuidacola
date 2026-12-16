@@ -7,6 +7,8 @@ Quién: **yo** lo hago sin más; **tú** es de tu cuenta, tarjeta o firma; **amb
 - [ ] T001 Elegir y comprar el dominio. **Tú.**
 - [ ] T002 Crear cuentas de Hetzner y Scaleway (tarjeta; gasto mensual). **Tú.**
 - [ ] T003 Elegir proveedor de correo saliente. **Ambos:** yo comparo, tú decides y creas la cuenta.
+      Hace falta también un **buzón que alguien lea** en la dirección de envío (`MAIL_FROM`): quien recibe que su respuesta
+      se ha ocultado pide la revisión contestando a ese correo (016, ampliación A).
 
 ## Infraestructura
 
@@ -58,7 +60,9 @@ Quién: **yo** lo hago sin más; **tú** es de tu cuenta, tarjeta o firma; **amb
       que el navegador abra la app al seguir la redirección del correo depende del sistema (T020 de la 002).
 - [ ] T016 Tiendas: cuentas de Apple Developer y Google Play (de pago, **tú**), fichas, capturas, política de
       privacidad y envío a revisión. **Ambos.**
-- [ ] T017 Stripe en modo real (008 T002/T003) y textos legales con asesor (002 T017). **Tú**, con mi ayuda
+- [ ] T017 Stripe en modo real (008 T002/T003) y textos legales con asesor (002 T017). De la 016, además:
+      los artículos 16 y 17 del reglamento de servicios digitales, los 6 meses de FR-017 y si el detalle de las denuncias
+      también debe borrarse. **Tú**, con mi ayuda
       para dejar el código listo.
 
 ## Antes de abrir al público

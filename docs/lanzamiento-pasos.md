@@ -7,13 +7,13 @@ servidor o en tu gestor de contraseñas, y yo te indico dónde pegarlas.
 
 ## Orden recomendado
 
-| Paso | Qué haces                                                                                                     | Qué me dices después                        | Desbloquea       |
-| ---- | ------------------------------------------------------------------------------------------------------------- | ------------------------------------------- | ---------------- |
-| 1    | Comprobar la marca «Cuidacola» en OEPM y EUIPO (pendiente desde el 2026-12-11) y decidir el nombre definitivo | «Nombre confirmado» o el nombre nuevo       | T001             |
-| 2    | Comprar el dominio (`cuidacola.com` figuraba libre el 2026-12-12; otras terminaciones sin verificar)          | El dominio y dónde está el DNS              | T001, T007, T014 |
-| 3    | Crear la cuenta de Hetzner y contratar un servidor (el modelo más barato subió de precio el 2026-06-15)       | Región y modelo elegidos, y la dirección IP | T002, T004       |
-| 4    | Crear la cuenta de Scaleway (misma región para base de datos y fotos: París o Ámsterdam)                      | La región elegida                           | T002, T005, T006 |
-| 5    | Elegir proveedor de correo saliente con SPF, DKIM y DMARC: yo comparo opciones, tú decides y creas la cuenta  | El proveedor elegido                        | T003, T007       |
+| Paso | Qué haces                                                                                                                                                                | Qué me dices después                        | Desbloquea       |
+| ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------- | ---------------- |
+| 1    | Comprobar la marca «Cuidacola» en OEPM y EUIPO (pendiente desde el 2026-12-11) y decidir el nombre definitivo                                                            | «Nombre confirmado» o el nombre nuevo       | T001             |
+| 2    | Comprar el dominio (`cuidacola.com` figuraba libre el 2026-12-12; otras terminaciones sin verificar)                                                                     | El dominio y dónde está el DNS              | T001, T007, T014 |
+| 3    | Crear la cuenta de Hetzner y contratar un servidor (el modelo más barato subió de precio el 2026-06-15)                                                                  | Región y modelo elegidos, y la dirección IP | T002, T004       |
+| 4    | Crear la cuenta de Scaleway (misma región para base de datos y fotos: París o Ámsterdam)                                                                                 | La región elegida                           | T002, T005, T006 |
+| 5    | Elegir proveedor de correo saliente con SPF, DKIM y DMARC: yo comparo opciones, tú decides y creas la cuenta. Decide también quién lee las respuestas a nuestros correos | El proveedor elegido                        | T003, T007       |
 
 ## Cómo me das acceso sin pasarme secretos
 
