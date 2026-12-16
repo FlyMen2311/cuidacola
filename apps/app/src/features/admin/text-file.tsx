@@ -7,7 +7,7 @@ import { Field } from '../../components/ui/field';
 import { Text } from '../../components/ui/text';
 import { moment } from '../disputes/api';
 import { ReasonPicker } from '../reports/reason-picker';
-import type { ReviewReason } from '../reports/text-report';
+import type { ProfileReason, ReviewReason } from '../reports/text-report';
 
 /** One block of the file of a reported text. */
 export function Card({ title, children }: { title: string; children: ReactNode }) {
@@ -40,7 +40,7 @@ export function Reports({
       {reports.map((one) => (
         <View key={`${one.createdAt}${one.reason}`} className="gap-1 rounded-control bg-mist p-3">
           <Text className="font-semibold text-ink">
-            {t(`textReport.reason.${one.reason as ReviewReason}`)}
+            {t(`textReport.reason.${one.reason as ReviewReason | ProfileReason}`)}
           </Text>
           {one.details ? <Text className="text-ink">{one.details}</Text> : null}
           {one.bySubject ? (
@@ -92,6 +92,9 @@ export const LeaveIt = ({ text }: { text: string }) => (
   </Text>
 );
 
+/** Refusals that mean that what is on screen is not how things are now. */
+const OLD = ['replyDecided', 'reviewDecided', 'profileDecided', 'profileChanged'];
+
 export interface DecisionOption<Outcome extends string> {
   value: Outcome;
   label: string;
@@ -138,8 +141,7 @@ export function DecisionForm<Outcome extends string>({
     setBusy(false);
     setFailure(failed);
     setConfirming(false);
-    // Someone else got there first: what is on screen is old.
-    if (!failed || failed === 'replyDecided' || failed === 'reviewDecided') await onDecided();
+    if (!failed || OLD.includes(failed)) await onDecided();
   };
 
   return (

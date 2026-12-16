@@ -22,6 +22,7 @@ import {
   useReportFile,
   useReportQueue,
 } from './api';
+import { type Duration, DurationPicker, MONTH, untilOf } from './duration';
 import { FilePane } from './file-pane';
 
 /**
@@ -221,18 +222,11 @@ function File({ id, file, onChanged }: { id: string; file: ReportFile; onChanged
 }
 
 const OUTCOMES = ['no_action', 'warning', 'suspension'] as const;
-const DURATIONS = [
-  { key: 'days7', days: 7 },
-  { key: 'days30', days: 30 },
-  { key: 'days90', days: 90 },
-  { key: 'open', days: null },
-] as const;
-
 /** A sanction is hard to take back, so it takes a reason the person will read and a second step. */
 function Decide({ id, onDecided }: { id: string; onDecided: () => void }) {
   const { t } = useTranslation();
   const [outcome, setOutcome] = useState<(typeof OUTCOMES)[number] | null>(null);
-  const [duration, setDuration] = useState<(typeof DURATIONS)[number]>(DURATIONS[1]);
+  const [duration, setDuration] = useState<Duration>(MONTH);
   const [reason, setReason] = useState('');
   const [confirming, setConfirming] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
@@ -248,10 +242,7 @@ function Decide({ id, onDecided }: { id: string; onDecided: () => void }) {
   const send = async () => {
     if (!outcome) return;
     setBusy(true);
-    const until =
-      outcome === 'suspension' && duration.days
-        ? new Date(Date.now() + duration.days * 24 * 60 * 60 * 1000).toISOString()
-        : null;
+    const until = outcome === 'suspension' ? untilOf(duration) : null;
     const failed = await decideAboutReport(id, { outcome, reason: reason.trim(), until });
     setBusy(false);
     setFailure(failed);
@@ -285,25 +276,7 @@ function Decide({ id, onDecided }: { id: string; onDecided: () => void }) {
       </View>
       {outcome === 'suspension' ? (
         <View className="gap-2">
-          <Text variant="label">{t('admin.reports.duration')}</Text>
-          <View accessibilityRole="radiogroup" className="flex-row flex-wrap gap-2">
-            {DURATIONS.map((one) => (
-              <PressableScale
-                key={one.key}
-                accessibilityRole="radio"
-                accessibilityState={{ checked: one.key === duration.key }}
-                aria-checked={one.key === duration.key}
-                onPress={() => setDuration(one)}
-                className={`min-h-10 justify-center rounded-full border px-4 ${
-                  one.key === duration.key ? 'border-forest bg-forest' : 'border-line bg-surface'
-                }`}
-              >
-                <Text className={one.key === duration.key ? 'text-surface' : 'text-ink'}>
-                  {t(`admin.reports.${one.key}`)}
-                </Text>
-              </PressableScale>
-            ))}
-          </View>
+          <DurationPicker value={duration} onChange={setDuration} />
         </View>
       ) : null}
       <Field

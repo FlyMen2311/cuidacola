@@ -169,7 +169,11 @@
     "payoutsRequired": "Para aceptar reservas con pago, termina antes de configurar tus cobros en la pestaña Cuenta.",
     "profileGone": "Esta ficha ya no está publicada.",
     "ownProfile": "Esta ficha es tuya: no puedes denunciarla.",
-    "photoRemoved": "El equipo retiró esa foto y no se puede volver a subir. Elige otra."
+    "photoRemoved": "El equipo retiró esa foto y no se puede volver a subir. Elige otra.",
+    "profileDeleted": "Esta ficha ya no existe.",
+    "profileDecided": "Otra persona del equipo ya ha decidido sobre esta ficha.",
+    "profileChanged": "El cuidador ha cambiado la ficha mientras la mirabas. Mírala otra vez antes de decidir.",
+    "profileHide": "Elige dónde está el problema"
   },
   "profile": {
     "welcome": "Hola, {{name}}",
@@ -821,6 +825,64 @@
         "lifted": "Suspensión levantada",
         "upheld": "Suspensión mantenida"
       }
+    },
+    "tabProfiles": "Fichas",
+    "profiles": {
+      "title": "Fichas de cuidadores",
+      "none": "No hay fichas denunciadas.",
+      "measured": "Con una medida",
+      "status": {
+        "suspended": "Cuenta suspendida",
+        "corrected": "Corregida: échale un vistazo",
+        "pending": "Sin corregir"
+      },
+      "measuredOn": "Medida del {{date}}",
+      "before": "Cuando se denunció · {{date}}",
+      "now": "Ahora",
+      "changed": "Ha cambiado: {{parts}}. Mira también la foto.",
+      "same": "El texto es el mismo que cuando se denunció. Mira también la foto.",
+      "part": {
+        "name": "el nombre",
+        "description": "la presentación",
+        "city": "la ciudad"
+      },
+      "noPhoto": "Sin foto.",
+      "standing": "Cómo está",
+      "visible": "La ve cualquiera.",
+      "notVisible": "Ahora no la ve nadie.",
+      "hiddenFor": {
+        "name": "Oculta hasta que cambie el nombre.",
+        "description": "Oculta hasta que cambie la presentación."
+      },
+      "photoRemoved": "El equipo le retiró una foto, que no puede volver a subir.",
+      "choose": {
+        "kept": "Mantener la ficha",
+        "photo_removed": "Retirar la foto",
+        "hidden": "Ocultar la ficha hasta que la corrija",
+        "both": "Retirar la foto y ocultar la ficha",
+        "suspended": "Suspender la cuenta: estafa, peligro o la misma falta otra vez",
+        "restored": "Quitar la medida"
+      },
+      "outcome": {
+        "kept": "Ficha mantenida",
+        "photo_removed": "Foto retirada",
+        "hidden": "Ficha oculta",
+        "suspended": "Cuenta suspendida",
+        "restored": "Medida quitada"
+      },
+      "hideLabel": "¿Dónde está el problema?",
+      "hide": {
+        "name": "En el nombre",
+        "description": "En la presentación",
+        "name_description": "En los dos"
+      },
+      "reasonFor": {
+        "kept": "Mínimo 20 caracteres. Se guarda para siempre y se envía por correo, tal cual, a quienes la denunciaron. El cuidador no recibe nada.",
+        "suspended": "Mínimo 20 caracteres. Se guarda para siempre y se envía por correo, tal cual, al cuidador. A quienes la denunciaron solo les decimos que hemos actuado.",
+        "other": "Mínimo 20 caracteres. Se guarda para siempre y se envía por correo, tal cual, al cuidador y a quienes la denunciaron."
+      },
+      "conflict": "La tiene que decidir otra persona del equipo: la denunciaste tú o tienes o has tenido una reserva con esta persona.",
+      "conflictUndo": "Si hay que quitar la medida, lo decide otra persona del equipo: la tomaste tú, o tienes o has tenido que ver con esta persona."
     }
   },
   "disputes": {

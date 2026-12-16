@@ -3,6 +3,7 @@ import {
   type AdminAppealsResponse,
   type AdminDisputeResponse,
   type AdminDisputesResponse,
+  type AdminProfilesResponse,
   type AdminReplyResponse,
   type AdminReportResponse,
   type AdminReportsResponse,
@@ -11,6 +12,8 @@ import {
   adminAppeals,
   adminDispute,
   adminDisputes,
+  adminProfile,
+  adminProfiles,
   adminReplies,
   adminReply,
   adminReport,
@@ -19,10 +22,12 @@ import {
   adminReviews,
   adminSession,
   type DecideDisputeData,
+  type DecideProfileData,
   type DecideReportData,
   type DecideReviewData,
   decideAppeal,
   decideDispute,
+  decideProfile,
   decideReply,
   decideReport,
   decideReview,
@@ -32,6 +37,7 @@ import { useCallback, useEffect, useState } from 'react';
 
 // Configures the client before any call goes out.
 import '../profile/api';
+import type { ProfileFile } from './profile-decision';
 import { mergeQueues, type TextQueue } from './text-queue';
 
 /**
@@ -356,6 +362,70 @@ export async function decideAboutReview(
     if (response.status === 409) return 'reviewDecided';
     if (response.status === 422)
       return detail === 'CAUSE_REQUIRED' ? 'reviewCause' : 'decisionReason';
+    return 'unknown';
+  } catch {
+    return 'offline';
+  }
+}
+
+export type QueuedProfile = AdminProfilesResponse['open'][number];
+export type MeasuredProfile = AdminProfilesResponse['measured'][number];
+
+/** The reported profiles that wait for a decision, and those with a measure, corrected or not. */
+export function useProfileQueue() {
+  const [state, setState] = useState<Loaded<AdminProfilesResponse>>(null);
+  const reload = useCallback(async () => {
+    try {
+      const { data, response } = await adminProfiles();
+      if (data) return setState({ data });
+      setState({ failure: response?.status === 403 ? 'signInAgain' : 'offline' });
+    } catch {
+      setState({ failure: 'offline' });
+    }
+  }, []);
+  useEffect(() => {
+    reload();
+  }, [reload]);
+  return { state, reload };
+}
+
+export function useProfileFile(id: string) {
+  const [state, setState] = useState<Loaded<ProfileFile>>(null);
+  const reload = useCallback(async () => {
+    try {
+      const { data, response } = await adminProfile({ path: { sitterId: id } });
+      if (response?.ok && data) return setState({ data });
+      setState({
+        failure:
+          response?.status === 404
+            ? 'profileDeleted'
+            : response?.status === 403
+              ? 'signInAgain'
+              : 'offline',
+      });
+    } catch {
+      setState({ failure: 'offline' });
+    }
+  }, [id]);
+  useEffect(() => {
+    reload();
+  }, [reload]);
+  return { state, reload };
+}
+
+/** The translation key of why a decision was refused, or null when it went through. */
+export async function decideAboutProfile(id: string, body: DecideProfileData['body']) {
+  try {
+    const { response, error } = await decideProfile({ path: { id }, body });
+    if (!response) return 'offline';
+    if (response.ok) return null;
+    const detail = (error as { detail?: string } | undefined)?.detail;
+    if (detail === 'CONFLICT_OF_INTEREST') return 'replyConflict';
+    if (detail === 'PROFILE_CHANGED') return 'profileChanged';
+    if (response.status === 403) return 'signInAgain';
+    if (response.status === 404) return 'profileDeleted';
+    if (response.status === 409) return 'profileDecided';
+    if (detail === 'REASON_TOO_SHORT') return 'decisionReason';
     return 'unknown';
   } catch {
     return 'offline';
