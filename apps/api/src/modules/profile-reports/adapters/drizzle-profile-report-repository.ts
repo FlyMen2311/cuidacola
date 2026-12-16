@@ -7,6 +7,7 @@ import {
   desc,
   eq,
   getTableColumns,
+  inArray,
   isNotNull,
   max,
   min,
@@ -33,6 +34,7 @@ import { suspend } from '../../moderation/adapters/suspend.js';
 import { initial } from '../../profiles/domain/profile.js';
 import type { NewReport } from '../../reports/application/take-report.js';
 import {
+  type ProfileDecided,
   type ProfileDecision,
   type ProfileFile,
   ProfileReportRepository,
@@ -40,7 +42,9 @@ import {
 } from '../application/profile-report-repository.port.js';
 import {
   hiddenParts,
+  measuredOn,
   measuresInForce,
+  PROFILE_PARTS,
   type ProfileOutcome,
   type ProfileReportReason,
   type ProfileState,
@@ -225,7 +229,11 @@ export class DrizzleProfileReportRepository extends ProfileReportRepository {
     return this.db.transaction(async (tx) => {
       // Holds the person, so that a new report waits, and what the profile shows, so that it stays as
       // it was looked at until this is done.
-      await tx.select({ id: user.id }).from(user).where(eq(user.id, sitterId)).for('update');
+      const [sitter] = await tx
+        .select({ email: user.email })
+        .from(user)
+        .where(eq(user.id, sitterId))
+        .for('update');
       await tx
         .select({ id: profile.userId })
         .from(profile)
@@ -236,12 +244,17 @@ export class DrizzleProfileReportRepository extends ProfileReportRepository {
         .from(sitterOffer)
         .where(eq(sitterOffer.userId, sitterId))
         .for('update');
-      const found = await this.standing(tx, sitterId, adminId);
+      const found = sitter && (await this.standing(tx, sitterId, adminId));
       if (!found) return 'NOT_FOUND' as const;
       const { shown, state } = found;
       const problem = check(state, found.involved);
       if (problem) return problem;
       if (found.version !== decision.version) return 'PROFILE_CHANGED' as const;
+      const reporters = await this.reporters(
+        tx,
+        sitterId,
+        outcomes.includes('restored') ? measuredOn(found.decisions) : [],
+      );
 
       const now = new Date();
       const lines = outcomes.map((outcome) => ({
@@ -258,19 +271,23 @@ export class DrizzleProfileReportRepository extends ProfileReportRepository {
       if (outcomes.includes('restored')) {
         await tx.delete(profileMeasure).where(eq(profileMeasure.userId, sitterId));
       }
+      let toChange: ProfileDecided['toChange'] = null;
       if (outcomes.includes('hidden')) {
         // What they were asked before and have not changed yet still counts, and so does why.
-        const before = state.hidden.some((part) => !hide.includes(part));
-        const hidden = {
+        const pending = state.hidden.filter((part) => !hide.includes(part));
+        toChange = {
+          parts: PROFILE_PARTS.filter((part) => hide.includes(part) || pending.includes(part)),
+          reason: pending.length > 0 ? `${found.hiddenReason}\n\n${reason}` : reason,
+        };
+        await this.measure(tx, sitterId, {
           ...(hide.includes('name') && {
             hiddenName: publicName(shown.firstName, shown.lastName),
           }),
           ...(hide.includes('description') && { hiddenDescription: shown.description }),
           hiddenBy: adminId,
           hiddenAt: now,
-          hiddenReason: before ? `${found.hiddenReason}\n\n${reason}` : reason,
-        };
-        await this.measure(tx, sitterId, hidden);
+          hiddenReason: toChange.reason,
+        });
       }
       const removed = outcomes.includes('photo_removed') ? shown.photoKey : null;
       if (removed) {
@@ -290,7 +307,15 @@ export class DrizzleProfileReportRepository extends ProfileReportRepository {
         .update(textReport)
         .set({ status: 'resolved', updatedAt: now })
         .where(and(eq(textReport.sitterId, sitterId), eq(textReport.status, 'open')));
-      if (!outcomes.includes('suspended')) return { removedPhoto: removed, suspended: null };
+      const decided = {
+        sitterEmail: sitter.email,
+        reporters,
+        toChange,
+        before: { hidden: state.hidden, photoRemoved: state.photoBanned },
+        removedPhoto: removed,
+        suspended: null,
+      };
+      if (!outcomes.includes('suspended')) return decided;
 
       // The case is this decision, and it goes to the record of sanctions with the rest (spec 011).
       const caseId = lines[0]?.id ?? crypto.randomUUID();
@@ -304,8 +329,29 @@ export class DrizzleProfileReportRepository extends ProfileReportRepository {
         suspendedUntil: until,
       });
       const suspended = await suspend(tx, { subjectId: sitterId, caseId, reason, until, today });
-      return { removedPhoto: removed, suspended };
+      return { ...decided, suspended };
     });
+  }
+
+  /**
+   * Those with an open report, and those whose report was closed by one of the decisions of `on`.
+   * The ones without an account are erased some time after the decision (FR-014).
+   */
+  private reporters(db: Pick<Database, 'select'>, sitterId: string, on: Date[]) {
+    return db
+      .select({
+        email: sql<string>`coalesce(${user.email}, ${textReport.email})`,
+        reportedAt: textReport.createdAt,
+      })
+      .from(textReport)
+      .leftJoin(user, eq(user.id, textReport.reporterId))
+      .where(
+        and(
+          eq(textReport.sitterId, sitterId),
+          or(eq(textReport.status, 'open'), inArray(textReport.updatedAt, on)),
+          or(isNotNull(user.email), isNotNull(textReport.email)),
+        ),
+      );
   }
 
   private async measure(

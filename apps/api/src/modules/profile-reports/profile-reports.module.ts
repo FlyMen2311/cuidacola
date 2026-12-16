@@ -1,4 +1,5 @@
 import { Logger, Module } from '@nestjs/common';
+import { env } from '../../config/env.js';
 import { Mailer } from '../identity/application/mailer.port.js';
 import { IdentityModule } from '../identity/identity.module.js';
 import { PhotoLibrary } from '../media/application/photo-library.js';
@@ -24,7 +25,9 @@ import { ProfileReports } from './application/profile-reports.js';
         mailer: Mailer,
       ) => {
         const logger = new Logger('ProfileReports');
-        return new ProfileReports(repository, photos, moderation, mailer, (message) =>
+        // The page lives in the web app, which is the first origin the API is told about.
+        const editUrl = `${env().WEB_ORIGINS[0]}/account`;
+        return new ProfileReports(repository, photos, moderation, mailer, editUrl, (message) =>
           logger.error(message),
         );
       },

@@ -499,4 +499,99 @@ describe('deciding about a reported profile', () => {
     expect(lifted.statusCode).toBe(204);
     expect(await seen(vera)).toBe(true);
   });
+
+  /** The email about a decision that this address got last, waiting for it to arrive. */
+  async function told(email: string, subject: RegExp) {
+    const found = () => inbox.filter((one) => one.to === email && subject.test(one.subject)).at(-1);
+    await vi.waitFor(() => expect(found()).toBeDefined());
+    return found()?.text as string;
+  }
+  const about = (email: string) =>
+    inbox.filter((one) => one.to === email && /ficha|foto/.test(one.subject));
+  /** Someone new each time, so that an email can only be of this test. */
+  async function reportedBy() {
+    const email = `${crypto.randomUUID()}@example.com`;
+    const vera = await sitterWith('Vera', boarding(2000));
+    await visit(vera, { ...eva, email });
+    return { vera, email };
+  }
+
+  it('tells whoever reported it what was decided, and the sitter nothing if it stays', async () => {
+    const [leo, pepe, { vera, email }] = [
+      await admin('Leo'),
+      await person('Pepe'),
+      await reportedBy(),
+    ];
+    await report(pepe, vera);
+    // Also without their account, with the same email: one answer is enough.
+    await visit(vera, { ...eva, email: pepe.email });
+    await decide(leo, vera, ['kept']);
+    const text = await told(email, /Mantenemos la ficha/);
+    expect(text).toContain(why);
+    expect(text).not.toMatch(/Vera|Eva/);
+    await told(pepe.email, /Mantenemos la ficha/);
+    expect(about(pepe.email)).toHaveLength(1);
+    expect(about(vera.email)).toEqual([]);
+  });
+
+  it('tells the sitter what to change and why, how to ask for a review, and not who reported it', async () => {
+    const [leo, { vera, email }] = [await admin('Leo'), await reportedBy()];
+    await decide(leo, vera, ['hidden', 'photo_removed'], { hide: ['name', 'description'] });
+    const text = await told(vera.email, /ficha/);
+    expect(text).toContain(why);
+    expect(text).toMatch(/tu nombre y tu presentación/);
+    expect(text).toMatch(/otra foto/);
+    expect(text).toMatch(/otra persona del equipo/);
+    expect(text).toContain(`${WEB}/account`);
+    expect(text).not.toMatch(/Eva|example\.com/);
+    expect(about(vera.email)).toHaveLength(1);
+    expect(await told(email, /Hemos ocultado la ficha/)).toMatch(/foto/);
+  });
+
+  it('reminds the sitter of what they still had to change, with both reasons', async () => {
+    const [leo, { vera }] = [await admin('Leo'), await reportedBy()];
+    await decide(leo, vera, ['hidden']);
+    await visit(vera, eva);
+    await sql.query(
+      "insert into text_report (id, sitter_id, reason, name, email) values ($1, $2, 'other', 'Luz', 'luz@example.com')",
+      [crypto.randomUUID(), vera.id],
+    );
+    const reason = 'El nombre es un insulto en otra lengua.';
+    await decide(leo, vera, ['hidden'], { hide: ['name'], reason });
+    await vi.waitFor(() => expect(about(vera.email)).toHaveLength(2));
+    const text = about(vera.email)[1]?.text;
+    expect(text).toMatch(/tu nombre y tu presentación/);
+    expect(text).toContain(why);
+    expect(text).toContain(reason);
+  });
+
+  it('tells of an undone measure only those it was about, and that the photo does not come back', async () => {
+    const [leo, mar, { vera, email }] = [
+      await admin('Leo'),
+      await admin('Mar'),
+      await reportedBy(),
+    ];
+    await decide(leo, vera, ['kept']);
+    const later = `${crypto.randomUUID()}@example.com`;
+    await visit(vera, { ...eva, email: later });
+    await decide(leo, vera, ['photo_removed']);
+    expect(await told(vera.email, /retirado tu foto/)).toContain(why);
+    await decide(mar, vera, ['restored']);
+    expect(await told(later, /quitado la medida/)).toBeDefined();
+    const text = await told(vera.email, /quitado la medida/);
+    expect(text).toMatch(/no vuelve sola/);
+    expect(text).not.toMatch(/otra persona del equipo lo/);
+    // Theirs ended with the profile as it was.
+    expect(about(email)).toHaveLength(1);
+  });
+
+  it('tells whoever reported it that the sitter cannot go on, and not the details', async () => {
+    const [leo, { vera, email }] = [await admin('Leo'), await reportedBy()];
+    await decide(leo, vera, ['suspended']);
+    const text = await told(email, /Hemos actuado/);
+    expect(text).not.toContain(why);
+    // The sitter gets only the one of the suspension.
+    await told(vera.email, /suspendida/);
+    expect(about(vera.email)).toEqual([]);
+  });
 });
