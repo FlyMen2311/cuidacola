@@ -74,6 +74,13 @@ export interface ProfileDecision extends ProfileVerdict {
 }
 
 export interface ProfileDecided {
+  sitterEmail: string;
+  /** Whose reports it closes or, to undo a measure, also those that led to it. */
+  reporters: { email: string; reportedAt: Date }[];
+  /** All that they have to change now to be seen again, and why; empty if this decision hides nothing. */
+  toChange: { parts: ProfilePart[]; reason: string } | null;
+  /** What was in force before. */
+  before: Measure;
   removedPhoto: string | null;
   suspended: (Decided & { suspensionId: string }) | null;
 }

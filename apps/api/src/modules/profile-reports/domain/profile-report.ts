@@ -112,6 +112,13 @@ export function measuresInForce(
     .map((one) => one.decidedBy);
 }
 
+/** When the hiding or the removing that undoing would take away was decided. The oldest first. */
+export const measuredOn = (decisions: { decidedAt: Date; outcome: ProfileOutcome }[]): Date[] =>
+  decisions
+    .slice(decisions.findLastIndex((one) => one.outcome === 'restored') + 1)
+    .filter(({ outcome }) => outcome === 'hidden' || outcome === 'photo_removed')
+    .map((one) => one.decidedAt);
+
 /** One measure, or the only two that go together: removing the photo and hiding the profile (FR-006). */
 const goTogether = (outcomes: readonly ProfileOutcome[]) =>
   outcomes.length === 1 ||

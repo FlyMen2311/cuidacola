@@ -10,7 +10,7 @@ Orden de dependencia. Cada tarea termina con `pnpm check` en verde y sus pruebas
 - [x] T005 Denunciar una ficha: ruta con y sin cuenta, copia con su foto, límites y respuestas. (historia 1, FR-001, 003, 005, 013)
 - [x] T006 Cola, ficha con el antes y el ahora, y decisión: mantener, retirar la foto, ocultar y deshacer. (historia 2, FR-004, 006)
 - [x] T007 Suspender desde una ficha con todo lo de la 011 (D7).
-- [ ] T008 Correos: a quien denuncia y al cuidador. (FR-011, 012)
+- [x] T008 Correos: a quien denuncia y al cuidador. (FR-011, 012)
 - [ ] T009 Pantalla: «Denunciar esta ficha», y el aviso al cuidador con lo que tiene que cambiar. (historias 1 y 3)
 - [ ] T010 Panel: la pestaña «Fichas». (D9)
 - [ ] T011 Datos personales: descarga, borrado con la cuenta y borrado a los 6 meses, también de las copias y sus fotos. (FR-014)

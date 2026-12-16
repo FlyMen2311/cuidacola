@@ -1,5 +1,5 @@
 import { today } from '../../bookings/domain/dates.js';
-import type { Mailer } from '../../identity/application/mailer.port.js';
+import type { Mail, Mailer } from '../../identity/application/mailer.port.js';
 import type { PhotoLibrary } from '../../media/application/photo-library.js';
 import type { Moderation } from '../../moderation/application/moderation.js';
 import { decisionProblem } from '../../moderation/domain/moderation.js';
@@ -9,12 +9,22 @@ import {
   isForAnother,
   type ProfileDecisionProblem,
   type ProfileReportReason,
+  type ProfileVerdict,
   profileDecisionProblem,
   profileOptions,
   profileReportProblem,
 } from '../domain/profile-report.js';
-import { profileReportReceivedMail } from './profile-report-mails.js';
-import type { ProfileDecision, ProfileReportRepository } from './profile-report-repository.port.js';
+import {
+  profileMeasureMail,
+  profileReportDecidedMail,
+  profileReportReceivedMail,
+  profileRestoredMail,
+} from './profile-report-mails.js';
+import type {
+  ProfileDecided,
+  ProfileDecision,
+  ProfileReportRepository,
+} from './profile-report-repository.port.js';
 
 export type ProfileReportRefusal =
   | 'NOT_FOUND'
@@ -38,6 +48,8 @@ export class ProfileReports {
     private readonly photos: PhotoLibrary,
     private readonly moderation: Pick<Moderation, 'tellSuspended'>,
     private readonly mailer: Mailer,
+    /** Where a sitter changes their profile, their offer and their photo. */
+    private readonly editUrl: string,
     private readonly log: (message: string) => void,
     private readonly now: () => Date = () => new Date(),
   ) {}
@@ -58,7 +70,7 @@ export class ProfileReports {
         if (added === 'ADDED') await this.keepPhoto(sitterId, profile.photoKey);
         return added;
       },
-      confirm: (email) => this.send(email),
+      confirm: (email) => this.send(profileReportReceivedMail(email)),
     });
   }
 
@@ -117,8 +129,29 @@ export class ProfileReports {
     await this.photos.discard(decided.removedPhoto);
     if (decided.suspended) {
       await this.moderation.tellSuspended(decided.suspended, verdict.reason, asked.until);
+    } else {
+      this.tellSitter(decided, verdict);
+    }
+    // Someone may have reported it with their account and without it: one email is enough.
+    const reporters = new Map(decided.reporters.map((one) => [one.email, one.reportedAt]));
+    for (const [email, at] of reporters) {
+      this.send(profileReportDecidedMail(email, verdict.outcomes, at, verdict.reason));
     }
     return null;
+  }
+
+  /** Nobody tells the sitter about reports that came to nothing (FR-011). */
+  private tellSitter(
+    { sitterEmail, toChange, before, removedPhoto }: ProfileDecided,
+    { outcomes, reason }: ProfileVerdict,
+  ): void {
+    if (outcomes.includes('restored')) {
+      const lifted = { hidden: before.hidden.length > 0, photo: before.photoRemoved };
+      this.send(profileRestoredMail(sitterEmail, lifted, reason, this.editUrl));
+    } else if (toChange || removedPhoto) {
+      const measure = { hidden: toChange?.parts ?? [], photoRemoved: removedPhoto !== null };
+      this.send(profileMeasureMail(sitterEmail, measure, toChange?.reason ?? reason, this.editUrl));
+    }
   }
 
   /** Worth less than the report: without it the team still has the words and what the profile shows now. */
@@ -131,9 +164,8 @@ export class ProfileReports {
       );
   }
 
-  private send(email: string): void {
-    this.mailer
-      .send(profileReportReceivedMail(email))
-      .catch((error: Error) => this.log(`Report notice not sent: ${error.message}`));
+  /** After saving and without waiting: what was saved stands even if the email does not go out. */
+  private send(mail: Mail): void {
+    this.mailer.send(mail).catch((error: Error) => this.log(`Mail not sent: ${error.message}`));
   }
 }
