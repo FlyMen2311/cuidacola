@@ -39,9 +39,9 @@ Pruebas primero en cada tarea. Al cambiar un endpoint o su esquema: `pnpm api:ge
 Aprobada el 2026-12-16. La T011 se dio por hecha sin cumplir la historia 2.3: no se podía
 denunciar desde la ficha y ocultar no pedía motivo. Estas tareas lo completan.
 
-- [ ] T015 Dominio: motivos, quién puede denunciar, motivo mínimo de la decisión y conflicto de interés. Pruebas
+- [x] T015 Dominio: motivos, quién puede denunciar, motivo mínimo de la decisión y conflicto de interés. Pruebas
       unitarias. (FR-010, FR-011, FR-014, FR-016)
-- [ ] T016 Migración de `reply_report` y `reply_decision` (con disparador), repositorio y `POST /v1/review-replies/{id}/reports`. E2E: con
+- [x] T016 Migración de `reply_report` y `reply_decision` (con disparador), repositorio y `POST /v1/review-replies/{id}/reports`. E2E: con
       cuenta, sin cuenta, repetida, propia, oculta, en doble ciego, de una reserva ajena y límite de envíos. (historia 3)
 - [ ] T017 Cola, ficha y decisión en la API; se retira la ruta que oculta sin motivo. E2E: ocultar, mantener, volver a mostrar, dos
       a la vez, conflicto de interés, y que la nota no cambia. (historia 4, FR-018)

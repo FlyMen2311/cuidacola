@@ -25,6 +25,7 @@ export class DrizzleReviewRepository extends ReviewRepository {
   async repliesOf(bookingId: string): Promise<BookingReply[]> {
     const rows = await this.db
       .select({
+        id: reviewReply.id,
         direction: review.direction,
         body: reviewReply.body,
         writtenAt: reviewReply.createdAt,
@@ -106,6 +107,7 @@ export class DrizzleReviewRepository extends ReviewRepository {
         authorFirstName: profile.firstName,
         authorLastName: profile.lastName,
         writtenAt: review.createdAt,
+        replyId: reviewReply.id,
         replyBody: reviewReply.body,
         replyAt: reviewReply.createdAt,
       })
@@ -117,10 +119,12 @@ export class DrizzleReviewRepository extends ReviewRepository {
       .orderBy(desc(review.createdAt), desc(review.id))
       .limit(limit)
       .offset(offset);
-    return rows.map(({ replyBody, replyAt, ...one }) => ({
+    return rows.map(({ replyId, replyBody, replyAt, ...one }) => ({
       ...one,
       reply:
-        replyBody !== null && replyAt !== null ? { body: replyBody, writtenAt: replyAt } : null,
+        replyId !== null && replyBody !== null && replyAt !== null
+          ? { id: replyId, body: replyBody, writtenAt: replyAt }
+          : null,
     }));
   }
 

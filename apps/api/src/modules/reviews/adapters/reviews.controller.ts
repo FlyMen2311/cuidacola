@@ -102,6 +102,7 @@ export class ReviewsController {
         author: `${one.authorFirstName} ${([...one.authorLastName][0] ?? '').toLocaleUpperCase('es')}.`,
         writtenAt: one.writtenAt.toISOString(),
         reply: one.reply && {
+          id: one.reply.id,
           body: one.reply.body,
           writtenAt: one.reply.writtenAt.toISOString(),
         },

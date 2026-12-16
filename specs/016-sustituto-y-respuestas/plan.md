@@ -135,7 +135,7 @@ Una migración; las tablas actuales no cambian.
 ## Contratos
 
 - `reply` gana un campo `id` en la ficha pública y en la reserva.
-- `POST /v1/review-replies/{id}/reports` con `{ reason, details, name?, email? }`. 204; 404 (no visible), 409 (ya denunciada o es
+- `POST /v1/review-replies/{id}/reports` con `{ reason, details, name?, email? }`. 204; 404 (no visible), 409 (ya denunciada con tu cuenta, o es
   tuya), 422 (sin cuenta y sin correo, u «otro» sin detalle), 429.
 - `GET /v1/admin/reply-reports` y `GET /v1/admin/reply-reports/{replyId}`: cola y ficha.
 - `PUT /v1/admin/review-replies/{id}/decision` con `{ outcome, reason }`. 204; 403 (conflicto de interés), 404, 409, 422.

@@ -393,6 +393,52 @@ export const reviewReply = pgTable(
   ],
 );
 
+/**
+ * Someone says an answer should not be there (spec 016, amendment A). Anyone who can read it may, with an
+ * account or leaving a name and an email. Apart from `report`, which is about a person and a booking.
+ */
+export const replyReport = pgTable(
+  'reply_report',
+  {
+    id: text('id').primaryKey(),
+    replyId: text('reply_id')
+      .notNull()
+      .references(() => reviewReply.id, { onDelete: 'cascade' }),
+    reporterId: text('reporter_id').references(() => user.id, { onDelete: 'cascade' }),
+    // Only of who reports without an account; erased some time after the decision.
+    name: text('name'),
+    email: text('email'),
+    reason: text('reason').notNull(),
+    details: text('details'),
+    // 'open' until an administrator decides about the answer, which closes all of its reports.
+    status: text('status').notNull().default('open'),
+    ...stamps,
+  },
+  (table) => [
+    uniqueIndex('reply_report_one_per_account_idx').on(table.replyId, table.reporterId),
+    uniqueIndex('reply_report_one_per_email_idx').on(table.replyId, table.email),
+    index('reply_report_reporter_idx').on(table.reporterId),
+  ],
+);
+
+/**
+ * What an administrator decided about an answer, with the reason. Never edited or erased: a trigger
+ * stops it, and nothing here points at the answer or the accounts, so the record outlives them.
+ */
+export const replyDecision = pgTable(
+  'reply_decision',
+  {
+    id: text('id').primaryKey(),
+    replyId: text('reply_id').notNull(),
+    decidedBy: text('decided_by').notNull(),
+    // hidden, kept or restored.
+    outcome: text('outcome').notNull(),
+    reason: text('reason').notNull(),
+    decidedAt: time('decided_at').notNull().defaultNow(),
+  },
+  (table) => [index('reply_decision_reply_idx').on(table.replyId)],
+);
+
 export const report = pgTable(
   'report',
   {

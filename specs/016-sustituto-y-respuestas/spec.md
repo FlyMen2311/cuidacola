@@ -107,7 +107,7 @@ podido localizar.
    registrada y se me confirma en pantalla y por correo, sin salir de la ficha.
 2. **Dado** que no he entrado con una cuenta, **entonces** puedo denunciar igual, dejando mi nombre y mi correo.
 3. **Dada** una respuesta que veo en mi reserva, **entonces** puedo denunciarla aunque ya hubiera denunciado la reserva.
-4. **Dado** que ya denuncié esa respuesta, **entonces** se me dice que ya la estamos revisando y no se duplica.
+4. **Dado** que ya denuncié esa respuesta con mi cuenta, **entonces** se me dice que ya la estamos revisando y no se duplica.
 5. **Dada** una decisión del equipo, **entonces** recibo un correo que dice si se ha ocultado o se mantiene, y por qué.
 
 ### 4. Decidir sobre una respuesta denunciada (P1)
@@ -131,7 +131,8 @@ podido localizar.
   así un grupo no puede perjudicar a alguien denunciando en masa.
 - FR-014 Toda decisión lleva motivo de al menos 20 caracteres y queda registrada con quién y cuándo. El registro no se edita
   ni se borra, como el de la 011.
-- FR-015 El autor nunca sabe quién denunció. Si la respuesta se mantiene, no se le avisa de que hubo una denuncia.
+- FR-015 El autor nunca sabe quién denunció. Por eso, al denunciar **sin cuenta** se contesta siempre lo mismo, aunque ese
+  correo ya la hubiera denunciado: si no, el autor podría probar correos hasta dar con quien fue. Si la respuesta se mantiene, no se le avisa de que hubo una denuncia.
 - FR-016 No decide quien escribió la respuesta o la valoración que contesta. Volver a mostrarla lo decide un administrador
   distinto del que la ocultó.
 - FR-017 Las denuncias hechas con cuenta salen en los datos de esa persona y se borran con ella. El nombre y el correo de quien

@@ -906,6 +906,7 @@ export type BookingReviewResponses = {
             rating: number;
             comment: string | null;
             reply: {
+                id: string;
                 body: string;
                 writtenAt: string;
             } | null;
@@ -915,6 +916,7 @@ export type BookingReviewResponses = {
             rating: number;
             comment: string | null;
             reply: {
+                id: string;
                 body: string;
                 writtenAt: string;
             } | null;
@@ -989,6 +991,7 @@ export type SitterReviewsResponses = {
             author: string;
             writtenAt: string;
             reply: {
+                id: string;
                 body: string;
                 writtenAt: string;
             } | null;
@@ -997,6 +1000,26 @@ export type SitterReviewsResponses = {
 };
 
 export type SitterReviewsResponse = SitterReviewsResponses[keyof SitterReviewsResponses];
+
+export type ReportReplyData = {
+    body: {
+        reason: 'offensive' | 'personal_data' | 'spam' | 'other';
+        details?: string | null;
+        name?: string;
+        email?: string;
+    };
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/review-replies/{id}/reports';
+};
+
+export type ReportReplyResponses = {
+    204: void;
+};
+
+export type ReportReplyResponse = ReportReplyResponses[keyof ReportReplyResponses];
 
 export type ReportBookingData = {
     body: {

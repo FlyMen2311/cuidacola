@@ -123,6 +123,7 @@ describe('Reviews.ofBooking', () => {
 
   it('keeps canReply false when a reply was hidden by moderation', async () => {
     const hidden: BookingReply = {
+      id: 'reply',
       direction: 'owner_to_sitter',
       body: 'Inapropiada',
       writtenAt: new Date(),
@@ -146,6 +147,7 @@ describe('Reviews.ofBooking', () => {
 
   it('shows a visible reply to both author and subject and disables canReply', async () => {
     const shown: BookingReply = {
+      id: 'reply',
       direction: 'owner_to_sitter' as Direction,
       body: 'Gracias',
       writtenAt: new Date('2026-12-13T10:00:00Z'),
@@ -160,11 +162,12 @@ describe('Reviews.ofBooking', () => {
     expect(sitterState?.theirs).toEqual({
       rating: 4,
       comment: 'Bien',
-      reply: { body: 'Gracias', writtenAt: '2026-12-13T10:00:00.000Z' },
+      reply: { id: 'reply', body: 'Gracias', writtenAt: '2026-12-13T10:00:00.000Z' },
       canReply: false,
     });
     const ownerState = await useCase.ofBooking('owner', 'b1');
     expect(ownerState?.mine?.reply).toEqual({
+      id: 'reply',
       body: 'Gracias',
       writtenAt: '2026-12-13T10:00:00.000Z',
     });

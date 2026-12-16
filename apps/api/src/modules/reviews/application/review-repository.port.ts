@@ -7,11 +7,12 @@ export interface PublicReview {
   authorLastName: string;
   writtenAt: Date;
   /** What the person reviewed answered, unless the team hid it. */
-  reply: { body: string; writtenAt: Date } | null;
+  reply: { id: string; body: string; writtenAt: Date } | null;
 }
 
 /** An answer written on a booking; if `hidden`, it is never shown, yet it still counts as answered. */
 export interface BookingReply {
+  id: string;
   direction: Direction;
   body: string;
   writtenAt: Date;
