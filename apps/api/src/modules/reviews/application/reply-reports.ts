@@ -1,5 +1,6 @@
 import type { Mail, Mailer } from '../../identity/application/mailer.port.js';
 import {
+  CONTACT_MONTHS,
   decisionProblem,
   hasConflict,
   isOverdue,
@@ -109,6 +110,11 @@ export class ReplyReports {
       this.send(reportDecidedMail(email, outcome, at, reason));
     }
     return null;
+  }
+
+  /** Runs by itself now and then: nobody has to remember it. */
+  forgetContacts(): Promise<void> {
+    return this.repository.forgetContacts(CONTACT_MONTHS);
   }
 
   /** After saving and without waiting: what was decided stands even if the email does not go out. */

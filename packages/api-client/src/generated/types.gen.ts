@@ -214,6 +214,12 @@ export type ExportDataResponses = {
             notes: string | null;
             photo: string | null;
         }>;
+        replyReports: Array<{
+            replyId: string;
+            reason: string;
+            details: string | null;
+            createdAt: string;
+        }>;
         reports: Array<{
             bookingId: string;
             reason: string;

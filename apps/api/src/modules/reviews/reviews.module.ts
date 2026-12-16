@@ -1,4 +1,4 @@
-import { Logger, Module } from '@nestjs/common';
+import { Logger, Module, type OnModuleDestroy, type OnModuleInit } from '@nestjs/common';
 import { BookingNotifier } from '../bookings/application/booking-notifier.port.js';
 import { BookingRepository } from '../bookings/application/booking-repository.port.js';
 import { BookingsModule } from '../bookings/bookings.module.js';
@@ -12,6 +12,8 @@ import { ReplyReportRepository } from './application/reply-report-repository.por
 import { ReplyReports } from './application/reply-reports.js';
 import { ReviewRepository } from './application/review-repository.port.js';
 import { Reviews } from './application/reviews.js';
+
+const EVERY_MS = 60 * 60_000;
 
 @Module({
   imports: [IdentityModule, BookingsModule],
@@ -39,4 +41,21 @@ import { Reviews } from './application/reviews.js';
   ],
   exports: [ReplyReports],
 })
-export class ReviewsModule {}
+export class ReviewsModule implements OnModuleInit, OnModuleDestroy {
+  private timer?: NodeJS.Timeout;
+
+  constructor(private readonly reports: ReplyReports) {}
+
+  onModuleInit() {
+    this.timer = setInterval(() => {
+      this.reports
+        .forgetContacts()
+        .catch((error) => console.error('forgetting report contacts failed', error));
+    }, EVERY_MS);
+    this.timer.unref();
+  }
+
+  onModuleDestroy() {
+    clearInterval(this.timer);
+  }
+}

@@ -6,8 +6,10 @@ import {
   count,
   desc,
   eq,
+  inArray,
   isNotNull,
   isNull,
+  lt,
   min,
   or,
   sql,
@@ -219,6 +221,30 @@ export class DrizzleReplyReportRepository extends ReplyReportRepository {
       await tx.update(replyReport).set({ status: 'resolved', updatedAt: now }).where(open);
       return { author: { email: written.replyAuthorEmail, body: reply.body }, reporters };
     });
+  }
+
+  async forgetContacts(months: number) {
+    const before = sql`now() - make_interval(months => ${months})`;
+    await this.db
+      .update(replyReport)
+      .set({ name: null, email: null })
+      .where(
+        and(
+          isNotNull(replyReport.email),
+          or(
+            // Nothing else changes a report after the decision that closed it.
+            and(eq(replyReport.status, 'resolved'), lt(replyReport.updatedAt, before)),
+            // It arrived while the answer was being hidden, so no decision closed it.
+            inArray(
+              replyReport.replyId,
+              this.db
+                .select({ id: reviewReply.id })
+                .from(reviewReply)
+                .where(lt(reviewReply.hiddenAt, before)),
+            ),
+          ),
+        ),
+      );
   }
 
   /** The oldest first. */
