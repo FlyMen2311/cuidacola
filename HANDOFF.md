@@ -1,14 +1,16 @@
 # Handoff
 
 - Folder: `~/Projects/cuidacola` inside WSL. Do not work in `/mnt/c/Projects/cuidacola`: it is the old copy.
-- Branch: `feat/reply-personal-data` (T021).
-- Spec: `specs/016-sustituto-y-respuestas/`, amendment A (approved). T001 to T021 are ticked; T022 and T023 are left.
-- Last task done: T021, personal data: `replyReports` in the export, and `ReplyReports.forgetContacts` every hour.
-- Next task: T022, the last look in the browser, accessibility and a journey in `e2e/tests` for stories 3 and 4.
-- `pnpm check`: passes on `feat/reply-personal-data` (app 80 tests, API 418).
+- Branch: `test/reply-journeys` (T022).
+- Spec: `specs/016-sustituto-y-respuestas/`, amendment A (approved). T001 to T022 are ticked; T023 is left.
+- Last task done: T022, two journeys in `e2e/tests/reply-reports.spec.js`, with the accessibility audit. They use the local
+  database to move a booking to the past and to name an administrator.
+- Next task: T023, documentation: roadmap, `docs/competencia.md`, `docs/arquitectura.md` and a note in spec 011 FR-001.
+- `pnpm check`: passes on `test/reply-journeys` (app 80 tests, API 418). Browser journeys: 51 pass, 1 skipped.
 - Open problems:
-  - T022 still has to try in the browser: the report form when the session has ended, and the report of a booking, which now
-    shares its list of reasons.
+  - With Stripe keys in `.env`, 2 journeys of `search.spec.js` fail (accepting needs the payouts set up). Run them as CI does:
+    `AUTH_RATE_LIMIT=false API_RATE_LIMIT=false PASSWORD_BREACH_CHECK=false STRIPE_SECRET_KEY= STRIPE_WEBHOOK_SECRET= docker
+    compose up -d --wait`, then `pnpm --filter e2e e2e`. Afterwards, `docker compose up -d --wait` puts it back.
   - A stale incremental build of `apps/api` can make `pnpm api:generate` pass locally and fail in CI; delete
     `apps/api/dist` and regenerate if CI says the client is stale.
 - To verify by the next agent: nothing pending.

@@ -1,4 +1,6 @@
+import AxeBuilder from '@axe-core/playwright';
 import { expect } from '@playwright/test';
+import pg from 'pg';
 
 import { unique } from './unique.js';
 
@@ -9,6 +11,33 @@ export const PICTURE = Buffer.from(
   'iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAACXBIWXMAAAPoAAAD6AG1e1JrAAAAEklEQVQImWM40eZ1os2LAUIBAC6mBmFrE0fVAAAAAElFTkSuQmCC',
   'base64',
 );
+
+/** What an automated audit can find at level A and AA of WCAG 2.1 (spec 014, FR-009). */
+export async function audit(page) {
+  const { violations } = await new AxeBuilder({ page })
+    // The map is a third-party canvas; its list of results is the accessible way in.
+    .exclude('.maplibregl-map')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+    .analyze();
+  return violations.map((one) => `${one.id}: ${one.help} (${one.nodes.length})`);
+}
+
+/** Asks the local database for what the API has no way to do, like moving a booking to the past. */
+export async function query(text, values) {
+  process.loadEnvFile('../.env');
+  const client = new pg.Client({
+    host: '127.0.0.1',
+    user: process.env.POSTGRES_USER,
+    password: process.env.POSTGRES_PASSWORD,
+    database: process.env.POSTGRES_DB,
+  });
+  await client.connect();
+  try {
+    return (await client.query(text, values)).rows;
+  } finally {
+    await client.end();
+  }
+}
 
 export async function confirmationFor(request, email) {
   let link;
@@ -25,7 +54,7 @@ export async function confirmationFor(request, email) {
   return link;
 }
 
-/** A sitter ready to be found, set up through the API. */
+/** A sitter ready to be found, set up through the API. Returns their email. */
 export async function sitter(request, firstName, weekdays = [6, 7]) {
   const email = `e2e-found-${unique()}@example.com`;
   const created = await request.post(`${API}/auth/sign-up/email`, {
@@ -68,6 +97,7 @@ export async function sitter(request, firstName, weekdays = [6, 7]) {
     maxPets: 2,
     weekdays,
   });
+  return email;
 }
 
 /** An owner with a profile and a dog, signed in on `request` and ready to book. */
