@@ -1,6 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { and, count, desc, eq, isNull, sql, sum } from 'drizzle-orm';
 import { DATABASE, type Database } from '../../../database/database.module.js';
+import { isHidden } from '../../../database/profile-visibility.js';
 import { commentHidden, shownComment, visibleReview } from '../../../database/review-visibility.js';
 import { booking, profile, review, reviewReply } from '../../../database/schema.js';
 import {
@@ -94,6 +95,10 @@ export class DrizzleReviewRepository extends ReviewRepository {
       .onConflictDoNothing()
       .returning({ id: review.id });
     return added.length > 0 ? ('ADDED' as const) : ('ALREADY_REVIEWED' as const);
+  }
+
+  isHidden(sitterId: string): Promise<boolean> {
+    return isHidden(this.db, sitterId);
   }
 
   async about(

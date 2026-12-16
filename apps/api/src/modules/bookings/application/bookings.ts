@@ -68,7 +68,7 @@ export class Bookings {
     if (!(await this.sitters.find(ownerId))) return 'PROFILE_REQUIRED';
     const sitter = await this.sitters.find(sitterId);
     // Only those who can be found can be booked.
-    if (sitterId === ownerId || !sitter?.enabled || !sitter.offer || !sitter.photoKey) {
+    if (sitterId === ownerId || !sitter?.visible || !sitter.offer || !sitter.photoKey) {
       return 'SITTER_NOT_FOUND';
     }
     // Whoever blocked, or was blocked, finds the sitter just as unavailable (spec 011).
@@ -153,7 +153,7 @@ export class Bookings {
         continue;
       }
       const sitter = await this.sitters.find(candidate.id);
-      if (!sitter?.enabled || !sitter.offer) continue;
+      if (!sitter?.visible || !sitter.offer) continue;
       const fit = substituteFor(
         found,
         sitter.offer,

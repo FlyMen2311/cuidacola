@@ -41,10 +41,10 @@ export class Sitters {
     return tidied;
   }
 
-  /** What anyone may see, built field by field. Nothing while the mode is off. */
+  /** What anyone may see, built field by field. Nothing while the mode is off or the team hid it. */
   async publicSitter(userId: string): Promise<PublicSitter | null> {
     const sitter = await this.repository.find(userId);
-    if (!sitter?.enabled || !sitter.offer) return null;
+    if (!sitter?.visible || !sitter.offer) return null;
     const { description, prices, pets, dogSizes, maxPets, weekdays } = sitter.offer;
     return {
       id: sitter.id,

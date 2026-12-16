@@ -46,6 +46,10 @@ class FakeReviews extends ReviewRepository {
     return 'ADDED' as const;
   }
 
+  async isHidden() {
+    return false;
+  }
+
   async about(): Promise<PublicReview[]> {
     return [];
   }

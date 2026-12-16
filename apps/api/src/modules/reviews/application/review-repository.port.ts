@@ -51,6 +51,8 @@ export abstract class ReviewRepository {
   /** What each side wrote about one booking, whatever the team did with it. */
   abstract ofBooking(bookingId: string): Promise<WrittenReview[]>;
   abstract add(review: Review): Promise<'ADDED' | 'ALREADY_REVIEWED'>;
+  /** Whether the team hides the profile of this sitter now. */
+  abstract isHidden(sitterId: string): Promise<boolean>;
   /** Only those already visible, newest first. */
   abstract about(
     subjectId: string,
