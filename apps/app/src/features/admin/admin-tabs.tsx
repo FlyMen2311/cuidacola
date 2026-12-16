@@ -9,6 +9,7 @@ const TABS = [
   { key: 'disputes', label: 'tabDisputes', href: '/admin' },
   { key: 'reports', label: 'tabReports', href: '/admin/reports' },
   { key: 'texts', label: 'tabTexts', href: '/admin/reviews' },
+  { key: 'profiles', label: 'tabProfiles', href: '/admin/profiles' },
   { key: 'appeals', label: 'tabAppeals', href: '/admin/appeals' },
 ] as const;
 
