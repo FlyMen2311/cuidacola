@@ -43,6 +43,8 @@ import {
 
 const author = aliasedTable(profile, 'author');
 const subject = aliasedTable(profile, 'subject');
+const authorUser = aliasedTable(user, 'author_user');
+const subjectUser = aliasedTable(user, 'subject_user');
 const listed = {
   id: review.id,
   rating: review.rating,
@@ -203,6 +205,20 @@ export class DrizzleReviewReportRepository extends ReviewReportRepository {
       // Holds the review: another decision, or a new report of it, waits until this one is done.
       const [found] = await tx.select().from(review).where(eq(review.id, reviewId)).for('update');
       if (!found) return 'NOT_FOUND' as const;
+      const [people] = await tx
+        .select({
+          authorName: author.firstName,
+          authorEmail: authorUser.email,
+          subjectName: subject.firstName,
+          subjectEmail: subjectUser.email,
+        })
+        .from(review)
+        .innerJoin(author, eq(author.userId, review.authorId))
+        .innerJoin(authorUser, eq(authorUser.id, review.authorId))
+        .innerJoin(subject, eq(subject.userId, review.subjectId))
+        .innerJoin(subjectUser, eq(subjectUser.id, review.subjectId))
+        .where(eq(review.id, reviewId));
+      if (!people) return 'NOT_FOUND' as const;
       const open = and(eq(textReport.reviewId, reviewId), eq(textReport.status, 'open'));
       const problem = check({
         authorId: found.authorId,
@@ -214,6 +230,21 @@ export class DrizzleReviewReportRepository extends ReviewReportRepository {
         openReports: await tx.$count(textReport, open),
       });
       if (problem) return problem;
+
+      const reporters = await tx
+        .select({
+          email: sql<string>`coalesce(${user.email}, ${textReport.email})`,
+          reportedAt: textReport.createdAt,
+        })
+        .from(textReport)
+        .leftJoin(user, eq(user.id, textReport.reporterId))
+        .where(
+          and(
+            outcome === 'restored' ? eq(textReport.reviewId, reviewId) : open,
+            // Those without an account are erased some time after the decision (FR-014).
+            or(isNotNull(user.email), isNotNull(textReport.email)),
+          ),
+        );
 
       const now = new Date();
       await tx.insert(textDecision).values({
@@ -239,7 +270,15 @@ export class DrizzleReviewReportRepository extends ReviewReportRepository {
           .where(eq(review.id, reviewId));
       }
       await tx.update(textReport).set({ status: 'resolved', updatedAt: now }).where(open);
-      return null;
+      const { authorName, subjectName, authorEmail, subjectEmail } = people;
+      return {
+        review: { rating: found.rating, comment: found.comment, authorName, subjectName },
+        authorEmail,
+        subjectEmail,
+        ratingChanged:
+          outcome === 'withdrawn' || (outcome === 'restored' && found.withdrawnAt !== null),
+        reporters,
+      };
     });
   }
 

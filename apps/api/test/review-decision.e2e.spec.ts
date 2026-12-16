@@ -380,4 +380,114 @@ describe('deciding about a reported review', () => {
     const replies = (await eva.call('GET', '/admin/reply-reports')).json().open;
     expect(replies.some((one: { id: string }) => one.id === replyId)).toBe(true);
   });
+
+  const mailTo = (email: string) => inbox.filter((one) => one.to === email);
+  /** Reported by someone without an account, and not by the person it is about. */
+  async function reportedByVisitor(email: string) {
+    const all = await reviewed();
+    const reviewId = (await ofSitter(all.vera)).reviews[0].id as string;
+    await app.inject({
+      method: 'POST',
+      url: `/v1/reviews/${reviewId}/reports`,
+      headers: { origin: WEB },
+      payload: { name: 'Eva', email, reason: 'other', details: 'Un detalle privado' },
+    });
+    inbox.length = 0;
+    return { ...all, reviewId };
+  }
+
+  it('tells the author why their comment is hidden, that the stars count and how to complain', async () => {
+    const eva = await admin('Eva');
+    const { vera, ana, reviewId } = await reportedByVisitor('mira1@example.com');
+    await decide(eva, reviewId, 'comment_hidden');
+    const [mail, ...more] = mailTo(ana.email);
+    expect(more).toEqual([]);
+    expect(mail?.subject).toBe('Hemos ocultado el comentario de tu valoración');
+    expect(mail?.text).toContain('«Llegó tarde»');
+    expect(mail?.text).toContain(reason);
+    expect(mail?.text).toMatch(/estrellas.*siguen/);
+    expect(mail?.text).toContain('responde a este correo');
+    // Never that of who reported it, nor what they said.
+    expect(mail?.text).not.toMatch(/mira1|Eva|Un detalle privado/);
+    const [told] = mailTo('mira1@example.com');
+    expect(told?.text).toContain(reason);
+    // Without an account, anyone may have left that address: not a word of the review.
+    expect(told?.text).not.toMatch(/Llegó tarde|Ana|Vera|Un detalle privado/);
+    // Their rating is the same, so there is nothing to tell them.
+    expect(mailTo(vera.email)).toEqual([]);
+  });
+
+  it('tells the three of them when it is withdrawn', async () => {
+    const eva = await admin('Eva');
+    const { vera, ana, reviewId } = await reportedByVisitor('mira2@example.com');
+    await withdraw(eva, reviewId);
+    const [author] = mailTo(ana.email);
+    expect(author?.subject).toBe('Hemos retirado tu valoración');
+    expect(author?.text).toMatch(/3 de 5/);
+    expect(author?.text).toContain('«Llegó tarde»');
+    expect(author?.text).toContain('se escribió bajo presión');
+    expect(author?.text).toContain(reason);
+    expect(author?.text).toContain('responde a este correo');
+    const [subject, ...more] = mailTo(vera.email);
+    expect(more).toEqual([]);
+    expect(subject?.subject).toBe('Tu nota en Cuidacola ha cambiado');
+    expect(subject?.text).toContain('Ana');
+    expect(subject?.text).not.toContain('mira2');
+    expect(mailTo('mira2@example.com')).toHaveLength(1);
+  });
+
+  it('writes once to the person it is about when they are who reported it', async () => {
+    const eva = await admin('Eva');
+    const { vera, reviewId } = await reported();
+    inbox.length = 0;
+    await withdraw(eva, reviewId);
+    const mails = mailTo(vera.email);
+    expect(mails).toHaveLength(1);
+    expect(mails[0]?.subject).toBe('Hemos retirado la valoración que denunciaste');
+    expect(mails[0]?.text).toMatch(/no cuenta en la nota/);
+  });
+
+  it('does not tell the author that there was a report when it is kept', async () => {
+    const eva = await admin('Eva');
+    const { vera, ana, reviewId } = await reported();
+    inbox.length = 0;
+    await decide(eva, reviewId, 'kept');
+    expect(mailTo(ana.email)).toEqual([]);
+    expect(mailTo(vera.email)[0]?.subject).toBe('Mantenemos la valoración que denunciaste');
+  });
+
+  it('tells them when it is back, and the person it is about only if their rating changes', async () => {
+    const [eva, leo] = [await admin('Eva'), await admin('Leo')];
+    const hidden = await reportedByVisitor('mira3@example.com');
+    await decide(eva, hidden.reviewId, 'comment_hidden');
+    inbox.length = 0;
+    await decide(leo, hidden.reviewId, 'restored');
+    expect(mailTo(hidden.ana.email)[0]?.subject).toBe('Tu valoración vuelve a verse completa');
+    expect(mailTo('mira3@example.com')).toHaveLength(1);
+    expect(mailTo(hidden.vera.email)).toEqual([]);
+
+    const gone = await reportedByVisitor('mira4@example.com');
+    await withdraw(eva, gone.reviewId);
+    inbox.length = 0;
+    await decide(leo, gone.reviewId, 'restored');
+    expect(mailTo(gone.ana.email)).toHaveLength(1);
+    expect(mailTo(gone.vera.email)[0]?.subject).toBe('Tu nota en Cuidacola ha cambiado');
+  });
+
+  it('says only the stars when there was no comment, and sends nothing if it is refused', async () => {
+    const eva = await admin('Eva');
+    const [vera, ana] = [await sitter('Vera'), await person('Ana')];
+    const id = await booked(ana, vera);
+    await review(ana, id, 1);
+    await review(vera, id, 5);
+    const reviewId = (await ofSitter(vera)).reviews[0].id;
+    await report(vera, reviewId);
+    inbox.length = 0;
+    await decide(eva, reviewId, 'comment_hidden');
+    await decide(eva, reviewId, 'withdrawn');
+    expect(inbox).toEqual([]);
+    await withdraw(eva, reviewId);
+    expect(mailTo(ana.email)[0]?.text).toMatch(/1 de 5/);
+    expect(mailTo(ana.email)[0]?.text).not.toMatch(/«|null/);
+  });
 });

@@ -57,6 +57,17 @@ export interface ReviewFile {
 
 export type ReviewDecision = ReviewVerdict & { reviewId: string; adminId: string };
 
+/** Whom to tell about a decision, and about what. */
+export interface DecidedReview {
+  review: { rating: number; comment: string | null; authorName: string; subjectName: string };
+  authorEmail: string;
+  subjectEmail: string;
+  /** It starts or stops counting in the rating of the person it is about. */
+  ratingChanged: boolean;
+  /** Those whose report this answers or, when it is shown again, all who reported it. */
+  reporters: { email: string; reportedAt: Date }[];
+}
+
 export abstract class ReviewReportRepository {
   /**
    * The review, if this person may read it: what is said about a sitter is public, and the rest only
@@ -80,5 +91,5 @@ export abstract class ReviewReportRepository {
   abstract decide<Problem extends string>(
     decision: ReviewDecision,
     check: (state: ReviewState) => Problem | null,
-  ): Promise<Problem | 'NOT_FOUND' | null>;
+  ): Promise<Problem | 'NOT_FOUND' | DecidedReview>;
 }
