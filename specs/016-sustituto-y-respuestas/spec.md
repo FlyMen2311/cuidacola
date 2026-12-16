@@ -2,7 +2,7 @@
 
 Estado: **aprobada el 2026-12-13** por el product owner, con las tres decisiones de más abajo. Antes de implementar
 hacen falta `plan.md` y `tasks.md`.
-**Ampliación A** (denunciar y ocultar respuestas): **borrador del 2026-12-16**, pendiente de aprobar. Está al final.
+**Ampliación A** (denunciar y ocultar respuestas): **aprobada el 2026-12-16**. Está al final.
 Depende de la 006 (reservas), 008 (pagos), 009 (valoraciones), 010 (cancelaciones) y 011 (denuncias), todas hechas.
 
 ## Qué y para qué
@@ -79,7 +79,7 @@ comisiones o de la política de cancelación (010).
 
 # Ampliación A: denunciar y ocultar respuestas
 
-Estado: **borrador** (2026-12-16). No se toca código hasta que el product owner la apruebe.
+Estado: **aprobada el 2026-12-16** por el product owner, con las tres decisiones de más abajo.
 
 ## Qué falta y por qué
 
@@ -144,17 +144,14 @@ podido localizar.
 - El **100 %** de las respuestas ocultadas tiene motivo, responsable y correo a su autor.
 - Toda denuncia se decide en **48 horas**; las que pasan de ahí se ven en el panel.
 
-## Decisiones que necesito del product owner
+## Decisiones del product owner (2026-12-16)
 
-1. **¿Se puede denunciar sin cuenta?** Recomiendo **sí**: es lo que pide el artículo 16. Pedir cuenta ahorra trabajo y frena
-   abusos, pero probablemente habría que cambiarlo antes de lanzar.
-2. **¿Cómo recurre el autor?** Recomiendo **respondiendo al correo**, y que otro administrador pueda volver a mostrar la
-   respuesta. La alternativa es una pantalla de revisiones como la de las suspensiones (011 T002b): más trabajo para un
-   caso que será raro. Exige un buzón que alguien lea (cuenta de correo, 012).
-3. **¿Entran también los comentarios de las valoraciones?** La ley los trata igual y hoy tampoco se pueden denunciar. Recomiendo
-   una **spec aparte, antes de lanzar**, porque ocultar una valoración obliga a decidir qué pasa con la nota.
+- **Denunciar sin cuenta:** sí, dejando nombre y correo (FR-010, FR-012).
+- **Recurso del autor:** responde al correo de la decisión y otro administrador puede volver a mostrar la respuesta (FR-016). Sin
+  pantalla propia. Exige un buzón que alguien lea (cuenta de correo, 012).
+- **Comentarios de las valoraciones:** van en una spec aparte, antes de lanzar, porque hay que decidir qué pasa con la nota.
 
 ## Fuera de alcance de la ampliación
 
-Denunciar valoraciones, perfiles o fotos (decisión 3), filtros automáticos de palabras, sancionar a la persona desde aquí
+Denunciar valoraciones, perfiles o fotos (las valoraciones, en su propia spec), filtros automáticos de palabras, sancionar a la persona desde aquí
 (para eso está la denuncia de la 011) y editar el texto de una respuesta.

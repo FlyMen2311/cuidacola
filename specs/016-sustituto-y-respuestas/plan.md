@@ -95,14 +95,14 @@ Primero las pruebas, como en el resto del proyecto (método de desarrollo guiado
 
 # Plan de la ampliación A
 
-Estado: **borrador** (2026-12-16), escrito con las tres recomendaciones de la spec. Si cambia alguna, cambia el plan.
+Estado: **aprobado el 2026-12-16** con la ampliación.
 Sin dependencias nuevas y sin tocar dinero.
 
 ## Constitución
 
 | Principio                    | Cómo se cumple                                                                                       |
 | ---------------------------- | ---------------------------------------------------------------------------------------------------- |
-| I. La spec va primero        | Ampliación de la 016 con plan y tareas; nada de código hasta aprobarla.                              |
+| I. La spec va primero        | Ampliación de la 016 aprobada con su plan y sus tareas.                                              |
 | III. Hexagonal               | Las reglas (quién denuncia, motivo, quién decide) van en el dominio de `reviews`, con pruebas antes. |
 | V. Contratos compatibles     | Solo se añaden rutas y un campo, salvo una que se retira (decisión A5).                              |
 | XII. Mejor que lo que existe | Motivo siempre comunicado a las dos partes y plazo de 48 horas visible en el panel.                  |

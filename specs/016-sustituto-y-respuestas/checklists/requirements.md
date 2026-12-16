@@ -32,5 +32,5 @@ Creada el 2026-12-13. Spec: `../spec.md`.
 - [x] Criterios de éxito medibles y alcance acotado
 - [x] Competencia revisada (Rover; de Gudog no se ha localizado una política publicada)
 - [x] Coherencia: excepción a la 011 FR-001 explicada; 009 (doble ciego) se respeta
-- [ ] Decisiones del product owner (3, ver la spec)
+- [x] Decisiones del product owner (3, ver la spec)
 - [ ] Revisión legal de los artículos 16 y 17 y del plazo de 6 meses (012)

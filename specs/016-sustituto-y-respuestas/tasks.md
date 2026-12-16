@@ -36,7 +36,7 @@ Pruebas primero en cada tarea. Al cambiar un endpoint o su esquema: `pnpm api:ge
 
 ## Ampliación A: denunciar y ocultar respuestas
 
-**Borrador: no empezar hasta que la ampliación esté aprobada.** La T011 se dio por hecha sin cumplir la historia 2.3: no se podía
+Aprobada el 2026-12-16. La T011 se dio por hecha sin cumplir la historia 2.3: no se podía
 denunciar desde la ficha y ocultar no pedía motivo. Estas tareas lo completan.
 
 - [ ] T015 Dominio: motivos, quién puede denunciar, motivo mínimo de la decisión y conflicto de interés. Pruebas
