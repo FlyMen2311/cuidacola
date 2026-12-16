@@ -18,7 +18,7 @@
 | 014 | Web de escritorio        | Navegación, búsqueda con mapa, ficha y paneles para pantallas grandes                                                     | Hecha     |
 | 015 | Pulido visual            | Segundo repaso de web y móvil: escritorio, tipografía, formularios                                                        | Hecha     |
 | 016 | Sustituto y respuestas   | Sustitutos cuando cancela el cuidador; respuesta a valoraciones, que se puede denunciar y que el equipo oculta con motivo | Hecha     |
-| 017 | Denunciar valoraciones   | Denunciar el comentario de una valoración y decidir qué pasa con la nota; spec por escribir, antes de lanzar              | Pendiente |
+| 017 | Denunciar valoraciones   | Denunciar el comentario de una valoración y decidir qué pasa con la nota; spec aprobada, antes de lanzar                  | Pendiente |
 
 Pendientes que dependen de cuentas o decisiones externas:
 
