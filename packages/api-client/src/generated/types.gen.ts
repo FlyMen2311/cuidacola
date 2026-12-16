@@ -1037,6 +1037,26 @@ export type ReportReplyResponses = {
 
 export type ReportReplyResponse = ReportReplyResponses[keyof ReportReplyResponses];
 
+export type ReportReviewData = {
+    body: {
+        reason: 'offensive' | 'personal_data' | 'spam' | 'not_this_care' | 'fake_or_pressured' | 'other';
+        details?: string | null;
+        name?: string;
+        email?: string;
+    };
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/reviews/{id}/reports';
+};
+
+export type ReportReviewResponses = {
+    204: void;
+};
+
+export type ReportReviewResponse = ReportReviewResponses[keyof ReportReviewResponses];
+
 export type ReportBookingData = {
     body: {
         reason: 'no_show' | 'unsafe' | 'harassment' | 'fraud' | 'other';

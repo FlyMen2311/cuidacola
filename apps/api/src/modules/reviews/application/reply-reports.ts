@@ -6,7 +6,6 @@ import {
   isOverdue,
   type ReplyDecisionProblem,
   type ReplyReportReason,
-  type Reporter,
   reportProblem,
 } from '../domain/reply-report.js';
 import {
@@ -16,6 +15,7 @@ import {
   reportReceivedMail,
 } from './reply-report-mails.js';
 import type { ReplyDecision, ReplyReportRepository } from './reply-report-repository.port.js';
+import { type Reporting, takeReport } from './take-report.js';
 
 export type ReplyReportRefusal =
   | 'NOT_FOUND'
@@ -38,36 +38,19 @@ export class ReplyReports {
   ) {}
 
   async file(
-    reporter: Reporter & { email: string },
+    reporter: Reporting,
     replyId: string,
     said: { reason: ReplyReportReason; details: string | null },
   ): Promise<ReplyReportRefusal | null> {
     const account = 'userId' in reporter ? reporter.userId : null;
-    const visitor = 'userId' in reporter ? null : reporter;
     const reply = await this.repository.readable(replyId, account);
     if (!reply) return 'NOT_FOUND';
     const problem = reportProblem(reply, reporter, said.reason, said.details);
     if (problem) return problem;
-    const email = reporter.email.trim().toLowerCase();
-    // The author without signing in, or someone using their address: an email would tell them that there
-    // is a report, and a refusal whose address it is.
-    if (visitor && email === reply.authorEmail.toLowerCase()) return null;
-    const added = await this.repository.add({
-      id: crypto.randomUUID(),
-      replyId,
-      reporterId: account,
-      name: visitor?.name.trim() ?? null,
-      email: visitor && email,
-      reason: said.reason,
-      details: said.details?.trim() || null,
+    return takeReport(reporter, reply.authorEmail, said, {
+      save: (report) => this.repository.add({ ...report, replyId }),
+      confirm: (email) => this.send(reportReceivedMail(email)),
     });
-    if (added === 'ADDED') {
-      this.send(reportReceivedMail(email));
-      return null;
-    }
-    // Without an account it is answered like the first time: telling them apart would let the author try
-    // emails until finding who reported them (FR-015).
-    return account ? 'ALREADY_REPORTED' : null;
   }
 
   /** For administrators: what waits for a decision, and what is hidden now. */

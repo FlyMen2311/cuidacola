@@ -7,7 +7,7 @@ Orden de dependencia. Cada tarea termina con `pnpm check` en verde y sus pruebas
       comprueba que las denuncias y decisiones anteriores siguen ahí y que las decisiones no se pueden editar.
 - [x] T003 Visibilidad: retirada y comentario oculto en ficha, media, búsqueda, reserva y descarga, con pruebas de que el texto no
       se escapa y de que el doble ciego no cambia. (FR-005, 006, 009, 010, 014)
-- [ ] T004 Denunciar una valoración: ruta con y sin cuenta, límite y respuestas. (historia 1, FR-001, 012)
+- [x] T004 Denunciar una valoración: ruta con y sin cuenta, límite y respuestas. (historia 1, FR-001, 012)
 - [ ] T005 Cola, ficha con datos de la reserva y efecto en la nota, y decisión. (historia 2)
 - [ ] T006 Correos: a quien denuncia, a quien escribió y, si cambia su nota, a la persona valorada. (historia 3, FR-012, 013)
 - [ ] T007 Pantalla: «Denunciar» en cada valoración, aviso de comentario oculto y la opción que no se puede enviar (D8).

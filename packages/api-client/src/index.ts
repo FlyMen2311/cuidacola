@@ -47,6 +47,7 @@ export {
   replyToReview,
   reportBooking,
   reportReply,
+  reportReview,
   requestBooking,
   requestReview,
   respondToDispute,
