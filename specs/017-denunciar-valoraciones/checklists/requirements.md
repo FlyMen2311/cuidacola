@@ -8,5 +8,5 @@
 - [x] Ley española leída en el BOE (artículo 20.4 de consumidores y 27.8 de competencia desleal)
 - [x] Competencia revisada: Airbnb y Rover
 - [ ] Política de valoraciones de Gudog (su página de ayuda no se ha podido leer)
-- [ ] Decisiones del product owner (3, ver la spec)
+- [x] Decisiones del product owner (3, ver la spec)
 - [ ] Revisión legal (012)

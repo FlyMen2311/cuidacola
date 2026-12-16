@@ -1,7 +1,7 @@
 # Spec 017: Denunciar valoraciones
 
-Estado: **borrador** (2026-12-16), pendiente de que el product owner la apruebe y responda a las tres decisiones del final.
-Antes de implementar hacen falta `plan.md` y `tasks.md`.
+Estado: **aprobada el 2026-12-16** por el product owner, con las tres decisiones del final. Antes de implementar hacen falta
+`plan.md` y `tasks.md`.
 Depende de la 009 (valoraciones), la 011 (denuncias) y la 016 (denuncia de respuestas), todas en uso.
 
 ## Qué y para qué
@@ -117,14 +117,12 @@ si no le devuelven dinero no está opinando.
 - **La reserva tiene una disputa abierta:** el equipo lo ve en la ficha; la denuncia no espera a la disputa ni la decide.
 - **Quien escribió borra su cuenta:** la valoración y sus denuncias desaparecen, como hoy.
 
-## Decisiones que necesito
+## Decisiones del product owner (2026-12-16)
 
-1. **¿Qué pasa con la nota?** Recomiendo las dos medidas de la tabla: ocultar el comentario mantiene la nota; retirar la
-   valoración la quita. La alternativa sencilla, quitarla siempre, premia a quien recibe un insulto en una crítica cierta.
-2. **¿Se avisa en la ficha de que hay un comentario oculto?** Recomiendo que sí, con una frase neutra: explica por qué hay una nota
-   sin texto y es más transparente. Una valoración retirada no deja rastro público.
-3. **¿Puede quien escribió corregir el comentario oculto?** Recomiendo que no en esta versión: puede pedir una revisión por
-   correo. Permitirlo obligaría a revisar cada texto nuevo.
+1. **La nota:** dos medidas. Ocultar el comentario mantiene la nota; retirar la valoración la quita (FR-005, FR-006). Quitarla
+   siempre premiaría a quien recibe un insulto en una crítica cierta.
+2. **Aviso en la ficha:** sí, con una frase neutra donde estaba el comentario. Una valoración retirada no deja rastro público.
+3. **Corregir el comentario oculto:** no en esta versión. Quien lo escribió puede pedir una revisión por correo.
 
 ## Fuera de alcance
 
