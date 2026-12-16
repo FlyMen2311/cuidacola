@@ -25,3 +25,12 @@ Creada el 2026-12-13. Spec: `../spec.md`.
 ## Notas
 
 - Lista para aprobar; después, `plan.md` y `tasks.md`.
+
+## Ampliación A (2026-12-16)
+
+- [x] Historias con escenarios de aceptación y reglas comprobables
+- [x] Criterios de éxito medibles y alcance acotado
+- [x] Competencia revisada (Rover; de Gudog no se ha localizado una política publicada)
+- [x] Coherencia: excepción a la 011 FR-001 explicada; 009 (doble ciego) se respeta
+- [x] Decisiones del product owner (3, ver la spec)
+- [ ] Revisión legal de los artículos 16 y 17 y del plazo de 6 meses (012)

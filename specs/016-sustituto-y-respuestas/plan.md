@@ -55,14 +55,13 @@ Sin dependencias nuevas, sin cambios en pagos, comisión ni política de cancela
 
 Una tabla nueva, migración sin tocar las existentes:
 
-| Campo        | Tipo        | Notas                                                            |
-| ------------ | ----------- | ---------------------------------------------------------------- |
-| `booking_id` | uuid        | reserva de la valoración; clave con `direction`                  |
-| `direction`  | texto       | `owner_to_sitter` o `sitter_to_owner` (la valoración contestada) |
-| `author_id`  | texto       | quien responde (la persona valorada); borrado en cascada         |
-| `body`       | texto       | hasta 1000 caracteres (`MAX_COMMENT`)                            |
-| `created_at` | timestamptz | por defecto ahora                                                |
-| `hidden_at`  | timestamptz | nulo salvo que el equipo la oculte                               |
+| Campo        | Tipo        | Notas                                                    |
+| ------------ | ----------- | -------------------------------------------------------- |
+| `review_id`  | texto       | la valoración que contesta; única, se borra con ella     |
+| `author_id`  | texto       | quien responde (la persona valorada); borrado en cascada |
+| `body`       | texto       | hasta 1000 caracteres (`MAX_COMMENT`)                    |
+| `created_at` | timestamptz | por defecto ahora                                        |
+| `hidden_at`  | timestamptz | nulo salvo que el equipo la oculte                       |
 
 ## Contratos (solo añadidos)
 
@@ -93,3 +92,56 @@ Primero las pruebas, como en el resto del proyecto (método de desarrollo guiado
 
 - El filtro por fechas puede dejar la lista vacía en poblaciones pequeñas: es el caso «nadie libre» de la spec (historia 1.4).
 - Doble envío de la respuesta: lo impide la clave única; la pantalla desactiva el botón al enviar.
+
+# Plan de la ampliación A
+
+Estado: **aprobado el 2026-12-16** con la ampliación.
+Sin dependencias nuevas y sin tocar dinero.
+
+## Constitución
+
+| Principio                    | Cómo se cumple                                                                                       |
+| ---------------------------- | ---------------------------------------------------------------------------------------------------- |
+| I. La spec va primero        | Ampliación de la 016 aprobada con su plan y sus tareas.                                              |
+| III. Hexagonal               | Las reglas (quién denuncia, motivo, quién decide) van en el dominio de `reviews`, con pruebas antes. |
+| V. Contratos compatibles     | Solo se añaden rutas y un campo, salvo una que se retira (decisión A5).                              |
+| XII. Mejor que lo que existe | Motivo siempre comunicado a las dos partes y plazo de 48 horas visible en el panel.                  |
+
+## Decisiones
+
+- **A1. Tabla propia `reply_report`, no la `report` de la 011.** Aquella exige reserva y persona, y es única por reserva y
+  denunciante. Forzar ahí un caso distinto rompería esa regla y mezclaría las prioridades (FR-013).
+- **A2. Registro `reply_decision` de solo inserción**, sin claves hacia cuentas ni respuestas y con el mismo disparador que
+  `report_decision`. `review_reply.hidden_at` sigue diciendo si se ve; el registro dice por qué.
+- **A3. La decisión es por respuesta, no por denuncia:** una transacción bloquea la respuesta, guarda la decisión,
+  cambia `hidden_at` y cierra las denuncias abiertas. Dos administradores a la vez: el segundo recibe 409.
+- **A4. Los correos salen después de guardar**, como en `Moderation`. Un fallo del correo no deshace la decisión.
+- **A5. Se retira `PUT /v1/admin/bookings/{id}/reviews/{direction}/reply/hidden`.** Oculta sin motivo (FR-018). No la usa ninguna
+  pantalla ni ha salido a producción, así que no hay apps instaladas que romper.
+- **A6. Una respuesta que no puedes ver da 404**, exista o no: oculta, aún en doble ciego, o de una reserva ajena cuando no es
+  pública (las respuestas de los dueños solo las ven las dos partes).
+
+## Modelo de datos
+
+Una migración; las tablas actuales no cambian.
+
+| Tabla            | Campos                                                                                                                                          |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| `reply_report`   | `id`, `reply_id` (cascada), `reporter_id` (nulo sin cuenta, cascada), `name` y `email` (solo sin cuenta), `reason`, `details`, `status`, fechas |
+| `reply_decision` | `id`, `reply_id`, `decided_by`, `outcome` (`hidden`, `kept`, `restored`), `reason`, `decided_at`                                                |
+
+Únicas por respuesta y cuenta, y por respuesta y correo en minúsculas.
+
+## Contratos
+
+- `reply` gana un campo `id` en la ficha pública y en la reserva.
+- `POST /v1/review-replies/{id}/reports` con `{ reason, details, name?, email? }`. 204; 404 (no visible), 409 (ya denunciada o es
+  tuya), 422 (sin cuenta y sin correo, u «otro» sin detalle), 429.
+- `GET /v1/admin/reply-reports` y `GET /v1/admin/reply-reports/{replyId}`: cola y ficha.
+- `PUT /v1/admin/review-replies/{id}/decision` con `{ outcome, reason }`. 204; 403 (conflicto de interés), 404, 409, 422.
+
+## Riesgos
+
+- **Correo a direcciones sin verificar** (denuncia sin cuenta): alguien podría poner el de otra persona. Se limita por red, hay una
+  por correo y respuesta, y el mensaje no incluye el texto que escribió quien denuncia.
+- **Cuentas borradas:** si el autor se va, su respuesta y sus denuncias se borran; el registro de decisiones queda sin el texto.

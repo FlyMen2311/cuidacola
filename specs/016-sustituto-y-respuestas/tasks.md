@@ -33,3 +33,22 @@ Pruebas primero en cada tarea. Al cambiar un endpoint o su esquema: `pnpm api:ge
 - [x] T013 Revisión renderizada (móvil 360 px y escritorio), accesibilidad (etiquetas, foco, objetivos táctiles) y `pnpm check`.
 - [x] T014 Documentación: roadmap (016 pasa a «Hecha»), `docs/competencia.md` (las dos quejas pasan a «resueltas») y
       `docs/arquitectura.md` si cambia algo.
+
+## Ampliación A: denunciar y ocultar respuestas
+
+Aprobada el 2026-12-16. La T011 se dio por hecha sin cumplir la historia 2.3: no se podía
+denunciar desde la ficha y ocultar no pedía motivo. Estas tareas lo completan.
+
+- [ ] T015 Dominio: motivos, quién puede denunciar, motivo mínimo de la decisión y conflicto de interés. Pruebas
+      unitarias. (FR-010, FR-011, FR-014, FR-016)
+- [ ] T016 Migración de `reply_report` y `reply_decision` (con disparador), repositorio y `POST /v1/review-replies/{id}/reports`. E2E: con
+      cuenta, sin cuenta, repetida, propia, oculta, en doble ciego, de una reserva ajena y límite de envíos. (historia 3)
+- [ ] T017 Cola, ficha y decisión en la API; se retira la ruta que oculta sin motivo. E2E: ocultar, mantener, volver a mostrar, dos
+      a la vez, conflicto de interés, y que la nota no cambia. (historia 4, FR-018)
+- [ ] T018 Correos: recepción y decisión a quien denuncia; motivo y cómo recurrir al autor. Prueba de que el autor no sabe
+      quién denunció y de que no se le avisa si se mantiene. (FR-015)
+- [ ] T019 Pantalla: «Denunciar» en cada respuesta, en la ficha y en la reserva, con y sin cuenta. (historia 3)
+- [ ] T020 Panel: pestaña de respuestas denunciadas, con la ficha, la decisión y el aviso de más de 48 horas. (historia 4)
+- [ ] T021 Datos personales: exportación, borrado de cuenta y borrado a los 6 meses de nombre y correo. Con prueba. (FR-017)
+- [ ] T022 Revisión en navegador (360 px y escritorio), recorrido e2e de las historias 3 y 4, accesibilidad y `pnpm check`.
+- [ ] T023 Documentación: roadmap, `docs/competencia.md`, `docs/arquitectura.md` y nota en la 011 FR-001.
