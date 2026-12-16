@@ -3,7 +3,7 @@
 ## 1. Kiri (una vez, pide tu contraseña de sudo)
 
 ```bash
-bash ~/projects/cuidacola/scripts/install-kiri.sh
+bash ~/Projects/cuidacola/scripts/install-kiri.sh
 ```
 Abre una terminal nueva para aplicar el grupo `kiri` (si sigue sin permiso, `wsl --shutdown` en Windows).
 El grupo `kiri` equivale a root, igual que `docker`. Kiri está en beta; `compose.yaml` es estándar,
@@ -88,7 +88,7 @@ docker compose up --build        # web :8080 (servidor Node con SSR), API :3000,
 Para móvil, sin contenedor: `pnpm --filter app start` y escanear con Expo Go.
 Desde WSL2 el teléfono puede no ver el servidor; usa `pnpm --filter app start -- --tunnel`.
 
-La carpeta se ve desde Windows en `\\wsl.localhost\Ubuntu\home\litvi\projects\cuidacola`.
+La carpeta se ve desde Windows en `\\wsl.localhost\Ubuntu\home\litvi\Projects\cuidacola`.
 
 Si lanzas los recorridos de navegador varias veces seguidas, el límite de intentos de acceso
 puede frenarlos. Para ese entorno: `AUTH_RATE_LIMIT=false API_RATE_LIMIT=false docker compose up -d --wait`.
