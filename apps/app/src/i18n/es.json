@@ -453,10 +453,10 @@
     "askSitter": "¿Qué tal ha ido con esta persona?",
     "comment": "Comentario (opcional)",
     "send": "Enviar valoración",
-    "blind": "No se verá hasta que valoréis los dos o pasen 14 días, y no se puede cambiar.",
+    "blind": "No se verá hasta que valoréis los dos o pasen {{days}} días, y no se puede cambiar.",
     "yours": "Tu valoración",
     "theirs": "Su valoración",
-    "waiting": "Se mostrará su valoración cuando también valore, o pasados 14 días.",
+    "waiting": "Se mostrará su valoración cuando también valore, o pasados {{days}} días.",
     "by": "Valoración de {{name}}",
     "commentHidden": "El equipo ha ocultado este comentario porque incumple las normas.",
     "yourCommentHidden": "El equipo ha ocultado tu comentario: solo lo ves tú. Tus estrellas siguen contando.",
@@ -468,6 +468,29 @@
     "replyCount": "{{count}} / 1000",
     "replySend": "Publicar respuesta",
     "replyOnce": "Se publica al momento, es pública y no se puede cambiar. Solo puedes responder una vez."
+  },
+  "reviewsExplained": {
+    "open": "Cómo funcionan las valoraciones",
+    "who": {
+      "title": "Quién puede valorar",
+      "text": "Solo quien ha tenido una reserva pagada y terminada. Cada parte valora a la otra una vez, en los {{days}} días siguientes al cuidado, y después no puede cambiarlo. Comprobamos que hubo una reserva, no que todo lo escrito sea cierto."
+    },
+    "when": {
+      "title": "Cuándo se publican",
+      "text": "Cuando las dos partes han valorado o cuando pasan esos {{days}} días. Así nadie escribe pendiente de lo que ha dicho la otra parte. No revisamos los comentarios antes de publicarlos."
+    },
+    "rating": {
+      "title": "Cómo se calcula la nota",
+      "text": "Es la media de las valoraciones publicadas: las de sus clientes, si es quien cuida, o las de sus cuidadores, si es quien pide la reserva. Al ordenar la búsqueda, una nota con pocas valoraciones pesa menos."
+    },
+    "reply": {
+      "title": "Cómo se responde",
+      "text": "Quien recibe una valoración puede responderla una vez, en los {{days}} días siguientes a su publicación."
+    },
+    "measures": {
+      "title": "Cuándo ocultamos o retiramos una",
+      "text": "Cualquiera puede denunciar una valoración y el equipo la revisa. Si el comentario insulta, muestra datos personales o es publicidad, lo ocultamos y la nota sigue contando. Si vemos que es falsa, que se escribió bajo presión o que no habla de ese cuidado, la retiramos entera y deja de contar. Medimos igual las buenas y las malas, y nunca retiramos una solo porque alguien no esté de acuerdo con la nota."
+    }
   },
   "textReport": {
     "open": "Denunciar",
@@ -485,7 +508,7 @@
       "other": "Otro motivo",
       "disagree": "No estoy de acuerdo con la nota"
     },
-    "disagree": "No retiramos una valoración por no estar de acuerdo con la nota: es la opinión de quien tuvo la reserva. Si habla de ti, puedes responderla desde la reserva durante los 14 días siguientes a su publicación.",
+    "disagree": "No retiramos una valoración por no estar de acuerdo con la nota: es la opinión de quien tuvo la reserva. Si habla de ti, puedes responderla desde la reserva durante los {{days}} días siguientes a su publicación.",
     "details": "Cuéntanos más (opcional)",
     "detailsNeeded": "Cuéntanos qué pasa",
     "contact": "Te escribiremos a ese correo con lo que decidamos. No lo usamos para nada más.",

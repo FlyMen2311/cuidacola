@@ -19,6 +19,7 @@ import { photoUrl } from '../../features/media/photo';
 import { useSitterReviews } from '../../features/reviews/api';
 import { ReplyBlock, reviewMonth } from '../../features/reviews/reply-block';
 import { ReviewComment } from '../../features/reviews/review-comment';
+import { ReviewsExplained } from '../../features/reviews/reviews-explained';
 import { RatingTag, Stars } from '../../features/reviews/stars';
 import { ReviewReportForm } from '../../features/reviews/text-report-form';
 import { findSitter, type PublicSitter } from '../../features/search/api';
@@ -241,6 +242,7 @@ function Reviews({ id, sitterName, own }: { id: string; sitterName: string; own:
   return (
     <View className="gap-3">
       <Text variant="title">{t('reviews.title')}</Text>
+      <ReviewsExplained />
       {state.reviews.map((one) => (
         <View key={one.id} className="gap-1 rounded-card bg-surface p-4 shadow-card">
           <Stars value={one.rating} />

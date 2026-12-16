@@ -11,7 +11,7 @@ Orden de dependencia. Cada tarea termina con `pnpm check` en verde y sus pruebas
 - [x] T005 Cola, ficha con datos de la reserva y efecto en la nota, y decisión. (historia 2)
 - [x] T006 Correos: a quien denuncia, a quien escribió y, si cambia su nota, a la persona valorada. (historia 3, FR-012, 013)
 - [x] T007 Pantalla: «Denunciar» en cada valoración, aviso de comentario oculto y la opción que no se puede enviar (D8).
-- [ ] T008 Explicación de cómo funcionan las valoraciones. (historia 4, FR-015)
+- [x] T008 Explicación de cómo funcionan las valoraciones. (historia 4, FR-015)
 - [ ] T009 Panel: la pestaña «Valoraciones» con las dos colas y las tres medidas. (D7)
 - [ ] T010 Datos personales: descarga, borrado con la cuenta y borrado a los 6 meses, con pruebas. (FR-014)
 - [ ] T011 Revisión en navegador (360 px y escritorio), recorrido e2e, accesibilidad y `pnpm check`.
