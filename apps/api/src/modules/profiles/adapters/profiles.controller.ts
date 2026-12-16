@@ -68,6 +68,7 @@ export class ProfilesController {
       profile: profile ? own(profile) : null,
       photo: profile?.photoKey ? photoPath(profile.photoKey) : null,
       preview: profile ? shown(publicView(profile)) : null,
+      measure: await this.profiles.toChange(user.id),
     };
   }
 

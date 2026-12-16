@@ -9,13 +9,12 @@ export async function sendPhoto(
   uri: string,
   mimeType: string,
   method: 'PUT' | 'POST' = 'PUT',
-): Promise<number> {
+): Promise<{ status: number; json(): Promise<unknown> }> {
   const cookie = await sessionCookie();
-  const response = await fetch(url, {
+  return fetch(url, {
     method,
     headers: { 'content-type': mimeType, ...(cookie ? { cookie } : {}) },
     credentials: 'omit',
     body: new File(uri),
   });
-  return response.status;
 }

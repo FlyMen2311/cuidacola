@@ -7,7 +7,7 @@ import { Field } from '../../components/ui/field';
 import { Text } from '../../components/ui/text';
 import { moment } from '../disputes/api';
 import { ReasonPicker } from '../reports/reason-picker';
-import type { ReviewReason } from '../reviews/text-report';
+import type { ReviewReason } from '../reports/text-report';
 
 /** One block of the file of a reported text. */
 export function Card({ title, children }: { title: string; children: ReactNode }) {

@@ -1,4 +1,13 @@
+import type { ProfilePart } from '../../profile-reports/domain/profile-report.js';
 import type { Profile, ProfileData } from '../domain/profile.js';
+
+export interface ToChange {
+  /** What keeps the profile hidden (spec 018). */
+  hidden: ProfilePart[];
+  /** The photo was removed and there is no other yet. */
+  photo: boolean;
+  reasons: string[];
+}
 
 export abstract class ProfileRepository {
   abstract find(userId: string): Promise<Profile | null>;
@@ -6,6 +15,8 @@ export abstract class ProfileRepository {
   abstract save(userId: string, data: ProfileData): Promise<Profile>;
   /** Null when the person has no profile yet. */
   abstract setSitter(userId: string, enabled: boolean): Promise<Profile | null>;
+  /** What the team asks them to change now. Null when there is nothing left. */
+  abstract toChange(userId: string): Promise<ToChange | null>;
   /** The fingerprint of the photo the team removed and does not accept again (spec 018). */
   abstract removedPhoto(userId: string): Promise<string | null>;
   /** Swaps the photo and says which one it replaced. Null when there is no profile. */

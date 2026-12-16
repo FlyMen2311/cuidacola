@@ -23,6 +23,10 @@ export interface PublicProfile {
 /** All that others see of a last name. */
 export const initial = (lastName: string) => ([...lastName][0] ?? '').toLocaleUpperCase('es');
 
+/** The name as everyone sees it. */
+export const publicName = (firstName: string, lastName: string) =>
+  `${firstName} ${initial(lastName)}`;
+
 /** What other people see of someone. Built field by field, so a new private field cannot slip through. */
 export function publicView(profile: Profile): PublicProfile {
   return {

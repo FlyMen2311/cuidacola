@@ -48,6 +48,11 @@ export type MeResponses = {
             city: string;
             photo: string | null;
         } | null;
+        measure: {
+            hidden: Array<'name' | 'description'>;
+            photo: boolean;
+            reasons: Array<string>;
+        } | null;
     };
 };
 

@@ -1,5 +1,5 @@
 import { type Profile, type ProfileData } from '../domain/profile.js';
-import type { ProfileRepository } from './profile-repository.port.js';
+import type { ProfileRepository, ToChange } from './profile-repository.port.js';
 
 export interface Person {
   id: string;
@@ -13,6 +13,10 @@ export class Profiles {
 
   find(userId: string): Promise<Profile | null> {
     return this.repository.find(userId);
+  }
+
+  toChange(userId: string): Promise<ToChange | null> {
+    return this.repository.toChange(userId);
   }
 
   save(userId: string, data: ProfileData): Promise<Profile> {

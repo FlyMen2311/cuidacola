@@ -104,13 +104,45 @@
                         "photo"
                       ],
                       "additionalProperties": false
+                    },
+                    "measure": {
+                      "nullable": true,
+                      "type": "object",
+                      "properties": {
+                        "hidden": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "enum": [
+                              "name",
+                              "description"
+                            ]
+                          }
+                        },
+                        "photo": {
+                          "type": "boolean"
+                        },
+                        "reasons": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      },
+                      "required": [
+                        "hidden",
+                        "photo",
+                        "reasons"
+                      ],
+                      "additionalProperties": false
                     }
                   },
                   "required": [
                     "account",
                     "profile",
                     "photo",
-                    "preview"
+                    "preview",
+                    "measure"
                   ],
                   "additionalProperties": false
                 }
