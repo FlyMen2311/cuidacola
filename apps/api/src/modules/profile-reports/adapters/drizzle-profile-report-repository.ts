@@ -1,6 +1,18 @@
 import { createHash } from 'node:crypto';
 import { Inject, Injectable } from '@nestjs/common';
-import { and, asc, count, desc, eq, getTableColumns, isNotNull, min, or, sql } from 'drizzle-orm';
+import {
+  and,
+  asc,
+  count,
+  desc,
+  eq,
+  getTableColumns,
+  isNotNull,
+  max,
+  min,
+  or,
+  sql,
+} from 'drizzle-orm';
 import { DATABASE, type Database } from '../../../database/database.module.js';
 import { seenAsSitter } from '../../../database/profile-visibility.js';
 import {
@@ -8,13 +20,16 @@ import {
   profile,
   profileCopy,
   profileMeasure,
+  reportDecision,
   sitterOffer,
+  suspension,
   textDecision,
   textReport,
   user,
 } from '../../../database/schema.js';
-import { suspendedNow } from '../../../database/suspension.js';
+import { suspendedNow, suspensionInForce } from '../../../database/suspension.js';
 import { reportedKey } from '../../media/domain/photo.js';
+import { suspend } from '../../moderation/adapters/suspend.js';
 import { initial } from '../../profiles/domain/profile.js';
 import type { NewReport } from '../../reports/application/take-report.js';
 import {
@@ -99,10 +114,18 @@ export class DrizzleProfileReportRepository extends ProfileReportRepository {
   }
 
   async measured(limit: number) {
-    // `greatest` skips the one that is empty.
-    const measuredAt = sql`greatest(${profileMeasure.hiddenAt}, ${profileMeasure.photoAt})`.mapWith(
-      profileMeasure.hiddenAt,
-    );
+    const suspended = this.db
+      .select({ userId: suspension.userId, since: max(suspension.createdAt).as('since') })
+      .from(suspension)
+      .innerJoin(textDecision, eq(textDecision.id, suspension.reportId))
+      .where(and(eq(textDecision.target, 'profile'), suspensionInForce))
+      .groupBy(suspension.userId)
+      .as('suspended');
+    // `greatest` skips those that are empty.
+    const measuredAt =
+      sql`greatest(${profileMeasure.hiddenAt}, ${profileMeasure.photoAt}, ${suspended.since})`.mapWith(
+        profileMeasure.hiddenAt,
+      );
     const rows = await this.db
       .select({
         ...listed,
@@ -110,11 +133,14 @@ export class DrizzleProfileReportRepository extends ProfileReportRepository {
         hiddenName: profileMeasure.hiddenName,
         hiddenDescription: profileMeasure.hiddenDescription,
         photoRemoved: isNotNull(profileMeasure.photoHash).mapWith(Boolean),
+        suspended: isNotNull(suspended.userId).mapWith(Boolean),
         measuredAt,
       })
-      .from(profileMeasure)
-      .innerJoin(profile, eq(profile.userId, profileMeasure.userId))
+      .from(profile)
+      .leftJoin(profileMeasure, eq(profileMeasure.userId, profile.userId))
+      .leftJoin(suspended, eq(suspended.userId, profile.userId))
       .leftJoin(sitterOffer, eq(sitterOffer.userId, profile.userId))
+      .where(or(isNotNull(profileMeasure.userId), isNotNull(suspended.userId)))
       .orderBy(desc(measuredAt))
       .limit(limit);
     return rows.map(({ lastName, hiddenName, hiddenDescription, description, ...row }) => {
@@ -126,7 +152,8 @@ export class DrizzleProfileReportRepository extends ProfileReportRepository {
         ...row,
         lastInitial: initial(lastName),
         hidden,
-        corrected: hidden.length === 0 && (!row.photoRemoved || row.photoKey !== null),
+        corrected:
+          !row.suspended && hidden.length === 0 && (!row.photoRemoved || row.photoKey !== null),
       };
     });
   }
@@ -153,6 +180,12 @@ export class DrizzleProfileReportRepository extends ProfileReportRepository {
       .from(textReport)
       .where(eq(textReport.sitterId, sitterId))
       .orderBy(asc(textReport.createdAt));
+    const [inForce] = await this.db
+      .select({ id: suspension.id, until: suspension.until })
+      .from(suspension)
+      .where(and(eq(suspension.userId, sitterId), suspensionInForce))
+      .orderBy(desc(suspension.createdAt))
+      .limit(1);
     const { firstName, lastName, city, description, photoKey } = shown;
     return {
       state,
@@ -161,6 +194,7 @@ export class DrizzleProfileReportRepository extends ProfileReportRepository {
       version,
       visible,
       measure: { hidden: state.hidden, photoRemoved: state.photoBanned },
+      suspension: inForce ?? null,
       copies,
       reports,
       decisions,
@@ -184,10 +218,10 @@ export class DrizzleProfileReportRepository extends ProfileReportRepository {
   }
 
   async decide<Problem extends string>(
-    decision: ProfileDecision & { print: string | null },
+    decision: ProfileDecision & { print: string | null; today: string },
     check: (state: ProfileState, involved: boolean) => Problem | null,
   ) {
-    const { sitterId, adminId, outcomes, hide, reason, print } = decision;
+    const { sitterId, adminId, outcomes, hide, reason, print, until, today } = decision;
     return this.db.transaction(async (tx) => {
       // Holds the person, so that a new report waits, and what the profile shows, so that it stays as
       // it was looked at until this is done.
@@ -210,17 +244,16 @@ export class DrizzleProfileReportRepository extends ProfileReportRepository {
       if (found.version !== decision.version) return 'PROFILE_CHANGED' as const;
 
       const now = new Date();
-      await tx.insert(textDecision).values(
-        outcomes.map((outcome) => ({
-          id: crypto.randomUUID(),
-          target: 'profile',
-          targetId: sitterId,
-          decidedBy: adminId,
-          outcome,
-          reason,
-          decidedAt: now,
-        })),
-      );
+      const lines = outcomes.map((outcome) => ({
+        id: crypto.randomUUID(),
+        target: 'profile',
+        targetId: sitterId,
+        decidedBy: adminId,
+        outcome,
+        reason,
+        decidedAt: now,
+      }));
+      await tx.insert(textDecision).values(lines);
 
       if (outcomes.includes('restored')) {
         await tx.delete(profileMeasure).where(eq(profileMeasure.userId, sitterId));
@@ -257,7 +290,21 @@ export class DrizzleProfileReportRepository extends ProfileReportRepository {
         .update(textReport)
         .set({ status: 'resolved', updatedAt: now })
         .where(and(eq(textReport.sitterId, sitterId), eq(textReport.status, 'open')));
-      return { removedPhoto: removed };
+      if (!outcomes.includes('suspended')) return { removedPhoto: removed, suspended: null };
+
+      // The case is this decision, and it goes to the record of sanctions with the rest (spec 011).
+      const caseId = lines[0]?.id ?? crypto.randomUUID();
+      await tx.insert(reportDecision).values({
+        id: crypto.randomUUID(),
+        reportId: caseId,
+        subjectId: sitterId,
+        decidedBy: adminId,
+        outcome: 'suspension',
+        reason,
+        suspendedUntil: until,
+      });
+      const suspended = await suspend(tx, { subjectId: sitterId, caseId, reason, until, today });
+      return { removedPhoto: removed, suspended };
     });
   }
 

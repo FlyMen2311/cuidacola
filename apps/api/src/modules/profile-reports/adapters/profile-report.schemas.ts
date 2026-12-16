@@ -41,6 +41,8 @@ export const profileQueueResponse = z.object({
     z.object({
       ...listed,
       ...measure,
+      /** Because of their profile. */
+      suspended: z.boolean(),
       /** They have changed all they were asked to. */
       corrected: z.boolean(),
       measuredAt: z.string(),
@@ -62,6 +64,8 @@ export const profileFileResponse = z.object({
   /** Whether anyone can see it now. */
   visible: z.boolean(),
   measure: z.object(measure),
+  /** The one in force, whatever it was for. It is lifted as any other. */
+  suspension: z.object({ id: z.string(), until: z.string().nullable() }).nullable(),
   /** What it showed when it was reported. */
   copies: z.array(
     z.object({ id: z.string(), ...shown, hasPhoto: z.boolean(), createdAt: z.string() }),
@@ -87,13 +91,11 @@ export const profileFileResponse = z.object({
 
 export const profileDecisionBody = z.strictObject({
   /** One, or removing the photo and hiding the profile at once. */
-  // Suspending comes with T007.
-  outcomes: z
-    .array(outcome.exclude(['suspended']))
-    .min(1)
-    .max(2),
+  outcomes: z.array(outcome).min(1).max(2),
   /** Only to hide it: what is wrong with it. */
   hide: z.array(part).max(2).optional(),
   reason: z.string().max(2000),
   version: z.string().max(100),
+  /** Only to suspend; leave it out to suspend until it is lifted. */
+  until: z.iso.datetime().nullable().optional(),
 });

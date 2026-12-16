@@ -4073,6 +4073,103 @@
         ]
       }
     },
+    "/v1/appeals/{token}": {
+      "get": {
+        "operationId": "appealView",
+        "parameters": [
+          {
+            "name": "token",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "reason": {
+                      "type": "string"
+                    },
+                    "until": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "statement": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "closed": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "reason",
+                    "until",
+                    "statement",
+                    "closed"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The link is wrong or has expired"
+          }
+        },
+        "tags": [
+          "Appeals"
+        ]
+      },
+      "post": {
+        "operationId": "appeal",
+        "parameters": [
+          {
+            "name": "token",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "statement": {
+                    "type": "string",
+                    "maxLength": 2000
+                  }
+                },
+                "required": [
+                  "statement"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Appeals"
+        ]
+      }
+    },
     "/v1/me/bookings/{id}/payment": {
       "get": {
         "operationId": "bookingPayment",
@@ -5272,6 +5369,10 @@
                     "reportId": {
                       "type": "string"
                     },
+                    "reportedProfileId": {
+                      "nullable": true,
+                      "type": "string"
+                    },
                     "subjectName": {
                       "type": "string"
                     },
@@ -5312,6 +5413,7 @@
                     "suspensionReason",
                     "until",
                     "reportId",
+                    "reportedProfileId",
                     "subjectName",
                     "mine",
                     "decision"
@@ -6279,6 +6381,9 @@
                           "photoRemoved": {
                             "type": "boolean"
                           },
+                          "suspended": {
+                            "type": "boolean"
+                          },
                           "corrected": {
                             "type": "boolean"
                           },
@@ -6293,6 +6398,7 @@
                           "photo",
                           "hidden",
                           "photoRemoved",
+                          "suspended",
                           "corrected",
                           "measuredAt"
                         ],
@@ -6396,6 +6502,24 @@
                       "required": [
                         "hidden",
                         "photoRemoved"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "suspension": {
+                      "nullable": true,
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "until": {
+                          "nullable": true,
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "until"
                       ],
                       "additionalProperties": false
                     },
@@ -6531,6 +6655,7 @@
                     "version",
                     "visible",
                     "measure",
+                    "suspension",
                     "copies",
                     "reports",
                     "decisions",
@@ -6619,6 +6744,7 @@
                         "kept",
                         "photo_removed",
                         "hidden",
+                        "suspended",
                         "restored"
                       ]
                     }
@@ -6641,6 +6767,12 @@
                   "version": {
                     "type": "string",
                     "maxLength": 100
+                  },
+                  "until": {
+                    "nullable": true,
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
                   }
                 },
                 "required": [
@@ -7136,103 +7268,6 @@
         },
         "tags": [
           "Evidence"
-        ]
-      }
-    },
-    "/v1/appeals/{token}": {
-      "get": {
-        "operationId": "appealView",
-        "parameters": [
-          {
-            "name": "token",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "reason": {
-                      "type": "string"
-                    },
-                    "until": {
-                      "nullable": true,
-                      "type": "string"
-                    },
-                    "statement": {
-                      "nullable": true,
-                      "type": "string"
-                    },
-                    "closed": {
-                      "type": "boolean"
-                    }
-                  },
-                  "required": [
-                    "reason",
-                    "until",
-                    "statement",
-                    "closed"
-                  ],
-                  "additionalProperties": false
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "The link is wrong or has expired"
-          }
-        },
-        "tags": [
-          "Appeals"
-        ]
-      },
-      "post": {
-        "operationId": "appeal",
-        "parameters": [
-          {
-            "name": "token",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "statement": {
-                    "type": "string",
-                    "maxLength": 2000
-                  }
-                },
-                "required": [
-                  "statement"
-                ],
-                "additionalProperties": false
-              }
-            }
-          }
-        },
-        "responses": {
-          "204": {
-            "description": ""
-          }
-        },
-        "tags": [
-          "Appeals"
         ]
       }
     },

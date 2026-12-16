@@ -10,11 +10,10 @@ import {
   profile,
   report,
   reportDecision,
-  session,
   suspension,
+  textDecision,
   user,
 } from '../../../database/schema.js';
-import { toBooking } from '../../bookings/adapters/booking-columns.js';
 import type { Role } from '../../bookings/domain/booking.js';
 import {
   type AppealDecided,
@@ -28,6 +27,7 @@ import {
   type Sanction,
 } from '../application/moderation-repository.port.js';
 import type { AppealOutcome, Outcome } from '../domain/moderation.js';
+import { suspend } from './suspend.js';
 
 @Injectable()
 export class DrizzleModerationRepository extends ModerationRepository {
@@ -170,35 +170,13 @@ export class DrizzleModerationRepository extends ModerationRepository {
         return { subjectId: row.subjectId, suspensionId: null, cancelled: [] };
       }
 
-      const suspensionId = crypto.randomUUID();
-      await tx.insert(suspension).values({
-        id: suspensionId,
-        userId: row.subjectId,
-        reportId,
+      return suspend(tx, {
+        subjectId: row.subjectId,
+        caseId: reportId,
         reason: sanction.reason.trim(),
         until: sanction.until,
+        today,
       });
-      // They are out now, not at their next sign-in.
-      await tx.delete(session).where(eq(session.userId, row.subjectId));
-      // What they had coming is cancelled and the owner gets everything back, whoever it was.
-      const cancelled = await tx
-        .update(booking)
-        .set({
-          status: 'cancelled',
-          cancelledBy: sql`case when ${booking.ownerId} = ${row.subjectId} then 'owner' else 'sitter' end`,
-          cancelledOn: today,
-          refundCents: booking.totalCents,
-          updatedAt: new Date(),
-        })
-        .where(
-          and(
-            or(eq(booking.ownerId, row.subjectId), eq(booking.sitterId, row.subjectId)),
-            inArray(booking.status, ['requested', 'accepted']),
-            sql`${booking.toDate} >= ${today}`,
-          ),
-        )
-        .returning();
-      return { subjectId: row.subjectId, suspensionId, cancelled: cancelled.map(toBooking) };
     });
   }
 
@@ -286,12 +264,18 @@ export class DrizzleModerationRepository extends ModerationRepository {
       .where(
         and(eq(reportDecision.reportId, row.reportId), eq(reportDecision.outcome, 'suspension')),
       );
+    // The case of a suspension made from a reported profile is that decision (spec 018).
+    const [fromProfile] = await this.db
+      .select({ sitterId: textDecision.targetId })
+      .from(textDecision)
+      .where(and(eq(textDecision.id, row.reportId), eq(textDecision.target, 'profile')));
     const [decided] = await this.db
       .select()
       .from(appealDecision)
       .where(eq(appealDecision.appealId, id));
     return {
       ...row,
+      reportedProfileId: fromProfile?.sitterId ?? null,
       mine: original?.decidedBy === adminId,
       decision: decided
         ? {

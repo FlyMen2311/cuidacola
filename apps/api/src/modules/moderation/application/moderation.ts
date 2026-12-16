@@ -12,7 +12,7 @@ import {
   statementProblem,
 } from '../domain/moderation.js';
 import { appealDecidedMail, suspensionMail, warningMail } from './moderation-mails.js';
-import type { ModerationRepository, Sanction } from './moderation-repository.port.js';
+import type { Decided, ModerationRepository, Sanction } from './moderation-repository.port.js';
 
 export type ModerationRefusal = DecisionProblem | 'NOT_FOUND' | 'ALREADY_DECIDED';
 export type AppealRefusal =
@@ -60,22 +60,38 @@ export class Moderation {
     const decided = await this.repository.decide(adminId, reportId, sanction, today());
     if (typeof decided === 'string') return decided;
 
-    // The person sanctioned reads the reason; the one who reported is never named to them.
-    const to = await this.repository.emailOf(decided.subjectId);
-    if (to && sanction.outcome === 'warning') {
-      this.send(warningMail(to, sanction.reason.trim()));
+    const reason = sanction.reason.trim();
+    if (sanction.outcome === 'warning') {
+      const to = await this.repository.emailOf(decided.subjectId);
+      if (to) this.send(warningMail(to, reason));
     }
-    if (to && sanction.outcome === 'suspension') {
-      const expires = new Date(this.now().getTime() + APPEAL_DAYS * 24 * 60 * 60 * 1000);
-      const url = decided.suspensionId ? this.appealUrl(decided.suspensionId, expires) : '';
-      this.send(suspensionMail(to, sanction.reason.trim(), sanction.until, url));
-    }
-    for (const cancelled of decided.cancelled) {
-      const other =
-        cancelled.ownerId === decided.subjectId ? cancelled.sitterId : cancelled.ownerId;
-      this.notifier.notify(other, cancelled);
+    if (decided.suspensionId) {
+      await this.tellSuspended(
+        { ...decided, suspensionId: decided.suspensionId },
+        reason,
+        sanction.until,
+      );
     }
     return null;
+  }
+
+  /**
+   * After a suspension is saved. The person suspended reads the reason and how to ask for a review, and
+   * is never told who reported them; those who lose a booking are told that it was cancelled.
+   */
+  async tellSuspended(
+    { subjectId, suspensionId, cancelled }: Decided & { suspensionId: string },
+    reason: string,
+    until: Date | null,
+  ): Promise<void> {
+    const to = await this.repository.emailOf(subjectId);
+    if (to) {
+      const expires = new Date(this.now().getTime() + APPEAL_DAYS * 24 * 60 * 60 * 1000);
+      this.send(suspensionMail(to, reason, until, this.appealUrl(suspensionId, expires)));
+    }
+    for (const one of cancelled) {
+      this.notifier.notify(one.ownerId === subjectId ? one.sitterId : one.ownerId, one);
+    }
   }
 
   lift(suspensionId: string): Promise<boolean> {

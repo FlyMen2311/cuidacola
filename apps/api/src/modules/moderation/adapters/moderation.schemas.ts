@@ -91,6 +91,8 @@ export const appealFileResponse = z.object({
   until: z.string().nullable(),
   /** The report that led to the suspension, to read it with all its context. */
   reportId: z.string(),
+  /** The sitter whose reported profile led to it; then there is no report to read. */
+  reportedProfileId: z.string().nullable(),
   subjectName: z.string(),
   /** The person looking made the suspension, so another one has to review it. */
   mine: z.boolean(),
