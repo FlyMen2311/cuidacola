@@ -168,7 +168,7 @@ describe('deciding about a reported answer', () => {
     who.call('PUT', `/admin/review-replies/${replyId}/decision`, { outcome, reason: why });
   const recorded = async (replyId: string) =>
     (
-      await sql.query('select * from reply_decision where reply_id = $1 order by decided_at', [
+      await sql.query('select * from text_decision where target_id = $1 order by decided_at', [
         replyId,
       ])
     ).rows;
@@ -189,7 +189,7 @@ describe('deciding about a reported answer', () => {
     await report(first.ana, first.replyId);
     await report(await person('Pepe'), first.replyId, 'spam');
     await sql.query(
-      "update reply_report set created_at = now() - interval '49 hours' where reply_id = $1 and reporter_id = $2",
+      "update text_report set created_at = now() - interval '49 hours' where reply_id = $1 and reporter_id = $2",
       [first.replyId, first.ana.id],
     );
     const ours = [first.replyId, second.replyId, unreported.replyId];
@@ -235,17 +235,17 @@ describe('deciding about a reported answer', () => {
     ]);
     // One decision closes every report there was.
     const left = await sql.query(
-      "select 1 from reply_report where reply_id = $1 and status = 'open'",
+      "select 1 from text_report where reply_id = $1 and status = 'open'",
       [replyId],
     );
     expect(left.rowCount).toBe(0);
     const after = await queue(eva);
     expect(after.open.some((one: { id: string }) => one.id === replyId)).toBe(false);
     expect(after.hidden.some((one: { id: string }) => one.id === replyId)).toBe(true);
-    await expect(sql.query('update reply_decision set reason = $1', ['otra'])).rejects.toThrow(
+    await expect(sql.query('update text_decision set reason = $1', ['otra'])).rejects.toThrow(
       /append-only/,
     );
-    await expect(sql.query('delete from reply_decision')).rejects.toThrow(/append-only/);
+    await expect(sql.query('delete from text_decision')).rejects.toThrow(/append-only/);
   });
 
   it('does not leave in the queue a report that arrived while the answer was being hidden', async () => {
@@ -256,7 +256,7 @@ describe('deciding about a reported answer', () => {
     // It was readable when they sent it, and hidden when it was saved.
     const late = await person('Pepe');
     await sql.query(
-      "insert into reply_report (id, reply_id, reporter_id, reason) values ($1, $2, $3, 'spam')",
+      "insert into text_report (id, reply_id, reporter_id, reason) values ($1, $2, $3, 'spam')",
       [crypto.randomUUID(), replyId, late.id],
     );
     const { open } = await queue(eva);
