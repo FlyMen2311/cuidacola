@@ -397,17 +397,77 @@ export const reviewReply = pgTable(
 );
 
 /**
- * Someone says a review, or the answer to one, should not be there (specs 016 and 017). Anyone who can
- * read it may, with an account or leaving a name and an email. Apart from `report`, which is about a
- * person and a booking.
+ * What the public profile of a sitter showed when someone reported it: they may change it before the
+ * team looks (spec 018, FR-003). Reports made while it does not change share the same copy.
+ */
+export const profileCopy = pgTable(
+  'profile_copy',
+  {
+    id: text('id').primaryKey(),
+    sitterId: text('sitter_id')
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    firstName: text('first_name').notNull(),
+    lastInitial: text('last_initial').notNull(),
+    city: text('city').notNull(),
+    description: text('description').notNull(),
+    // Another file, apart from the public ones: the original goes away when they change their photo.
+    photoKey: text('photo_key'),
+    createdAt: time('created_at').notNull().defaultNow(),
+  },
+  (table) => [index('profile_copy_sitter_idx').on(table.sitterId)],
+);
+
+/**
+ * What the team did about a profile and is still in force (spec 018). It is hidden only while the name
+ * or the presentation says what it said here, so correcting it is enough to be seen again.
+ */
+export const profileMeasure = pgTable(
+  'profile_measure',
+  {
+    userId: text('user_id')
+      .primaryKey()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    // As it was shown: the first name and the initial of the last one.
+    hiddenName: text('hidden_name'),
+    hiddenDescription: text('hidden_description'),
+    hiddenBy: text('hidden_by'),
+    hiddenAt: time('hidden_at'),
+    hiddenReason: text('hidden_reason'),
+    // Of the photo that was removed, so that the same file is not accepted again.
+    photoHash: text('photo_hash'),
+    photoBy: text('photo_by'),
+    photoAt: time('photo_at'),
+    photoReason: text('photo_reason'),
+    ...stamps,
+  },
+  (table) => [
+    check(
+      'profile_measure_hidden',
+      sql`num_nonnulls(${table.hiddenBy}, ${table.hiddenAt}, ${table.hiddenReason}) = case when num_nonnulls(${table.hiddenName}, ${table.hiddenDescription}) > 0 then 3 else 0 end`,
+    ),
+    check(
+      'profile_measure_photo',
+      sql`num_nonnulls(${table.photoHash}, ${table.photoBy}, ${table.photoAt}, ${table.photoReason}) in (0, 4)`,
+    ),
+  ],
+);
+
+/**
+ * Someone says a review, the answer to one or the profile of a sitter should not be there (specs 016 to
+ * 018). Anyone who can see it may, with an account or leaving a name and an email. Apart from `report`,
+ * which is about a person and a booking.
  */
 export const textReport = pgTable(
   'text_report',
   {
     id: text('id').primaryKey(),
-    // One or the other.
+    // One of the three.
     replyId: text('reply_id').references(() => reviewReply.id, { onDelete: 'cascade' }),
     reviewId: text('review_id').references(() => review.id, { onDelete: 'cascade' }),
+    sitterId: text('sitter_id').references(() => user.id, { onDelete: 'cascade' }),
+    // Only of a profile: what it showed. Erased some time after the decision, before the report.
+    copyId: text('copy_id').references(() => profileCopy.id, { onDelete: 'set null' }),
     reporterId: text('reporter_id').references(() => user.id, { onDelete: 'cascade' }),
     // Only of who reports without an account; erased some time after the decision.
     name: text('name'),
@@ -419,28 +479,46 @@ export const textReport = pgTable(
     ...stamps,
   },
   (table) => [
-    check('text_report_one_text', sql`num_nonnulls(${table.replyId}, ${table.reviewId}) = 1`),
+    check(
+      'text_report_one_text',
+      sql`num_nonnulls(${table.replyId}, ${table.reviewId}, ${table.sitterId}) = 1`,
+    ),
+    check(
+      'text_report_copy_of_profile',
+      sql`${table.copyId} is null or ${table.sitterId} is not null`,
+    ),
     uniqueIndex('text_report_reply_account_idx').on(table.replyId, table.reporterId),
     uniqueIndex('text_report_reply_email_idx').on(table.replyId, table.email),
     uniqueIndex('text_report_review_account_idx').on(table.reviewId, table.reporterId),
     uniqueIndex('text_report_review_email_idx').on(table.reviewId, table.email),
+    // A profile changes, so it can be reported again once the last report is decided.
+    uniqueIndex('text_report_profile_account_idx')
+      .on(table.sitterId, table.reporterId)
+      .where(sql`${table.status} = 'open'`),
+    uniqueIndex('text_report_profile_email_idx')
+      .on(table.sitterId, table.email)
+      .where(sql`${table.status} = 'open'`),
+    index('text_report_sitter_idx').on(table.sitterId),
+    index('text_report_copy_idx').on(table.copyId),
     index('text_report_reporter_idx').on(table.reporterId),
   ],
 );
 
 /**
- * What an administrator decided about a review or an answer, with the reason. Never edited or erased:
- * a trigger stops it, and nothing here points at the text or the accounts, so the record outlives them.
+ * What an administrator decided about a review, an answer or a profile, with the reason. Never edited
+ * or erased: a trigger stops it, and nothing here points at the text or the accounts, so the record
+ * outlives them.
  */
 export const textDecision = pgTable(
   'text_decision',
   {
     id: text('id').primaryKey(),
-    // reply or review.
+    // reply, review or profile; then the id is that of the sitter.
     target: text('target').notNull(),
     targetId: text('target_id').notNull(),
     decidedBy: text('decided_by').notNull(),
-    // An answer: hidden, kept or restored. A review: comment_hidden, withdrawn, kept or restored.
+    // An answer: hidden, kept or restored. A review: comment_hidden, withdrawn, kept or restored. A
+    // profile: photo_removed, hidden, suspended, kept or restored.
     outcome: text('outcome').notNull(),
     reason: text('reason').notNull(),
     // Why a review was withdrawn: not_this_care, fake or pressured.

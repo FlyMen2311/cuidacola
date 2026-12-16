@@ -1,12 +1,8 @@
-import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
 import { PostgreSqlContainer, type StartedPostgreSqlContainer } from '@testcontainers/postgresql';
-import { drizzle } from 'drizzle-orm/node-postgres';
-import { migrate } from 'drizzle-orm/node-postgres/migrator';
 import pg from 'pg';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { migrationsFolder, runMigrations } from '../src/database/migrate.js';
+import { runMigrations } from '../src/database/migrate.js';
+import { migrateUpTo } from './migrate-up-to.js';
 
 /** The last migration where answers had tables of reports and decisions of their own (spec 016). */
 const BEFORE = '0028_reply_reports';
@@ -14,19 +10,12 @@ const BEFORE = '0028_reply_reports';
 describe('moving the reports of answers to the tables they share with reviews', () => {
   let database: StartedPostgreSqlContainer;
   let sql: pg.Client;
-  const folder = mkdtempSync(join(tmpdir(), 'migrations-'));
 
   beforeAll(async () => {
     database = await new PostgreSqlContainer('postgis/postgis:18-3.7-alpine').start();
     sql = new pg.Client({ connectionString: database.getConnectionUri() });
     await sql.connect();
-
-    cpSync(migrationsFolder, folder, { recursive: true });
-    const journal = join(folder, 'meta/_journal.json');
-    const all = JSON.parse(readFileSync(journal, 'utf8'));
-    const last = all.entries.findIndex((one: { tag: string }) => one.tag === BEFORE);
-    writeFileSync(journal, JSON.stringify({ ...all, entries: all.entries.slice(0, last + 1) }));
-    await migrate(drizzle(sql), { migrationsFolder: folder });
+    await migrateUpTo(sql, BEFORE);
 
     await sql.query(`
       insert into "user" (id, name, email) values ('ana', 'Ana', 'ana@example.com'), ('vera', 'Vera', 'vera@example.com');
@@ -47,7 +36,6 @@ describe('moving the reports of answers to the tables they share with reviews', 
   afterAll(async () => {
     await sql?.end();
     await database?.stop();
-    rmSync(folder, { recursive: true, force: true });
   });
 
   it('keeps every report as it was', async () => {
