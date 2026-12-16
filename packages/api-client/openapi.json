@@ -6196,6 +6196,478 @@
         ]
       }
     },
+    "/v1/admin/profile-reports": {
+      "get": {
+        "operationId": "adminProfiles",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "open": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "sitterId": {
+                            "type": "string"
+                          },
+                          "firstName": {
+                            "type": "string"
+                          },
+                          "lastInitial": {
+                            "type": "string"
+                          },
+                          "photo": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "reports": {
+                            "type": "number"
+                          },
+                          "since": {
+                            "type": "string"
+                          },
+                          "overdue": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "sitterId",
+                          "firstName",
+                          "lastInitial",
+                          "photo",
+                          "reports",
+                          "since",
+                          "overdue"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "measured": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "sitterId": {
+                            "type": "string"
+                          },
+                          "firstName": {
+                            "type": "string"
+                          },
+                          "lastInitial": {
+                            "type": "string"
+                          },
+                          "photo": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "hidden": {
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "enum": [
+                                "name",
+                                "description"
+                              ]
+                            }
+                          },
+                          "photoRemoved": {
+                            "type": "boolean"
+                          },
+                          "corrected": {
+                            "type": "boolean"
+                          },
+                          "measuredAt": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "sitterId",
+                          "firstName",
+                          "lastInitial",
+                          "photo",
+                          "hidden",
+                          "photoRemoved",
+                          "corrected",
+                          "measuredAt"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "open",
+                    "measured"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "tags": [
+          "AdminProfiles"
+        ]
+      }
+    },
+    "/v1/admin/profile-reports/{sitterId}": {
+      "get": {
+        "operationId": "adminProfile",
+        "parameters": [
+          {
+            "name": "sitterId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "now": {
+                      "type": "object",
+                      "properties": {
+                        "firstName": {
+                          "type": "string"
+                        },
+                        "lastInitial": {
+                          "type": "string"
+                        },
+                        "city": {
+                          "type": "string"
+                        },
+                        "description": {
+                          "type": "string"
+                        },
+                        "photo": {
+                          "nullable": true,
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "firstName",
+                        "lastInitial",
+                        "city",
+                        "description",
+                        "photo"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "version": {
+                      "type": "string"
+                    },
+                    "visible": {
+                      "type": "boolean"
+                    },
+                    "measure": {
+                      "type": "object",
+                      "properties": {
+                        "hidden": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "enum": [
+                              "name",
+                              "description"
+                            ]
+                          }
+                        },
+                        "photoRemoved": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "hidden",
+                        "photoRemoved"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "copies": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "firstName": {
+                            "type": "string"
+                          },
+                          "lastInitial": {
+                            "type": "string"
+                          },
+                          "city": {
+                            "type": "string"
+                          },
+                          "description": {
+                            "type": "string"
+                          },
+                          "hasPhoto": {
+                            "type": "boolean"
+                          },
+                          "createdAt": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "firstName",
+                          "lastInitial",
+                          "city",
+                          "description",
+                          "hasPhoto",
+                          "createdAt"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "reports": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "reason": {
+                            "type": "string"
+                          },
+                          "details": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "withAccount": {
+                            "type": "boolean"
+                          },
+                          "open": {
+                            "type": "boolean"
+                          },
+                          "copyId": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "createdAt": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "reason",
+                          "details",
+                          "withAccount",
+                          "open",
+                          "copyId",
+                          "createdAt"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "decisions": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "outcome": {
+                            "type": "string",
+                            "enum": [
+                              "kept",
+                              "photo_removed",
+                              "hidden",
+                              "suspended",
+                              "restored"
+                            ]
+                          },
+                          "reason": {
+                            "type": "string"
+                          },
+                          "decidedAt": {
+                            "type": "string"
+                          },
+                          "byMe": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "outcome",
+                          "reason",
+                          "decidedAt",
+                          "byMe"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "options": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "enum": [
+                          "kept",
+                          "photo_removed",
+                          "hidden",
+                          "suspended",
+                          "restored"
+                        ]
+                      }
+                    },
+                    "conflict": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "now",
+                    "version",
+                    "visible",
+                    "measure",
+                    "copies",
+                    "reports",
+                    "decisions",
+                    "options",
+                    "conflict"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "tags": [
+          "AdminProfiles"
+        ]
+      }
+    },
+    "/v1/admin/profile-copies/{id}/photo": {
+      "get": {
+        "operationId": "adminProfilePhoto",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "image/webp": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "tags": [
+          "AdminProfiles"
+        ]
+      }
+    },
+    "/v1/admin/sitters/{id}/decision": {
+      "put": {
+        "operationId": "decideProfile",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "outcomes": {
+                    "minItems": 1,
+                    "maxItems": 2,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "kept",
+                        "photo_removed",
+                        "hidden",
+                        "restored"
+                      ]
+                    }
+                  },
+                  "hide": {
+                    "maxItems": 2,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "name",
+                        "description"
+                      ]
+                    }
+                  },
+                  "reason": {
+                    "type": "string",
+                    "maxLength": 2000
+                  },
+                  "version": {
+                    "type": "string",
+                    "maxLength": 100
+                  }
+                },
+                "required": [
+                  "outcomes",
+                  "reason",
+                  "version"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "tags": [
+          "AdminProfiles"
+        ]
+      }
+    },
     "/v1/me/bookings/{id}/dispute": {
       "get": {
         "operationId": "bookingDispute",

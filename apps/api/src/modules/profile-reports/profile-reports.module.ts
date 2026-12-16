@@ -22,5 +22,6 @@ import { ProfileReports } from './application/profile-reports.js';
       inject: [ProfileReportRepository, PhotoLibrary, Mailer],
     },
   ],
+  exports: [ProfileReports],
 })
 export class ProfileReportsModule {}

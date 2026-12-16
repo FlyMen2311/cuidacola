@@ -1,5 +1,11 @@
 import type { NewReport } from '../../reports/application/take-report.js';
-import type { ProfileReportReason } from '../domain/profile-report.js';
+import type {
+  ProfileOutcome,
+  ProfilePart,
+  ProfileReportReason,
+  ProfileState,
+  ProfileVerdict,
+} from '../domain/profile-report.js';
 
 /** What the public profile of a sitter shows, and what a report keeps of it. */
 export interface ShownProfile {
@@ -9,6 +15,57 @@ export interface ShownProfile {
   city: string;
   description: string;
   photoKey: string | null;
+}
+
+interface Listed {
+  sitterId: string;
+  firstName: string;
+  lastInitial: string;
+  photoKey: string | null;
+}
+
+export interface Measure {
+  /** What is hidden and not corrected yet. */
+  hidden: ProfilePart[];
+  photoRemoved: boolean;
+}
+
+export interface ProfileFile {
+  state: ProfileState;
+  /** Whether the administrator who looks has something to do with this person. */
+  involved: boolean;
+  now: Omit<Listed, 'sitterId'> & { city: string; description: string };
+  /** Changes with anything of `now`, so nobody decides about what they did not see. */
+  version: string;
+  /** Whether anyone can see it now. */
+  visible: boolean;
+  measure: Measure;
+  /** The oldest first, like the reports and the decisions. */
+  copies: {
+    id: string;
+    firstName: string;
+    lastInitial: string;
+    city: string;
+    description: string;
+    hasPhoto: boolean;
+    createdAt: Date;
+  }[];
+  reports: {
+    reason: string;
+    details: string | null;
+    withAccount: boolean;
+    open: boolean;
+    copyId: string | null;
+    createdAt: Date;
+  }[];
+  decisions: { outcome: ProfileOutcome; reason: string; decidedAt: Date; decidedBy: string }[];
+}
+
+export interface ProfileDecision extends ProfileVerdict {
+  sitterId: string;
+  adminId: string;
+  /** The one of the file they looked at. */
+  version: string;
 }
 
 export abstract class ProfileReportRepository {
@@ -22,4 +79,22 @@ export abstract class ProfileReportRepository {
     report: NewReport<ProfileReportReason>,
     profile: ShownProfile,
   ): Promise<'ADDED' | 'ALREADY_REPORTED'>;
+  /** Those with open reports, the oldest first. */
+  abstract queue(): Promise<(Listed & { reports: number; since: Date })[]>;
+  /** Those with a measure, corrected or not, the latest first. */
+  abstract measured(
+    limit: number,
+  ): Promise<(Listed & Measure & { corrected: boolean; measuredAt: Date })[]>;
+  abstract file(sitterId: string, adminId: string): Promise<ProfileFile | null>;
+  /** The private photo of a copy. */
+  abstract copyPhoto(copyId: string): Promise<string | null>;
+  abstract photoOf(sitterId: string): Promise<string | null>;
+  /**
+   * Takes the decision and closes the reports, if `check` finds no problem with how things are in that
+   * moment. `print` is the fingerprint of the photo, only to remove it. Says which one it removed.
+   */
+  abstract decide<Problem extends string>(
+    decision: ProfileDecision & { print: string | null },
+    check: (state: ProfileState, involved: boolean) => Problem | null,
+  ): Promise<Problem | 'NOT_FOUND' | 'PROFILE_CHANGED' | { removedPhoto: string | null }>;
 }

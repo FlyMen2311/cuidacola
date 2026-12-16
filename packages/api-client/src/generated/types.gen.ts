@@ -1681,6 +1681,128 @@ export type DecideReviewResponses = {
 
 export type DecideReviewResponse = DecideReviewResponses[keyof DecideReviewResponses];
 
+export type AdminProfilesData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/v1/admin/profile-reports';
+};
+
+export type AdminProfilesResponses = {
+    200: {
+        open: Array<{
+            sitterId: string;
+            firstName: string;
+            lastInitial: string;
+            photo: string | null;
+            reports: number;
+            since: string;
+            overdue: boolean;
+        }>;
+        measured: Array<{
+            sitterId: string;
+            firstName: string;
+            lastInitial: string;
+            photo: string | null;
+            hidden: Array<'name' | 'description'>;
+            photoRemoved: boolean;
+            corrected: boolean;
+            measuredAt: string;
+        }>;
+    };
+};
+
+export type AdminProfilesResponse = AdminProfilesResponses[keyof AdminProfilesResponses];
+
+export type AdminProfileData = {
+    body?: never;
+    path: {
+        sitterId: string;
+    };
+    query?: never;
+    url: '/v1/admin/profile-reports/{sitterId}';
+};
+
+export type AdminProfileResponses = {
+    200: {
+        now: {
+            firstName: string;
+            lastInitial: string;
+            city: string;
+            description: string;
+            photo: string | null;
+        };
+        version: string;
+        visible: boolean;
+        measure: {
+            hidden: Array<'name' | 'description'>;
+            photoRemoved: boolean;
+        };
+        copies: Array<{
+            id: string;
+            firstName: string;
+            lastInitial: string;
+            city: string;
+            description: string;
+            hasPhoto: boolean;
+            createdAt: string;
+        }>;
+        reports: Array<{
+            reason: string;
+            details: string | null;
+            withAccount: boolean;
+            open: boolean;
+            copyId: string | null;
+            createdAt: string;
+        }>;
+        decisions: Array<{
+            outcome: 'kept' | 'photo_removed' | 'hidden' | 'suspended' | 'restored';
+            reason: string;
+            decidedAt: string;
+            byMe: boolean;
+        }>;
+        options: Array<'kept' | 'photo_removed' | 'hidden' | 'suspended' | 'restored'>;
+        conflict: boolean;
+    };
+};
+
+export type AdminProfileResponse = AdminProfileResponses[keyof AdminProfileResponses];
+
+export type AdminProfilePhotoData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/admin/profile-copies/{id}/photo';
+};
+
+export type AdminProfilePhotoResponses = {
+    200: Blob | File;
+};
+
+export type AdminProfilePhotoResponse = AdminProfilePhotoResponses[keyof AdminProfilePhotoResponses];
+
+export type DecideProfileData = {
+    body: {
+        outcomes: Array<'kept' | 'photo_removed' | 'hidden' | 'restored'>;
+        hide?: Array<'name' | 'description'>;
+        reason: string;
+        version: string;
+    };
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/admin/sitters/{id}/decision';
+};
+
+export type DecideProfileResponses = {
+    204: void;
+};
+
+export type DecideProfileResponse = DecideProfileResponses[keyof DecideProfileResponses];
+
 export type BookingDisputeData = {
     body?: never;
     path: {

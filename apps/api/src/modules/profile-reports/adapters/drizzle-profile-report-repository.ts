@@ -1,16 +1,45 @@
+import { createHash } from 'node:crypto';
 import { Inject, Injectable } from '@nestjs/common';
-import { and, desc, eq } from 'drizzle-orm';
+import { and, asc, count, desc, eq, getTableColumns, isNotNull, min, or, sql } from 'drizzle-orm';
 import { DATABASE, type Database } from '../../../database/database.module.js';
 import { seenAsSitter } from '../../../database/profile-visibility.js';
-import { profile, profileCopy, sitterOffer, textReport, user } from '../../../database/schema.js';
+import {
+  booking,
+  profile,
+  profileCopy,
+  profileMeasure,
+  sitterOffer,
+  textDecision,
+  textReport,
+  user,
+} from '../../../database/schema.js';
+import { suspendedNow } from '../../../database/suspension.js';
 import { reportedKey } from '../../media/domain/photo.js';
 import { initial } from '../../profiles/domain/profile.js';
 import type { NewReport } from '../../reports/application/take-report.js';
 import {
+  type ProfileDecision,
+  type ProfileFile,
   ProfileReportRepository,
   type ShownProfile,
 } from '../application/profile-report-repository.port.js';
-import type { ProfileReportReason } from '../domain/profile-report.js';
+import {
+  hiddenParts,
+  measuresInForce,
+  type ProfileOutcome,
+  type ProfileReportReason,
+  type ProfileState,
+} from '../domain/profile-report.js';
+
+const listed = {
+  sitterId: profile.userId,
+  firstName: profile.firstName,
+  lastName: profile.lastName,
+  photoKey: profile.photoKey,
+};
+
+/** The name as everyone sees it, which is what `hiddenNow` compares. */
+const publicName = (firstName: string, lastName: string) => `${firstName} ${initial(lastName)}`;
 
 @Injectable()
 export class DrizzleProfileReportRepository extends ProfileReportRepository {
@@ -37,13 +66,6 @@ export class DrizzleProfileReportRepository extends ProfileReportRepository {
   }
 
   async add(report: NewReport<ProfileReportReason>, profile: ShownProfile) {
-    const shown = {
-      firstName: profile.firstName,
-      lastInitial: initial(profile.lastName),
-      city: profile.city,
-      description: profile.description,
-      photoKey: profile.photoKey && reportedKey(profile.photoKey),
-    };
     const { sitterId } = profile;
     return this.db.transaction(async (tx) => {
       // The unique indexes decide when two arrive together.
@@ -54,20 +76,323 @@ export class DrizzleProfileReportRepository extends ProfileReportRepository {
         .returning({ id: textReport.id });
       if (!added) return 'ALREADY_REPORTED' as const;
 
-      const [last] = await tx
-        .select()
-        .from(profileCopy)
-        .where(eq(profileCopy.sitterId, sitterId))
-        .orderBy(desc(profileCopy.createdAt))
-        .limit(1);
-      const parts = Object.keys(shown) as (keyof typeof shown)[];
-      let copyId = last && parts.every((part) => last[part] === shown[part]) ? last.id : null;
-      if (!copyId) {
-        copyId = crypto.randomUUID();
-        await tx.insert(profileCopy).values({ id: copyId, sitterId, ...shown });
-      }
+      const copyId = await this.copy(tx, profile);
       await tx.update(textReport).set({ copyId }).where(eq(textReport.id, added.id));
       return 'ADDED' as const;
     });
+  }
+
+  async queue() {
+    const since = min(textReport.createdAt);
+    const rows = await this.db
+      .select({ ...listed, reports: count(), since })
+      .from(textReport)
+      .innerJoin(profile, eq(profile.userId, textReport.sitterId))
+      .where(eq(textReport.status, 'open'))
+      .groupBy(profile.userId)
+      .orderBy(asc(since));
+    return rows.map(({ lastName, since, ...row }) => ({
+      ...row,
+      lastInitial: initial(lastName),
+      since: since as Date,
+    }));
+  }
+
+  async measured(limit: number) {
+    // `greatest` skips the one that is empty.
+    const measuredAt = sql`greatest(${profileMeasure.hiddenAt}, ${profileMeasure.photoAt})`.mapWith(
+      profileMeasure.hiddenAt,
+    );
+    const rows = await this.db
+      .select({
+        ...listed,
+        description: sitterOffer.description,
+        hiddenName: profileMeasure.hiddenName,
+        hiddenDescription: profileMeasure.hiddenDescription,
+        photoRemoved: isNotNull(profileMeasure.photoHash).mapWith(Boolean),
+        measuredAt,
+      })
+      .from(profileMeasure)
+      .innerJoin(profile, eq(profile.userId, profileMeasure.userId))
+      .leftJoin(sitterOffer, eq(sitterOffer.userId, profile.userId))
+      .orderBy(desc(measuredAt))
+      .limit(limit);
+    return rows.map(({ lastName, hiddenName, hiddenDescription, description, ...row }) => {
+      const hidden = hiddenParts(
+        { name: hiddenName, description: hiddenDescription },
+        { name: publicName(row.firstName, lastName), description: description ?? '' },
+      );
+      return {
+        ...row,
+        lastInitial: initial(lastName),
+        hidden,
+        corrected: hidden.length === 0 && (!row.photoRemoved || row.photoKey !== null),
+      };
+    });
+  }
+
+  async file(sitterId: string, adminId: string): Promise<ProfileFile | null> {
+    const found = await this.standing(this.db, sitterId, adminId);
+    if (!found) return null;
+    const { shown, visible, state, involved, version, decisions } = found;
+    const { photoKey: copied, sitterId: _, ...copy } = getTableColumns(profileCopy);
+    const copies = await this.db
+      .select({ ...copy, hasPhoto: isNotNull(copied).mapWith(Boolean) })
+      .from(profileCopy)
+      .where(eq(profileCopy.sitterId, sitterId))
+      .orderBy(asc(profileCopy.createdAt));
+    const reports = await this.db
+      .select({
+        reason: textReport.reason,
+        details: textReport.details,
+        withAccount: isNotNull(textReport.reporterId).mapWith(Boolean),
+        open: eq(textReport.status, 'open').mapWith(Boolean),
+        copyId: textReport.copyId,
+        createdAt: textReport.createdAt,
+      })
+      .from(textReport)
+      .where(eq(textReport.sitterId, sitterId))
+      .orderBy(asc(textReport.createdAt));
+    const { firstName, lastName, city, description, photoKey } = shown;
+    return {
+      state,
+      involved,
+      now: { firstName, lastInitial: initial(lastName), city, description, photoKey },
+      version,
+      visible,
+      measure: { hidden: state.hidden, photoRemoved: state.photoBanned },
+      copies,
+      reports,
+      decisions,
+    };
+  }
+
+  async copyPhoto(copyId: string) {
+    const [found] = await this.db
+      .select({ key: profileCopy.photoKey })
+      .from(profileCopy)
+      .where(eq(profileCopy.id, copyId));
+    return found?.key ?? null;
+  }
+
+  async photoOf(sitterId: string) {
+    const [found] = await this.db
+      .select({ key: profile.photoKey })
+      .from(profile)
+      .where(eq(profile.userId, sitterId));
+    return found?.key ?? null;
+  }
+
+  async decide<Problem extends string>(
+    decision: ProfileDecision & { print: string | null },
+    check: (state: ProfileState, involved: boolean) => Problem | null,
+  ) {
+    const { sitterId, adminId, outcomes, hide, reason, print } = decision;
+    return this.db.transaction(async (tx) => {
+      // Holds the person, so that a new report waits, and what the profile shows, so that it stays as
+      // it was looked at until this is done.
+      await tx.select({ id: user.id }).from(user).where(eq(user.id, sitterId)).for('update');
+      await tx
+        .select({ id: profile.userId })
+        .from(profile)
+        .where(eq(profile.userId, sitterId))
+        .for('update');
+      await tx
+        .select({ id: sitterOffer.userId })
+        .from(sitterOffer)
+        .where(eq(sitterOffer.userId, sitterId))
+        .for('update');
+      const found = await this.standing(tx, sitterId, adminId);
+      if (!found) return 'NOT_FOUND' as const;
+      const { shown, state } = found;
+      const problem = check(state, found.involved);
+      if (problem) return problem;
+      if (found.version !== decision.version) return 'PROFILE_CHANGED' as const;
+
+      const now = new Date();
+      await tx.insert(textDecision).values(
+        outcomes.map((outcome) => ({
+          id: crypto.randomUUID(),
+          target: 'profile',
+          targetId: sitterId,
+          decidedBy: adminId,
+          outcome,
+          reason,
+          decidedAt: now,
+        })),
+      );
+
+      if (outcomes.includes('restored')) {
+        await tx.delete(profileMeasure).where(eq(profileMeasure.userId, sitterId));
+      }
+      if (outcomes.includes('hidden')) {
+        // What they were asked before and have not changed yet still counts, and so does why.
+        const before = state.hidden.some((part) => !hide.includes(part));
+        const hidden = {
+          ...(hide.includes('name') && {
+            hiddenName: publicName(shown.firstName, shown.lastName),
+          }),
+          ...(hide.includes('description') && { hiddenDescription: shown.description }),
+          hiddenBy: adminId,
+          hiddenAt: now,
+          hiddenReason: before ? `${found.hiddenReason}\n\n${reason}` : reason,
+        };
+        await this.measure(tx, sitterId, hidden);
+      }
+      const removed = outcomes.includes('photo_removed') ? shown.photoKey : null;
+      if (removed) {
+        await this.copy(tx, shown);
+        await this.measure(tx, sitterId, {
+          photoHash: print,
+          photoBy: adminId,
+          photoAt: now,
+          photoReason: reason,
+        });
+        await tx
+          .update(profile)
+          .set({ photoKey: null, updatedAt: now })
+          .where(eq(profile.userId, sitterId));
+      }
+      await tx
+        .update(textReport)
+        .set({ status: 'resolved', updatedAt: now })
+        .where(and(eq(textReport.sitterId, sitterId), eq(textReport.status, 'open')));
+      return { removedPhoto: removed };
+    });
+  }
+
+  private async measure(
+    tx: Pick<Database, 'insert'>,
+    userId: string,
+    values: Partial<typeof profileMeasure.$inferInsert>,
+  ) {
+    await tx
+      .insert(profileMeasure)
+      .values({ ...values, userId })
+      .onConflictDoUpdate({
+        target: profileMeasure.userId,
+        set: { ...values, updatedAt: sql`now()` },
+      });
+  }
+
+  /** The copy of what the profile shows: the last one, if nothing changed since. */
+  private async copy(tx: Pick<Database, 'select' | 'insert'>, now: ShownProfile): Promise<string> {
+    const { sitterId } = now;
+    const shown = {
+      firstName: now.firstName,
+      lastInitial: initial(now.lastName),
+      city: now.city,
+      description: now.description,
+      photoKey: now.photoKey && reportedKey(now.photoKey),
+    };
+    const [last] = await tx
+      .select()
+      .from(profileCopy)
+      .where(eq(profileCopy.sitterId, sitterId))
+      .orderBy(desc(profileCopy.createdAt))
+      .limit(1);
+    const parts = Object.keys(shown) as (keyof typeof shown)[];
+    if (last && parts.every((part) => last[part] === shown[part])) return last.id;
+    const id = crypto.randomUUID();
+    await tx.insert(profileCopy).values({ id, sitterId, ...shown });
+    return id;
+  }
+
+  /** How the profile is, and what this administrator has to do with it. Null without a profile. */
+  private async standing(
+    db: Pick<Database, 'select' | '$count'>,
+    sitterId: string,
+    adminId: string,
+  ) {
+    const [row] = await db
+      .select({
+        firstName: profile.firstName,
+        lastName: profile.lastName,
+        city: profile.city,
+        description: sql<string>`coalesce(${sitterOffer.description}, '')`,
+        photoKey: profile.photoKey,
+        visible: sql<boolean>`(${seenAsSitter} and ${sitterOffer.userId} is not null)`,
+        suspended: suspendedNow(profile.userId).mapWith(Boolean),
+        hiddenName: profileMeasure.hiddenName,
+        hiddenDescription: profileMeasure.hiddenDescription,
+        hiddenReason: profileMeasure.hiddenReason,
+        photoHash: profileMeasure.photoHash,
+      })
+      .from(profile)
+      .leftJoin(sitterOffer, eq(sitterOffer.userId, profile.userId))
+      .leftJoin(profileMeasure, eq(profileMeasure.userId, profile.userId))
+      .where(eq(profile.userId, sitterId));
+    if (!row) return null;
+    const { visible, suspended, hiddenName, hiddenDescription, hiddenReason, photoHash, ...shown } =
+      row;
+    const rows = await db
+      .select({
+        outcome: textDecision.outcome,
+        reason: textDecision.reason,
+        decidedAt: textDecision.decidedAt,
+        decidedBy: textDecision.decidedBy,
+      })
+      .from(textDecision)
+      .where(and(eq(textDecision.target, 'profile'), eq(textDecision.targetId, sitterId)))
+      .orderBy(asc(textDecision.decidedAt), asc(textDecision.outcome));
+    const decisions = rows.map((one) => ({ ...one, outcome: one.outcome as ProfileOutcome }));
+    const measures = {
+      hidden: hiddenParts(
+        { name: hiddenName, description: hiddenDescription },
+        { name: publicName(shown.firstName, shown.lastName), description: shown.description },
+      ),
+      photoBanned: photoHash !== null,
+    };
+    const state: ProfileState = {
+      ...measures,
+      hasPhoto: shown.photoKey !== null,
+      suspended,
+      measuresBy: measuresInForce(decisions, measures),
+      openReports: await db.$count(
+        textReport,
+        and(eq(textReport.sitterId, sitterId), eq(textReport.status, 'open')),
+      ),
+    };
+    return {
+      shown: { ...shown, sitterId },
+      visible,
+      hiddenReason,
+      decisions,
+      state,
+      involved: sitterId === adminId || (await this.involved(db, sitterId, adminId)),
+      version: createHash('sha256')
+        .update(
+          JSON.stringify([
+            shown.firstName,
+            shown.lastName,
+            shown.city,
+            shown.description,
+            shown.photoKey,
+          ]),
+        )
+        .digest('hex'),
+    };
+  }
+
+  /** They reported this profile, with their account or with their email, or have or had a booking. */
+  private async involved(db: Pick<Database, '$count'>, sitterId: string, adminId: string) {
+    const reported = await db.$count(
+      textReport,
+      and(
+        eq(textReport.sitterId, sitterId),
+        or(
+          eq(textReport.reporterId, adminId),
+          sql`${textReport.email} = (select lower(email) from "user" where id = ${adminId})`,
+        ),
+      ),
+    );
+    const booked = await db.$count(
+      booking,
+      or(
+        and(eq(booking.ownerId, adminId), eq(booking.sitterId, sitterId)),
+        and(eq(booking.ownerId, sitterId), eq(booking.sitterId, adminId)),
+      ),
+    );
+    return reported > 0 || booked > 0;
   }
 }

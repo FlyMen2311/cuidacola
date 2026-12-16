@@ -1,6 +1,9 @@
-import { EVIDENCE_KEY, PHOTO_KEY, reportedKey } from '../domain/photo.js';
+import { EVIDENCE_KEY, PHOTO_KEY, REPORTED_KEY, reportedKey } from '../domain/photo.js';
 import type { ImageProcessor } from './image-processor.port.js';
 import type { PhotoStorage } from './photo-storage.port.js';
+
+const fingerprint = async (bytes: Uint8Array) =>
+  Buffer.from(await crypto.subtle.digest('SHA-256', new Uint8Array(bytes))).toString('hex');
 
 /** The pictures people upload, whatever they are pictures of. */
 export class PhotoLibrary {
@@ -36,6 +39,22 @@ export class PhotoLibrary {
   async keepReported(key: string): Promise<void> {
     const bytes = await this.read(key);
     if (bytes) await this.storage.put(reportedKey(key), bytes);
+  }
+
+  async readReported(key: string): Promise<Uint8Array | null> {
+    return REPORTED_KEY.test(key) ? this.storage.get(key) : null;
+  }
+
+  /** What tells this file from any other. That of an empty one if it is already gone. */
+  async fingerprint(key: string): Promise<string> {
+    return fingerprint((await this.read(key)) ?? new Uint8Array());
+  }
+
+  /** Whether these bytes are that public photo: the file it was made from, or the photo itself. */
+  async isSame(bytes: Uint8Array, print: string): Promise<boolean> {
+    if ((await fingerprint(bytes)) === print) return true;
+    const picture = await this.images.toAvatar(bytes);
+    return picture !== null && (await fingerprint(picture)) === print;
   }
 
   async read(key: string): Promise<Uint8Array | null> {

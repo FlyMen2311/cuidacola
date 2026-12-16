@@ -1,8 +1,99 @@
 import { z } from 'zod';
 import { reportedBy } from '../../reports/adapters/text-report.schemas.js';
-import { PROFILE_REPORT_REASONS } from '../domain/profile-report.js';
+import {
+  PROFILE_OUTCOMES,
+  PROFILE_PARTS,
+  PROFILE_REPORT_REASONS,
+} from '../domain/profile-report.js';
 
 export const profileReportBody = z.strictObject({
   reason: z.enum(PROFILE_REPORT_REASONS),
   ...reportedBy,
+});
+
+const outcome = z.enum(PROFILE_OUTCOMES);
+const part = z.enum(PROFILE_PARTS);
+
+const listed = {
+  sitterId: z.string(),
+  firstName: z.string(),
+  lastInitial: z.string(),
+  photo: z.string().nullable(),
+};
+const measure = {
+  /** What is hidden and not corrected yet. */
+  hidden: z.array(part),
+  /** A photo was removed, and that same one is not accepted again. */
+  photoRemoved: z.boolean(),
+};
+
+export const profileQueueResponse = z.object({
+  open: z.array(
+    z.object({
+      ...listed,
+      reports: z.number(),
+      /** When the oldest open report was made, and whether it has waited longer than we promise. */
+      since: z.string(),
+      overdue: z.boolean(),
+    }),
+  ),
+  measured: z.array(
+    z.object({
+      ...listed,
+      ...measure,
+      /** They have changed all they were asked to. */
+      corrected: z.boolean(),
+      measuredAt: z.string(),
+    }),
+  ),
+});
+
+const shown = {
+  firstName: z.string(),
+  lastInitial: z.string(),
+  city: z.string(),
+  description: z.string(),
+};
+
+export const profileFileResponse = z.object({
+  now: z.object({ ...shown, photo: z.string().nullable() }),
+  /** To send back with the decision: it is refused if the profile changed meanwhile. */
+  version: z.string(),
+  /** Whether anyone can see it now. */
+  visible: z.boolean(),
+  measure: z.object(measure),
+  /** What it showed when it was reported. */
+  copies: z.array(
+    z.object({ id: z.string(), ...shown, hasPhoto: z.boolean(), createdAt: z.string() }),
+  ),
+  reports: z.array(
+    z.object({
+      reason: z.string(),
+      details: z.string().nullable(),
+      withAccount: z.boolean(),
+      open: z.boolean(),
+      copyId: z.string().nullable(),
+      createdAt: z.string(),
+    }),
+  ),
+  decisions: z.array(
+    z.object({ outcome, reason: z.string(), decidedAt: z.string(), byMe: z.boolean() }),
+  ),
+  /** What the person looking may decide now. */
+  options: z.array(outcome),
+  /** There is something to decide, but another administrator has to. */
+  conflict: z.boolean(),
+});
+
+export const profileDecisionBody = z.strictObject({
+  /** One, or removing the photo and hiding the profile at once. */
+  // Suspending comes with T007.
+  outcomes: z
+    .array(outcome.exclude(['suspended']))
+    .min(1)
+    .max(2),
+  /** Only to hide it: what is wrong with it. */
+  hide: z.array(part).max(2).optional(),
+  reason: z.string().max(2000),
+  version: z.string().max(100),
 });

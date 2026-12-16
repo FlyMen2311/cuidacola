@@ -1,0 +1,410 @@
+import { FastifyAdapter, type NestFastifyApplication } from '@nestjs/platform-fastify';
+import { Test } from '@nestjs/testing';
+import { PostgreSqlContainer, type StartedPostgreSqlContainer } from '@testcontainers/postgresql';
+import pg from 'pg';
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { AppModule } from '../src/app.module.js';
+import { configureApp } from '../src/configure-app.js';
+import { runMigrations } from '../src/database/migrate.js';
+import { type Mail, Mailer } from '../src/modules/identity/application/mailer.port.js';
+import { ImageProcessor } from '../src/modules/media/application/image-processor.port.js';
+import { PhotoStorage } from '../src/modules/media/application/photo-storage.port.js';
+
+const WEB = 'http://localhost:8080';
+const password = 'una-clave-muy-larga-1';
+
+describe('deciding about a reported profile', () => {
+  let database: StartedPostgreSqlContainer;
+  let app: NestFastifyApplication;
+  let sql: pg.Client;
+  let people = 0;
+  const inbox: Mail[] = [];
+  const files = new Map<string, Uint8Array>();
+  const storage = {
+    put: async (key: string, bytes: Uint8Array) => void files.set(key, bytes),
+    get: async (key: string) => files.get(key) ?? null,
+    delete: async (key: string) => void files.delete(key),
+  };
+
+  beforeAll(async () => {
+    database = await new PostgreSqlContainer('postgis/postgis:18-3.7-alpine').start();
+    await runMigrations(database.getConnectionUri());
+    sql = new pg.Client({ connectionString: database.getConnectionUri() });
+    await sql.connect();
+    vi.stubEnv('DATABASE_URL', database.getConnectionUri());
+    vi.stubEnv('AUTH_SECRET', 'test-secret-that-is-at-least-32-characters');
+    vi.stubEnv('PASSWORD_BREACH_CHECK', 'false');
+    vi.stubEnv('API_RATE_LIMIT', 'true');
+    const module = await Test.createTestingModule({ imports: [AppModule] })
+      .overrideProvider(Mailer)
+      .useValue({ send: async (mail: Mail) => void inbox.push(mail) })
+      .overrideProvider(ImageProcessor)
+      // Always the same file from the same picture, as the real one does.
+      .useValue({
+        toAvatar: async (bytes: Uint8Array) => Buffer.concat([Buffer.from('clean '), bytes]),
+      })
+      .overrideProvider(PhotoStorage)
+      .useValue(storage)
+      .compile();
+    app = module.createNestApplication<NestFastifyApplication>(new FastifyAdapter());
+    configureApp(app);
+    await app.init();
+    await app.getHttpAdapter().getInstance().ready();
+  });
+
+  // Each test looks at who is around, so nobody may be left over from the one before.
+  beforeEach(async () => {
+    await sql.query('truncate "user" cascade');
+  });
+
+  afterAll(async () => {
+    await app?.close();
+    await sql?.end();
+    await database?.stop();
+    vi.unstubAllEnvs();
+  });
+
+  async function person(name: string) {
+    const n = ++people;
+    const email = `persona${n}@example.com`;
+    const auth = (path: string, payload: object) =>
+      app.inject({
+        method: 'POST',
+        url: `/v1/auth${path}`,
+        headers: { origin: WEB },
+        remoteAddress: `10.20.${n}.1`,
+        payload,
+      });
+    await auth('/sign-up/email', { email, password, name, acceptTerms: true, isAdult: true });
+    await sql.query('update "user" set email_verified = true where email = $1', [email]);
+    const signedIn = await auth('/sign-in/email', { email, password });
+    const cookie = signedIn.cookies.map((one) => `${one.name}=${one.value}`).join('; ');
+    const remoteAddress = `10.20.${n}.2`;
+    const call = (method: 'GET' | 'POST' | 'PUT' | 'DELETE', url: string, payload?: object) =>
+      app.inject({
+        method,
+        url: `/v1${url}`,
+        headers: { cookie, origin: WEB },
+        remoteAddress,
+        ...(payload && { payload }),
+      });
+    await call('PUT', '/me/profile', {
+      firstName: name,
+      lastName: 'Secreto',
+      postalCode: '46006',
+      city: 'Valencia',
+      phone: null,
+    });
+    const { rows } = await sql.query('select id from "user" where email = $1', [email]);
+    return { id: rows[0].id as string, email, cookie, call };
+  }
+
+  type Person = Awaited<ReturnType<typeof person>>;
+
+  /** A new photo, as the app leaves it: another file, and the old one gone. */
+  async function photo(sitter: Person) {
+    const key = `${crypto.randomUUID()}.webp`;
+    const { rows } = await sql.query('select photo_key from profile where user_id = $1', [
+      sitter.id,
+    ]);
+    files.delete(rows[0].photo_key);
+    files.set(key, new TextEncoder().encode(`picture ${key}`));
+    await sql.query('update profile set photo_key = $1 where user_id = $2', [key, sitter.id]);
+    return key;
+  }
+
+  async function sitterWith(
+    name: string,
+    prices: { boarding: number | null; visits: null; walks: null },
+    weekdays = [1, 2, 3, 4, 5, 6, 7],
+  ) {
+    const sitter = await person(name);
+    await sitter.call('PUT', '/me/sitter', { enabled: true });
+    await photo(sitter);
+    await sitter.call('PUT', '/me/sitter-offer', {
+      description: 'Tengo un patio grande y paso las tardes en casa con ellos.',
+      prices,
+      pets: ['dog'],
+      dogSizes: ['medium'],
+      maxPets: 2,
+      weekdays,
+    });
+    return sitter;
+  }
+  const boarding = (cents: number | null) => ({ boarding: cents, visits: null, walks: null });
+
+  const DESCRIPTION = 'Tengo un patio grande y paso las tardes en casa con ellos.';
+  const report = (who: Person, sitter: Person, reason = 'offensive', details?: string) =>
+    who.call('POST', `/sitters/${sitter.id}/reports`, { reason, details });
+  let visitors = 0;
+  const visit = (sitter: Person, payload: object, remoteAddress = `10.30.${++visitors}.1`) =>
+    app.inject({
+      method: 'POST',
+      url: `/v1/sitters/${sitter.id}/reports`,
+      headers: { origin: WEB },
+      remoteAddress,
+      payload,
+    });
+  const eva = { name: 'Eva', email: 'Eva@Example.com', reason: 'impersonation' };
+  const saved = async (sitter: Person) =>
+    (
+      await sql.query(
+        `select report.*, copy.first_name, copy.last_initial, copy.city, copy.description, copy.photo_key
+         from text_report report left join profile_copy copy on copy.id = report.copy_id
+         where report.sitter_id = $1 order by report.created_at`,
+        [sitter.id],
+      )
+    ).rows;
+  const _mailTo = (email: string) =>
+    inbox.filter((one) => one.to === email && /denuncia/.test(one.subject));
+  const write = async (sitter: Person, description: string) => {
+    const { offer } = (await sitter.call('GET', '/me/sitter-offer')).json();
+    const answer = await sitter.call('PUT', '/me/sitter-offer', { ...offer, description });
+    expect(answer.statusCode).toBe(200);
+  };
+
+  async function admin(name: string) {
+    const one = await person(name);
+    await sql.query('insert into admin (user_id) values ($1)', [one.id]);
+    return one;
+  }
+  const queue = async (who: Person) => (await who.call('GET', '/admin/profile-reports')).json();
+  const file = (who: Person, sitter: Person) =>
+    who.call('GET', `/admin/profile-reports/${sitter.id}`);
+  const why = 'Enseña un teléfono en la presentación.';
+  const decide = async (who: Person, sitter: Person, outcomes: string[], more: object = {}) => {
+    const { version } = (await file(who, sitter)).json();
+    const hide = outcomes.includes('hidden') ? { hide: ['description'] } : {};
+    const payload = { outcomes, reason: why, version, ...hide, ...more };
+    return who.call('PUT', `/admin/sitters/${sitter.id}/decision`, payload);
+  };
+  const seen = async (sitter: Person) =>
+    (await app.inject({ url: `/v1/sitters/${sitter.id}` })).statusCode === 200;
+  const upload = (who: Person, bytes: Uint8Array) =>
+    app.inject({
+      method: 'PUT',
+      url: '/v1/me/photo',
+      headers: { cookie: who.cookie, origin: WEB, 'content-type': 'image/webp' },
+      payload: Buffer.from(bytes),
+    });
+  const photoKey = async (sitter: Person) =>
+    (await sql.query('select photo_key from profile where user_id = $1', [sitter.id])).rows[0]
+      .photo_key as string | null;
+
+  async function reported() {
+    const vera = await sitterWith('Vera', boarding(2000));
+    await visit(vera, eva);
+    return vera;
+  }
+
+  it('is not there for someone who is not an administrator', async () => {
+    const [vera, pepe] = [await reported(), await person('Pepe')];
+    const [{ copy_id: copy }] = await saved(vera);
+    for (const url of [
+      '/admin/profile-reports',
+      `/admin/profile-reports/${vera.id}`,
+      `/admin/profile-copies/${copy}/photo`,
+    ]) {
+      expect((await pepe.call('GET', url)).statusCode).toBe(404);
+    }
+    const body = { outcomes: ['kept'], reason: why, version: 'x' };
+    const answer = await pepe.call('PUT', `/admin/sitters/${vera.id}/decision`, body);
+    expect(answer.statusCode).toBe(404);
+  });
+
+  it('lists what waits, the oldest first, and marks what is late', async () => {
+    const [leo, vera, dora] = [await admin('Leo'), await reported(), await reported()];
+    await visit(vera, { ...eva, email: 'luz@example.com' });
+    await sql.query(
+      "update text_report set created_at = now() - interval '3 days' where sitter_id = $1 and email = 'luz@example.com'",
+      [vera.id],
+    );
+    const { open } = await queue(leo);
+    const ours = open.filter((one: { sitterId: string }) =>
+      [vera.id, dora.id].includes(one.sitterId),
+    );
+    expect(ours).toMatchObject([
+      { sitterId: vera.id, firstName: 'Vera', lastInitial: 'S', reports: 2, overdue: true },
+      { sitterId: dora.id, reports: 1, overdue: false },
+    ]);
+  });
+
+  it('shows how it was when it was reported and how it is now, and not who reported it', async () => {
+    const [leo, vera] = [await admin('Leo'), await reported()];
+    await write(vera, 'Otra presentación muy distinta de la anterior.');
+    const shown = (await file(leo, vera)).json();
+    expect(shown).toMatchObject({
+      now: { firstName: 'Vera', description: 'Otra presentación muy distinta de la anterior.' },
+      visible: true,
+      copies: [{ firstName: 'Vera', lastInitial: 'S', description: DESCRIPTION, hasPhoto: true }],
+      reports: [{ reason: 'impersonation', withAccount: false, open: true }],
+      measure: { hidden: [], photoRemoved: false },
+      decisions: [],
+      options: ['kept', 'photo_removed', 'hidden'],
+      conflict: false,
+    });
+    expect(shown.reports[0].copyId).toBe(shown.copies[0].id);
+    expect(JSON.stringify(shown)).not.toMatch(/eva@|Eva/);
+
+    const picture = await leo.call('GET', `/admin/profile-copies/${shown.copies[0].id}/photo`);
+    expect(picture.statusCode).toBe(200);
+    expect(picture.headers['cache-control']).toBe('private, no-store');
+    expect(picture.rawPayload.toString()).toMatch(/^picture/);
+    expect((await leo.call('GET', '/admin/profile-copies/nope/photo')).statusCode).toBe(404);
+    expect((await leo.call('GET', '/admin/profile-reports/nobody')).statusCode).toBe(404);
+  });
+
+  it('keeps it: closes every report, and a later one opens it again', async () => {
+    const [leo, vera, pepe] = [await admin('Leo'), await reported(), await person('Pepe')];
+    await report(pepe, vera);
+    expect((await decide(leo, vera, ['kept'])).statusCode).toBe(204);
+    expect((await saved(vera)).map((one) => one.status)).toEqual(['resolved', 'resolved']);
+    expect(await seen(vera)).toBe(true);
+    expect((await decide(leo, vera, ['kept'])).json().detail).toBe('ALREADY_DECIDED');
+    expect((await file(leo, vera)).json()).toMatchObject({
+      decisions: [{ outcome: 'kept', reason: why, byMe: true }],
+      options: [],
+      conflict: false,
+    });
+    await report(pepe, vera, 'danger');
+    expect((await file(leo, vera)).json().options).toContain('kept');
+  });
+
+  it('hides it until it is corrected, and says in the panel that it was', async () => {
+    const [leo, vera] = [await admin('Leo'), await reported()];
+    expect((await decide(leo, vera, ['hidden'])).statusCode).toBe(204);
+    expect(await seen(vera)).toBe(false);
+    const measured = async () =>
+      (await queue(leo)).measured.find((one: { sitterId: string }) => one.sitterId === vera.id);
+    expect(await measured()).toMatchObject({ hidden: ['description'], corrected: false });
+
+    await write(vera, 'Ahora sin ningún teléfono en la presentación.');
+    expect(await seen(vera)).toBe(true);
+    expect(await measured()).toMatchObject({ hidden: [], corrected: true });
+    // Going back to the old words hides it again.
+    await write(vera, DESCRIPTION);
+    expect(await seen(vera)).toBe(false);
+  });
+
+  it('adds what is wrong to what was already hidden, with both reasons', async () => {
+    const [leo, vera] = [await admin('Leo'), await reported()];
+    await decide(leo, vera, ['hidden']);
+    await sql.query(
+      "insert into text_report (id, sitter_id, reason, name, email) values ($1, $2, 'other', 'Luz', 'luz@example.com')",
+      [crypto.randomUUID(), vera.id],
+    );
+    const again = await decide(leo, vera, ['hidden']);
+    expect(again.json().detail).toBe('ALREADY_DECIDED');
+    const other = 'El nombre es un insulto en otra lengua.';
+    const added = await decide(leo, vera, ['hidden'], { hide: ['name'], reason: other });
+    expect(added.statusCode).toBe(204);
+    const { rows } = await sql.query('select * from profile_measure where user_id = $1', [vera.id]);
+    expect(rows[0]).toMatchObject({ hidden_name: 'Vera S', hidden_description: DESCRIPTION });
+    expect(rows[0].hidden_reason).toContain(why);
+    expect(rows[0].hidden_reason).toContain(other);
+  });
+
+  it('removes the photo, which is out of the search until there is another one', async () => {
+    const [leo, vera] = [await admin('Leo'), await reported()];
+    const key = (await photoKey(vera)) as string;
+    const picture = files.get(key) as Uint8Array;
+    expect((await decide(leo, vera, ['photo_removed'])).statusCode).toBe(204);
+    expect(await photoKey(vera)).toBeNull();
+    expect(files.has(key)).toBe(false);
+    expect((await file(leo, vera)).json()).toMatchObject({
+      now: { photo: null },
+      measure: { hidden: [], photoRemoved: true },
+    });
+
+    const same = await upload(vera, picture);
+    expect([same.statusCode, same.json().detail]).toEqual([422, 'PHOTO_REMOVED']);
+    expect((await upload(vera, Buffer.from('another picture'))).statusCode).toBe(200);
+    const mine = (await queue(leo)).measured.find(
+      (one: { sitterId: string }) => one.sitterId === vera.id,
+    );
+    expect(mine).toMatchObject({ photoRemoved: true, corrected: true });
+  });
+
+  it('knows the removed photo from the original file too', async () => {
+    const [leo, vera] = [await admin('Leo'), await sitterWith('Vera', boarding(2000))];
+    const original = Buffer.from('as it came from the phone');
+    expect((await upload(vera, original)).statusCode).toBe(200);
+    await visit(vera, eva);
+    await decide(leo, vera, ['photo_removed']);
+    expect((await upload(vera, original)).json().detail).toBe('PHOTO_REMOVED');
+  });
+
+  it('keeps the removed photo for the team, also when it is not the one reported', async () => {
+    const [leo, vera] = [await admin('Leo'), await reported()];
+    const key = await photo(vera);
+    const picture = files.get(key);
+    await decide(leo, vera, ['photo_removed']);
+    const { copies } = (await file(leo, vera)).json();
+    expect(copies).toHaveLength(2);
+    const kept = await leo.call('GET', `/admin/profile-copies/${copies[1].id}/photo`);
+    expect(kept.rawPayload).toEqual(Buffer.from(picture as Uint8Array));
+  });
+
+  it('takes the two measures at once, and leaves a line for each', async () => {
+    const [leo, vera] = [await admin('Leo'), await reported()];
+    expect((await decide(leo, vera, ['hidden', 'photo_removed'])).statusCode).toBe(204);
+    const { decisions, measure } = (await file(leo, vera)).json();
+    expect(decisions.map((one: { outcome: string }) => one.outcome).sort()).toEqual([
+      'hidden',
+      'photo_removed',
+    ]);
+    expect(measure).toEqual({ hidden: ['description'], photoRemoved: true });
+  });
+
+  it('decides only on what was looked at', async () => {
+    const [leo, vera] = [await admin('Leo'), await reported()];
+    const { version } = (await file(leo, vera)).json();
+    const key = await photo(vera);
+    const late = await decide(leo, vera, ['photo_removed'], { version });
+    expect([late.statusCode, late.json().detail]).toEqual([409, 'PROFILE_CHANGED']);
+    expect(await photoKey(vera)).toBe(key);
+    expect(files.has(key)).toBe(true);
+    expect((await saved(vera))[0].status).toBe('open');
+  });
+
+  it('is undone by another administrator, and the photo does not come back by itself', async () => {
+    const [leo, mar, vera] = [await admin('Leo'), await admin('Mar'), await reported()];
+    const picture = files.get((await photoKey(vera)) as string) as Uint8Array;
+    await decide(leo, vera, ['hidden', 'photo_removed']);
+    const own = await decide(leo, vera, ['restored']);
+    expect([own.statusCode, own.json().detail]).toEqual([403, 'CONFLICT_OF_INTEREST']);
+    expect((await file(leo, vera)).json()).toMatchObject({ options: [], conflict: true });
+    expect((await file(mar, vera)).json().options).toEqual(['restored']);
+    expect((await decide(mar, vera, ['restored'])).statusCode).toBe(204);
+    expect(await seen(vera)).toBe(true);
+    expect(await photoKey(vera)).toBeNull();
+    expect((await upload(vera, picture)).statusCode).toBe(200);
+  });
+
+  it('is not for whoever reported it, had a booking with them or is the sitter', async () => {
+    const [vera, one, two] = [await reported(), await admin('Uno'), await admin('Dos')];
+    await report(one, vera);
+    await sql.query(
+      `insert into booking (id, owner_id, sitter_id, service, from_date, to_date, status, unit_cents, total_cents, pets)
+       select $1, $2, $3, 'boarding', current_date, current_date, 'cancelled', 1000, 1000, '[]'`,
+      [crypto.randomUUID(), two.id, vera.id],
+    );
+    await sql.query('insert into admin (user_id) values ($1)', [vera.id]);
+    for (const who of [one, two, vera]) {
+      expect((await file(who, vera)).json()).toMatchObject({ options: [], conflict: true });
+      expect((await decide(who, vera, ['kept'])).statusCode).toBe(403);
+    }
+  });
+
+  it('asks for a reason and for what is wrong, and refuses what does not go together', async () => {
+    const [leo, vera] = [await admin('Leo'), await reported()];
+    const answers = [
+      await decide(leo, vera, ['kept'], { reason: 'No' }),
+      await decide(leo, vera, ['hidden'], { hide: [] }),
+      await decide(leo, vera, ['kept', 'hidden']),
+      await decide(leo, vera, []),
+    ];
+    expect(answers.map((one) => one.statusCode)).toEqual([422, 422, 422, 422]);
+    expect((await saved(vera))[0].status).toBe('open');
+  });
+});
