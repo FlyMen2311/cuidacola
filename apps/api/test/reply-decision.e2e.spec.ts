@@ -146,8 +146,6 @@ describe('deciding about a reported answer', () => {
 
   const publicReviews = async (whom: Person) =>
     (await app.inject({ url: `/v1/sitters/${whom.id}/reviews` })).json();
-  const _state = async (who: Person, id: string) =>
-    (await who.call('GET', `/me/bookings/${id}/review`)).json();
 
   /** A finished booking where the sitter has answered; `shown` is the answer as the public page gives it. */
   async function answered() {
