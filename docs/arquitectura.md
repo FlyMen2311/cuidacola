@@ -43,7 +43,9 @@ solicitada → aceptada → pagada (retenida) → en curso → terminada → [48
 
 - Se cobra cuando el cuidador acepta. El dinero queda en el saldo de la plataforma **en Stripe**.
 - Se transfiere al cuidador 48 h después de terminar, salvo disputa. La comisión se queda en la plataforma.
-- Valoraciones: doble ciego, se publican cuando ambos valoran o a los 14 días.
+- Valoraciones: doble ciego, se publican cuando ambos valoran o a los 14 días. La persona valorada puede responder una vez,
+  en público, durante 14 días desde que se ve (tabla `review_reply`, separada de la valoración). El equipo puede ocultar
+  una respuesta sin tocar la nota.
 - Ranking: media bayesiana + reservas completadas + tasa de respuesta, para que un único 5★ no gane a 80 de 4,9★.
 
 ### Riesgos a confirmar antes de la spec 008

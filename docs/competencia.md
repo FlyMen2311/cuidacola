@@ -17,8 +17,8 @@ probando las apps antes de usarlo en una decisión.
 | Solo se revisa al cuidador, no al dueño               | Verificación y valoraciones en los dos sentidos                         | Ambas partes con perfil verificable                   | 009, 011 |
 | Cargos que aparecen al final                          | Precio total desde el primer resultado                                  | El precio mostrado es el cobrado                      | 005, 008 |
 | Comisiones altas para el cuidador                     | Comisión visible y desglosada                                           | El cuidador ve lo que cobrará antes de aceptar        | 008      |
-| Cancelaciones de última hora                          | Penalización clara y sustituto propuesto                                | Tasa de cancelación por cuidador                      | 010      |
-| Reseñas que no se pueden rebatir                      | Doble ciego, respuesta pública y revisión                               | Toda reclamación contestada en 48 h                   | 009      |
+| Cancelaciones de última hora                          | Penalización clara y sustituto propuesto (cuidadores libres con precio) | Tasa de cancelación por cuidador                      | 010, 016 |
+| Reseñas que no se pueden rebatir                      | Doble ciego, respuesta pública única (14 días) y revisión               | Toda reclamación contestada en 48 h                   | 009, 016 |
 | Soporte lento y bloqueos sin explicación              | Motivo siempre comunicado y recurso                                     | Primera respuesta en menos de 2 h en cuidados activos | 010, 011 |
 | App poco intuitiva tras la fusión de Gudog            | Reservar en 4 pasos                                                     | Prueba de usabilidad antes de lanzar                  | 006      |
 
