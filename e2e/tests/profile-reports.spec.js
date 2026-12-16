@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-import { audit, query, sitter } from './helpers.js';
+import { audit, confirmationFor, query, sitter } from './helpers.js';
 import { panel, subjects } from './reviews.js';
 import { unique } from './unique.js';
 
@@ -83,4 +83,107 @@ test('a visitor reports the profile of a sitter, who reads what to change and is
   await team.reload();
   await expect(team.getByText('Ha cambiado: la presentación')).toBeVisible();
   await team.context().close();
+});
+
+/** Reports the profile from another browser, without an account. */
+async function reportProfile(browser, id) {
+  const visitor = await (await browser.newContext()).newPage();
+  const email = `e2e-visitor-${unique()}@example.com`;
+  await visitor.goto(`/sitters/${id}`);
+  await visitor.getByRole('button', { name: 'Denunciar esta ficha' }).click();
+  await visitor.getByRole('radio', { name: 'Es ofensiva' }).click();
+  await visitor.getByLabel('Tu nombre').fill('Leo');
+  await visitor.getByLabel('Correo electrónico').fill(email);
+  await visitor.getByRole('button', { name: 'Enviar denuncia' }).click();
+  await expect(visitor.getByText('Gracias. La revisaremos')).toBeVisible();
+  return { visitor, email };
+}
+
+async function record(team, reason) {
+  await team.getByLabel('Motivo de la decisión').fill(reason);
+  await team.getByRole('button', { name: 'Registrar decisión' }).click();
+  await team.getByRole('button', { name: 'Sí, registrar' }).click();
+}
+
+test('somebody else of the team undoes a measure', async ({ page, browser }) => {
+  const sitterEmail = await sitter(page.request, 'Vera', EVERY_DAY);
+  const [{ id }] = await query('select id from "user" where email = $1', [sitterEmail]);
+  const { visitor, email } = await reportProfile(browser, id);
+
+  const one = await panel(browser);
+  await one.goto(`/admin/profiles/${id}`);
+  await one.getByRole('radio', { name: 'Ocultar la ficha hasta que la corrija' }).click();
+  await one.getByRole('radio', { name: 'En la presentación' }).click();
+  await record(one, 'La presentación insulta a otras personas que cuidan animales.');
+  await expect(one.getByText('Ahora no la ve nadie.')).toBeVisible();
+  expect((await visitor.reload()).status()).toBe(404);
+
+  const another = await panel(browser);
+  await another.goto(`/admin/profiles/${id}`);
+  // The only thing left to decide, so it is chosen already.
+  await expect(another.getByRole('radio')).toHaveCount(1);
+  await expect(another.getByRole('radio', { name: 'Quitar la medida' })).toBeChecked();
+  await expect.poll(() => audit(another)).toEqual([]);
+  await record(another, 'Leída otra vez, la presentación no insulta a nadie.');
+  await expect(another.getByText('La ve cualquiera.')).toBeVisible();
+  await expect(another.getByText('Medida quitada')).toBeVisible();
+  expect((await visitor.reload()).status()).toBe(200);
+  await expect
+    .poll(() => subjects(page.request, email))
+    .toContain('Hemos quitado la medida sobre la ficha que denunciaste');
+  await expect
+    .poll(() => subjects(page.request, sitterEmail))
+    .toContain('Hemos quitado la medida sobre tu ficha de cuidador');
+  await page.goto('/account');
+  await expect(page.getByRole('button', { name: 'Cambiar foto' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Tu ficha está oculta' })).toHaveCount(0);
+  for (const other of [visitor, one, another]) await other.context().close();
+});
+
+test('a sitter suspended for their profile asks for a review, and the team lifts it', async ({
+  page,
+  browser,
+}) => {
+  const sitterEmail = await sitter(page.request, 'Vera', EVERY_DAY);
+  const [{ id }] = await query('select id from "user" where email = $1', [sitterEmail]);
+  const { visitor, email } = await reportProfile(browser, id);
+  const reason = 'Pide el dinero por fuera y después no aparece en la casa.';
+
+  const one = await panel(browser);
+  await one.goto(`/admin/profiles/${id}`);
+  await one.getByRole('radio', { name: /^Suspender la cuenta/ }).click();
+  await one.getByRole('radio', { name: '7 días' }).click();
+  await record(one, reason);
+  await expect(one.getByText(/^Cuenta suspendida hasta el /)).toBeVisible();
+  await expect.poll(() => audit(one)).toEqual([]);
+  expect((await visitor.reload()).status()).toBe(404);
+  // Whoever reported it is told that something was done, not what.
+  await expect
+    .poll(() => subjects(page.request, email))
+    .toContain('Hemos actuado sobre la ficha que denunciaste');
+
+  await expect
+    .poll(() => subjects(page.request, sitterEmail))
+    .toContain('Tu cuenta de Cuidacola está suspendida');
+  await page.goto(await confirmationFor(page.request, sitterEmail));
+  await expect(page.getByText(reason)).toBeVisible();
+  await expect.poll(() => audit(page)).toEqual([]);
+  await page.getByLabel('Cuéntanos tu versión').fill('Nunca he pedido dinero por fuera.');
+  await page.getByRole('button', { name: 'Pedir la revisión' }).click();
+  await expect(page.getByText('Otra persona del equipo lo está revisando.')).toBeVisible();
+
+  const [{ id: asked }] = await query(
+    'select appeal.id from appeal join suspension on suspension.id = suspension_id where user_id = $1',
+    [id],
+  );
+  const another = await panel(browser);
+  await another.goto(`/admin/appeals/${asked}`);
+  await expect(another.getByText('Nunca he pedido dinero por fuera.')).toBeVisible();
+  await another.getByRole('button', { name: 'Ver la denuncia' }).click();
+  await expect(another).toHaveURL(new RegExp(`/admin/profiles/${id}$`));
+  await another.getByRole('button', { name: 'Levantar la suspensión' }).click();
+  await expect(another.getByText('La ve cualquiera.')).toBeVisible();
+  await expect(another.getByRole('button', { name: 'Levantar la suspensión' })).toHaveCount(0);
+  expect((await visitor.reload()).status()).toBe(200);
+  for (const other of [visitor, one, another]) await other.context().close();
 });

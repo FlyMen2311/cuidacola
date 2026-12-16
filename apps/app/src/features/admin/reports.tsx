@@ -203,9 +203,9 @@ function File({ id, file, onChanged }: { id: string; file: ReportFile; onChanged
       {file.suspension ? (
         <View className="gap-2 rounded-card bg-coral-soft p-4">
           <Text accessibilityRole="alert" className="text-ink">
-            {t('admin.reports.suspended', {
-              until: file.suspension.until ? ` · ${moment(file.suspension.until)}` : '',
-            })}
+            {file.suspension.until
+              ? t('admin.reports.suspendedUntil', { date: moment(file.suspension.until) })
+              : t('admin.reports.suspended')}
           </Text>
           <Button variant="soft" label={t('admin.reports.lift')} onPress={liftNow} />
           {failure ? (

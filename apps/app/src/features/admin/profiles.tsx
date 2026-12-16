@@ -171,9 +171,9 @@ function SelectedProfile({ id, onDecided }: { id: string; onDecided: () => void 
         {suspension ? (
           <>
             <Text className="font-semibold text-ink">
-              {t('admin.reports.suspended', {
-                until: suspension.until ? ` · ${moment(suspension.until)}` : '',
-              })}
+              {suspension.until
+                ? t('admin.reports.suspendedUntil', { date: moment(suspension.until) })
+                : t('admin.reports.suspended')}
             </Text>
             <Button variant="soft" label={t('admin.reports.lift')} onPress={liftNow} />
           </>
