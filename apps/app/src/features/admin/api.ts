@@ -3,10 +3,10 @@ import {
   type AdminAppealsResponse,
   type AdminDisputeResponse,
   type AdminDisputesResponse,
-  type AdminRepliesResponse,
   type AdminReplyResponse,
   type AdminReportResponse,
   type AdminReportsResponse,
+  type AdminReviewResponse,
   adminAppeal,
   adminAppeals,
   adminDispute,
@@ -15,19 +15,24 @@ import {
   adminReply,
   adminReport,
   adminReports,
+  adminReview,
+  adminReviews,
   adminSession,
   type DecideDisputeData,
   type DecideReportData,
+  type DecideReviewData,
   decideAppeal,
   decideDispute,
   decideReply,
   decideReport,
+  decideReview,
   liftSuspension,
 } from '@cuidacola/api-client';
 import { useCallback, useEffect, useState } from 'react';
 
 // Configures the client before any call goes out.
 import '../profile/api';
+import { mergeQueues, type TextQueue } from './text-queue';
 
 /**
  * Where the person stands with the panel. A 404 is "not an administrator" (the server does not say
@@ -238,14 +243,18 @@ export async function decideAboutAppeal(id: string, outcome: 'upheld' | 'lifted'
 export type ReplyFile = AdminReplyResponse;
 export type ReplyOutcome = ReplyFile['decisions'][number]['outcome'];
 
-/** The reported answers that wait for a decision, and the ones hidden now. */
-export function useReplyQueue() {
-  const [state, setState] = useState<Loaded<AdminRepliesResponse>>(null);
+/** The reported answers and reviews that wait for a decision, and those hidden or withdrawn now. */
+export function useTextQueue() {
+  const [state, setState] = useState<Loaded<TextQueue>>(null);
   const reload = useCallback(async () => {
     try {
-      const { data, response } = await adminReplies();
-      if (response?.ok && data) return setState({ data });
-      setState({ failure: response?.status === 403 ? 'signInAgain' : 'offline' });
+      const [replies, reviews] = await Promise.all([adminReplies(), adminReviews()]);
+      // Half a queue would look like a whole one, so it takes both.
+      if (replies.data && reviews.data) {
+        return setState({ data: mergeQueues(replies.data, reviews.data) });
+      }
+      const signIn = [replies, reviews].some((one) => one.response?.status === 403);
+      setState({ failure: signIn ? 'signInAgain' : 'offline' });
     } catch {
       setState({ failure: 'offline' });
     }
@@ -292,6 +301,61 @@ export async function decideAboutReply(id: string, outcome: ReplyOutcome, reason
     if (response.status === 404) return 'replyDeleted';
     if (response.status === 409) return 'replyDecided';
     if (response.status === 422) return 'decisionReason';
+    return 'unknown';
+  } catch {
+    return 'offline';
+  }
+}
+
+export type ReviewFile = AdminReviewResponse;
+export type ReviewOutcome = ReviewFile['options'][number];
+export type WithdrawalCause = NonNullable<DecideReviewData['body']['cause']>;
+
+export function useReviewFile(id: string) {
+  const [state, setState] = useState<Loaded<ReviewFile>>(null);
+  const reload = useCallback(async () => {
+    try {
+      const { data, response } = await adminReview({ path: { reviewId: id } });
+      if (response?.ok && data) return setState({ data });
+      setState({
+        failure:
+          response?.status === 404
+            ? 'reviewDeleted'
+            : response?.status === 403
+              ? 'signInAgain'
+              : 'offline',
+      });
+    } catch {
+      setState({ failure: 'offline' });
+    }
+  }, [id]);
+  useEffect(() => {
+    reload();
+  }, [reload]);
+  return { state, reload };
+}
+
+/** The translation key of why a decision was refused, or null when it went through. */
+export async function decideAboutReview(
+  id: string,
+  outcome: ReviewOutcome,
+  reason: string,
+  cause: WithdrawalCause | null,
+) {
+  try {
+    const { response, error } = await decideReview({
+      path: { id },
+      body: { outcome, reason, ...(cause && { cause }) },
+    });
+    if (!response) return 'offline';
+    if (response.ok) return null;
+    const detail = (error as { detail?: string } | undefined)?.detail;
+    if (detail === 'CONFLICT_OF_INTEREST') return 'replyConflict';
+    if (response.status === 403) return 'signInAgain';
+    if (response.status === 404) return 'reviewDeleted';
+    if (response.status === 409) return 'reviewDecided';
+    if (response.status === 422)
+      return detail === 'CAUSE_REQUIRED' ? 'reviewCause' : 'decisionReason';
     return 'unknown';
   } catch {
     return 'offline';

@@ -8,11 +8,11 @@ import { Text } from '../../components/ui/text';
 const TABS = [
   { key: 'disputes', label: 'tabDisputes', href: '/admin' },
   { key: 'reports', label: 'tabReports', href: '/admin/reports' },
-  { key: 'replies', label: 'tabReplies', href: '/admin/replies' },
+  { key: 'texts', label: 'tabTexts', href: '/admin/reviews' },
   { key: 'appeals', label: 'tabAppeals', href: '/admin/appeals' },
 ] as const;
 
-/** What the panel has to look at: the disputes about money, and the reports about people and answers. */
+/** What the panel has to look at: the disputes about money, and the reports about people and texts. */
 export function AdminTabs({ current }: { current: (typeof TABS)[number]['key'] }) {
   const { t } = useTranslation();
   const router = useRouter();

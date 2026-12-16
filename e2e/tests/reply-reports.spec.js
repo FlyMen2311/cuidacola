@@ -66,7 +66,7 @@ async function panel(browser) {
   await context.request.get(await confirmationFor(context.request, email), { maxRedirects: 0 });
   await query('insert into admin (user_id) select id from "user" where email = $1', [email]);
   const page = await context.newPage();
-  await page.goto('/admin/replies');
+  await page.goto('/admin/reviews');
   return page;
 }
 
