@@ -99,6 +99,9 @@ export const exportResponse = z.object({
       direction: z.string(),
       rating: z.number(),
       comment: z.string().nullable(),
+      /** What the team did about it (spec 017). */
+      commentHidden: z.boolean(),
+      withdrawn: z.boolean(),
       createdAt: date,
       written: z.boolean(),
     }),

@@ -30,7 +30,7 @@ export function ReviewSection({
   const [replying, setReplying] = useState(false);
 
   if (!state) return null;
-  const { canReview, mine, theirs, about } = state;
+  const { canReview, mine, theirs, waiting, about } = state;
   if (!done && !mine) return null;
 
   const submit = async () => {
@@ -101,7 +101,7 @@ export function ReviewSection({
           {mine.reply ? <ReplyBlock label={t('reviews.theirReply')} reply={mine.reply} /> : null}
         </View>
       ) : null}
-      {mine && !theirs ? <Text className="text-sm">{t('reviews.waiting')}</Text> : null}
+      {waiting ? <Text className="text-sm">{t('reviews.waiting')}</Text> : null}
       {theirs ? (
         <View className="gap-1">
           <Text variant="label">{t('reviews.theirs')}</Text>

@@ -231,6 +231,8 @@ export type ExportDataResponses = {
             direction: string;
             rating: number;
             comment: string | null;
+            commentHidden: boolean;
+            withdrawn: boolean;
             createdAt: string;
             written: boolean;
         }>;
@@ -909,18 +911,23 @@ export type BookingReviewResponses = {
     200: {
         canReview: boolean;
         mine: {
+            id: string;
             rating: number;
             comment: string | null;
+            commentHidden: boolean;
             reply: {
                 id: string;
                 body: string;
                 writtenAt: string;
             } | null;
             canReply: boolean;
+            withdrawn: boolean;
         } | null;
         theirs: {
+            id: string;
             rating: number;
             comment: string | null;
+            commentHidden: boolean;
             reply: {
                 id: string;
                 body: string;
@@ -928,6 +935,7 @@ export type BookingReviewResponses = {
             } | null;
             canReply: boolean;
         } | null;
+        waiting: boolean;
         about: {
             average: number;
             count: number;
@@ -992,8 +1000,10 @@ export type SitterReviewsResponses = {
         } | null;
         hasMore: boolean;
         reviews: Array<{
+            id: string;
             rating: number;
             comment: string | null;
+            commentHidden: boolean;
             author: string;
             writtenAt: string;
             reply: {

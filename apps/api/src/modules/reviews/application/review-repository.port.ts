@@ -1,13 +1,22 @@
 import type { Direction, Rating, Review } from '../domain/review.js';
 
 export interface PublicReview {
+  id: string;
   rating: number;
+  /** Not there if the team hid it. */
   comment: string | null;
+  commentHidden: boolean;
   authorFirstName: string;
   authorLastName: string;
   writtenAt: Date;
   /** What the person reviewed answered, unless the team hid it. */
   reply: { id: string; body: string; writtenAt: Date } | null;
+}
+
+/** A review as it was written, with what the team did about it (spec 017). */
+export interface WrittenReview extends Review {
+  commentHidden: boolean;
+  withdrawn: boolean;
 }
 
 /** An answer written on a booking; if `hidden`, it is never shown, yet it still counts as answered. */
@@ -23,6 +32,7 @@ export interface BookingReply {
 export interface WrittenAt {
   direction: Direction;
   at: Date;
+  withdrawn: boolean;
 }
 
 export abstract class ReviewRepository {
@@ -38,8 +48,8 @@ export abstract class ReviewRepository {
     authorId: string;
     body: string;
   }): Promise<'ADDED' | 'ALREADY_REPLIED' | 'NO_REVIEW'>;
-  /** What each side wrote about one booking. */
-  abstract ofBooking(bookingId: string): Promise<Review[]>;
+  /** What each side wrote about one booking, whatever the team did with it. */
+  abstract ofBooking(bookingId: string): Promise<WrittenReview[]>;
   abstract add(review: Review): Promise<'ADDED' | 'ALREADY_REVIEWED'>;
   /** Only those already visible, newest first. */
   abstract about(

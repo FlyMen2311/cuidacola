@@ -97,8 +97,10 @@ export class ReviewsController {
     return {
       ...rest,
       reviews: reviews.map((one) => ({
+        id: one.id,
         rating: one.rating,
         comment: one.comment,
+        commentHidden: one.commentHidden,
         author: `${one.authorFirstName} ${([...one.authorLastName][0] ?? '').toLocaleUpperCase('es')}.`,
         writtenAt: one.writtenAt.toISOString(),
         reply: one.reply && {

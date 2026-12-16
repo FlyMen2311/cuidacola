@@ -3,12 +3,13 @@ import type { BookingNotifier } from '../../bookings/application/booking-notifie
 import type { BookingRepository } from '../../bookings/application/booking-repository.port.js';
 import type { Booking } from '../../bookings/domain/booking.js';
 import { addDays, today } from '../../bookings/domain/dates.js';
-import type { Direction, Rating, Review } from '../domain/review.js';
+import type { Direction, Rating } from '../domain/review.js';
 import {
   type BookingReply,
   type PublicReview,
   ReviewRepository,
   type WrittenAt,
+  type WrittenReview,
 } from './review-repository.port.js';
 import { Reviews } from './reviews.js';
 
@@ -18,7 +19,7 @@ function fakeBookings(booking: Booking | null): BookingRepository {
 
 class FakeReviews extends ReviewRepository {
   constructor(
-    private readonly reviews: Review[],
+    private readonly reviews: WrittenReview[],
     private readonly replies: BookingReply[],
     private readonly dates: WrittenAt[],
   ) {
@@ -37,7 +38,7 @@ class FakeReviews extends ReviewRepository {
     return 'ADDED' as const;
   }
 
-  async ofBooking(): Promise<Review[]> {
+  async ofBooking(): Promise<WrittenReview[]> {
     return this.reviews;
   }
 
@@ -69,7 +70,7 @@ const completedBooking = (daysAgo = 2): Booking => ({
   paid: true,
 });
 
-const twoReviews: Review[] = [
+const twoReviews: WrittenReview[] = [
   {
     id: 'r1',
     bookingId: 'b1',
@@ -78,6 +79,8 @@ const twoReviews: Review[] = [
     direction: 'owner_to_sitter',
     rating: 4,
     comment: 'Bien',
+    commentHidden: false,
+    withdrawn: false,
   },
   {
     id: 'r2',
@@ -87,14 +90,16 @@ const twoReviews: Review[] = [
     direction: 'sitter_to_owner',
     rating: 5,
     comment: 'Genial',
+    commentHidden: false,
+    withdrawn: false,
   },
 ];
 
 const writtenDates = (daysAgo = 1): WrittenAt[] => {
   const at = new Date(`${addDays(today(), -daysAgo)}T12:00:00Z`);
   return [
-    { direction: 'owner_to_sitter', at },
-    { direction: 'sitter_to_owner', at },
+    { direction: 'owner_to_sitter', at, withdrawn: false },
+    { direction: 'sitter_to_owner', at, withdrawn: false },
   ];
 };
 
@@ -109,12 +114,28 @@ describe('Reviews.ofBooking', () => {
     );
     const state = await useCase.ofBooking('sitter', 'b1');
     expect(state?.theirs).toEqual({
+      id: 'r1',
       rating: 4,
       comment: 'Bien',
+      commentHidden: false,
       reply: null,
       canReply: true,
     });
     expect(state?.mine?.canReply).toBe(false);
+  });
+
+  it('shows a withdrawn review only to its author, and leaves the other one alone', async () => {
+    const withdrawn = twoReviews.map((one) => ({ ...one, withdrawn: one.id === 'r1' }));
+    const useCase = new Reviews(
+      fakeBookings(completedBooking()),
+      new FakeReviews(withdrawn, [], writtenDates()),
+      noNotice,
+    );
+    const subject = await useCase.ofBooking('sitter', 'b1');
+    expect(subject).toMatchObject({ theirs: null, waiting: false, mine: { comment: 'Genial' } });
+    const author = await useCase.ofBooking('owner', 'b1');
+    expect(author?.mine).toMatchObject({ comment: 'Bien', withdrawn: true });
+    expect(author?.theirs).toMatchObject({ comment: 'Genial' });
   });
 
   it('keeps canReply false when a reply was hidden by moderation', async () => {
@@ -132,8 +153,10 @@ describe('Reviews.ofBooking', () => {
     );
     const sitterState = await useCase.ofBooking('sitter', 'b1');
     expect(sitterState?.theirs).toEqual({
+      id: 'r1',
       rating: 4,
       comment: 'Bien',
+      commentHidden: false,
       reply: null,
       canReply: false,
     });
@@ -156,8 +179,10 @@ describe('Reviews.ofBooking', () => {
     );
     const sitterState = await useCase.ofBooking('sitter', 'b1');
     expect(sitterState?.theirs).toEqual({
+      id: 'r1',
       rating: 4,
       comment: 'Bien',
+      commentHidden: false,
       reply: { id: 'reply', body: 'Gracias', writtenAt: '2026-12-13T10:00:00.000Z' },
       canReply: false,
     });

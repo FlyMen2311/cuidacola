@@ -30,6 +30,8 @@ export interface PersonalData {
     direction: string;
     rating: number;
     comment: string | null;
+    commentHidden: boolean;
+    withdrawn: boolean;
     createdAt: Date;
     written: boolean;
   }[];
