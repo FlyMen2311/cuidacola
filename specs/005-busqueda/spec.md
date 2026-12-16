@@ -54,6 +54,7 @@ cuenta: se mira primero y se registra al reservar.
 ## Reglas
 
 - FR-001 Solo aparece quien tiene el modo cuidador activo, oferta y foto.
+  Ampliado en la 018: tampoco aparece quien tiene la ficha oculta por el equipo, hasta que la corrija.
 - FR-002 Nunca se muestran código postal, contacto ni apellidos completos.
 - FR-003 La distancia se calcula entre centros de código postal y se redondea a kilómetros.
 - FR-004 Distancias: 5, 10, 25 (por defecto) y 50 km. 20 resultados por página.

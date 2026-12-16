@@ -1,25 +1,25 @@
 # Roadmap de specs
 
-| #   | Spec                     | Entrega                                                                                                                   | Estado    |
-| --- | ------------------------ | ------------------------------------------------------------------------------------------------------------------------- | --------- |
-| 001 | Fundación                | Monorepo, API, app, contenedores, CI                                                                                      | Hecha     |
-| 002 | Identidad y perfiles     | Registro (email, Google, Apple), perfil, borrado de cuenta, OpenAPI; faltan Apple, textos legales y un iPhone             | En curso  |
-| 003 | Mascotas                 | Fichas de mascotas y fotos                                                                                                | Hecha     |
-| 004 | Perfil de cuidador       | Servicios, precios, disponibilidad                                                                                        | Hecha     |
-| 005 | Búsqueda                 | Cercanía, filtros, mapa, perfiles públicos con SSR                                                                        | En curso  |
-| 006 | Reservas                 | Solicitud, aceptación, estados, calendario                                                                                | Hecha     |
-| 007 | Chat y avisos            | Mensajes y avisos por correo; el push espera las cuentas (ver pendientes)                                                 | Hecha     |
-| 008 | Pagos retenidos          | Stripe Connect, liberación, reembolsos, comisión                                                                          | En curso  |
-| 009 | Valoraciones y ranking   | Reseñas mutuas y orden de cuidadores                                                                                      | Hecha     |
-| 010 | Cancelaciones y disputas | Políticas, panel de administración, fotos de prueba                                                                       | Hecha     |
-| 011 | Confianza y seguridad    | Reportes, moderación, sanciones y revisión, bloqueo; verificación de identidad pendiente                                  | En curso  |
-| 012 | Lanzamiento              | Hosting (Hetzner + Scaleway), copias, observabilidad, tiendas, legal; spec aprobada                                       | Pendiente |
-| 013 | Rediseño visual          | Sistema de diseño, pantallas, movimiento y accesibilidad                                                                  | Hecha     |
-| 014 | Web de escritorio        | Navegación, búsqueda con mapa, ficha y paneles para pantallas grandes                                                     | Hecha     |
-| 015 | Pulido visual            | Segundo repaso de web y móvil: escritorio, tipografía, formularios                                                        | Hecha     |
-| 016 | Sustituto y respuestas   | Sustitutos cuando cancela el cuidador; respuesta a valoraciones, que se puede denunciar y que el equipo oculta con motivo | Hecha     |
-| 017 | Denunciar valoraciones   | Denunciar una valoración: el equipo la mantiene, oculta el comentario o la retira con su nota; cómo funcionan, explicado  | Hecha     |
-| 018 | Denunciar perfiles       | Avisar de una ficha pública de cuidador y retirar la foto u ocultarla hasta que se corrija; spec aprobada                 | Pendiente |
+| #   | Spec                     | Entrega                                                                                                                     | Estado    |
+| --- | ------------------------ | --------------------------------------------------------------------------------------------------------------------------- | --------- |
+| 001 | Fundación                | Monorepo, API, app, contenedores, CI                                                                                        | Hecha     |
+| 002 | Identidad y perfiles     | Registro (email, Google, Apple), perfil, borrado de cuenta, OpenAPI; faltan Apple, textos legales y un iPhone               | En curso  |
+| 003 | Mascotas                 | Fichas de mascotas y fotos                                                                                                  | Hecha     |
+| 004 | Perfil de cuidador       | Servicios, precios, disponibilidad                                                                                          | Hecha     |
+| 005 | Búsqueda                 | Cercanía, filtros, mapa, perfiles públicos con SSR                                                                          | En curso  |
+| 006 | Reservas                 | Solicitud, aceptación, estados, calendario                                                                                  | Hecha     |
+| 007 | Chat y avisos            | Mensajes y avisos por correo; el push espera las cuentas (ver pendientes)                                                   | Hecha     |
+| 008 | Pagos retenidos          | Stripe Connect, liberación, reembolsos, comisión                                                                            | En curso  |
+| 009 | Valoraciones y ranking   | Reseñas mutuas y orden de cuidadores                                                                                        | Hecha     |
+| 010 | Cancelaciones y disputas | Políticas, panel de administración, fotos de prueba                                                                         | Hecha     |
+| 011 | Confianza y seguridad    | Reportes, moderación, sanciones y revisión, bloqueo; verificación de identidad pendiente                                    | En curso  |
+| 012 | Lanzamiento              | Hosting (Hetzner + Scaleway), copias, observabilidad, tiendas, legal; spec aprobada                                         | Pendiente |
+| 013 | Rediseño visual          | Sistema de diseño, pantallas, movimiento y accesibilidad                                                                    | Hecha     |
+| 014 | Web de escritorio        | Navegación, búsqueda con mapa, ficha y paneles para pantallas grandes                                                       | Hecha     |
+| 015 | Pulido visual            | Segundo repaso de web y móvil: escritorio, tipografía, formularios                                                          | Hecha     |
+| 016 | Sustituto y respuestas   | Sustitutos cuando cancela el cuidador; respuesta a valoraciones, que se puede denunciar y que el equipo oculta con motivo   | Hecha     |
+| 017 | Denunciar valoraciones   | Denunciar una valoración: el equipo la mantiene, oculta el comentario o la retira con su nota; cómo funcionan, explicado    | Hecha     |
+| 018 | Denunciar perfiles       | Denunciar una ficha de cuidador: el equipo la mantiene, retira la foto, la oculta hasta que se corrija o suspende la cuenta | Hecha     |
 
 Pendientes que dependen de cuentas o decisiones externas:
 

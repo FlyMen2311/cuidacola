@@ -1,6 +1,6 @@
 # Spec 018: Denunciar un perfil
 
-Estado: **aprobada el 2026-12-16** por el product owner, con las tres decisiones del final y la
+Estado: **aprobada el 2026-12-16 por el product owner y hecha el 2026-12-17**, con las tres decisiones del final y la
 corrección sobre retirar la foto (ver «Las medidas»). Plan aprobado el mismo día.
 Depende de la 004 (perfil de cuidador), la 011 (denuncias de personas y sanciones) y la 017 (denuncia de valoraciones), todas
 en uso.

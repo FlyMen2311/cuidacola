@@ -53,6 +53,12 @@ solicitada → aceptada → pagada (retenida) → en curso → terminada → [48
 - Medidas sobre una valoración (017): **ocultar el comentario** (`comment_hidden_at`) deja las estrellas en la media;
   **retirarla** (`withdrawn_at`) la quita de la ficha, de la media y del orden de la búsqueda, y exige una causa. Toda
   consulta que enseñe o cuente valoraciones pasa por la misma condición de visibilidad.
+- Denuncias de fichas de cuidador (018): el mismo flujo, con una copia de lo que se veía al denunciar (`profile_copy`). La foto de la
+  copia es privada (`reported/` en el almacén) y solo la sirve el panel. La copia se borra con la cuenta o 6 meses después de la
+  decisión.
+- Medidas sobre una ficha (018, `profile_measure`): **retirar la foto** guarda su huella para no admitir el mismo archivo otra vez;
+  **ocultarla** dura mientras el nombre o la presentación sigan diciendo lo mismo, sin que nadie tenga que reactivarla. Toda
+  consulta que enseñe cuidadores pasa por `database/profile-visibility.ts`. **Suspender** es la suspensión de la 011.
 - Ranking: media bayesiana + reservas completadas + tasa de respuesta, para que un único 5★ no gane a 80 de 4,9★.
 
 ### Riesgos a confirmar antes de la spec 008

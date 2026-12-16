@@ -44,6 +44,8 @@ La oferta aparece al descargar los datos y se borra con la cuenta.
 - El precio guardado es el que fija el cuidador. Cómo se suma o descuenta la comisión del 15 % se
   decide antes de la 008 y no se muestra todavía.
 - Para aparecer en la búsqueda (005) hará falta además foto. La app lo avisa desde ahora.
+- Ampliado en la 018: cualquiera puede denunciar la ficha. Si el equipo retira la foto u oculta la ficha, la cuenta dice por qué y
+  qué cambiar, y la ficha vuelve al corregirla.
 
 ## Fuera de alcance
 
