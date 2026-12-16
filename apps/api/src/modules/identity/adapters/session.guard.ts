@@ -31,6 +31,25 @@ export const WithoutConsent = () => SetMetadata(WITHOUT_CONSENT, true);
 
 type Authenticated = FastifyRequest & { user?: SessionUser };
 
+async function sessionUser(auth: Auth, request: FastifyRequest): Promise<SessionUser | null> {
+  // Only reads: renewing a session also means sending a new cookie, which the client's own
+  // session check does. Renewing here would leave the browser with the old one.
+  const session = await auth.api.getSession({
+    headers: fromNodeHeaders(request.headers),
+    query: { disableRefresh: true },
+  });
+  if (!session) return null;
+  const { id, name, email, emailVerified } = session.user;
+  return {
+    id,
+    name,
+    email,
+    emailVerified,
+    signedInAt: session.session.createdAt,
+    consented: Boolean((session.user as { termsAcceptedAt?: Date | null }).termsAcceptedAt),
+  };
+}
+
 @Injectable()
 export class SessionGuard implements CanActivate {
   constructor(
@@ -40,33 +59,34 @@ export class SessionGuard implements CanActivate {
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
     const request = context.switchToHttp().getRequest<Authenticated>();
-    // Only reads: renewing a session also means sending a new cookie, which the client's own
-    // session check does. Renewing here would leave the browser with the old one.
-    const session = await this.auth.api.getSession({
-      headers: fromNodeHeaders(request.headers),
-      query: { disableRefresh: true },
-    });
-    if (!session) throw new UnauthorizedException();
-    const { id, name, email, emailVerified } = session.user;
-    const consented = Boolean((session.user as { termsAcceptedAt?: Date | null }).termsAcceptedAt);
-    request.user = {
-      id,
-      name,
-      email,
-      emailVerified,
-      signedInAt: session.session.createdAt,
-      consented,
-    };
+    const user = await sessionUser(this.auth, request);
+    if (!user) throw new UnauthorizedException();
+    request.user = user;
     const exempt = this.reflector.getAllAndOverride<boolean>(WITHOUT_CONSENT, [
       context.getHandler(),
       context.getClass(),
     ]);
-    if (!consented && !exempt) throw new ForbiddenException('CONSENT_REQUIRED');
+    if (!user.consented && !exempt) throw new ForbiddenException('CONSENT_REQUIRED');
     return true;
   }
 }
 
-/** The signed-in person. Only on routes behind SessionGuard. */
+/**
+ * For what anyone may do, where who is signed in matters: the person if there is a session, and
+ * nobody otherwise. It never stops a request.
+ */
+@Injectable()
+export class OptionalSessionGuard implements CanActivate {
+  constructor(@Inject(AUTH) private readonly auth: Auth) {}
+
+  async canActivate(context: ExecutionContext): Promise<boolean> {
+    const request = context.switchToHttp().getRequest<Authenticated>();
+    request.user = (await sessionUser(this.auth, request)) ?? undefined;
+    return true;
+  }
+}
+
+/** The signed-in person. Only on routes behind SessionGuard (or OptionalSessionGuard, where there may be none). */
 export const CurrentUser = createParamDecorator(
   (_: unknown, context: ExecutionContext) =>
     context.switchToHttp().getRequest<Authenticated>().user,

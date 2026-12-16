@@ -39,7 +39,9 @@ export class Reviews {
     const replies = await this.repository.repliesOf(bookingId);
     const replyTo = (direction: Direction) => {
       const found = replies.find((one) => one.direction === direction && !one.hidden);
-      return found ? { body: found.body, writtenAt: found.writtenAt.toISOString() } : null;
+      return found
+        ? { id: found.id, body: found.body, writtenAt: found.writtenAt.toISOString() }
+        : null;
     };
     // The other side's, only once it may be seen. It is about me, so I am the one who may answer it.
     const seen = theirs && revealed(booking, Boolean(mineWritten), today()) ? theirs : null;

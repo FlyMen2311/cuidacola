@@ -3,15 +3,25 @@ import { BookingNotifier } from '../bookings/application/booking-notifier.port.j
 import { BookingRepository } from '../bookings/application/booking-repository.port.js';
 import { BookingsModule } from '../bookings/bookings.module.js';
 import { IdentityModule } from '../identity/identity.module.js';
+import { DrizzleReplyReportRepository } from './adapters/drizzle-reply-report-repository.js';
 import { DrizzleReviewRepository } from './adapters/drizzle-review-repository.js';
+import { ReplyReportsController } from './adapters/reply-reports.controller.js';
 import { ReviewsController } from './adapters/reviews.controller.js';
+import { ReplyReportRepository } from './application/reply-report-repository.port.js';
+import { ReplyReports } from './application/reply-reports.js';
 import { ReviewRepository } from './application/review-repository.port.js';
 import { Reviews } from './application/reviews.js';
 
 @Module({
   imports: [IdentityModule, BookingsModule],
-  controllers: [ReviewsController],
+  controllers: [ReviewsController, ReplyReportsController],
   providers: [
+    { provide: ReplyReportRepository, useClass: DrizzleReplyReportRepository },
+    {
+      provide: ReplyReports,
+      useFactory: (repository: ReplyReportRepository) => new ReplyReports(repository),
+      inject: [ReplyReportRepository],
+    },
     { provide: ReviewRepository, useClass: DrizzleReviewRepository },
     {
       provide: Reviews,

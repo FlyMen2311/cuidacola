@@ -43,6 +43,7 @@ export {
   removePhoto,
   replyToReview,
   reportBooking,
+  reportReply,
   requestBooking,
   requestReview,
   respondToDispute,
