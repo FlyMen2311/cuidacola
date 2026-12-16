@@ -15,4 +15,4 @@ Orden de dependencia. Cada tarea termina con `pnpm check` en verde y sus pruebas
 - [x] T010 Panel: la pestaña «Fichas». (D9)
 - [x] T011 Datos personales: descarga, borrado con la cuenta y borrado a los 6 meses, también de las copias y sus fotos. (FR-014)
 - [x] T012 Revisión en navegador (360 px y escritorio), recorridos e2e, accesibilidad y `pnpm check`.
-- [ ] T013 Documentación: roadmap, `docs/competencia.md`, `docs/arquitectura.md` y notas en la 004, la 005 y la 011.
+- [x] T013 Documentación: roadmap, `docs/competencia.md`, `docs/arquitectura.md` y notas en la 004, la 005 y la 011.
