@@ -175,7 +175,7 @@ function Facts({ file }: { file: ReplyFile }) {
         </Text>
         {reports.map((one) => (
           <View key={`${one.createdAt}${one.reason}`} className="gap-1 rounded-control bg-mist p-3">
-            <Text className="font-semibold text-ink">{t(`replyReport.reason.${one.reason}`)}</Text>
+            <Text className="font-semibold text-ink">{t(`textReport.reason.${one.reason}`)}</Text>
             {one.details ? <Text className="text-ink">{one.details}</Text> : null}
             <Text className="text-sm">
               {[

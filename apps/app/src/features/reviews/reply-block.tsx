@@ -1,7 +1,7 @@
 import { View } from 'react-native';
 
 import { Text } from '../../components/ui/text';
-import { ReplyReportForm } from './reply-report-form';
+import { ReplyReportForm } from './text-report-form';
 
 export const reviewMonth = new Intl.DateTimeFormat('es-ES', { month: 'long', year: 'numeric' });
 

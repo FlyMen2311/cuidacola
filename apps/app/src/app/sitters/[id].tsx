@@ -18,7 +18,9 @@ import { CancellationPolicy } from '../../features/bookings/cancellation-policy'
 import { photoUrl } from '../../features/media/photo';
 import { useSitterReviews } from '../../features/reviews/api';
 import { ReplyBlock, reviewMonth } from '../../features/reviews/reply-block';
+import { ReviewComment } from '../../features/reviews/review-comment';
 import { RatingTag, Stars } from '../../features/reviews/stars';
+import { ReviewReportForm } from '../../features/reviews/text-report-form';
 import { findSitter, type PublicSitter } from '../../features/search/api';
 import { loadSitter, sitterJsonLd, sitterMetadata } from '../../features/search/sitter-seo';
 import { useSitterSeed } from '../../features/search/use-sitter-seed';
@@ -240,15 +242,13 @@ function Reviews({ id, sitterName, own }: { id: string; sitterName: string; own:
     <View className="gap-3">
       <Text variant="title">{t('reviews.title')}</Text>
       {state.reviews.map((one) => (
-        <View
-          key={`${one.author}${one.writtenAt}`}
-          className="gap-1 rounded-card bg-surface p-4 shadow-card"
-        >
+        <View key={one.id} className="gap-1 rounded-card bg-surface p-4 shadow-card">
           <Stars value={one.rating} />
-          {one.comment ? <Text className="text-ink">{one.comment}</Text> : null}
+          <ReviewComment review={one} />
           <Text className="text-sm">
             {`${one.author} · ${reviewMonth.format(new Date(one.writtenAt))}`}
           </Text>
+          <ReviewReportForm id={one.id} label={t('reviews.by', { name: one.author })} />
           {one.reply ? (
             <ReplyBlock
               own={own}
