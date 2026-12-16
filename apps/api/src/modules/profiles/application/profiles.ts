@@ -1,9 +1,4 @@
-import {
-  type Profile,
-  type ProfileData,
-  type PublicProfile,
-  publicView,
-} from '../domain/profile.js';
+import { type Profile, type ProfileData } from '../domain/profile.js';
 import type { ProfileRepository } from './profile-repository.port.js';
 
 export interface Person {
@@ -32,11 +27,5 @@ export class Profiles {
     if (enabled && !person.emailVerified) return { refusal: 'EMAIL_NOT_VERIFIED' };
     const profile = await this.repository.setSitter(person.id, enabled);
     return profile ? { profile } : { refusal: 'PROFILE_REQUIRED' };
-  }
-
-  async publicProfile(userId: string): Promise<PublicProfile | null> {
-    if (await this.repository.isHidden(userId)) return null;
-    const profile = await this.repository.find(userId);
-    return profile ? publicView(profile) : null;
   }
 }

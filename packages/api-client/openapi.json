@@ -361,62 +361,6 @@
         ]
       }
     },
-    "/v1/profiles/{id}": {
-      "get": {
-        "operationId": "publicProfile",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "id": {
-                      "type": "string"
-                    },
-                    "firstName": {
-                      "type": "string"
-                    },
-                    "lastInitial": {
-                      "type": "string"
-                    },
-                    "city": {
-                      "type": "string"
-                    },
-                    "photo": {
-                      "nullable": true,
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "id",
-                    "firstName",
-                    "lastInitial",
-                    "city",
-                    "photo"
-                  ],
-                  "additionalProperties": false
-                }
-              }
-            }
-          }
-        },
-        "tags": [
-          "Profiles"
-        ]
-      }
-    },
     "/v1/me/photo": {
       "put": {
         "operationId": "uploadPhoto",

@@ -172,16 +172,16 @@ describe('profile', () => {
       'carla@example.com',
     ]);
 
-    const response = await call('GET', `/profiles/${rows[0].id}`);
-    expect(response.json()).toEqual({
+    // They see in their own data how others see them, and nobody gets it by asking for an id.
+    const { preview } = (await call('GET', '/me', cookie)).json();
+    expect(preview).toEqual({
       id: rows[0].id,
       firstName: 'Ana',
       lastInitial: 'G',
       city: 'Valencia',
       photo: null,
     });
-    expect(response.body).not.toMatch(/carla@|612345678|46006|García/);
-    expect((await call('GET', '/profiles/nobody')).statusCode).toBe(404);
+    expect((await call('GET', `/profiles/${rows[0].id}`)).statusCode).toBe(404);
   });
   describe('an account that has not consented yet (as one made with Google)', () => {
     it('can see who it is and consent, and nothing else until then', async () => {

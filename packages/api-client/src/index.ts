@@ -41,7 +41,6 @@ export {
   myPayouts,
   openDispute,
   payBooking,
-  publicProfile,
   publicSitter,
   removeEvidence,
   removePet,

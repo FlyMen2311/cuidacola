@@ -1,7 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { eq, sql } from 'drizzle-orm';
 import { DATABASE, type Database } from '../../../database/database.module.js';
-import { isHidden } from '../../../database/profile-visibility.js';
 import { profile } from '../../../database/schema.js';
 import { ProfileRepository } from '../application/profile-repository.port.js';
 import type { Profile, ProfileData } from '../domain/profile.js';
@@ -26,10 +25,6 @@ export class DrizzleProfileRepository extends ProfileRepository {
   async find(userId: string): Promise<Profile | null> {
     const [row] = await this.db.select(columns).from(profile).where(eq(profile.userId, userId));
     return row ?? null;
-  }
-
-  isHidden(userId: string): Promise<boolean> {
-    return isHidden(this.db, userId);
   }
 
   async save(userId: string, data: ProfileData): Promise<Profile> {
