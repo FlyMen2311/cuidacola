@@ -79,6 +79,31 @@ docker compose exec db sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c \
 Para quitarlo, `delete from admin where user_id = …`. El panel está en `/admin` (solo navegador de
 escritorio) y pide volver a introducir la contraseña si la sesión tiene más de 5 minutos.
 
+Conviene que haya **al menos tres**: no decide quien participa en la reserva, y quien oculta o retira una valoración o una
+respuesta no puede deshacerlo.
+
+## Vigilar qué valoraciones se retiran
+
+Una vez al mes, esta consulta dice cuántas estrellas tenían las valoraciones sobre las que se ha decidido en los últimos 90
+días. Si casi todas las retiradas tienen 1 o 2, hay que revisar el criterio (spec 017): se retira por ser falsa, escrita bajo
+presión o de otro cuidado, nunca por ser mala.
+
+```bash
+docker compose exec -T db sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB"' <<'SQL'
+select rating as estrellas,
+       count(*) filter (where outcome = 'withdrawn') as retiradas,
+       count(*) filter (where outcome = 'comment_hidden') as comentario_oculto,
+       count(*) filter (where outcome = 'kept') as mantenidas,
+       count(*) filter (where outcome = 'restored') as devueltas
+from text_decision
+where target = 'review' and decided_at > now() - interval '90 days'
+group by rating order by rating;
+SQL
+```
+
+Cuenta decisiones, no valoraciones: una que se retiró y luego se devolvió sale en las dos columnas. Las estrellas se guardan
+con la decisión, así que se cuentan aunque la valoración ya no exista.
+
 ## 3. Arrancar
 
 ```bash
