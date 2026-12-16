@@ -19,6 +19,7 @@ import {
   useAppealFile,
   useAppealQueue,
 } from './api';
+import { FilePane } from './file-pane';
 
 /**
  * The appeals of suspended people: the queue on the left and, on the right, what they say with the
@@ -54,7 +55,7 @@ export function AppealsWorkspace({ selectedId }: { selectedId: string | null }) 
             </Rise>
           ))}
         </ScrollView>
-        <ScrollView className="flex-1" contentContainerClassName="max-w-2xl gap-4 py-6 pr-8 pl-2">
+        <FilePane>
           {selectedId ? (
             <Selected key={selectedId} id={selectedId} onDecided={reload} />
           ) : (
@@ -65,7 +66,7 @@ export function AppealsWorkspace({ selectedId }: { selectedId: string | null }) 
               <Text className="text-center text-base">{t('admin.appeals.pick')}</Text>
             </View>
           )}
-        </ScrollView>
+        </FilePane>
       </View>
     </View>
   );

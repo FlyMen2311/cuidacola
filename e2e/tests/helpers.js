@@ -130,4 +130,5 @@ export async function owner(request) {
     ...mine,
     data: { name: 'Kira', species: 'dog', size: 'medium', birthYear: null, notes: null },
   });
+  return email;
 }

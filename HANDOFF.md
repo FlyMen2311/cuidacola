@@ -1,13 +1,13 @@
 # Handoff
 
 - Folder: `~/Projects/cuidacola` inside WSL. Do not work in `/mnt/c/Projects/cuidacola`: it is the old copy.
-- Branch: `feat/review-report-data` (T010).
+- Branch: `test/review-report-journeys` (T011).
 - Spec: `specs/017-denunciar-valoraciones/spec.md`, approved on 2026-12-16 with its plan. 016 is done. What is left of 011 and 012 waits for the owner's
   accounts and decisions.
-- Last task done: T010, reports of reviews in the data export (`reviewReports`) and erasure of contacts after 6 months, also
-  for those left open when the review was withdrawn. No migration.
-- Next task: T011, browser review at 360 px and desktop, e2e journeys for reviews and accessibility.
-- `pnpm check`: passes on `feat/review-report-data` (app 85 tests, API 484). Browser journeys: last full run on 016 (51 pass, 1 skipped).
+- Last task done: T011, journeys for reported reviews (`e2e/tests/review-reports.spec.js`, shared steps in `reviews.js`), seen at
+  360 and 1280 px. They found that a decided file in the panel could not be scrolled by keyboard: fixed in its four tabs (`file-pane.tsx`).
+- Next task: T012, documentation of 017, and close the spec.
+- `pnpm check`: passes on `test/review-report-journeys` (app 85 tests, API 484). Browser journeys: full run, 55 pass, 1 skipped.
 - Open problems:
   - With Stripe keys in `.env`, 2 journeys of `search.spec.js` fail (accepting needs the payouts set up). Run them as CI does:
     `AUTH_RATE_LIMIT=false API_RATE_LIMIT=false PASSWORD_BREACH_CHECK=false STRIPE_SECRET_KEY= STRIPE_WEBHOOK_SECRET= docker

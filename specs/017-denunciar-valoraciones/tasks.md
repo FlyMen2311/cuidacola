@@ -14,6 +14,6 @@ Orden de dependencia. Cada tarea termina con `pnpm check` en verde y sus pruebas
 - [x] T008 Explicación de cómo funcionan las valoraciones. (historia 4, FR-015)
 - [x] T009 Panel: la pestaña «Valoraciones» con las dos colas y las tres medidas. (D7)
 - [x] T010 Datos personales: descarga, borrado con la cuenta y borrado a los 6 meses, con pruebas. (FR-014)
-- [ ] T011 Revisión en navegador (360 px y escritorio), recorrido e2e, accesibilidad y `pnpm check`.
+- [x] T011 Revisión en navegador (360 px y escritorio), recorrido e2e, accesibilidad y `pnpm check`.
 - [ ] T012 Documentación: roadmap, `docs/competencia.md`, `docs/arquitectura.md`, nota en la 009 y la consulta para vigilar qué
       estrellas tienen las retiradas.
