@@ -226,12 +226,12 @@ function Profile({ sitter }: { sitter: PublicSitter }) {
         </View>
       </Rise>
 
-      <Reviews id={sitter.id} sitterName={sitter.firstName} />
+      <Reviews id={sitter.id} sitterName={sitter.firstName} own={own} />
     </Page>
   );
 }
 
-function Reviews({ id, sitterName }: { id: string; sitterName: string }) {
+function Reviews({ id, sitterName, own }: { id: string; sitterName: string; own: boolean }) {
   const { t } = useTranslation();
   const state = useSitterReviews(id);
   if (!state || state.reviews.length === 0) return null;
@@ -250,7 +250,11 @@ function Reviews({ id, sitterName }: { id: string; sitterName: string }) {
             {`${one.author} · ${reviewMonth.format(new Date(one.writtenAt))}`}
           </Text>
           {one.reply ? (
-            <ReplyBlock label={t('reviews.replyBy', { name: sitterName })} reply={one.reply} />
+            <ReplyBlock
+              own={own}
+              label={t('reviews.replyBy', { name: sitterName })}
+              reply={one.reply}
+            />
           ) : null}
         </View>
       ))}

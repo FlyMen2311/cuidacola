@@ -107,7 +107,9 @@ export function ReviewSection({
           <Text variant="label">{t('reviews.theirs')}</Text>
           <Stars value={theirs.rating} />
           {theirs.comment ? <Text className="text-ink">{theirs.comment}</Text> : null}
-          {theirs.reply ? <ReplyBlock label={t('reviews.yourReply')} reply={theirs.reply} /> : null}
+          {theirs.reply ? (
+            <ReplyBlock own label={t('reviews.yourReply')} reply={theirs.reply} />
+          ) : null}
           {theirs.canReply ? (
             <View className="mt-2 gap-2">
               <Text variant="label">{t('reviews.replyTitle')}</Text>

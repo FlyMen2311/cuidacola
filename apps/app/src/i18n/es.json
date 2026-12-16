@@ -127,6 +127,10 @@
     "reviewClosed": "Ya no se puede valorar esta reserva",
     "reportNoReason": "Elige un motivo",
     "alreadyReported": "Ya habías denunciado esta reserva",
+    "reportDetails": "Cuéntanos qué pasa con esta respuesta",
+    "reportName": "Escribe tu nombre",
+    "reportContact": "Tu sesión ha terminado. Deja tu nombre y tu correo, o vuelve a entrar.",
+    "replyGone": "Esta respuesta ya no está publicada.",
     "paymentClosed": "Esta reserva ya no se puede pagar",
     "refundChanged": "El importe de la devolución ha cambiado. Revísalo y vuelve a confirmar",
     "disputeNoReason": "Elige el motivo",
@@ -454,6 +458,25 @@
     "replyCount": "{{count}} / 1000",
     "replySend": "Publicar respuesta",
     "replyOnce": "Se publica al momento, es pública y no se puede cambiar. Solo puedes responder una vez."
+  },
+  "replyReport": {
+    "open": "Denunciar",
+    "openLabel": "Denunciar: {{answer}}",
+    "title": "¿Qué pasa con esta respuesta?",
+    "reason": {
+      "offensive": "Es ofensiva o amenazante",
+      "personal_data": "Muestra datos personales",
+      "spam": "Es publicidad o una estafa",
+      "other": "Otro motivo"
+    },
+    "details": "Cuéntanos más (opcional)",
+    "detailsNeeded": "Cuéntanos qué pasa",
+    "contact": "Te escribiremos a ese correo con lo que decidamos. No lo usamos para nada más.",
+    "send": "Enviar denuncia",
+    "cancel": "Cancelar",
+    "private": "Quien la escribió no sabrá quién la ha denunciado.",
+    "thanks": "Gracias. La revisaremos en un plazo de 48 horas y te escribiremos con la decisión.",
+    "already": "Ya habías denunciado esta respuesta. La decisión te llega por correo."
   },
   "reports": {
     "open": "Denunciar un problema",
