@@ -6,6 +6,7 @@ import {
   REPLY_REPORT_REASONS,
 } from '../domain/reply-report.js';
 import { MAX_COMMENT } from '../domain/review.js';
+import { REVIEW_REPORT_REASONS } from '../domain/review-report.js';
 
 export const reviewBody = z.strictObject({
   rating: z.number().int().min(1).max(5),
@@ -14,12 +15,21 @@ export const reviewBody = z.strictObject({
 
 export const replyBody = z.strictObject({ body: z.string().trim().min(1).max(MAX_REPLY) });
 
-export const replyReportBody = z.strictObject({
-  reason: z.enum(REPLY_REPORT_REASONS),
+const reportedBy = {
   details: z.string().trim().max(MAX_REPORT_DETAILS).nullable().optional(),
   /** Needed only without a session; with one, they are not looked at. */
   name: z.string().trim().min(1).max(100).optional(),
   email: z.email().max(254).optional(),
+};
+
+export const replyReportBody = z.strictObject({
+  reason: z.enum(REPLY_REPORT_REASONS),
+  ...reportedBy,
+});
+
+export const reviewReportBody = z.strictObject({
+  reason: z.enum(REVIEW_REPORT_REASONS),
+  ...reportedBy,
 });
 
 const listedReply = { id: z.string(), body: z.string(), authorName: z.string() };

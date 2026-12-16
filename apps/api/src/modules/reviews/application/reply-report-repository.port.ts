@@ -4,17 +4,9 @@ import type {
   ReplyReportReason,
   ReplyState,
 } from '../domain/reply-report.js';
+import type { NewReport } from './take-report.js';
 
-export interface NewReplyReport {
-  id: string;
-  replyId: string;
-  /** Empty when reported without an account; then there is a name and an email. */
-  reporterId: string | null;
-  name: string | null;
-  email: string | null;
-  reason: ReplyReportReason;
-  details: string | null;
-}
+export type NewReplyReport = NewReport<ReplyReportReason> & { replyId: string };
 
 export interface ReportedReply {
   id: string;
