@@ -163,6 +163,16 @@ export class DrizzleAccountStore extends AccountStore {
       .from(textReport)
       .innerJoin(reviewReply, eq(reviewReply.id, textReport.replyId))
       .where(eq(textReport.reporterId, userId));
+    const reviewReports = await this.db
+      .select({
+        reviewId: review.id,
+        reason: textReport.reason,
+        details: textReport.details,
+        createdAt: textReport.createdAt,
+      })
+      .from(textReport)
+      .innerJoin(review, eq(review.id, textReport.reviewId))
+      .where(eq(textReport.reporterId, userId));
     const { photoKey = null, ...shown } = details ?? {};
     return {
       account: owner,
@@ -174,6 +184,7 @@ export class DrizzleAccountStore extends AccountStore {
       replies,
       reports,
       replyReports,
+      reviewReports,
       // The animals in someone else's request are their owner's data, not the sitter's.
       bookings: booked.map(toBooking).map((one) => ({
         ...one,
