@@ -1,6 +1,6 @@
 # Tareas de la spec 017: Denunciar valoraciones
 
-Orden de dependencia. Cada tarea termina con `pnpm check` en verde y sus pruebas. Ninguna empieza sin aprobar el plan.
+Orden de dependencia. Cada tarea termina con `pnpm check` en verde y sus pruebas.
 
 - [ ] T001 Dominio: motivos, causas, medidas y qué puede decidir cada administrador, con pruebas antes. (FR-002, 006, 011)
 - [ ] T002 Migración y tablas comunes (D1, D2), sin cambiar nada de lo que hace la 016: sus pruebas pasan tal cual, más una que

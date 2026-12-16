@@ -1,6 +1,6 @@
 # Plan de la spec 017: Denunciar valoraciones
 
-Estado: **borrador** (2026-12-16), pendiente de aprobar. Spec: `spec.md` (aprobada el 2026-12-16).
+Estado: **aprobado el 2026-12-16** por el product owner. Spec: `spec.md` (aprobada el mismo día).
 Sin dependencias nuevas. No cambia pagos, cancelaciones ni cómo se calcula la nota.
 
 ## Contexto técnico (lo que ya existe y se reutiliza)
@@ -15,7 +15,7 @@ Sin dependencias nuevas. No cambia pagos, cancelaciones ni cómo se calcula la n
 
 | Principio                    | Cómo se cumple                                                                                    |
 | ---------------------------- | ------------------------------------------------------------------------------------------------- |
-| I. La spec va primero        | Spec aprobada; este plan y `tasks.md` esperan aprobación antes de tocar código.                   |
+| I. La spec va primero        | Spec aprobada; plan y tareas aprobados antes de tocar código.                                     |
 | III. Hexagonal               | Causas, medidas y quién decide van en el dominio de `reviews`, con pruebas antes.                 |
 | V. Contratos compatibles     | Solo se añaden rutas y campos. `comment` ya podía venir vacío.                                    |
 | IX. No construir de más      | Se generaliza lo de la 016 en vez de copiarlo. Sin filtros automáticos ni colas.                  |
