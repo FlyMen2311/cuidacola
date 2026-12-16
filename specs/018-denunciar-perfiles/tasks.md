@@ -2,7 +2,7 @@
 
 Orden de dependencia. Cada tarea termina con `pnpm check` en verde y sus pruebas.
 
-- [ ] T001 Dominio: motivos, medidas que se combinan, quién puede decidir y cuándo está corregido, con pruebas antes. (FR-002,
+- [x] T001 Dominio: motivos, medidas que se combinan, quién puede decidir y cuándo está corregido, con pruebas antes. (FR-002,
       006, 009, 010)
 - [ ] T002 Mover a `reports` las piezas comunes de las denuncias (D8), sin cambiar nada: las pruebas de la 016 y la 017 pasan tal cual.
 - [ ] T003 Migración y tablas (D1 a D4), con una prueba de que las denuncias y decisiones anteriores siguen igual.

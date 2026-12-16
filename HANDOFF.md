@@ -1,12 +1,13 @@
 # Handoff
 
 - Folder: `~/Projects/cuidacola` inside WSL. Do not work in `/mnt/c/Projects/cuidacola`: it is the old copy.
-- Branch: `docs/plan-018`.
-- Spec: `specs/018-denunciar-perfiles/spec.md`, approved on 2026-12-16. Its plan waits for approval, and so does the correction
-  about removing the photo. What is left of 011 and 012 waits for the owner's accounts and decisions.
-- Last task done: plan and tasks of 018.
-- Next task: T001 of 018, once the plan is approved.
-- `pnpm check`: passes on `docs/plan-018` (app 85 tests, API 484). Browser journeys: full run, 55 pass, 1 skipped.
+- Branch: `feat/profile-report-rules` (T001).
+- Spec: `specs/018-denunciar-perfiles/spec.md`, approved with its plan on 2026-12-16. What is left of 011 and 012 waits for the
+  owner's accounts and decisions.
+- Last task done: T001 of 018, the rules in `modules/profile-reports/domain`. Nothing uses them yet.
+- Next task: T002, move the shared pieces of the reports from `reviews` to `reports` without changing what they do. After 018, the
+  owner was offered a spec 019 for the photo gallery of the sitter, left over from 015.
+- `pnpm check`: passes on `feat/profile-report-rules` (app 85 tests, API 503). Browser journeys: last full run on 017 (55 pass, 1 skipped).
 - Open problems:
   - With Stripe keys in `.env`, 2 journeys of `search.spec.js` fail (accepting needs the payouts set up). Run them as CI does:
     `AUTH_RATE_LIMIT=false API_RATE_LIMIT=false PASSWORD_BREACH_CHECK=false STRIPE_SECRET_KEY= STRIPE_WEBHOOK_SECRET= docker
