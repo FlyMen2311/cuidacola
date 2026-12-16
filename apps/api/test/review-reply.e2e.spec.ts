@@ -157,13 +157,16 @@ describe('answering a review', () => {
 
   it('tells the author of the review that it was answered, without the text', async () => {
     const { vera, ana, id } = await reviewed();
+    const notices = (to: Person) =>
+      inbox.filter((one) => one.to === to.email && one.subject.includes('respondido'));
+    // Writing a review is not answering one (and must not give away a review that is still blind).
+    expect(notices(ana)).toEqual([]);
+    expect(notices(vera)).toEqual([]);
     await reply(vera, id, 'owner_to_sitter', 'Respuesta privada de prueba');
-    await vi.waitFor(() => {
-      const mail = inbox.filter((one) => one.to === ana.email).at(-1);
-      expect(mail?.subject).toContain('respondido');
-      expect(mail?.text).toContain(`/bookings/${id}`);
-      expect(mail?.text).not.toContain('Respuesta privada');
-    });
+    await vi.waitFor(() => expect(notices(ana)).toHaveLength(1));
+    expect(notices(ana)[0]?.text).toContain(`/bookings/${id}`);
+    expect(notices(ana)[0]?.text).not.toContain('Respuesta privada');
+    expect(notices(vera)).toEqual([]);
   });
 
   it('is only for the person the review is about', async () => {
