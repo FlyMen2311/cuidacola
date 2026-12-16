@@ -1,6 +1,7 @@
 # Spec 018: Denunciar un perfil
 
-Estado: **borrador del 2026-12-16**, pendiente de que el product owner lo apruebe y conteste las tres preguntas del final.
+Estado: **aprobada el 2026-12-16** por el product owner, con las tres decisiones del final. Queda por confirmar una corrección
+posterior: qué pasa al retirar la foto (ver «Las medidas»). Antes de implementar hacen falta `plan.md` y `tasks.md`.
 Depende de la 004 (perfil de cuidador), la 011 (denuncias de personas y sanciones) y la 017 (denuncia de valoraciones), todas
 en uso.
 
@@ -60,12 +61,16 @@ Son datos de buscador, no de probar las apps: hay que confirmarlos antes de usar
 
 ## Las medidas
 
-| Medida               | Cuándo                                                      | Qué cambia                                                               |
-| -------------------- | ----------------------------------------------------------- | ------------------------------------------------------------------------ |
-| **Mantener**         | No incumple nada                                            | Nada                                                                     |
-| **Retirar la foto**  | La foto es de otra persona, ofende o enseña datos           | La ficha sigue publicada, sin foto                                       |
-| **Ocultar la ficha** | El problema está en el nombre o en la presentación          | No sale en la búsqueda ni admite solicitudes nuevas hasta que se corrija |
-| **Suspender**        | Estafa, peligro para los animales o la misma falta otra vez | La suspensión de la 011, con su motivo, sus plazos y su revisión         |
+| Medida               | Cuándo                                                      | Qué cambia                                                                             |
+| -------------------- | ----------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| **Mantener**         | No incumple nada                                            | Nada                                                                                   |
+| **Retirar la foto**  | La foto es de otra persona, ofende o enseña datos           | Sin foto no sale en la búsqueda ni admite solicitudes nuevas (005) hasta que suba otra |
+| **Ocultar la ficha** | El problema está en el nombre o en la presentación          | No sale en la búsqueda ni admite solicitudes nuevas hasta que se corrija               |
+| **Suspender**        | Estafa, peligro para los animales o la misma falta otra vez | La suspensión de la 011, con su motivo, sus plazos y su revisión                       |
+
+**Corrección al preparar el plan:** el borrador decía que, sin foto, la ficha seguía publicada. No es del todo así. La 005 (FR-001)
+ya exige foto para salir en la búsqueda, y sin ella tampoco se puede pedir una reserva. Solo queda abierta la dirección directa
+de la ficha. Se mantiene esa regla: al subir otra foto vuelve a aparecer sola.
 
 ## Reglas
 
@@ -78,7 +83,7 @@ Son datos de buscador, no de probar las apps: hay que confirmarlos antes de usar
 - FR-004 Nada se retira ni se oculta solo, ni por el número de denuncias: decide siempre una persona.
 - FR-005 Todas las denuncias abiertas de una ficha se cierran con la misma decisión. Una denuncia posterior abre otra.
 - FR-006 «Retirar la foto» y «Ocultar la ficha» se pueden aplicar juntas.
-- FR-007 Las reservas que ya existen siguen adelante, con su chat y sus pagos, aunque la ficha se oculte. Quien tiene una la ve
+- FR-007 Las reservas y las solicitudes que ya existen siguen adelante y se pueden aceptar, con su chat y sus pagos, aunque la ficha se oculte. Quien tiene una la ve
   como siempre.
 - FR-008 Mientras la ficha está oculta, su dirección pública responde como si no existiera, también para los buscadores. Sus
   valoraciones no se pierden: vuelven con ella.
@@ -112,15 +117,13 @@ Son datos de buscador, no de probar las apps: hay que confirmarlos antes de usar
 - **No podemos comprobar un título:** se puede pedir por correo que lo acredite. Sin verificación de identidad (011) la app no
   puede prometer que sea cierto.
 
-## Preguntas para el product owner
+## Decisiones del product owner (2026-12-16)
 
-1. **¿Vuelve la ficha sola al corregirla?** Recomiendo que sí: el cuidador no pierde solicitudes mientras espera, y el equipo ve
-   el cambio después. La alternativa es que el equipo la apruebe antes, más segura pero con otra cola que atender.
-2. **Si el problema está en la presentación, ¿se oculta toda la ficha o solo ese texto?** Recomiendo toda la ficha: sin
-   presentación nadie puede elegir bien, y la 004 ya la exige para publicarse. La alternativa deja la ficha visible con un
-   aviso en lugar del texto.
-3. **¿Solo fichas de cuidadores?** Recomiendo que sí: el perfil de un dueño y sus mascotas solo los ve quien tiene una reserva
-   con él, que ya puede denunciar por la 011.
+1. **La ficha vuelve sola al corregirla.** El cuidador no pierde solicitudes mientras espera y el equipo ve el cambio después.
+2. **Si falla el nombre o la presentación, se oculta toda la ficha.** Sin presentación nadie puede elegir bien, y la 004 ya la
+   exige para publicarse.
+3. **Solo fichas de cuidadores.** El perfil de un dueño y sus mascotas solo los ve quien tiene una reserva con él, que ya puede
+   denunciar por la 011.
 
 ## Fuera de alcance
 

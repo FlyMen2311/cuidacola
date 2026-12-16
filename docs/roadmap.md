@@ -19,7 +19,7 @@
 | 015 | Pulido visual            | Segundo repaso de web y móvil: escritorio, tipografía, formularios                                                        | Hecha     |
 | 016 | Sustituto y respuestas   | Sustitutos cuando cancela el cuidador; respuesta a valoraciones, que se puede denunciar y que el equipo oculta con motivo | Hecha     |
 | 017 | Denunciar valoraciones   | Denunciar una valoración: el equipo la mantiene, oculta el comentario o la retira con su nota; cómo funcionan, explicado  | Hecha     |
-| 018 | Denunciar perfiles       | Avisar de una ficha pública de cuidador y retirar la foto u ocultarla hasta que se corrija; borrador por aprobar          | Pendiente |
+| 018 | Denunciar perfiles       | Avisar de una ficha pública de cuidador y retirar la foto u ocultarla hasta que se corrija; spec aprobada                 | Pendiente |
 
 Pendientes que dependen de cuentas o decisiones externas:
 
