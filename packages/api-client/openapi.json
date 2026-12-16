@@ -5659,6 +5659,501 @@
         ]
       }
     },
+    "/v1/admin/review-reports": {
+      "get": {
+        "operationId": "adminReviews",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "open": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "rating": {
+                            "type": "number"
+                          },
+                          "comment": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "commentHidden": {
+                            "type": "boolean"
+                          },
+                          "withdrawn": {
+                            "type": "boolean"
+                          },
+                          "authorName": {
+                            "type": "string"
+                          },
+                          "subjectName": {
+                            "type": "string"
+                          },
+                          "reports": {
+                            "type": "number"
+                          },
+                          "since": {
+                            "type": "string"
+                          },
+                          "overdue": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "rating",
+                          "comment",
+                          "commentHidden",
+                          "withdrawn",
+                          "authorName",
+                          "subjectName",
+                          "reports",
+                          "since",
+                          "overdue"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "measured": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "rating": {
+                            "type": "number"
+                          },
+                          "comment": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "commentHidden": {
+                            "type": "boolean"
+                          },
+                          "withdrawn": {
+                            "type": "boolean"
+                          },
+                          "authorName": {
+                            "type": "string"
+                          },
+                          "subjectName": {
+                            "type": "string"
+                          },
+                          "measuredAt": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "rating",
+                          "comment",
+                          "commentHidden",
+                          "withdrawn",
+                          "authorName",
+                          "subjectName",
+                          "measuredAt"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "open",
+                    "measured"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "tags": [
+          "AdminReviews"
+        ]
+      }
+    },
+    "/v1/admin/review-reports/{reviewId}": {
+      "get": {
+        "operationId": "adminReview",
+        "parameters": [
+          {
+            "name": "reviewId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "review": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "rating": {
+                          "type": "number"
+                        },
+                        "comment": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "commentHidden": {
+                          "type": "boolean"
+                        },
+                        "withdrawn": {
+                          "type": "boolean"
+                        },
+                        "authorName": {
+                          "type": "string"
+                        },
+                        "subjectName": {
+                          "type": "string"
+                        },
+                        "direction": {
+                          "type": "string"
+                        },
+                        "writtenAt": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "rating",
+                        "comment",
+                        "commentHidden",
+                        "withdrawn",
+                        "authorName",
+                        "subjectName",
+                        "direction",
+                        "writtenAt"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "reply": {
+                      "nullable": true,
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "body": {
+                          "type": "string"
+                        },
+                        "hidden": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "body",
+                        "hidden"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "booking": {
+                      "type": "object",
+                      "properties": {
+                        "service": {
+                          "type": "string"
+                        },
+                        "from": {
+                          "type": "string"
+                        },
+                        "to": {
+                          "type": "string"
+                        },
+                        "payment": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "dispute": {
+                          "nullable": true,
+                          "type": "object",
+                          "properties": {
+                            "reason": {
+                              "type": "string"
+                            },
+                            "status": {
+                              "type": "string"
+                            },
+                            "byAuthor": {
+                              "type": "boolean"
+                            }
+                          },
+                          "required": [
+                            "reason",
+                            "status",
+                            "byAuthor"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "required": [
+                        "service",
+                        "from",
+                        "to",
+                        "payment",
+                        "dispute"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "rating": {
+                      "type": "object",
+                      "properties": {
+                        "with": {
+                          "nullable": true,
+                          "type": "object",
+                          "properties": {
+                            "average": {
+                              "type": "number"
+                            },
+                            "count": {
+                              "type": "number"
+                            }
+                          },
+                          "required": [
+                            "average",
+                            "count"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "without": {
+                          "nullable": true,
+                          "type": "object",
+                          "properties": {
+                            "average": {
+                              "type": "number"
+                            },
+                            "count": {
+                              "type": "number"
+                            }
+                          },
+                          "required": [
+                            "average",
+                            "count"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "required": [
+                        "with",
+                        "without"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "reports": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "reason": {
+                            "type": "string"
+                          },
+                          "details": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "withAccount": {
+                            "type": "boolean"
+                          },
+                          "bySubject": {
+                            "type": "boolean"
+                          },
+                          "open": {
+                            "type": "boolean"
+                          },
+                          "createdAt": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "reason",
+                          "details",
+                          "withAccount",
+                          "bySubject",
+                          "open",
+                          "createdAt"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "decisions": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "outcome": {
+                            "type": "string",
+                            "enum": [
+                              "kept",
+                              "comment_hidden",
+                              "withdrawn",
+                              "restored"
+                            ]
+                          },
+                          "cause": {
+                            "nullable": true,
+                            "type": "string",
+                            "enum": [
+                              "not_this_care",
+                              "fake",
+                              "pressured",
+                              null
+                            ]
+                          },
+                          "reason": {
+                            "type": "string"
+                          },
+                          "decidedAt": {
+                            "type": "string"
+                          },
+                          "byMe": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "outcome",
+                          "cause",
+                          "reason",
+                          "decidedAt",
+                          "byMe"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "options": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "enum": [
+                          "kept",
+                          "comment_hidden",
+                          "withdrawn",
+                          "restored"
+                        ]
+                      }
+                    },
+                    "conflict": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "review",
+                    "reply",
+                    "booking",
+                    "rating",
+                    "reports",
+                    "decisions",
+                    "options",
+                    "conflict"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "tags": [
+          "AdminReviews"
+        ]
+      }
+    },
+    "/v1/admin/reviews/{id}/decision": {
+      "put": {
+        "operationId": "decideReview",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "outcome": {
+                    "type": "string",
+                    "enum": [
+                      "kept",
+                      "comment_hidden",
+                      "withdrawn",
+                      "restored"
+                    ]
+                  },
+                  "reason": {
+                    "type": "string",
+                    "maxLength": 2000
+                  },
+                  "cause": {
+                    "type": "string",
+                    "enum": [
+                      "not_this_care",
+                      "fake",
+                      "pressured"
+                    ]
+                  }
+                },
+                "required": [
+                  "outcome",
+                  "reason"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "tags": [
+          "AdminReviews"
+        ]
+      }
+    },
     "/v1/me/bookings/{id}/dispute": {
       "get": {
         "operationId": "bookingDispute",

@@ -62,6 +62,7 @@ si se hacen las dos cosas a la vez.
 - `POST /v1/reviews/{id}/reports` con `{ reason, details, name?, email? }`. 204, 404, 409, 422 y 429, como en la 016.
 - `GET /v1/admin/review-reports` y `GET /v1/admin/review-reports/{reviewId}`: cola y ficha. La ficha trae la respuesta, los datos
   de la reserva (fechas, si se pagó, si hubo disputa), si denuncia la persona valorada, y la nota con y sin esa valoración.
+  También `options`, las medidas que puede tomar quien la mira, y `conflict`, si le toca a otra persona.
 - `PUT /v1/admin/reviews/{id}/decision` con `{ outcome, reason, cause? }`. 204, 403, 404, 409 y 422.
 - `GET /v1/me/export`: `reviewReports`, y en cada valoración propia si está oculta o retirada.
 

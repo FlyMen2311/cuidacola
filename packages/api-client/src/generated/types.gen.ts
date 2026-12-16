@@ -1551,6 +1551,131 @@ export type DecideReplyResponses = {
 
 export type DecideReplyResponse = DecideReplyResponses[keyof DecideReplyResponses];
 
+export type AdminReviewsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/v1/admin/review-reports';
+};
+
+export type AdminReviewsResponses = {
+    200: {
+        open: Array<{
+            id: string;
+            rating: number;
+            comment: string | null;
+            commentHidden: boolean;
+            withdrawn: boolean;
+            authorName: string;
+            subjectName: string;
+            reports: number;
+            since: string;
+            overdue: boolean;
+        }>;
+        measured: Array<{
+            id: string;
+            rating: number;
+            comment: string | null;
+            commentHidden: boolean;
+            withdrawn: boolean;
+            authorName: string;
+            subjectName: string;
+            measuredAt: string;
+        }>;
+    };
+};
+
+export type AdminReviewsResponse = AdminReviewsResponses[keyof AdminReviewsResponses];
+
+export type AdminReviewData = {
+    body?: never;
+    path: {
+        reviewId: string;
+    };
+    query?: never;
+    url: '/v1/admin/review-reports/{reviewId}';
+};
+
+export type AdminReviewResponses = {
+    200: {
+        review: {
+            id: string;
+            rating: number;
+            comment: string | null;
+            commentHidden: boolean;
+            withdrawn: boolean;
+            authorName: string;
+            subjectName: string;
+            direction: string;
+            writtenAt: string;
+        };
+        reply: {
+            id: string;
+            body: string;
+            hidden: boolean;
+        } | null;
+        booking: {
+            service: string;
+            from: string;
+            to: string;
+            payment: string | null;
+            dispute: {
+                reason: string;
+                status: string;
+                byAuthor: boolean;
+            } | null;
+        };
+        rating: {
+            with: {
+                average: number;
+                count: number;
+            } | null;
+            without: {
+                average: number;
+                count: number;
+            } | null;
+        };
+        reports: Array<{
+            reason: string;
+            details: string | null;
+            withAccount: boolean;
+            bySubject: boolean;
+            open: boolean;
+            createdAt: string;
+        }>;
+        decisions: Array<{
+            outcome: 'kept' | 'comment_hidden' | 'withdrawn' | 'restored';
+            cause: 'not_this_care' | 'fake' | 'pressured' | null;
+            reason: string;
+            decidedAt: string;
+            byMe: boolean;
+        }>;
+        options: Array<'kept' | 'comment_hidden' | 'withdrawn' | 'restored'>;
+        conflict: boolean;
+    };
+};
+
+export type AdminReviewResponse = AdminReviewResponses[keyof AdminReviewResponses];
+
+export type DecideReviewData = {
+    body: {
+        outcome: 'kept' | 'comment_hidden' | 'withdrawn' | 'restored';
+        reason: string;
+        cause?: 'not_this_care' | 'fake' | 'pressured';
+    };
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/admin/reviews/{id}/decision';
+};
+
+export type DecideReviewResponses = {
+    204: void;
+};
+
+export type DecideReviewResponse = DecideReviewResponses[keyof DecideReviewResponses];
+
 export type BookingDisputeData = {
     body?: never;
     path: {
