@@ -1,11 +1,11 @@
 # Handoff
 
 - Folder: `~/Projects/cuidacola` inside WSL. Do not work in `/mnt/c/Projects/cuidacola`: it is the old copy.
-- Branch: `017-denunciar-valoraciones`, documents only.
+- Branch: `docs/017-plan`, documents only.
 - Spec: `specs/017-denunciar-valoraciones/spec.md`, approved on 2026-12-16. 016 is done. What is left of 011 and 012 waits for the owner's
   accounts and decisions.
-- Last task done: the approval of spec 017.
-- Next task: `plan.md` and `tasks.md` of spec 017. No code before them.
+- Last task done: the draft of `plan.md` and `tasks.md` of spec 017.
+- Next task: wait for the owner to approve the plan; then T001. No code before that.
 - `pnpm check`: passes on `main` after #102 (app 80 tests, API 418). Browser journeys: 51 pass, 1 skipped.
 - Open problems:
   - With Stripe keys in `.env`, 2 journeys of `search.spec.js` fail (accepting needs the payouts set up). Run them as CI does:
