@@ -72,6 +72,10 @@ export class AdminProfilesController {
     return {
       ...file,
       now: withPhoto(file.now),
+      suspension: file.suspension && {
+        ...file.suspension,
+        until: file.suspension.until?.toISOString() ?? null,
+      },
       copies: file.copies.map((one) => ({ ...one, createdAt: one.createdAt.toISOString() })),
       reports: file.reports.map((one) => ({ ...one, createdAt: one.createdAt.toISOString() })),
       decisions: file.decisions.map((one) => ({ ...one, decidedAt: one.decidedAt.toISOString() })),
@@ -92,7 +96,7 @@ export class AdminProfilesController {
     return new StreamableFile(bytes, { type: 'image/webp' });
   }
 
-  /** Keeps a profile, removes its photo, hides it or undoes that, with a reason kept for good. */
+  /** Keeps a profile, removes its photo, hides it, suspends the sitter or undoes a measure, with a reason kept for good. */
   @Put('sitters/:id/decision')
   @HttpCode(204)
   @ApiNoContentResponse()
@@ -107,6 +111,7 @@ export class AdminProfilesController {
       hide: [...new Set(body.hide)],
       reason: body.reason,
       version: body.version,
+      until: body.until ? new Date(body.until) : null,
       sitterId: id,
       adminId: user.id,
     });
@@ -118,6 +123,7 @@ export class AdminProfilesController {
       case 'REASON_TOO_SHORT':
       case 'BAD_COMBINATION':
       case 'HIDE_REQUIRED':
+      case 'BAD_DATE':
         throw new UnprocessableEntityException(refusal);
       case 'CONFLICT_OF_INTEREST':
         throw new ForbiddenException(refusal);

@@ -240,7 +240,7 @@ describe('deciding about a reported profile', () => {
       reports: [{ reason: 'impersonation', withAccount: false, open: true }],
       measure: { hidden: [], photoRemoved: false },
       decisions: [],
-      options: ['kept', 'photo_removed', 'hidden'],
+      options: ['kept', 'photo_removed', 'hidden', 'suspended'],
       conflict: false,
     });
     expect(shown.reports[0].copyId).toBe(shown.copies[0].id);
@@ -406,5 +406,97 @@ describe('deciding about a reported profile', () => {
     ];
     expect(answers.map((one) => one.statusCode)).toEqual([422, 422, 422, 422]);
     expect((await saved(vera))[0].status).toBe('open');
+  });
+
+  it('suspends the sitter with all that a suspension does, and lets them ask for a review', async () => {
+    const [leo, mar, vera] = [await admin('Leo'), await admin('Mar'), await reported()];
+    const ana = await person('Ana');
+    const booking = crypto.randomUUID();
+    await sql.query(
+      `insert into booking (id, owner_id, sitter_id, service, from_date, to_date, status, unit_cents, total_cents, pets)
+       values ($1, $2, $3, 'boarding', current_date + 5, current_date + 6, 'accepted', 1000, 1000, '[]')`,
+      [booking, ana.id, vera.id],
+    );
+    expect((await file(leo, vera)).json()).toMatchObject({ suspension: null });
+    expect((await decide(leo, vera, ['suspended'])).statusCode).toBe(204);
+
+    expect((await vera.call('GET', '/me')).statusCode).toBe(401);
+    expect(await seen(vera)).toBe(false);
+    const { rows } = await sql.query('select * from booking where id = $1', [booking]);
+    expect(rows[0]).toMatchObject({
+      status: 'cancelled',
+      cancelled_by: 'sitter',
+      refund_cents: 1000,
+    });
+    expect((await saved(vera))[0].status).toBe('resolved');
+    expect((await file(leo, vera)).json()).toMatchObject({
+      visible: false,
+      suspension: { until: null },
+      decisions: [{ outcome: 'suspended', reason: why }],
+    });
+    const { measured } = await queue(leo);
+    expect(measured.find((one: { sitterId: string }) => one.sitterId === vera.id)).toMatchObject({
+      suspended: true,
+      corrected: false,
+    });
+
+    const told = () => inbox.find((one) => one.to === vera.email && /suspendida/.test(one.subject));
+    await vi.waitFor(() => expect(told()?.text).toContain(why));
+    await vi.waitFor(() =>
+      expect(inbox.some((one) => one.to === ana.email && /cancel/i.test(one.subject))).toBe(true),
+    );
+    const token = told()?.text.match(/appeal\?token=([^\s]+)/)?.[1];
+    const asked = await app.inject({
+      method: 'POST',
+      url: `/v1/appeals/${token}`,
+      headers: { origin: WEB },
+      remoteAddress: '10.20.250.1',
+      payload: { statement: 'La ficha no dice nada de eso, miradla otra vez.' },
+    });
+    expect(asked.statusCode).toBe(204);
+
+    const { appeals } = (await mar.call('GET', '/admin/appeals')).json();
+    const { id } = appeals[0];
+    expect((await leo.call('GET', `/admin/appeals/${id}`)).json()).toMatchObject({ mine: true });
+    expect((await mar.call('GET', `/admin/appeals/${id}`)).json()).toMatchObject({
+      mine: false,
+      reportedProfileId: vera.id,
+    });
+    const verdict = { outcome: 'lifted', reason: 'La presentación no enseña ningún teléfono.' };
+    const review = (who: Person) => who.call('PUT', `/admin/appeals/${id}/decision`, verdict);
+    expect((await review(leo)).json().detail).toBe('CONFLICT_OF_INTEREST');
+    expect((await review(mar)).statusCode).toBe(204);
+    expect(await seen(vera)).toBe(true);
+    expect((await file(leo, vera)).json()).toMatchObject({ suspension: null });
+    expect(
+      (await queue(leo)).measured.some((one: { sitterId: string }) => one.sitterId === vera.id),
+    ).toBe(false);
+  });
+
+  it('suspends until a date, only one that makes sense and only to suspend', async () => {
+    const [leo, vera] = [await admin('Leo'), await reported()];
+    const day = (days: number) => new Date(Date.now() + days * 86_400_000).toISOString();
+    for (const [outcome, until] of [
+      ['suspended', day(-1)],
+      ['suspended', day(400)],
+      ['kept', day(3)],
+    ] as const) {
+      const answer = await decide(leo, vera, [outcome], { until });
+      expect([answer.statusCode, answer.json().detail]).toEqual([422, 'BAD_DATE']);
+    }
+    const until = day(7);
+    expect((await decide(leo, vera, ['suspended'], { until })).statusCode).toBe(204);
+    expect((await file(leo, vera)).json().suspension.until).toBe(until);
+    // It is lifted as any other.
+    const { suspension } = (await file(leo, vera)).json();
+    await sql.query(
+      "insert into text_report (id, sitter_id, reason, name, email) values ($1, $2, 'other', 'Luz', 'luz@example.com')",
+      [crypto.randomUUID(), vera.id],
+    );
+    expect((await file(leo, vera)).json().options).not.toContain('suspended');
+    expect((await decide(leo, vera, ['suspended'])).json().detail).toBe('ALREADY_DECIDED');
+    const lifted = await leo.call('PUT', `/admin/suspensions/${suspension.id}/lift`);
+    expect(lifted.statusCode).toBe(204);
+    expect(await seen(vera)).toBe(true);
   });
 });

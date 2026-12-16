@@ -1,3 +1,4 @@
+import type { Decided } from '../../moderation/application/moderation-repository.port.js';
 import type { NewReport } from '../../reports/application/take-report.js';
 import type {
   ProfileOutcome,
@@ -40,6 +41,8 @@ export interface ProfileFile {
   /** Whether anyone can see it now. */
   visible: boolean;
   measure: Measure;
+  /** The one in force, whatever it was for. */
+  suspension: { id: string; until: Date | null } | null;
   /** The oldest first, like the reports and the decisions. */
   copies: {
     id: string;
@@ -66,6 +69,13 @@ export interface ProfileDecision extends ProfileVerdict {
   adminId: string;
   /** The one of the file they looked at. */
   version: string;
+  /** Only to suspend: when it ends, or empty until someone lifts it. */
+  until: Date | null;
+}
+
+export interface ProfileDecided {
+  removedPhoto: string | null;
+  suspended: (Decided & { suspensionId: string }) | null;
 }
 
 export abstract class ProfileReportRepository {
@@ -81,20 +91,21 @@ export abstract class ProfileReportRepository {
   ): Promise<'ADDED' | 'ALREADY_REPORTED'>;
   /** Those with open reports, the oldest first. */
   abstract queue(): Promise<(Listed & { reports: number; since: Date })[]>;
-  /** Those with a measure, corrected or not, the latest first. */
+  /** Those with a measure, corrected or not, or suspended because of it; the latest first. */
   abstract measured(
     limit: number,
-  ): Promise<(Listed & Measure & { corrected: boolean; measuredAt: Date })[]>;
+  ): Promise<(Listed & Measure & { suspended: boolean; corrected: boolean; measuredAt: Date })[]>;
   abstract file(sitterId: string, adminId: string): Promise<ProfileFile | null>;
   /** The private photo of a copy. */
   abstract copyPhoto(copyId: string): Promise<string | null>;
   abstract photoOf(sitterId: string): Promise<string | null>;
   /**
    * Takes the decision and closes the reports, if `check` finds no problem with how things are in that
-   * moment. `print` is the fingerprint of the photo, only to remove it. Says which one it removed.
+   * moment. `print` is the fingerprint of the photo, only to remove it. Says which one it removed, and
+   * what the suspension did.
    */
   abstract decide<Problem extends string>(
-    decision: ProfileDecision & { print: string | null },
+    decision: ProfileDecision & { print: string | null; today: string },
     check: (state: ProfileState, involved: boolean) => Problem | null,
-  ): Promise<Problem | 'NOT_FOUND' | 'PROFILE_CHANGED' | { removedPhoto: string | null }>;
+  ): Promise<Problem | 'NOT_FOUND' | 'PROFILE_CHANGED' | ProfileDecided>;
 }

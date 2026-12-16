@@ -447,6 +447,17 @@ export const reportProfile = <ThrowOnError extends boolean = false>(options: Opt
     }
 });
 
+export const appealView = <ThrowOnError extends boolean = false>(options: Options<AppealViewData, ThrowOnError>): RequestResult<AppealViewResponses, AppealViewErrors, ThrowOnError> => (options.client ?? client).get<AppealViewResponses, AppealViewErrors, ThrowOnError>({ url: '/v1/appeals/{token}', ...options });
+
+export const appeal = <ThrowOnError extends boolean = false>(options: Options<AppealData, ThrowOnError>): RequestResult<AppealResponses, unknown, ThrowOnError> => (options.client ?? client).post<AppealResponses, unknown, ThrowOnError>({
+    url: '/v1/appeals/{token}',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
 export const bookingPayment = <ThrowOnError extends boolean = false>(options: Options<BookingPaymentData, ThrowOnError>): RequestResult<BookingPaymentResponses, unknown, ThrowOnError> => (options.client ?? client).get<BookingPaymentResponses, unknown, ThrowOnError>({
     security: [{
             in: 'cookie',
@@ -787,16 +798,5 @@ export const removeEvidence = <ThrowOnError extends boolean = false>(options: Op
 });
 
 export const picture = <ThrowOnError extends boolean = false>(options: Options<PictureData, ThrowOnError>): RequestResult<PictureResponses, unknown, ThrowOnError> => (options.client ?? client).get<PictureResponses, unknown, ThrowOnError>({ url: '/v1/evidence/{bookingId}/{photoId}', ...options });
-
-export const appealView = <ThrowOnError extends boolean = false>(options: Options<AppealViewData, ThrowOnError>): RequestResult<AppealViewResponses, AppealViewErrors, ThrowOnError> => (options.client ?? client).get<AppealViewResponses, AppealViewErrors, ThrowOnError>({ url: '/v1/appeals/{token}', ...options });
-
-export const appeal = <ThrowOnError extends boolean = false>(options: Options<AppealData, ThrowOnError>): RequestResult<AppealResponses, unknown, ThrowOnError> => (options.client ?? client).post<AppealResponses, unknown, ThrowOnError>({
-    url: '/v1/appeals/{token}',
-    ...options,
-    headers: {
-        'Content-Type': 'application/json',
-        ...options.headers
-    }
-});
 
 export const get = <ThrowOnError extends boolean = false>(options?: Options<GetData, ThrowOnError>): RequestResult<GetResponses, unknown, ThrowOnError> => (options?.client ?? client).get<GetResponses, unknown, ThrowOnError>({ url: '/v1/health', ...options });

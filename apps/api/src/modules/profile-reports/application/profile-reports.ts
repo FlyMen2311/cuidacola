@@ -1,5 +1,8 @@
+import { today } from '../../bookings/domain/dates.js';
 import type { Mailer } from '../../identity/application/mailer.port.js';
 import type { PhotoLibrary } from '../../media/application/photo-library.js';
+import type { Moderation } from '../../moderation/application/moderation.js';
+import { decisionProblem } from '../../moderation/domain/moderation.js';
 import { type Reporting, takeReport } from '../../reports/application/take-report.js';
 import { isOverdue } from '../../reports/domain/text-report.js';
 import {
@@ -19,7 +22,11 @@ export type ProfileReportRefusal =
   | 'DETAILS_REQUIRED'
   | 'ALREADY_REPORTED';
 
-export type ProfileDecisionRefusal = 'NOT_FOUND' | 'PROFILE_CHANGED' | ProfileDecisionProblem;
+export type ProfileDecisionRefusal =
+  | 'NOT_FOUND'
+  | 'PROFILE_CHANGED'
+  | 'BAD_DATE'
+  | ProfileDecisionProblem;
 
 /** How many profiles with a measure the panel lists, to see whether they were corrected. */
 const MEASURED_LISTED = 50;
@@ -29,6 +36,7 @@ export class ProfileReports {
   constructor(
     private readonly repository: ProfileReportRepository,
     private readonly photos: PhotoLibrary,
+    private readonly moderation: Pick<Moderation, 'tellSuspended'>,
     private readonly mailer: Mailer,
     private readonly log: (message: string) => void,
     private readonly now: () => Date = () => new Date(),
@@ -75,8 +83,7 @@ export class ProfileReports {
         ...one,
         byMe: decidedBy === adminId,
       })),
-      // Suspending from here comes with T007.
-      options: profileOptions(state, admin).filter((one) => one !== 'suspended'),
+      options: profileOptions(state, admin),
       conflict: isForAnother(state, admin),
     };
   }
@@ -89,17 +96,28 @@ export class ProfileReports {
   async decide(asked: ProfileDecision): Promise<ProfileDecisionRefusal | null> {
     const { sitterId, adminId } = asked;
     const verdict = { outcomes: asked.outcomes, hide: asked.hide, reason: asked.reason.trim() };
+    const sanction = verdict.outcomes.includes('suspended') ? 'suspension' : 'no_action';
+    const badly = decisionProblem(sanction, verdict.reason, asked.until, this.now());
+    if (badly) return badly;
     const photo = verdict.outcomes.includes('photo_removed')
       ? await this.repository.photoOf(sitterId)
       : null;
     const decided = await this.repository.decide(
-      { ...asked, ...verdict, print: photo && (await this.photos.fingerprint(photo)) },
+      {
+        ...asked,
+        ...verdict,
+        print: photo && (await this.photos.fingerprint(photo)),
+        today: today(),
+      },
       (state, involved) => profileDecisionProblem(state, { id: adminId, involved }, verdict),
     );
     if (typeof decided === 'string') return decided;
     // The team keeps a private one, to look again if the sitter asks for it.
     await this.keepPhoto(sitterId, decided.removedPhoto);
     await this.photos.discard(decided.removedPhoto);
+    if (decided.suspended) {
+      await this.moderation.tellSuspended(decided.suspended, verdict.reason, asked.until);
+    }
     return null;
   }
 

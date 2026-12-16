@@ -1080,6 +1080,50 @@ export type ReportProfileResponses = {
 
 export type ReportProfileResponse = ReportProfileResponses[keyof ReportProfileResponses];
 
+export type AppealViewData = {
+    body?: never;
+    path: {
+        token: string;
+    };
+    query?: never;
+    url: '/v1/appeals/{token}';
+};
+
+export type AppealViewErrors = {
+    /**
+     * The link is wrong or has expired
+     */
+    404: unknown;
+};
+
+export type AppealViewResponses = {
+    200: {
+        reason: string;
+        until: string | null;
+        statement: string | null;
+        closed: boolean;
+    };
+};
+
+export type AppealViewResponse = AppealViewResponses[keyof AppealViewResponses];
+
+export type AppealData = {
+    body: {
+        statement: string;
+    };
+    path: {
+        token: string;
+    };
+    query?: never;
+    url: '/v1/appeals/{token}';
+};
+
+export type AppealResponses = {
+    204: void;
+};
+
+export type AppealResponse = AppealResponses[keyof AppealResponses];
+
 export type BookingPaymentData = {
     body?: never;
     path: {
@@ -1438,6 +1482,7 @@ export type AdminAppealResponses = {
         suspensionReason: string;
         until: string | null;
         reportId: string;
+        reportedProfileId: string | null;
         subjectName: string;
         mine: boolean;
         decision: {
@@ -1706,6 +1751,7 @@ export type AdminProfilesResponses = {
             photo: string | null;
             hidden: Array<'name' | 'description'>;
             photoRemoved: boolean;
+            suspended: boolean;
             corrected: boolean;
             measuredAt: string;
         }>;
@@ -1738,6 +1784,10 @@ export type AdminProfileResponses = {
             hidden: Array<'name' | 'description'>;
             photoRemoved: boolean;
         };
+        suspension: {
+            id: string;
+            until: string | null;
+        } | null;
         copies: Array<{
             id: string;
             firstName: string;
@@ -1785,10 +1835,11 @@ export type AdminProfilePhotoResponse = AdminProfilePhotoResponses[keyof AdminPr
 
 export type DecideProfileData = {
     body: {
-        outcomes: Array<'kept' | 'photo_removed' | 'hidden' | 'restored'>;
+        outcomes: Array<'kept' | 'photo_removed' | 'hidden' | 'suspended' | 'restored'>;
         hide?: Array<'name' | 'description'>;
         reason: string;
         version: string;
+        until?: string | null;
     };
     path: {
         id: string;
@@ -1945,50 +1996,6 @@ export type PictureResponses = {
 };
 
 export type PictureResponse = PictureResponses[keyof PictureResponses];
-
-export type AppealViewData = {
-    body?: never;
-    path: {
-        token: string;
-    };
-    query?: never;
-    url: '/v1/appeals/{token}';
-};
-
-export type AppealViewErrors = {
-    /**
-     * The link is wrong or has expired
-     */
-    404: unknown;
-};
-
-export type AppealViewResponses = {
-    200: {
-        reason: string;
-        until: string | null;
-        statement: string | null;
-        closed: boolean;
-    };
-};
-
-export type AppealViewResponse = AppealViewResponses[keyof AppealViewResponses];
-
-export type AppealData = {
-    body: {
-        statement: string;
-    };
-    path: {
-        token: string;
-    };
-    query?: never;
-    url: '/v1/appeals/{token}';
-};
-
-export type AppealResponses = {
-    204: void;
-};
-
-export type AppealResponse = AppealResponses[keyof AppealResponses];
 
 export type GetData = {
     body?: never;

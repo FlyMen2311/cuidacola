@@ -87,6 +87,8 @@ export interface AppealFile {
   suspensionReason: string;
   until: Date | null;
   reportId: string;
+  /** The sitter whose reported profile led to it; then there is no report of a booking. */
+  reportedProfileId: string | null;
   subjectName: string;
   /** Whether the person looking made the suspension, and so cannot review it. */
   mine: boolean;

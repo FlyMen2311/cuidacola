@@ -155,13 +155,15 @@ function File({ id, file, onDecided }: { id: string; file: AppealFile; onDecided
             ? `${t('admin.appeals.untilLabel')}: ${moment(file.until)}`
             : t('admin.appeals.indefinite')}
         </Text>
-        <Button
-          variant="ghost"
-          label={t('admin.appeals.seeReport')}
-          onPress={() =>
-            router.navigate({ pathname: '/admin/reports/[id]', params: { id: file.reportId } })
-          }
-        />
+        {file.reportedProfileId === null && (
+          <Button
+            variant="ghost"
+            label={t('admin.appeals.seeReport')}
+            onPress={() =>
+              router.navigate({ pathname: '/admin/reports/[id]', params: { id: file.reportId } })
+            }
+          />
+        )}
       </View>
 
       {file.decision ? (
