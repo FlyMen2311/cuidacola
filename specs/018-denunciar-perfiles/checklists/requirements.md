@@ -7,5 +7,5 @@
 - [x] Casos límite y dependencias identificados
 - [x] Coherente con la 004, la 011, la 016 y la 017
 - [x] Preguntas del product owner contestadas
-- [ ] Confirmada la corrección sobre retirar la foto
+- [x] Confirmada la corrección sobre retirar la foto
 - [ ] Revisión legal de los artículos 16 y 17 y del plazo de 6 meses (012)
