@@ -8,7 +8,14 @@ import {
   reviewOptions,
   reviewReportProblem,
 } from '../domain/review-report.js';
-import { reviewReportReceivedMail } from './review-report-mails.js';
+import {
+  commentHiddenMail,
+  ratingChangedMail,
+  reviewReportDecidedMail,
+  reviewReportReceivedMail,
+  reviewRestoredMail,
+  reviewWithdrawnMail,
+} from './review-report-mails.js';
 import type { ReviewDecision, ReviewReportRepository } from './review-report-repository.port.js';
 import { type Reporting, takeReport } from './take-report.js';
 
@@ -73,15 +80,30 @@ export class ReviewReports {
     };
   }
 
-  decide(asked: ReviewDecision): Promise<ReviewDecisionRefusal | null> {
-    const decision = {
-      ...asked,
-      reason: asked.reason.trim(),
-      cause: asked.outcome === 'withdrawn' ? asked.cause : null,
-    };
-    return this.repository.decide(decision, (state) =>
-      reviewDecisionProblem(state, asked.adminId, decision),
+  async decide(asked: ReviewDecision): Promise<ReviewDecisionRefusal | null> {
+    const { adminId, outcome } = asked;
+    const reason = asked.reason.trim();
+    const cause = outcome === 'withdrawn' ? asked.cause : null;
+    const decided = await this.repository.decide({ ...asked, reason, cause }, (state) =>
+      reviewDecisionProblem(state, adminId, { outcome, reason, cause }),
     );
+    if (typeof decided === 'string') return decided;
+    const { review, authorEmail, subjectEmail, ratingChanged } = decided;
+    // Nobody tells the author about reports that came to nothing (FR-012).
+    if (outcome === 'comment_hidden') this.send(commentHiddenMail(authorEmail, review, reason));
+    if (cause) this.send(reviewWithdrawnMail(authorEmail, review, cause, reason));
+    if (outcome === 'restored') this.send(reviewRestoredMail(authorEmail, review, reason));
+    // Someone may have reported it with their account and without it: one email is enough.
+    const reporters = new Map(decided.reporters.map((one) => [one.email, one.reportedAt]));
+    for (const [email, at] of reporters) {
+      this.send(reviewReportDecidedMail(email, outcome, at, reason));
+    }
+    if (ratingChanged && !reporters.has(subjectEmail)) {
+      this.send(
+        ratingChangedMail(subjectEmail, review, outcome === 'restored' ? 'restored' : 'withdrawn'),
+      );
+    }
+    return null;
   }
 
   /** After saving and without waiting: the report stands even if the email does not go out. */
