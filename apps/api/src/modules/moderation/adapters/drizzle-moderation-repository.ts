@@ -180,17 +180,37 @@ export class DrizzleModerationRepository extends ModerationRepository {
     });
   }
 
-  async lift(suspensionId: string): Promise<boolean> {
-    const lifted = await this.db
-      .update(suspension)
-      .set({ liftedAt: new Date(), updatedAt: new Date() })
-      .where(and(eq(suspension.id, suspensionId), isNull(suspension.liftedAt)))
-      .returning({ id: suspension.id });
-    return lifted.length > 0;
+  async lift(suspensionId: string): Promise<{ email: string | null } | null> {
+    return this.db.transaction(async (tx) => {
+      const pending = and(eq(appeal.suspensionId, suspensionId), eq(appeal.status, 'open'));
+      // First the review and then the suspension, in the order that deciding a review takes them.
+      await tx.select({ id: appeal.id }).from(appeal).where(pending).for('update');
+      const now = new Date();
+      const [lifted] = await tx
+        .update(suspension)
+        .set({ liftedAt: now, updatedAt: now })
+        .where(and(eq(suspension.id, suspensionId), isNull(suspension.liftedAt)))
+        .returning({ userId: suspension.userId });
+      if (!lifted) return null;
+      const closed = await tx
+        .update(appeal)
+        .set({ status: 'closed', updatedAt: now })
+        .where(pending)
+        .returning({ id: appeal.id });
+      if (closed.length === 0) return { email: null };
+      const [person] = await tx
+        .select({ email: user.email })
+        .from(user)
+        .where(eq(user.id, lifted.userId));
+      return { email: person?.email ?? null };
+    });
   }
 
-  async appealView(suspensionId: string): Promise<AppealView | null> {
-    const [row] = await this.db
+  async appealView(
+    suspensionId: string,
+    db: Pick<Database, 'select'> = this.db,
+  ): Promise<AppealView | null> {
+    const [row] = await db
       .select({
         reason: suspension.reason,
         until: suspension.until,
@@ -207,7 +227,7 @@ export class DrizzleModerationRepository extends ModerationRepository {
       reason: row.reason,
       until: row.until,
       statement: row.statement,
-      closed: over || row.status === 'decided',
+      closed: over || (row.status !== null && row.status !== 'open'),
     };
   }
 
@@ -215,15 +235,23 @@ export class DrizzleModerationRepository extends ModerationRepository {
     suspensionId: string,
     statement: string,
   ): Promise<'ADDED' | 'ALREADY_APPEALED' | 'CLOSED' | 'NOT_FOUND'> {
-    const view = await this.appealView(suspensionId);
-    if (!view) return 'NOT_FOUND';
-    if (view.closed) return 'CLOSED';
-    const added = await this.db
-      .insert(appeal)
-      .values({ id: crypto.randomUUID(), suspensionId, statement: statement.trim() })
-      .onConflictDoNothing()
-      .returning({ id: appeal.id });
-    return added.length > 0 ? 'ADDED' : 'ALREADY_APPEALED';
+    return this.db.transaction(async (tx) => {
+      // Nobody lifts it in between, which would leave a review of nothing.
+      await tx
+        .select({ id: suspension.id })
+        .from(suspension)
+        .where(eq(suspension.id, suspensionId))
+        .for('share');
+      const view = await this.appealView(suspensionId, tx);
+      if (!view) return 'NOT_FOUND';
+      if (view.closed) return 'CLOSED';
+      const added = await tx
+        .insert(appeal)
+        .values({ id: crypto.randomUUID(), suspensionId, statement: statement.trim() })
+        .onConflictDoNothing()
+        .returning({ id: appeal.id });
+      return added.length > 0 ? 'ADDED' : 'ALREADY_APPEALED';
+    });
   }
 
   async appealQueue(): Promise<QueuedAppeal[]> {

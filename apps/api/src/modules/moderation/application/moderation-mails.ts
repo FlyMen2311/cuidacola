@@ -30,3 +30,10 @@ export const appealDecidedMail = (to: string, lifted: boolean, reason: string): 
     lifted ? ' y ha levantado la suspensión: ya puedes entrar.' : ' y mantiene la suspensión.'
   }\n\nMotivo:\n${reason}\n\nEsta decisión es definitiva.`,
 });
+
+/** To who had asked for a review, which is not needed any more. */
+export const suspensionLiftedMail = (to: string): Mail => ({
+  to,
+  subject: 'Hemos levantado la suspensión de tu cuenta de Cuidacola',
+  text: 'Hola:\n\nHemos levantado la suspensión de tu cuenta: ya puedes entrar. Con esto se cierra la revisión que habías pedido y no tienes que hacer nada más.',
+});

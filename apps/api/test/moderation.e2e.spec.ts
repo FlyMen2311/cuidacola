@@ -346,4 +346,48 @@ describe('moderation', () => {
     const closed = await app.inject({ method: 'GET', url: `/v1/appeals/${token}` });
     expect(closed.json().closed).toBe(true);
   });
+
+  it('closes the pending review when somebody lifts the suspension', async () => {
+    const { owner, sitter, first } = await sitterAndOwner();
+    await report(owner, first);
+    const admin = await administrator();
+    const id = (await queue(admin)).at(-1).id;
+    await admin.call('PUT', `/admin/reports/${id}/decision`, { outcome: 'suspension', reason });
+    const mails = () => inbox.filter((one) => one.to === sitter.email);
+    const token = mails()
+      .at(-1)
+      ?.text.match(/appeal\?token=([^\s]+)/)?.[1];
+    await app.inject({
+      method: 'POST',
+      url: `/v1/appeals/${token}`,
+      headers: { origin: WEB },
+      payload: { statement: 'Fue un malentendido y tengo los mensajes que lo demuestran.' },
+    });
+    const other = await administrator();
+    const [asked] = (await other.call('GET', '/admin/appeals')).json().appeals;
+
+    const { suspension } = (await admin.call('GET', `/admin/reports/${id}`)).json();
+    const before = mails().length;
+    const lift = () => admin.call('PUT', `/admin/suspensions/${suspension.id}/lift`);
+    expect((await lift()).statusCode).toBe(204);
+
+    expect((await other.call('GET', '/admin/appeals')).json().appeals).toEqual([]);
+    const file = (await other.call('GET', `/admin/appeals/${asked.id}`)).json();
+    expect(file).toMatchObject({ status: 'closed', decision: null });
+    // Nobody can keep a suspension that is over.
+    const late = await other.call('PUT', `/admin/appeals/${asked.id}/decision`, {
+      outcome: 'upheld',
+      reason: 'Hemos visto los mensajes completos y se mantiene.',
+    });
+    expect(late.statusCode).toBe(409);
+    expect(late.json().detail).toBe('ALREADY_DECIDED');
+    const view = (await app.inject({ method: 'GET', url: `/v1/appeals/${token}` })).json();
+    expect(view.closed).toBe(true);
+
+    // Told once, and only because they were waiting for an answer.
+    await vi.waitFor(() => expect(mails()).toHaveLength(before + 1));
+    expect(mails().at(-1)?.subject).toContain('levantado');
+    expect((await lift()).statusCode).toBe(404);
+    expect(mails()).toHaveLength(before + 1);
+  });
 });

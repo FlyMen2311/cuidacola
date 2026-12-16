@@ -184,6 +184,13 @@ test('a sitter suspended for their profile asks for a review, and the team lifts
   await another.getByRole('button', { name: 'Levantar la suspensión' }).click();
   await expect(another.getByText('La ve cualquiera.')).toBeVisible();
   await expect(another.getByRole('button', { name: 'Levantar la suspensión' })).toHaveCount(0);
+  // The review goes with it, and the sitter is told.
+  await another.goto(`/admin/appeals/${asked}`);
+  await expect(another.getByText('Alguien del equipo levantó la suspensión')).toBeVisible();
+  await expect(another.getByRole('button', { name: 'Registrar decisión' })).toHaveCount(0);
+  await expect
+    .poll(() => subjects(page.request, sitterEmail))
+    .toContain('Hemos levantado la suspensión de tu cuenta de Cuidacola');
   expect((await visitor.reload()).status()).toBe(200);
   for (const other of [visitor, one, another]) await other.context().close();
 });

@@ -13,6 +13,7 @@
       el motivo y cuenta su versión, una sola vez. Aparece en la pestaña «Revisiones» del panel y la decide
       otro administrador distinto del que suspendió, con motivo escrito: levantar o mantener. Es definitiva,
       se le responde por correo y el registro no se edita ni se borra.
+- [x] T002c Levantar una suspensión cierra su revisión pendiente y avisa por correo (FR-006).
 - [ ] T003 Verificación de identidad (necesita un proveedor, probablemente de pago).
 - [x] T004 Bloquear personas: desde una reserva, y la lista en Cuenta para deshacerlo. Ninguno de los dos puede
       pedir reservas al otro y la otra persona no recibe aviso (responde como un cuidador no disponible). Las

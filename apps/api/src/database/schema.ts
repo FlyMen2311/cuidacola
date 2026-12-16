@@ -143,7 +143,8 @@ export const appeal = pgTable(
       .notNull()
       .references(() => suspension.id, { onDelete: 'cascade' }),
     statement: text('statement').notNull(),
-    // 'open' until another administrator decides it; that decision is final.
+    // 'open' until another administrator decides it ('decided', for good), or until the suspension is
+    // lifted without waiting for it ('closed').
     status: text('status').notNull().default('open'),
     ...stamps,
   },

@@ -179,6 +179,8 @@ function File({ id, file, onDecided }: { id: string; file: AppealFile; onDecided
           <Text className="text-ink">{file.decision.reason}</Text>
           <Text className="text-sm">{moment(file.decision.decidedAt)}</Text>
         </View>
+      ) : file.status === 'closed' ? (
+        <Text className="rounded-control bg-mist p-3 text-ink">{t('admin.appeals.closed')}</Text>
       ) : file.mine ? (
         <Text accessibilityRole="alert" className="rounded-control bg-coral-soft p-3 text-ink">
           {t('admin.appeals.mine')}
