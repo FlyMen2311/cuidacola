@@ -1,10 +1,10 @@
+import type { NewReport } from '../../reports/application/take-report.js';
 import type {
   ReplyOutcome,
   ReplyParties,
   ReplyReportReason,
   ReplyState,
 } from '../domain/reply-report.js';
-import type { NewReport } from './take-report.js';
 
 export type NewReplyReport = NewReport<ReplyReportReason> & { replyId: string };
 

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { decisionProblem, isOverdue, MIN_REASON, reportProblem } from './reply-report.js';
+import { MIN_REASON } from '../../reports/domain/text-report.js';
+import { decisionProblem, reportProblem } from './reply-report.js';
 
 const reply = { authorId: 'sitter', reviewAuthorId: 'owner' };
 const account = { userId: 'reader' };
@@ -60,13 +61,5 @@ describe('decisionProblem', () => {
     const decided = { ...shown, openReports: 0 };
     expect(decisionProblem(decided, 'admin', 'hidden', reason)).toBe('ALREADY_DECIDED');
     expect(decisionProblem(decided, 'admin', 'kept', reason)).toBe('ALREADY_DECIDED');
-  });
-});
-
-describe('isOverdue', () => {
-  it('is after 48 hours without a decision', () => {
-    const now = new Date('2026-12-16T12:00:00Z');
-    expect(isOverdue(new Date('2026-12-14T12:00:00Z'), now)).toBe(false);
-    expect(isOverdue(new Date('2026-12-14T11:59:59Z'), now)).toBe(true);
   });
 });

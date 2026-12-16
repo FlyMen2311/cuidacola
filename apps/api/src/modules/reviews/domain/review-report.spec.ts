@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { MIN_REASON } from './reply-report.js';
+import { MIN_REASON } from '../../reports/domain/text-report.js';
 import {
   isForAnother,
   measuresInForce,

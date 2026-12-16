@@ -1,4 +1,4 @@
-import type { Reporter } from '../domain/reply-report.js';
+import type { Reporter } from '../domain/text-report.js';
 
 /** Who reports, and where to write to them. */
 export type Reporting = Reporter & { email: string };

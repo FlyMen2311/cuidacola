@@ -1,4 +1,4 @@
-import { MIN_REASON, type Reporter } from './reply-report.js';
+import { MIN_REASON, type Reporter } from '../../reports/domain/text-report.js';
 
 /**
  * Why someone reports a review. Not agreeing with the stars is not here on purpose: it is no reason

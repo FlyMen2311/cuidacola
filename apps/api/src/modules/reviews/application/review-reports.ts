@@ -1,5 +1,6 @@
 import type { Mail, Mailer } from '../../identity/application/mailer.port.js';
-import { isOverdue } from '../domain/reply-report.js';
+import { type Reporting, takeReport } from '../../reports/application/take-report.js';
+import { isOverdue } from '../../reports/domain/text-report.js';
 import {
   isForAnother,
   type ReviewDecisionProblem,
@@ -17,7 +18,6 @@ import {
   reviewWithdrawnMail,
 } from './review-report-mails.js';
 import type { ReviewDecision, ReviewReportRepository } from './review-report-repository.port.js';
-import { type Reporting, takeReport } from './take-report.js';
 
 export type ReviewReportRefusal =
   | 'NOT_FOUND'

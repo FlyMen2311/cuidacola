@@ -1,9 +1,9 @@
 import type { Mail, Mailer } from '../../identity/application/mailer.port.js';
+import { type Reporting, takeReport } from '../../reports/application/take-report.js';
+import { CONTACT_MONTHS, isOverdue } from '../../reports/domain/text-report.js';
 import {
-  CONTACT_MONTHS,
   decisionProblem,
   hasConflict,
-  isOverdue,
   type ReplyDecisionProblem,
   type ReplyReportReason,
   reportProblem,
@@ -15,7 +15,6 @@ import {
   reportReceivedMail,
 } from './reply-report-mails.js';
 import type { ReplyDecision, ReplyReportRepository } from './reply-report-repository.port.js';
-import { type Reporting, takeReport } from './take-report.js';
 
 export type ReplyReportRefusal =
   | 'NOT_FOUND'

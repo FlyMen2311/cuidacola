@@ -1,3 +1,4 @@
+import type { NewReport } from '../../reports/application/take-report.js';
 import type { Rating } from '../domain/review.js';
 import type {
   ReviewOutcome,
@@ -7,7 +8,6 @@ import type {
   ReviewVerdict,
   WithdrawalCause,
 } from '../domain/review-report.js';
-import type { NewReport } from './take-report.js';
 
 export type NewReviewReport = NewReport<ReviewReportReason> & { reviewId: string };
 
