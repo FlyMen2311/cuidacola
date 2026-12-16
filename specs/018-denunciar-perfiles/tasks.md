@@ -7,7 +7,7 @@ Orden de dependencia. Cada tarea termina con `pnpm check` en verde y sus pruebas
 - [x] T002 Mover a `reports` las piezas comunes de las denuncias (D8), sin cambiar nada: las pruebas de la 016 y la 017 pasan tal cual.
 - [x] T003 Migración y tablas (D1 a D4), con una prueba de que las denuncias y decisiones anteriores siguen igual.
 - [x] T004 Separar «visible» de «apagada» (D5) y aplicar la ficha oculta en todas las vías públicas. (FR-007, 008, 009)
-- [ ] T005 Denunciar una ficha: ruta con y sin cuenta, copia con su foto, límites y respuestas. (historia 1, FR-001, 003, 005, 013)
+- [x] T005 Denunciar una ficha: ruta con y sin cuenta, copia con su foto, límites y respuestas. (historia 1, FR-001, 003, 005, 013)
 - [ ] T006 Cola, ficha con el antes y el ahora, y decisión: mantener, retirar la foto, ocultar y deshacer. (historia 2, FR-004, 006)
 - [ ] T007 Suspender desde una ficha con todo lo de la 011 (D7).
 - [ ] T008 Correos: a quien denuncia y al cuidador. (FR-011, 012)
