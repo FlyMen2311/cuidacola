@@ -8,6 +8,7 @@ import { HealthModule } from './modules/health/health.module.js';
 import { IdentityModule } from './modules/identity/identity.module.js';
 import { PaymentsModule } from './modules/payments/payments.module.js';
 import { PetsModule } from './modules/pets/pets.module.js';
+import { ProfileReportsModule } from './modules/profile-reports/profile-reports.module.js';
 import { ProfilesModule } from './modules/profiles/profiles.module.js';
 import { ReportsModule } from './modules/reports/reports.module.js';
 import { ReviewsModule } from './modules/reviews/reviews.module.js';
@@ -25,6 +26,7 @@ import { RateLimitModule } from './rate-limit/rate-limit.module.js';
     BookingsModule,
     ReviewsModule,
     ReportsModule,
+    ProfileReportsModule,
     BlocksModule,
     PaymentsModule,
     AdminModule,

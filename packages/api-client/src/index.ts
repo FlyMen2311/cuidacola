@@ -48,6 +48,7 @@ export {
   removePhoto,
   replyToReview,
   reportBooking,
+  reportProfile,
   reportReply,
   reportReview,
   requestBooking,

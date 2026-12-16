@@ -10,4 +10,10 @@ const UUID = '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}';
  */
 export const EVIDENCE_KEY = new RegExp(`^evidence/${UUID}/${UUID}\\.webp$`);
 
+/**
+ * The copy of a public photo that someone reported: the same name under a prefix of its own, so it is
+ * found again after the original goes away and, like the evidence, has no public address.
+ */
+export const reportedKey = (photoKey: string) => `reported/${photoKey}`;
+
 export const PHOTO_KEY = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.webp$/;

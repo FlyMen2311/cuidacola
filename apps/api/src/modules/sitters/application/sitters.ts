@@ -1,3 +1,4 @@
+import { initial } from '../../profiles/domain/profile.js';
 import { type Area, type Noise, sitterArea } from '../domain/sitter-area.js';
 import { type OfferProblem, offerProblem, type SitterOffer, tidy } from '../domain/sitter-offer.js';
 import { PAGE_SIZE, type SitterSearch } from '../domain/sitter-search.js';
@@ -17,8 +18,6 @@ export interface PublicSitter extends SitterOffer {
 }
 
 export type SearchRefusal = 'UNKNOWN_POSTAL_CODE' | 'PRICE_NEEDS_SERVICE';
-
-const initial = (lastName: string) => ([...lastName][0] ?? '').toLocaleUpperCase('es');
 
 export class Sitters {
   constructor(

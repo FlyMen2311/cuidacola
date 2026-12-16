@@ -1060,6 +1060,26 @@ export type ReportBookingResponses = {
 
 export type ReportBookingResponse = ReportBookingResponses[keyof ReportBookingResponses];
 
+export type ReportProfileData = {
+    body: {
+        reason: 'offensive' | 'personal_data' | 'impersonation' | 'outside_or_spam' | 'danger' | 'false_claims' | 'other';
+        details?: string | null;
+        name?: string;
+        email?: string;
+    };
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/sitters/{id}/reports';
+};
+
+export type ReportProfileResponses = {
+    204: void;
+};
+
+export type ReportProfileResponse = ReportProfileResponses[keyof ReportProfileResponses];
+
 export type BookingPaymentData = {
     body?: never;
     path: {

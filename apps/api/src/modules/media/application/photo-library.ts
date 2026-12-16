@@ -1,4 +1,4 @@
-import { EVIDENCE_KEY, PHOTO_KEY } from '../domain/photo.js';
+import { EVIDENCE_KEY, PHOTO_KEY, reportedKey } from '../domain/photo.js';
 import type { ImageProcessor } from './image-processor.port.js';
 import type { PhotoStorage } from './photo-storage.port.js';
 
@@ -30,6 +30,12 @@ export class PhotoLibrary {
 
   async readEvidence(key: string): Promise<Uint8Array | null> {
     return EVIDENCE_KEY.test(key) ? this.storage.get(key) : null;
+  }
+
+  /** Keeps a public photo as it is now, apart, for whoever decides about a report of it. */
+  async keepReported(key: string): Promise<void> {
+    const bytes = await this.read(key);
+    if (bytes) await this.storage.put(reportedKey(key), bytes);
   }
 
   async read(key: string): Promise<Uint8Array | null> {
