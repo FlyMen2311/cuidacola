@@ -1,10 +1,7 @@
 import { z } from 'zod';
+import { reportedBy } from '../../reports/adapters/text-report.schemas.js';
 import { MAX_REPLY } from '../domain/reply.js';
-import {
-  MAX_REPORT_DETAILS,
-  REPLY_OUTCOMES,
-  REPLY_REPORT_REASONS,
-} from '../domain/reply-report.js';
+import { REPLY_OUTCOMES, REPLY_REPORT_REASONS } from '../domain/reply-report.js';
 import { MAX_COMMENT } from '../domain/review.js';
 import {
   REVIEW_OUTCOMES,
@@ -18,13 +15,6 @@ export const reviewBody = z.strictObject({
 });
 
 export const replyBody = z.strictObject({ body: z.string().trim().min(1).max(MAX_REPLY) });
-
-const reportedBy = {
-  details: z.string().trim().max(MAX_REPORT_DETAILS).nullable().optional(),
-  /** Needed only without a session; with one, they are not looked at. */
-  name: z.string().trim().min(1).max(100).optional(),
-  email: z.email().max(254).optional(),
-};
 
 export const replyReportBody = z.strictObject({
   reason: z.enum(REPLY_REPORT_REASONS),

@@ -16,8 +16,8 @@ import {
   OptionalSessionGuard,
   type SessionUser,
 } from '../../identity/adapters/session.guard.js';
+import { refuseReport, reporterOf } from '../../reports/adapters/report-requests.js';
 import { ReplyReports } from '../application/reply-reports.js';
-import { refuseReport, reporterOf } from './report-requests.js';
 import { replyReportBody } from './review.schemas.js';
 
 const validate = new StandardSchemaValidationPipe({

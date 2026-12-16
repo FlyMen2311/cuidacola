@@ -1,4 +1,4 @@
-import { MIN_REASON, type Reporter } from '../../reviews/domain/reply-report.js';
+import { MIN_REASON, type Reporter } from '../../reports/domain/text-report.js';
 
 /**
  * Why someone reports the public profile of a sitter. It is about what the profile shows: how the

@@ -1,15 +1,11 @@
+import { MIN_REASON, type Reporter } from '../../reports/domain/text-report.js';
+
 /** Why someone reports an answer to a review: it is about a published text, not about a person. */
 export const REPLY_REPORT_REASONS = ['offensive', 'personal_data', 'spam', 'other'] as const;
 export type ReplyReportReason = (typeof REPLY_REPORT_REASONS)[number];
-export const MAX_REPORT_DETAILS = 1000;
 
 export const REPLY_OUTCOMES = ['hidden', 'kept', 'restored'] as const;
 export type ReplyOutcome = (typeof REPLY_OUTCOMES)[number];
-/** Long enough to say what was seen and why; the author and whoever reported it read it. */
-export const MIN_REASON = 20;
-
-/** Who reports: someone with an account, or anyone else by name and email (spec 016, FR-010). */
-export type Reporter = { userId: string } | { name: string; email: string };
 
 export interface ReplyParties {
   authorId: string;
@@ -63,11 +59,3 @@ export function decisionProblem(
   if (!decidable) return 'ALREADY_DECIDED';
   return hasConflict(reply, adminId) ? 'CONFLICT_OF_INTEREST' : null;
 }
-
-/** What we promise: every report is decided within this time. */
-export const DECISION_HOURS = 48;
-export const isOverdue = (reportedAt: Date, now: Date): boolean =>
-  now.getTime() - reportedAt.getTime() > DECISION_HOURS * 60 * 60 * 1000;
-
-/** How long we keep the name and email of who reported without an account, once it is decided (FR-017). */
-export const CONTACT_MONTHS = 6;
