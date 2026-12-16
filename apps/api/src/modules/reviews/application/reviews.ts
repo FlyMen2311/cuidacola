@@ -86,10 +86,7 @@ export class Reviews {
       direction,
       comment: said.comment?.trim() || null,
     });
-    if (added !== 'ADDED') return added;
-    // The author of the review, who is the other party of the booking.
-    this.notifier.replied(userId === booking.ownerId ? booking.sitterId : booking.ownerId, booking);
-    return null;
+    return added === 'ADDED' ? null : added;
   }
 
   /** The answer of the person a review is about (spec 016): once, when the review can be read, for a while. */
@@ -114,7 +111,10 @@ export class Reviews {
       authorId: userId,
       body: body.trim(),
     });
-    return added === 'ADDED' ? null : added;
+    if (added !== 'ADDED') return added;
+    // The author of the review, who is the other party of the booking.
+    this.notifier.replied(userId === booking.ownerId ? booking.sitterId : booking.ownerId, booking);
+    return null;
   }
 
   /** For the team, after a report: nobody sees the answer from now on, and the review stays. */
