@@ -6,8 +6,6 @@ import {
   Get,
   HttpCode,
   HttpStatus,
-  NotFoundException,
-  Param,
   Put,
   StandardSchemaValidationPipe,
   UnprocessableEntityException,
@@ -31,7 +29,6 @@ import {
   meResponse,
   profileBody,
   profileResponse,
-  publicProfileResponse,
   sitterBody,
 } from './profile.schemas.js';
 
@@ -114,13 +111,5 @@ export class ProfilesController {
     if ('profile' in result) return own(result.profile);
     if (result.refusal === 'EMAIL_NOT_VERIFIED') throw new ForbiddenException(result.refusal);
     throw new ConflictException(result.refusal);
-  }
-
-  @Get('profiles/:id')
-  @ApiOkResponse({ standardSchema: publicProfileResponse })
-  async publicProfile(@Param('id') id: string): Promise<z.infer<typeof publicProfileResponse>> {
-    const profile = await this.profiles.publicProfile(id);
-    if (!profile) throw new NotFoundException('PROFILE_NOT_FOUND');
-    return shown(profile);
   }
 }

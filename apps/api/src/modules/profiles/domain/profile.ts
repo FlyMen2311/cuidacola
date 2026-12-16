@@ -20,7 +20,7 @@ export interface PublicProfile {
   photoKey: string | null;
 }
 
-/** What anyone may see. Built field by field, so a new private field cannot slip through. */
+/** What other people see of someone. Built field by field, so a new private field cannot slip through. */
 export function publicView(profile: Profile): PublicProfile {
   return {
     id: profile.userId,

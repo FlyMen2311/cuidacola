@@ -152,7 +152,6 @@ describe('a profile the team hid until it is corrected', () => {
       search: await listed('/sitters?postalCode=46006&radiusKm=10'),
       sitemap: await listed('/sitemap'),
       page: (await anyone(`/sitters/${sitter.id}`)).statusCode === 200,
-      profile: (await anyone(`/profiles/${sitter.id}`)).statusCode === 200,
       reviews: (await anyone(`/sitters/${sitter.id}/reviews`)).json().rating !== null,
     };
   }
@@ -160,7 +159,6 @@ describe('a profile the team hid until it is corrected', () => {
     search: on,
     sitemap: on,
     page: on,
-    profile: on,
     reviews: on,
   });
 

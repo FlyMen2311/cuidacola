@@ -117,27 +117,6 @@ export type SetSitterResponses = {
 
 export type SetSitterResponse = SetSitterResponses[keyof SetSitterResponses];
 
-export type PublicProfileData = {
-    body?: never;
-    path: {
-        id: string;
-    };
-    query?: never;
-    url: '/v1/profiles/{id}';
-};
-
-export type PublicProfileResponses = {
-    200: {
-        id: string;
-        firstName: string;
-        lastInitial: string;
-        city: string;
-        photo: string | null;
-    };
-};
-
-export type PublicProfileResponse = PublicProfileResponses[keyof PublicProfileResponses];
-
 export type RemovePhotoData = {
     body?: never;
     path?: never;

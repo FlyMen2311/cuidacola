@@ -15,8 +15,6 @@
     compose up -d --wait`, then `pnpm --filter e2e e2e`. Afterwards, `docker compose up -d --wait` puts it back.
   - A stale incremental build of `apps/api` can make `pnpm api:generate` pass locally and fail in CI; delete
     `apps/api/dist` and regenerate if CI says the client is stale.
-  - `GET /v1/profiles/{id}` shows the name, town and photo of anyone, owners too, without signing in, and the app does not use it.
-    Removing it was proposed to the owner.
 - To verify by the next agent: nothing pending.
 - Rules: no subagents, never commit on `main`, `--no-verify` pushes only when the owner allows, Spec Kit for behavior
   changes. Commit your work and update this file before you stop.

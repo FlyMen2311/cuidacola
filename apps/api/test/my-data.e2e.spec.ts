@@ -181,7 +181,6 @@ describe('my data', () => {
 
     expect(await traces(id)).toBe(0);
     expect((await call('GET', '/me', cookie)).statusCode).toBe(401);
-    expect((await call('GET', `/profiles/${id}`)).statusCode).toBe(404);
     expect((await call('GET', '/me', keeper)).statusCode).toBe(200);
     await vi.waitFor(() =>
       expect(inbox.some((m) => m.to === 'carla@example.com' && /borrado/.test(m.subject))).toBe(
