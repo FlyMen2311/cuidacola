@@ -2,6 +2,7 @@
 
 Estado: **aprobada el 2026-12-13** por el product owner, con las tres decisiones de más abajo. Antes de implementar
 hacen falta `plan.md` y `tasks.md`.
+**Ampliación A** (denunciar y ocultar respuestas): **borrador del 2026-12-16**, pendiente de aprobar. Está al final.
 Depende de la 006 (reservas), 008 (pagos), 009 (valoraciones), 010 (cancelaciones) y 011 (denuncias), todas hechas.
 
 ## Qué y para qué
@@ -75,3 +76,85 @@ lo de la 010.
 Asignar un sustituto sin que el dueño lo pida, cubrir diferencias de precio con dinero de Cuidacola, sustitutos
 cuando cancela el dueño, editar o borrar una respuesta, fotos en las respuestas, y cualquier cambio de
 comisiones o de la política de cancelación (010).
+
+# Ampliación A: denunciar y ocultar respuestas
+
+Estado: **borrador** (2026-12-16). No se toca código hasta que el product owner la apruebe.
+
+## Qué falta y por qué
+
+La historia 2.3 promete que una respuesta inadecuada se puede denunciar y que el equipo la decide. Hoy no se cumple:
+
+1. **Solo pueden denunciar las dos partes**, y lo que denuncian es la reserva entera (011 FR-001). Quien lee la ficha
+   pública no puede. Además, quien ya denunció esa reserva no puede denunciar después la respuesta.
+2. **Ocultar no tiene pantalla ni deja rastro.** No se guarda quién ocultó la respuesta ni por qué, y a su autor no se
+   le dice nada. Es justo la queja «bloqueos sin explicación» que prometemos resolver (`docs/competencia.md`).
+
+**La ley también cuenta.** El reglamento europeo de servicios digitales (UE 2022/2065) pide a quien aloja textos de otros que
+**cualquier persona** pueda avisar de un contenido ilegal de forma fácil, que se le confirme el aviso y la decisión
+(artículo 16), y que el autor reciba el motivo y cómo recurrir (artículo 17). La exención para empresas pequeñas
+(artículo 19) es de otra sección y no parece cubrir estos dos. Lo confirma la revisión legal de la 012.
+
+**Competencia.** Rover deja responder a las valoraciones y retira una respuesta si incumple sus normas y alguien la
+denuncia. No hemos encontrado que explique el motivo ni en qué plazo. De Gudog no hay una política publicada que hayamos
+podido localizar.
+
+## Historias
+
+### 3. Denunciar una respuesta (P1)
+
+1. **Dada** una respuesta que veo en una ficha pública, **cuando** pulso «Denunciar» y elijo un motivo, **entonces** queda
+   registrada y se me confirma en pantalla y por correo, sin salir de la ficha.
+2. **Dado** que no he entrado con una cuenta, **entonces** puedo denunciar igual, dejando mi nombre y mi correo.
+3. **Dada** una respuesta que veo en mi reserva, **entonces** puedo denunciarla aunque ya hubiera denunciado la reserva.
+4. **Dado** que ya denuncié esa respuesta, **entonces** se me dice que ya la estamos revisando y no se duplica.
+5. **Dada** una decisión del equipo, **entonces** recibo un correo que dice si se ha ocultado o se mantiene, y por qué.
+
+### 4. Decidir sobre una respuesta denunciada (P1)
+
+1. **Dado** que soy del equipo, **cuando** abro el panel, **entonces** veo las respuestas denunciadas, la más antigua
+   primero, con las que pasan de 48 horas destacadas.
+2. **Dada** una de ellas, **entonces** veo la respuesta, la valoración que contesta y todas sus denuncias, y elijo
+   **ocultar** o **mantener** con un motivo escrito. Una decisión cierra todas sus denuncias abiertas.
+3. **Dado** que se oculta, **entonces** deja de verse en todas partes, la valoración y la nota no cambian, y su autor
+   recibe un correo con el motivo y cómo pedir que se revise.
+4. **Dada** una respuesta ocultada por error, **entonces** otro administrador puede volver a mostrarla, con su motivo.
+
+## Reglas
+
+- FR-010 Puede denunciar cualquier persona que pueda ver la respuesta, menos su autor. Es una excepción a la 011 FR-001:
+  aquí se denuncia **un texto publicado**, no a una persona, y por eso no hace falta haber tratado con ella.
+- FR-011 Motivos: ofensivo o amenazante, datos personales, publicidad o estafa, otro. Detalle de hasta 1000 caracteres,
+  opcional salvo en «otro».
+- FR-012 Una denuncia por persona y respuesta. Sin cuenta cuenta el correo, y hay un límite de envíos por dirección de red.
+- FR-013 **Nada se oculta solo**, por muchas denuncias que haya. Estas denuncias tampoco suman para la prioridad de la 011:
+  así un grupo no puede perjudicar a alguien denunciando en masa.
+- FR-014 Toda decisión lleva motivo de al menos 20 caracteres y queda registrada con quién y cuándo. El registro no se edita
+  ni se borra, como el de la 011.
+- FR-015 El autor nunca sabe quién denunció. Si la respuesta se mantiene, no se le avisa de que hubo una denuncia.
+- FR-016 No decide quien escribió la respuesta o la valoración que contesta. Volver a mostrarla lo decide un administrador
+  distinto del que la ocultó.
+- FR-017 Las denuncias hechas con cuenta salen en los datos de esa persona y se borran con ella. El nombre y el correo de quien
+  denuncia sin cuenta se borran 6 meses después de la decisión (plazo a confirmar en la revisión legal).
+- FR-018 No se puede ocultar una respuesta sin motivo por ninguna otra vía: la acción actual, que no lo pide, desaparece.
+
+## Cómo se mide
+
+- Denunciar cuesta **3 toques o menos** con cuenta (denunciar, motivo, enviar).
+- El **100 %** de las respuestas ocultadas tiene motivo, responsable y correo a su autor.
+- Toda denuncia se decide en **48 horas**; las que pasan de ahí se ven en el panel.
+
+## Decisiones que necesito del product owner
+
+1. **¿Se puede denunciar sin cuenta?** Recomiendo **sí**: es lo que pide el artículo 16. Pedir cuenta ahorra trabajo y frena
+   abusos, pero probablemente habría que cambiarlo antes de lanzar.
+2. **¿Cómo recurre el autor?** Recomiendo **respondiendo al correo**, y que otro administrador pueda volver a mostrar la
+   respuesta. La alternativa es una pantalla de revisiones como la de las suspensiones (011 T002b): más trabajo para un
+   caso que será raro. Exige un buzón que alguien lea (cuenta de correo, 012).
+3. **¿Entran también los comentarios de las valoraciones?** La ley los trata igual y hoy tampoco se pueden denunciar. Recomiendo
+   una **spec aparte, antes de lanzar**, porque ocultar una valoración obliga a decidir qué pasa con la nota.
+
+## Fuera de alcance de la ampliación
+
+Denunciar valoraciones, perfiles o fotos (decisión 3), filtros automáticos de palabras, sancionar a la persona desde aquí
+(para eso está la denuncia de la 011) y editar el texto de una respuesta.
