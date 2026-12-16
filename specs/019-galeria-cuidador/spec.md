@@ -1,6 +1,6 @@
 # Spec 019: Galería de fotos del cuidador
 
-Estado: **borrador del 2026-12-17**, pendiente de que el product owner la apruebe y conteste las cuatro preguntas del final.
+Estado: **aprobada el 2026-12-17** por el product owner, con las cuatro decisiones del final. Plan pendiente de su aprobación.
 Depende de la 004 (perfil de cuidador), la 005 (búsqueda y ficha pública) y la 018 (denuncia de fichas), todas en uso.
 Recoge lo que quedó pendiente de la galería en la 015 (T004).
 
@@ -53,13 +53,13 @@ no es suya.
 
 - FR-001 La galería es aparte de la foto de perfil, que sigue siendo obligatoria para salir en la búsqueda (005).
 - FR-002 Es opcional: no tenerla no oculta la ficha ni la baja en la búsqueda.
-- FR-003 Máximo de **8 fotos** por cuidador (pregunta 1). Los tipos y el tamaño de archivo son los de la foto de perfil.
+- FR-003 Máximo de **8 fotos** por cuidador. Los tipos y el tamaño de archivo son los de la foto de perfil.
 - FR-004 Las fotos se guardan sin metadatos, porque muchas llevan dentro el lugar exacto donde se hicieron. Al subirlas se avisa
   de no enseñar el portal, el número de la casa, una llave ni la cara de un menor.
 - FR-005 Solo entran fotos que el cuidador sube él mismo. Nunca se publican las del chat, las de una disputa ni las de una
-  reserva (pregunta 2).
+  reserva.
 - FR-006 La foto no se recorta al guardarla. En la ficha se enseña recortada por igual y, al abrirla, entera.
-- FR-007 Cada foto puede llevar una descripción corta y opcional, de hasta 100 caracteres (pregunta 3). Se ve al abrirla y la leen
+- FR-007 Cada foto puede llevar una descripción corta y opcional, de hasta 100 caracteres. Se ve al abrirla y la leen
   los lectores de pantalla. Sin ella se lee «Foto 2 de 5 de Vera».
 - FR-008 La galería se ve en la ficha pública con o sin cuenta. La tarjeta de la búsqueda y el mapa no cambian.
 - FR-009 Mientras la ficha no se ve (modo apagado, oculta o suspendida), la galería tampoco. El cuidador la conserva.
@@ -90,16 +90,13 @@ no es suya.
 - **La foto de perfil también incumple:** se retiran las dos en la misma decisión, y sin foto de perfil no sale en la búsqueda.
 - **Sale el animal de un cliente:** el aviso de subida recuerda que hace falta permiso. Si el dueño se queja, la denuncia.
 
-## Preguntas para el product owner
+## Decisiones del product owner (2026-12-17)
 
-1. **¿Cuántas fotos como máximo?** Recomiendo **8**: bastan para ver la casa y obligan a elegir. Con 20 la ficha pesa más y hay más
-   que revisar.
-2. **¿Solo las que sube el cuidador?** Recomiendo **sí**. Publicar solas las de los cuidados daría más contenido, pero enseñaría
-   animales y casas de clientes que no lo han pedido.
-3. **¿Descripción opcional en cada foto?** Recomiendo **sí**: ayuda a quien no ve la foto y aclara qué es cada sitio. A cambio es
-   otro texto que se puede denunciar.
-4. **Si se retira una foto de la galería, ¿la ficha sigue viéndose?** Recomiendo **sí**: el problema desaparece con la foto y el
-   cuidador no pierde solicitudes.
+1. **Máximo 8 fotos.** Bastan para ver la casa y obligan a elegir. Con 20 la ficha pesa más y hay más que revisar.
+2. **Solo las que sube el cuidador.** Publicar solas las de los cuidados enseñaría animales y casas de clientes que no lo han pedido.
+3. **Descripción opcional en cada foto.** Ayuda a quien no ve la foto y aclara qué es cada sitio.
+4. **Si se retira una foto de la galería, la ficha sigue viéndose.** El problema desaparece con la foto y el cuidador no pierde
+   solicitudes.
 
 ## Fuera de alcance
 

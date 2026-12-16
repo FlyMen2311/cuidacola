@@ -6,5 +6,5 @@
 - [x] Criterios de éxito medibles y alcance acotado
 - [x] Casos límite y dependencias identificados
 - [x] Coherente con la 004, la 005, la 015 y la 018
-- [ ] Preguntas del product owner contestadas (cuatro, con recomendación)
+- [x] Preguntas del product owner contestadas
 - [ ] Datos de la competencia comprobados probando las apps
