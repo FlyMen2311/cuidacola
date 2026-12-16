@@ -1,17 +1,6 @@
-import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
-import { owner } from './helpers.js';
-
-/** What an automated audit can find at level A and AA of WCAG 2.1 (spec 014, FR-009). */
-async function audit(page) {
-  const { violations } = await new AxeBuilder({ page })
-    // The map is a third-party canvas; its list of results is the accessible way in.
-    .exclude('.maplibregl-map')
-    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
-    .analyze();
-  return violations.map((one) => `${one.id}: ${one.help} (${one.nodes.length})`);
-}
+import { audit, owner } from './helpers.js';
 
 for (const [name, path] of [
   ['welcome', '/'],
