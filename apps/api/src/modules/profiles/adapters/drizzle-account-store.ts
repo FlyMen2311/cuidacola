@@ -13,6 +13,7 @@ import {
   payment,
   pet,
   profile,
+  replyReport,
   report,
   review,
   reviewReply,
@@ -139,6 +140,15 @@ export class DrizzleAccountStore extends AccountStore {
       })
       .from(report)
       .where(eq(report.reporterId, userId));
+    const replyReports = await this.db
+      .select({
+        replyId: replyReport.replyId,
+        reason: replyReport.reason,
+        details: replyReport.details,
+        createdAt: replyReport.createdAt,
+      })
+      .from(replyReport)
+      .where(eq(replyReport.reporterId, userId));
     const { photoKey = null, ...shown } = details ?? {};
     return {
       account: owner,
@@ -149,6 +159,7 @@ export class DrizzleAccountStore extends AccountStore {
       reviews,
       replies,
       reports,
+      replyReports,
       // The animals in someone else's request are their owner's data, not the sitter's.
       bookings: booked.map(toBooking).map((one) => ({
         ...one,

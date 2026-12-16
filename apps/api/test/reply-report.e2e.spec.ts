@@ -8,6 +8,7 @@ import { configureApp } from '../src/configure-app.js';
 import { runMigrations } from '../src/database/migrate.js';
 import { addDays, today } from '../src/modules/bookings/domain/dates.js';
 import { type Mail, Mailer } from '../src/modules/identity/application/mailer.port.js';
+import { ReplyReports } from '../src/modules/reviews/application/reply-reports.js';
 
 const WEB = 'http://localhost:8080';
 const password = 'una-clave-muy-larga-1';
@@ -274,5 +275,67 @@ describe('reporting an answer to a review', () => {
       codes.push((await visit(replyId, sent, '10.10.10.10')).statusCode);
     }
     expect(codes).toEqual([204, 204, 204, 204, 204, 429]);
+  });
+
+  it('goes into the data of whoever made it, and away with their account', async () => {
+    const { vera, replyId } = await answered();
+    const pepe = await person('Pepe');
+    await report(pepe, replyId, 'other', 'Habla de mi casa');
+    const exported = async (who: Person) =>
+      (await who.call('GET', '/me/export')).json().replyReports;
+    expect(await exported(pepe)).toMatchObject([
+      { replyId, reason: 'other', details: 'Habla de mi casa' },
+    ]);
+    // The author does not find out through their own data (FR-015).
+    const own = await vera.call('GET', '/me/export');
+    expect(own.json().replyReports).toEqual([]);
+    expect(own.body).not.toContain('Habla de mi casa');
+
+    expect((await pepe.call('DELETE', '/me')).statusCode).toBe(204);
+    expect(await saved(replyId)).toEqual([]);
+  });
+
+  it('takes the name and email left without an account away with the answer', async () => {
+    const { vera, replyId } = await answered();
+    await visit(replyId, eva);
+    expect((await vera.call('DELETE', '/me')).statusCode).toBe(204);
+    expect(await saved(replyId)).toEqual([]);
+  });
+
+  it('forgets the name and email left without an account 6 months after the decision', async () => {
+    const [due, recent, open, late] = [
+      await answered(),
+      await answered(),
+      await answered(),
+      await answered(),
+    ];
+    for (const { replyId } of [due, recent, open, late]) await visit(replyId, eva);
+    const resolved = (replyId: string, ago: string) =>
+      sql.query(
+        "update reply_report set status = 'resolved', updated_at = now() - $2::interval where reply_id = $1",
+        [replyId, ago],
+      );
+    await resolved(due.replyId, '6 months 1 day');
+    await resolved(recent.replyId, '5 months 20 days');
+    // Never decided, however long it takes: we still have to answer them.
+    await sql.query(
+      "update reply_report set created_at = now() - interval '1 year', updated_at = now() - interval '1 year' where reply_id = $1",
+      [open.replyId],
+    );
+    // It arrived while the answer was being hidden, so no decision ever closed it.
+    await sql.query(
+      "update review_reply set hidden_at = now() - interval '7 months' where id = $1",
+      [late.replyId],
+    );
+
+    await app.get(ReplyReports).forgetContacts();
+    const contact = async ({ replyId }: { replyId: string }) => {
+      const [one] = await saved(replyId);
+      return [one?.name, one?.email, one?.reason];
+    };
+    expect(await contact(due)).toEqual([null, null, 'personal_data']);
+    expect(await contact(late)).toEqual([null, null, 'personal_data']);
+    expect(await contact(recent)).toEqual(['Eva', 'eva@example.com', 'personal_data']);
+    expect(await contact(open)).toEqual(['Eva', 'eva@example.com', 'personal_data']);
   });
 });

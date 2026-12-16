@@ -83,6 +83,8 @@ export abstract class ReplyReportRepository {
     replyId: string,
     viewerId: string | null,
   ): Promise<(ReplyParties & { authorEmail: string }) | null>;
+  /** Erases the name and email left without an account when what they were for ended that long ago. */
+  abstract forgetContacts(months: number): Promise<void>;
   /** One per person and answer, whatever arrives together. */
   abstract add(report: NewReplyReport): Promise<'ADDED' | 'ALREADY_REPORTED'>;
 }
