@@ -1,7 +1,8 @@
-import { Module } from '@nestjs/common';
+import { Logger, Module } from '@nestjs/common';
 import { BookingNotifier } from '../bookings/application/booking-notifier.port.js';
 import { BookingRepository } from '../bookings/application/booking-repository.port.js';
 import { BookingsModule } from '../bookings/bookings.module.js';
+import { Mailer } from '../identity/application/mailer.port.js';
 import { IdentityModule } from '../identity/identity.module.js';
 import { DrizzleReplyReportRepository } from './adapters/drizzle-reply-report-repository.js';
 import { DrizzleReviewRepository } from './adapters/drizzle-review-repository.js';
@@ -19,8 +20,11 @@ import { Reviews } from './application/reviews.js';
     { provide: ReplyReportRepository, useClass: DrizzleReplyReportRepository },
     {
       provide: ReplyReports,
-      useFactory: (repository: ReplyReportRepository) => new ReplyReports(repository),
-      inject: [ReplyReportRepository],
+      useFactory: (repository: ReplyReportRepository, mailer: Mailer) => {
+        const logger = new Logger('ReplyReports');
+        return new ReplyReports(repository, mailer, (message) => logger.error(message));
+      },
+      inject: [ReplyReportRepository, Mailer],
     },
     { provide: ReviewRepository, useClass: DrizzleReviewRepository },
     {

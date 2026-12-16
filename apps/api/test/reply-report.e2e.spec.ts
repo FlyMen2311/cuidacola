@@ -198,6 +198,35 @@ describe('reporting an answer to a review', () => {
     ]);
   });
 
+  const mailTo = (email: string) => inbox.filter((one) => one.to === email);
+
+  it('confirms by email that it arrived, once, without repeating anything someone wrote', async () => {
+    const { ana, replyId } = await answered();
+    inbox.length = 0;
+    await report(ana, replyId, 'other', 'Cuenta cosas de mi casa');
+    await report(ana, replyId, 'spam');
+    expect(mailTo(ana.email)).toHaveLength(1);
+    expect(mailTo(ana.email)[0]?.subject).toBe('Hemos recibido tu denuncia');
+
+    // Anyone can write the address of somebody else: it must not be a way to send them insults.
+    const details = 'Texto que no debe salir';
+    const leo = { ...eva, name: 'Nombre raro', email: 'Leo@Example.com', details };
+    await visit(replyId, leo);
+    await visit(replyId, leo);
+    const [received, ...more] = mailTo('leo@example.com');
+    expect(more).toEqual([]);
+    expect(received?.text).not.toMatch(/Nombre raro|Texto que no debe|No sabes tratar/);
+  });
+
+  it('keeps quiet when the address left is the one of the author of the answer', async () => {
+    const { vera, replyId } = await answered();
+    inbox.length = 0;
+    // Answered as any other: saying no would tell whose address it is.
+    expect((await visit(replyId, { ...eva, email: vera.email })).statusCode).toBe(204);
+    expect(await saved(replyId)).toEqual([]);
+    expect(inbox).toEqual([]);
+  });
+
   it('asks who reports when there is no account, and what happened when no reason fits', async () => {
     const { replyId } = await answered();
     expect((await visit(replyId, { reason: 'spam' })).statusCode).toBe(422);

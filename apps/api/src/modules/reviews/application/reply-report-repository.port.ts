@@ -54,6 +54,13 @@ export interface ReplyDecision {
   reason: string;
 }
 
+/** Who has to know about a decision. */
+export interface DecidedReply {
+  author: { email: string; body: string };
+  /** Whose report it answers; when it is shown again, everyone who ever reported it. */
+  reporters: { email: string; reportedAt: Date }[];
+}
+
 export abstract class ReplyReportRepository {
   /** The answers with open reports, the one waiting longest first. */
   abstract queue(): Promise<ReportedReply[]>;
@@ -64,15 +71,18 @@ export abstract class ReplyReportRepository {
    * Records a decision, hides or shows the answer and closes its open reports, all or nothing.
    * `check` sees how the answer stands with nobody else able to change it, and may refuse.
    */
-  abstract decide<Problem>(
+  abstract decide<Problem extends string>(
     decision: ReplyDecision,
     check: (state: ReplyState) => Problem | null,
-  ): Promise<Problem | 'NOT_FOUND' | null>;
+  ): Promise<DecidedReply | Problem | 'NOT_FOUND'>;
   /**
    * Who is behind an answer, only if this person can read it now: not hidden, its review already
    * shown, and public or of a booking of theirs. `viewerId` is empty without an account.
    */
-  abstract readable(replyId: string, viewerId: string | null): Promise<ReplyParties | null>;
+  abstract readable(
+    replyId: string,
+    viewerId: string | null,
+  ): Promise<(ReplyParties & { authorEmail: string }) | null>;
   /** One per person and answer, whatever arrives together. */
   abstract add(report: NewReplyReport): Promise<'ADDED' | 'ALREADY_REPORTED'>;
 }

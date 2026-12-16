@@ -310,6 +310,75 @@ describe('deciding about a reported answer', () => {
     expect(await recorded(replyId)).toHaveLength(1);
   });
 
+  const mailTo = (email: string) => inbox.filter((one) => one.to === email);
+
+  it('tells the author and whoever reported it when it is hidden, and who reported it to nobody', async () => {
+    const eva = await admin('Eva');
+    const { vera, ana, replyId } = await answered();
+    await report(ana, replyId, 'other', 'Cuenta cosas de mi casa');
+    await app.inject({
+      method: 'POST',
+      url: `/v1/review-replies/${replyId}/reports`,
+      headers: { origin: WEB },
+      payload: { reason: 'spam', name: 'Leo', email: 'leo@example.com' },
+    });
+    inbox.length = 0;
+    await decide(eva, replyId, 'hidden');
+    expect(inbox.map((one) => one.to).sort()).toEqual(
+      [vera.email, ana.email, 'leo@example.com'].sort(),
+    );
+    const [toAuthor] = mailTo(vera.email);
+    expect(toAuthor?.subject).toBe('Hemos ocultado tu respuesta a una valoración');
+    expect(toAuthor?.text).toContain('No sabes tratar a un perro');
+    expect(toAuthor?.text).toContain(reason);
+    expect(toAuthor?.text).toContain('responde a este correo');
+    expect(toAuthor?.text).not.toMatch(/Ana|Leo|leo@|Cuenta cosas/);
+    expect(toAuthor?.text).not.toContain(ana.email);
+    for (const email of [ana.email, 'leo@example.com']) {
+      expect(mailTo(email)[0]?.subject).toBe('Hemos ocultado la respuesta que denunciaste');
+      expect(mailTo(email)[0]?.text).toContain(reason);
+      expect(mailTo(email)[0]?.text).not.toContain('No sabes tratar');
+    }
+  });
+
+  it('does not tell the author that there was a report when it is kept', async () => {
+    const eva = await admin('Eva');
+    const { vera, ana, replyId } = await answered();
+    await report(ana, replyId);
+    inbox.length = 0;
+    await decide(eva, replyId, 'kept');
+    expect(mailTo(vera.email)).toEqual([]);
+    expect(inbox).toMatchObject([
+      { to: ana.email, subject: 'Mantenemos la respuesta que denunciaste' },
+    ]);
+  });
+
+  it('tells both sides when it is shown again', async () => {
+    const [eva, leo] = [await admin('Eva'), await admin('Leo')];
+    const { vera, ana, replyId } = await answered();
+    await report(ana, replyId);
+    await decide(eva, replyId, 'hidden');
+    inbox.length = 0;
+    await decide(leo, replyId, 'restored', 'Revisado: solo es una opinión dura.');
+    expect(mailTo(vera.email)).toMatchObject([
+      { subject: 'Tu respuesta a una valoración vuelve a verse' },
+    ]);
+    // They were told it was hidden, and it is not any more.
+    expect(mailTo(ana.email)).toMatchObject([
+      { subject: 'La respuesta que denunciaste vuelve a verse' },
+    ]);
+  });
+
+  it('sends nothing when the decision is refused', async () => {
+    const eva = await admin('Eva');
+    const { ana, replyId } = await answered();
+    await report(ana, replyId);
+    inbox.length = 0;
+    await decide(eva, replyId, 'hidden', 'corto');
+    await decide(eva, replyId, 'restored');
+    expect(inbox).toEqual([]);
+  });
+
   it('cannot be hidden without a reason any other way', async () => {
     const eva = await admin('Eva');
     const { id } = await answered();
