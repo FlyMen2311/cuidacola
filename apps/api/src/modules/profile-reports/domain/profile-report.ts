@@ -93,6 +93,25 @@ export type ProfileDecisionProblem =
   | 'ALREADY_DECIDED'
   | 'CONFLICT_OF_INTEREST';
 
+/**
+ * Who took what is in force now, so that somebody else undoes it. A hidden part that was corrected no
+ * longer counts, and undoing takes away all that was there. The decisions, the oldest first.
+ */
+export function measuresInForce(
+  decisions: { decidedBy: string; outcome: ProfileOutcome }[],
+  now: Pick<ProfileState, 'hidden' | 'photoBanned'>,
+): string[] {
+  const since = decisions.findLastIndex((one) => one.outcome === 'restored') + 1;
+  return decisions
+    .slice(since)
+    .filter(
+      ({ outcome }) =>
+        (outcome === 'hidden' && now.hidden.length > 0) ||
+        (outcome === 'photo_removed' && now.photoBanned),
+    )
+    .map((one) => one.decidedBy);
+}
+
 /** One measure, or the only two that go together: removing the photo and hiding the profile (FR-006). */
 const goTogether = (outcomes: readonly ProfileOutcome[]) =>
   outcomes.length === 1 ||

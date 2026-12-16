@@ -3,6 +3,7 @@ import { MIN_REASON } from '../../reports/domain/text-report.js';
 import {
   hiddenParts,
   isForAnother,
+  measuresInForce,
   type ProfileOutcome,
   type ProfileState,
   type ProfileVerdict,
@@ -163,5 +164,20 @@ describe('what is offered', () => {
     expect(isForAnother({ ...state, openReports: 0 }, involved)).toBe(false);
     const mine = { ...state, openReports: 0, photoBanned: true, measuresBy: ['admin'] };
     expect(isForAnother(mine, admin)).toBe(true);
+  });
+});
+
+describe('measuresInForce', () => {
+  const by = (decidedBy: string, outcome: ProfileOutcome) => ({ decidedBy, outcome });
+  it('tells who took what is still there', () => {
+    const decisions = [by('a', 'hidden'), by('b', 'kept'), by('c', 'photo_removed')];
+    expect(measuresInForce(decisions, { hidden: ['name'], photoBanned: true })).toEqual(['a', 'c']);
+    expect(measuresInForce(decisions, { hidden: [], photoBanned: true })).toEqual(['c']);
+    expect(measuresInForce(decisions, { hidden: ['name'], photoBanned: false })).toEqual(['a']);
+  });
+
+  it('forgets what was undone', () => {
+    const decisions = [by('a', 'hidden'), by('b', 'restored'), by('c', 'hidden')];
+    expect(measuresInForce(decisions, { hidden: ['name'], photoBanned: false })).toEqual(['c']);
   });
 });

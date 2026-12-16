@@ -46,7 +46,8 @@ suspensión de la 011. Los contratos solo añaden campos y rutas.
 - `GET /v1/admin/profile-reports`: las que esperan y las que tienen una medida, con las **ya corregidas** señaladas.
 - `GET /v1/admin/profile-reports/{sitterId}`: ficha denunciada y actual, denuncias, decisiones, `options` y `conflict`.
 - `GET /v1/admin/profile-copies/{id}/photo`: la foto de la copia, solo para el equipo.
-- `PUT /v1/admin/sitters/{id}/decision` con `{ outcomes, hide?, until?, reason }`. `hide` dice si el problema está en el nombre, en la
+- `PUT /v1/admin/sitters/{id}/decision` con `{ outcomes, hide?, until?, reason, version }`. `version` llega con la ficha: si el
+  cuidador la cambió mientras se miraba, 409 `PROFILE_CHANGED`, para no ocultar ni borrar algo que nadie ha visto. `hide` dice si el problema está en el nombre, en la
   presentación o en ambos. 204, 403, 404, 409 y 422.
 - `GET /v1/me/sitter-offer`, o la respuesta del perfil propio: `measure`, con lo que hay que cambiar y el motivo.
 - `PUT /v1/me/photo`: 422 si es la foto retirada.

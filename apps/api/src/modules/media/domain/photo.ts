@@ -15,5 +15,6 @@ export const EVIDENCE_KEY = new RegExp(`^evidence/${UUID}/${UUID}\\.webp$`);
  * found again after the original goes away and, like the evidence, has no public address.
  */
 export const reportedKey = (photoKey: string) => `reported/${photoKey}`;
+export const REPORTED_KEY = new RegExp(`^reported/${UUID}\\.webp$`);
 
 export const PHOTO_KEY = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.webp$/;

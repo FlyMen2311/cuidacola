@@ -45,7 +45,7 @@ export class ProfilePhotoController {
     if (!Buffer.isBuffer(body)) throw new UnprocessableEntityException('NOT_AN_IMAGE');
     const result = await this.photos.replace(user.id, body);
     if (result === 'PROFILE_REQUIRED') throw new ConflictException(result);
-    if (result === 'NOT_AN_IMAGE') throw new UnprocessableEntityException(result);
+    if (typeof result === 'string') throw new UnprocessableEntityException(result);
     return { photo: photoPath(result.key) };
   }
 
