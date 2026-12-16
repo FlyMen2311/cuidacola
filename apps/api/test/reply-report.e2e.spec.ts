@@ -173,7 +173,7 @@ describe('reporting an answer to a review', () => {
     });
   const eva = { name: 'Eva', email: 'Eva@Example.com', reason: 'personal_data' };
   const saved = async (replyId: string) =>
-    (await sql.query('select * from reply_report where reply_id = $1', [replyId])).rows;
+    (await sql.query('select * from text_report where reply_id = $1', [replyId])).rows;
 
   it('takes a report from someone who has nothing to do with the booking, once', async () => {
     const { vera, replyId } = await answered();
@@ -312,14 +312,14 @@ describe('reporting an answer to a review', () => {
     for (const { replyId } of [due, recent, open, late]) await visit(replyId, eva);
     const resolved = (replyId: string, ago: string) =>
       sql.query(
-        "update reply_report set status = 'resolved', updated_at = now() - $2::interval where reply_id = $1",
+        "update text_report set status = 'resolved', updated_at = now() - $2::interval where reply_id = $1",
         [replyId, ago],
       );
     await resolved(due.replyId, '6 months 1 day');
     await resolved(recent.replyId, '5 months 20 days');
     // Never decided, however long it takes: we still have to answer them.
     await sql.query(
-      "update reply_report set created_at = now() - interval '1 year', updated_at = now() - interval '1 year' where reply_id = $1",
+      "update text_report set created_at = now() - interval '1 year', updated_at = now() - interval '1 year' where reply_id = $1",
       [open.replyId],
     );
     // It arrived while the answer was being hidden, so no decision ever closed it.

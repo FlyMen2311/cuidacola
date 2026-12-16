@@ -46,7 +46,8 @@ Sin dependencias nuevas. No cambia pagos, cancelaciones ni cómo se calcula la n
 
 ## Modelo de datos
 
-Una migración, escrita a mano donde cambia nombres.
+Dos migraciones seguidas: la `0029` solo cambia el nombre de las tablas y la `0030`, las columnas. El generador de migraciones falla
+si se hacen las dos cosas a la vez.
 
 - `text_report` (antes `reply_report`): `reply_id` pasa a opcional; nuevo `review_id` (opcional, se borra con la valoración).
   Únicos también por (valoración, cuenta) y (valoración, correo).

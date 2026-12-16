@@ -19,10 +19,10 @@ import { visibleReview } from '../../../database/review-visibility.js';
 import {
   booking,
   profile,
-  replyDecision,
-  replyReport,
   review,
   reviewReply,
+  textDecision,
+  textReport,
   user,
 } from '../../../database/schema.js';
 import {
@@ -72,15 +72,15 @@ export class DrizzleReplyReportRepository extends ReplyReportRepository {
   async add(report: NewReplyReport) {
     // The unique indexes decide when two arrive together.
     const added = await this.db
-      .insert(replyReport)
+      .insert(textReport)
       .values(report)
       .onConflictDoNothing()
-      .returning({ id: replyReport.id });
+      .returning({ id: textReport.id });
     return added.length > 0 ? ('ADDED' as const) : ('ALREADY_REPORTED' as const);
   }
 
   async queue() {
-    const since = min(replyReport.createdAt);
+    const since = min(textReport.createdAt);
     const rows = await this.db
       .select({
         id: reviewReply.id,
@@ -89,11 +89,11 @@ export class DrizzleReplyReportRepository extends ReplyReportRepository {
         reports: count(),
         since,
       })
-      .from(replyReport)
-      .innerJoin(reviewReply, eq(reviewReply.id, replyReport.replyId))
+      .from(textReport)
+      .innerJoin(reviewReply, eq(reviewReply.id, textReport.replyId))
       .innerJoin(profile, eq(profile.userId, reviewReply.authorId))
       // One that arrived while the answer was being hidden has nothing left to decide.
-      .where(and(eq(replyReport.status, 'open'), isNull(reviewReply.hiddenAt)))
+      .where(and(eq(textReport.status, 'open'), isNull(reviewReply.hiddenAt)))
       .groupBy(reviewReply.id, profile.firstName)
       .orderBy(asc(since));
     return rows.map((row) => ({ ...row, since: row.since as Date }));
@@ -133,15 +133,15 @@ export class DrizzleReplyReportRepository extends ReplyReportRepository {
     if (!row) return null;
     const reports = await this.db
       .select({
-        reason: replyReport.reason,
-        details: replyReport.details,
-        withAccount: sql<boolean>`${replyReport.reporterId} is not null`,
-        open: sql<boolean>`${replyReport.status} = 'open'`,
-        createdAt: replyReport.createdAt,
+        reason: textReport.reason,
+        details: textReport.details,
+        withAccount: sql<boolean>`${textReport.reporterId} is not null`,
+        open: sql<boolean>`${textReport.status} = 'open'`,
+        createdAt: textReport.createdAt,
       })
-      .from(replyReport)
-      .where(eq(replyReport.replyId, replyId))
-      .orderBy(asc(replyReport.createdAt));
+      .from(textReport)
+      .where(eq(textReport.replyId, replyId))
+      .orderBy(asc(textReport.createdAt));
     const decisions = await this.decisions(this.db, replyId);
     const { reply } = row;
     return {
@@ -183,42 +183,47 @@ export class DrizzleReplyReportRepository extends ReplyReportRepository {
         .innerJoin(user, eq(user.id, reply.authorId))
         .where(eq(review.id, reply.reviewId));
       if (!written) return 'NOT_FOUND' as const;
-      const open = and(eq(replyReport.replyId, replyId), eq(replyReport.status, 'open'));
+      const open = and(eq(textReport.replyId, replyId), eq(textReport.status, 'open'));
       const problem = check({
         authorId: reply.authorId,
         reviewAuthorId: written.authorId,
         hidden: reply.hiddenAt !== null,
         hiddenBy: whoHid(await this.decisions(tx, replyId)),
-        openReports: await tx.$count(replyReport, open),
+        openReports: await tx.$count(textReport, open),
       });
       if (problem) return problem;
 
       const reporters = await tx
         .select({
-          email: sql<string>`coalesce(${user.email}, ${replyReport.email})`,
-          reportedAt: replyReport.createdAt,
+          email: sql<string>`coalesce(${user.email}, ${textReport.email})`,
+          reportedAt: textReport.createdAt,
         })
-        .from(replyReport)
-        .leftJoin(user, eq(user.id, replyReport.reporterId))
+        .from(textReport)
+        .leftJoin(user, eq(user.id, textReport.reporterId))
         .where(
           and(
-            outcome === 'restored' ? eq(replyReport.replyId, replyId) : open,
+            outcome === 'restored' ? eq(textReport.replyId, replyId) : open,
             // Those without an account are erased some time after the decision (FR-017).
-            or(isNotNull(user.email), isNotNull(replyReport.email)),
+            or(isNotNull(user.email), isNotNull(textReport.email)),
           ),
         );
 
       const now = new Date();
-      await tx
-        .insert(replyDecision)
-        .values({ id: crypto.randomUUID(), replyId, decidedBy: adminId, outcome, reason });
+      await tx.insert(textDecision).values({
+        id: crypto.randomUUID(),
+        target: 'reply',
+        targetId: replyId,
+        decidedBy: adminId,
+        outcome,
+        reason,
+      });
       if (outcome !== 'kept') {
         await tx
           .update(reviewReply)
           .set({ hiddenAt: outcome === 'hidden' ? now : null, updatedAt: now })
           .where(eq(reviewReply.id, replyId));
       }
-      await tx.update(replyReport).set({ status: 'resolved', updatedAt: now }).where(open);
+      await tx.update(textReport).set({ status: 'resolved', updatedAt: now }).where(open);
       return { author: { email: written.replyAuthorEmail, body: reply.body }, reporters };
     });
   }
@@ -226,17 +231,17 @@ export class DrizzleReplyReportRepository extends ReplyReportRepository {
   async forgetContacts(months: number) {
     const before = sql`now() - make_interval(months => ${months})`;
     await this.db
-      .update(replyReport)
+      .update(textReport)
       .set({ name: null, email: null })
       .where(
         and(
-          isNotNull(replyReport.email),
+          isNotNull(textReport.email),
           or(
             // Nothing else changes a report after the decision that closed it.
-            and(eq(replyReport.status, 'resolved'), lt(replyReport.updatedAt, before)),
+            and(eq(textReport.status, 'resolved'), lt(textReport.updatedAt, before)),
             // It arrived while the answer was being hidden, so no decision closed it.
             inArray(
-              replyReport.replyId,
+              textReport.replyId,
               this.db
                 .select({ id: reviewReply.id })
                 .from(reviewReply)
@@ -251,14 +256,14 @@ export class DrizzleReplyReportRepository extends ReplyReportRepository {
   private async decisions(db: Pick<Database, 'select'>, replyId: string) {
     const rows = await db
       .select({
-        outcome: replyDecision.outcome,
-        reason: replyDecision.reason,
-        decidedAt: replyDecision.decidedAt,
-        decidedBy: replyDecision.decidedBy,
+        outcome: textDecision.outcome,
+        reason: textDecision.reason,
+        decidedAt: textDecision.decidedAt,
+        decidedBy: textDecision.decidedBy,
       })
-      .from(replyDecision)
-      .where(eq(replyDecision.replyId, replyId))
-      .orderBy(asc(replyDecision.decidedAt));
+      .from(textDecision)
+      .where(and(eq(textDecision.target, 'reply'), eq(textDecision.targetId, replyId)))
+      .orderBy(asc(textDecision.decidedAt));
     return rows.map((row) => ({ ...row, outcome: row.outcome as ReplyOutcome }));
   }
 }

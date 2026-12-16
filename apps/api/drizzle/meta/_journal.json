@@ -204,6 +204,20 @@
       "when": 1797430936587,
       "tag": "0028_reply_reports",
       "breakpoints": true
+    },
+    {
+      "idx": 29,
+      "version": "7",
+      "when": 1797449066879,
+      "tag": "0029_rename_reply_reports",
+      "breakpoints": true
+    },
+    {
+      "idx": 30,
+      "version": "7",
+      "when": 1797449072510,
+      "tag": "0030_text_reports",
+      "breakpoints": true
     }
   ]
 }

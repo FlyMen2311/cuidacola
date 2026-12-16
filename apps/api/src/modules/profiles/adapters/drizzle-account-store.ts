@@ -13,12 +13,12 @@ import {
   payment,
   pet,
   profile,
-  replyReport,
   report,
   review,
   reviewReply,
   session,
   sitterOffer,
+  textReport,
   user,
   verification,
 } from '../../../database/schema.js';
@@ -142,13 +142,14 @@ export class DrizzleAccountStore extends AccountStore {
       .where(eq(report.reporterId, userId));
     const replyReports = await this.db
       .select({
-        replyId: replyReport.replyId,
-        reason: replyReport.reason,
-        details: replyReport.details,
-        createdAt: replyReport.createdAt,
+        replyId: reviewReply.id,
+        reason: textReport.reason,
+        details: textReport.details,
+        createdAt: textReport.createdAt,
       })
-      .from(replyReport)
-      .where(eq(replyReport.reporterId, userId));
+      .from(textReport)
+      .innerJoin(reviewReply, eq(reviewReply.id, textReport.replyId))
+      .where(eq(textReport.reporterId, userId));
     const { photoKey = null, ...shown } = details ?? {};
     return {
       account: owner,

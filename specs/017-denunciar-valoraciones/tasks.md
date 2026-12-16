@@ -3,7 +3,7 @@
 Orden de dependencia. Cada tarea termina con `pnpm check` en verde y sus pruebas.
 
 - [x] T001 Dominio: motivos, causas, medidas y qué puede decidir cada administrador, con pruebas antes. (FR-002, 006, 011)
-- [ ] T002 Migración y tablas comunes (D1, D2), sin cambiar nada de lo que hace la 016: sus pruebas pasan tal cual, más una que
+- [x] T002 Migración y tablas comunes (D1, D2), sin cambiar nada de lo que hace la 016: sus pruebas pasan tal cual, más una que
       comprueba que las denuncias y decisiones anteriores siguen ahí y que las decisiones no se pueden editar.
 - [ ] T003 Visibilidad: retirada y comentario oculto en ficha, media, búsqueda, reserva y descarga, con pruebas de que el texto no
       se escapa y de que el doble ciego no cambia. (FR-005, 006, 009, 010, 014)
