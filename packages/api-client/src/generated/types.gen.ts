@@ -210,6 +210,20 @@ export type ExportDataResponses = {
             details: string | null;
             createdAt: string;
         }>;
+        profileReports: Array<{
+            sitterId: string;
+            reason: string;
+            details: string | null;
+            createdAt: string;
+        }>;
+        measure: {
+            hiddenName: string | null;
+            hiddenDescription: string | null;
+            hiddenReason: string | null;
+            hiddenAt: string | null;
+            photoReason: string | null;
+            photoAt: string | null;
+        } | null;
         reports: Array<{
             bookingId: string;
             reason: string;

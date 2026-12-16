@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { Inject, Injectable } from '@nestjs/common';
-import { and, asc, eq, exists, gte, inArray, isNull, or, sql } from 'drizzle-orm';
+import { and, asc, eq, exists, gte, inArray, isNotNull, isNull, or, sql } from 'drizzle-orm';
 import { DATABASE, type Database } from '../../../database/database.module.js';
 import { DELETED_ACCOUNT } from '../../../database/deleted-account.js';
 import {
@@ -18,6 +18,8 @@ import {
   payment,
   pet,
   profile,
+  profileCopy,
+  profileMeasure,
   report,
   review,
   reviewReply,
@@ -173,6 +175,32 @@ export class DrizzleAccountStore extends AccountStore {
       .from(textReport)
       .innerJoin(review, eq(review.id, textReport.reviewId))
       .where(eq(textReport.reporterId, userId));
+    const profileReports = await this.db
+      .select({
+        sitterId: sql<string>`${textReport.sitterId}`,
+        reason: textReport.reason,
+        details: textReport.details,
+        createdAt: textReport.createdAt,
+      })
+      .from(textReport)
+      .where(and(eq(textReport.reporterId, userId), isNotNull(textReport.sitterId)));
+    // Not who took it.
+    const [measure] = await this.db
+      .select({
+        hiddenName: profileMeasure.hiddenName,
+        hiddenDescription: profileMeasure.hiddenDescription,
+        hiddenReason: profileMeasure.hiddenReason,
+        hiddenAt: profileMeasure.hiddenAt,
+        photoReason: profileMeasure.photoReason,
+        photoAt: profileMeasure.photoAt,
+      })
+      .from(profileMeasure)
+      .where(
+        and(
+          eq(profileMeasure.userId, userId),
+          or(isNotNull(profileMeasure.hiddenAt), isNotNull(profileMeasure.photoAt)),
+        ),
+      );
     const { photoKey = null, ...shown } = details ?? {};
     return {
       account: owner,
@@ -185,6 +213,8 @@ export class DrizzleAccountStore extends AccountStore {
       reports,
       replyReports,
       reviewReports,
+      profileReports,
+      measure: measure ?? null,
       // The animals in someone else's request are their owner's data, not the sitter's.
       bookings: booked.map(toBooking).map((one) => ({
         ...one,
@@ -256,13 +286,21 @@ export class DrizzleAccountStore extends AccountStore {
         .from(pet)
         .where(eq(pet.userId, userId))
         .for('update');
+      const copies = await tx
+        .select({ photoKey: profileCopy.photoKey })
+        .from(profileCopy)
+        .where(eq(profileCopy.sitterId, userId));
       const kept = await keepWhatTheLawRequires(tx, userId);
       // Pending password-reset links point at the account without a foreign key.
       await tx.delete(verification).where(eq(verification.value, userId));
       // Sessions, sign-in methods and the profile go with it (cascade).
       await tx.delete(user).where(eq(user.id, userId));
       return {
-        photoKeys: [had?.photoKey ?? null, ...petPhotos.map((row) => row.photoKey), ...kept],
+        photoKeys: [
+          had?.photoKey ?? null,
+          ...[...petPhotos, ...copies].map((row) => row.photoKey),
+          ...kept,
+        ],
       };
     });
   }

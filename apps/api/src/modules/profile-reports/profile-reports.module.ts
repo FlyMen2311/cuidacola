@@ -1,4 +1,4 @@
-import { Logger, Module } from '@nestjs/common';
+import { Logger, Module, type OnModuleDestroy, type OnModuleInit } from '@nestjs/common';
 import { env } from '../../config/env.js';
 import { Mailer } from '../identity/application/mailer.port.js';
 import { IdentityModule } from '../identity/identity.module.js';
@@ -10,6 +10,8 @@ import { DrizzleProfileReportRepository } from './adapters/drizzle-profile-repor
 import { ProfileReportsController } from './adapters/profile-reports.controller.js';
 import { ProfileReportRepository } from './application/profile-report-repository.port.js';
 import { ProfileReports } from './application/profile-reports.js';
+
+const EVERY_MS = 60 * 60_000;
 
 @Module({
   imports: [IdentityModule, MediaModule, ModerationModule],
@@ -36,4 +38,21 @@ import { ProfileReports } from './application/profile-reports.js';
   ],
   exports: [ProfileReports],
 })
-export class ProfileReportsModule {}
+export class ProfileReportsModule implements OnModuleInit, OnModuleDestroy {
+  private timer?: NodeJS.Timeout;
+
+  constructor(private readonly reports: ProfileReports) {}
+
+  onModuleInit() {
+    this.timer = setInterval(() => {
+      this.reports
+        .forgetCopies()
+        .catch((error) => console.error('forgetting copies of profiles failed', error));
+    }, EVERY_MS);
+    this.timer.unref();
+  }
+
+  onModuleDestroy() {
+    clearInterval(this.timer);
+  }
+}
