@@ -5,7 +5,7 @@ export interface Light {
   release: () => void;
 }
 
-/** On a phone the picker has made it smaller already. */
+/** On a phone the picker lowers the quality, not the size: one of 48 megapixels may still be refused. */
 export async function lighten(uri: string, mimeType: string): Promise<Light> {
   return { uri, mimeType, release: () => {} };
 }
