@@ -33,7 +33,7 @@ test('a sitter shows their home: several photos, in order, described and removed
     { name: 'rota.png', mimeType: 'image/png', buffer: Buffer.from('not a picture') },
     picture('patio.png'),
   ]);
-  await expect(page.getByText('Foto 2 de 2')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Foto 2 de 2' })).toBeVisible();
   await expect(page.getByText('rota.png')).toBeVisible();
   await expect(page.getByText(/^No podemos usar ese archivo/)).toBeVisible();
   await expect(page.getByText('salon.png')).toHaveCount(0);
@@ -41,26 +41,42 @@ test('a sitter shows their home: several photos, in order, described and removed
   await expect(page.getByRole('button', { name: 'Reintentar' })).toHaveCount(0);
   await page.getByRole('button', { name: 'Ocultar esta lista' }).click();
 
-  for (const [n, text] of [
-    [1, 'El salón'],
-    [2, 'El patio'],
-  ]) {
-    await page.getByLabel(`Qué se ve en la foto ${n} (opcional)`).fill(text);
-    await page.getByRole('button', { name: 'Guardar descripción' }).click();
-    await expect(page.getByRole('button', { name: 'Guardar descripción' })).toHaveCount(0);
-  }
+  const tile = (name) => page.getByRole('button', { name, exact: true });
+  const sheet = page.getByRole('dialog');
+  await tile('Foto 1 de 2').click();
+  await sheet.getByLabel('Qué se ve (opcional)').fill('El salón');
+  await sheet.getByRole('button', { name: 'Guardar descripción' }).click();
+  await expect(sheet.getByRole('button', { name: 'Guardar descripción' })).toHaveCount(0);
+  await sheet.getByRole('button', { name: 'Cerrar' }).click();
+  // Closing it does not lose what was written.
+  await tile('Foto 2 de 2').click();
+  await sheet.getByLabel('Qué se ve (opcional)').fill('El patio');
+  await page.keyboard.press('Escape');
+  await expect(sheet).toHaveCount(0);
   await expect.poll(() => captions(page, id)).toEqual(['El salón', 'El patio']);
 
-  // The first is the one seen most. With the keyboard, the focus stays with the photo that moved.
-  await page.getByRole('button', { name: 'Antes: mover la foto 2' }).press('Enter');
+  // The first is the one seen most. The sheet stays open while it moves, and with the keyboard the
+  // focus goes back to the photo.
+  await tile('Foto 2 de 2: El patio').press('Enter');
+  await expect.poll(() => audit(page)).toEqual([]);
+  await sheet.getByRole('button', { name: 'Antes' }).press('Enter');
+  await expect(sheet.getByText('Foto 1 de 2')).toBeVisible();
   await expect.poll(() => captions(page, id)).toEqual(['El patio', 'El salón']);
-  await expect(page.getByRole('button', { name: 'Después: mover la foto 1' })).toBeFocused();
+  await sheet.getByRole('button', { name: 'Después' }).press('Enter');
+  await expect(sheet.getByText('Foto 2 de 2')).toBeVisible();
+  await sheet.getByRole('button', { name: 'Poner la primera' }).press('Enter');
+  await expect(sheet.getByText('La que más se ve')).toBeVisible();
+  await expect.poll(() => captions(page, id)).toEqual(['El patio', 'El salón']);
+  await page.keyboard.press('Escape');
+  await expect(tile('Foto 1 de 2: El patio')).toBeFocused();
   await expect.poll(() => audit(page)).toEqual([]);
 
-  await page.getByRole('button', { name: 'Quitar la foto 1' }).click();
-  await page.getByRole('button', { name: 'Sí, quitar la foto' }).click();
+  await tile('Foto 1 de 2: El patio').press('Enter');
+  await sheet.getByRole('button', { name: 'Quitar' }).press('Enter');
+  await sheet.getByRole('button', { name: 'Sí, quitar la foto' }).press('Enter');
   await expect.poll(() => captions(page, id)).toEqual(['El salón']);
-  await expect(page.getByText('Foto 1 de 1')).toBeVisible();
+  await expect(sheet).toHaveCount(0);
+  await expect(tile('Foto 1 de 1: El salón')).toBeFocused();
 
   // More than fit: the first ones go up and the rest are named.
   await choose(
@@ -68,14 +84,15 @@ test('a sitter shows their home: several photos, in order, described and removed
     'Elegir fotos',
     Array.from({ length: 8 }, (_, n) => picture(`mas-${n + 1}.png`)),
   );
-  await expect(page.getByText('Foto 8 de 8')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Foto 8 de 8' })).toBeVisible();
   await expect(page.getByText('mas-8.png')).toBeVisible();
   await expect(page.getByText(/^No cabe/)).toHaveCount(1);
   await expect(page.getByRole('button', { name: 'Elegir fotos' })).toHaveCount(0);
 
   // With room again, the one left out goes up without choosing it again.
-  await page.getByRole('button', { name: 'Quitar la foto 8' }).click();
-  await page.getByRole('button', { name: 'Sí, quitar la foto' }).click();
+  await tile('Foto 8 de 8').click();
+  await sheet.getByRole('button', { name: 'Quitar' }).click();
+  await sheet.getByRole('button', { name: 'Sí, quitar la foto' }).click();
   await page.getByRole('button', { name: 'Reintentar' }).click();
   await expect(page.getByText('mas-8.png')).toHaveCount(0);
   await expect.poll(async () => (await captions(page, id)).length).toBe(8);
@@ -91,12 +108,12 @@ test('a connection that drops keeps what went up and sends the rest later', asyn
     return sent === 2 ? route.abort() : route.continue();
   });
   await choose(page, 'Elegir fotos', ['uno.png', 'dos.png', 'tres.png'].map(picture));
-  await expect(page.getByText('Foto 2 de 2')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Foto 2 de 2' })).toBeVisible();
   await expect(page.getByText('dos.png')).toBeVisible();
   await expect(page.getByText('No hay conexión. Inténtalo de nuevo.')).toBeVisible();
 
   await page.getByRole('button', { name: 'Reintentar' }).click();
-  await expect(page.getByText('Foto 3 de 3')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Foto 3 de 3' })).toBeVisible();
   await expect(page.getByText('dos.png')).toHaveCount(0);
 });
 
@@ -149,7 +166,7 @@ test('a photo too heavy to be sent is made smaller in the browser, and is known 
     };
   });
   await choose(page, 'Elegir fotos', [photo, picture('patio.png')]);
-  await expect(page.getByText('Foto 2 de 2')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Foto 2 de 2' })).toBeVisible();
   const [large, small] = await page.evaluate(() => window.sent);
   expect(large.size).toBeLessThan(photo.buffer.length / 2);
   // What the phone wrote in it, like the place, does not leave the phone.
@@ -168,7 +185,7 @@ test('a photo too heavy to be sent is made smaller in the browser, and is known 
   );
   await choose(page, 'Elegir fotos', [photo]);
   await expect(page.getByText(/retir/)).toBeVisible();
-  await expect(page.getByText('Foto 2 de 2')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Foto 2 de 2' })).toBeVisible();
 });
 
 test('a visitor sees the home of the sitter first and opens the photos at full size', async ({

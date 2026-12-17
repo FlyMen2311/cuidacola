@@ -159,7 +159,7 @@ export function useGalleryEditor() {
       }),
     retry: () => alone(() => sendList(retried(uploads, room))),
     forget: () => setUploads([]),
-    move: (id: string, by: -1 | 1) => arrange(moved(photos, id, by)),
+    move: (id: string, by: number) => arrange(moved(photos, id, by)),
     describe: (id: string, caption: string) => arrange(withCaption(photos, id, caption)),
     remove: (id: string) =>
       alone(async () => {

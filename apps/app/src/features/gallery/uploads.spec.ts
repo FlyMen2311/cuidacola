@@ -107,6 +107,10 @@ describe('the order', () => {
     expect(ids(moved(photos, 'b', 1))).toBe('acb');
   });
 
+  it('puts one the first', () => {
+    expect(ids(moved(photos, 'c', -2))).toBe('cab');
+  });
+
   it('leaves it alone at the ends', () => {
     expect(ids(moved(photos, 'a', -1))).toBe('abc');
     expect(ids(moved(photos, 'c', 1))).toBe('abc');
