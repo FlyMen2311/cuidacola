@@ -1,7 +1,7 @@
 # Handoff
 
 - Folder: `~/Projects/cuidacola` inside WSL. Do not work in `/mnt/c/Projects/cuidacola`: it is the old copy.
-- Branch: none open. Spec 020 and its plan are approved, and so is the second amendment of 019.
+- Branch: `feat/gallery-lighter-photos-app` (T012 of 019, only the package is added). An amendment of 020 (FR-013, empty and wide screens) waits for approval.
 - Spec: `specs/019-galeria-cuidador/spec.md`, approved by the owner on 2026-12-17; like its plan. What is left of
   011 and 012 waits for the owner's accounts and decisions.
 - Last task done: T011 of 019: documents, the exception of FR-012 and the queries of «Cómo se mide» (`docs/medidas.md`). 019 is closed.

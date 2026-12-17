@@ -1,7 +1,7 @@
 # Tareas de la spec 020: Pantallas más simples
 
 Una PR por tarea, en este orden. Cada una termina con `pnpm check` en verde, sus pruebas escritas antes, los recorridos que toca adaptados,
-axe y capturas a 360, 390 y 1280 px. Las pantallas se comparan con la maqueta y con los problemas de la spec.
+axe y capturas a 360, 390, 1280, 1920 y 2560 px, con datos y sin ellos. Las pantallas se comparan con la maqueta y con los problemas de la spec.
 
 ## Base
 
@@ -10,7 +10,8 @@ axe y capturas a 360, 390 y 1280 px. Las pantallas se comparan con la maqueta y 
 
 ## Historias 1 y 2: buscar y elegir (P1)
 
-- [ ] T002 [H1] Portada con buscador en `app/index.tsx`, y `postalCode` en la dirección de `app/(tabs)/search.tsx` (D1). (FR-002, 008, 011)
+- [ ] T002 [H1] Portada con buscador en `app/index.tsx`, y `postalCode` en la dirección de `app/(tabs)/search.tsx` (D1),
+      con el contenido centrado en monitores grandes y Explorar en una columna antes de buscar (D14). (FR-002, 008, 011, 013)
 - [ ] T003 [H2] API: `home` en la búsqueda, en `modules/sitters` (D2), con `pnpm api:generate`. (FR-005, 006)
 - [ ] T004 [H2] Tarjeta con la casa y precio con su unidad, en `features/search/result-card.tsx` (D2, D3). Se mide la búsqueda antes y después.
       (FR-005, 008)
@@ -20,7 +21,8 @@ axe y capturas a 360, 390 y 1280 px. Las pantallas se comparan con la maqueta y 
 ## Historia 3: mis reservas (P1)
 
 - [ ] T006 [H3] API: `disputeToAnswer` en `modules/bookings` (D6), con `pnpm api:generate`. (FR-012)
-- [ ] T007 [H3] Los tres grupos en `features/bookings/groups.ts`, la lista, la columna de escritorio y el número de la pestaña (D6). (FR-002, 008)
+- [ ] T007 [H3] Los tres grupos en `features/bookings/groups.ts`, la lista, la columna de escritorio y el número de la pestaña (D6). Sin
+      reservas, una sola columna (D14). (FR-002, 008, 013)
 - [ ] T008 [H3] Detalle de la reserva: estado, una acción, una caja y «Ayuda con esta reserva», con `next-step.ts` (D7, D8). Se prueba cada estado
       con cada papel. (FR-002, 003, 007, 012)
 
@@ -33,7 +35,7 @@ axe y capturas a 360, 390 y 1280 px. Las pantallas se comparan con la maqueta y 
 ## Cierre
 
 - [ ] T012 Revisión completa en web y en Android: letra grande, sin JavaScript, textos largos, los altos y los tiempos de «Cómo se mide», y
-      que ninguna función se ha perdido, una por una. Lo que falle se corrige con su prueba. (FR-001 a 012)
+      que ninguna función se ha perdido, una por una. Lo que falle se corrige con su prueba. (FR-001 a 013)
 - [ ] T013 Documentación: `docs/diseno.md`, `docs/competencia.md`, roadmap y notas en la 013, 014, 015 y 019.
 - [ ] T014 (product owner) Prueba con cinco personas que no conozcan la app: encontrar cuidador y enviar una solicitud en menos de 3 minutos.
 
