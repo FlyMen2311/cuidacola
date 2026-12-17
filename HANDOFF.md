@@ -11,6 +11,8 @@
 - Next task: T004, the API of the sitter and the gallery in the public profile. The gallery must not be released before T008.
 - `pnpm check`: passes on `feat/gallery-photo-sizes` (app 90 tests, API 582). Browser journeys not repeated: no screen changed (61 pass, 1 skipped).
 - Open problems:
+  - Where the code does not meet the constitution yet: money movements have no append-only ledger (II: `payment` is updated in place and goes
+    with the booking), 13 specs have no plan (I), only 012 has a task for its security review, and `main` is not protected on GitHub.
   - With Stripe keys in `.env`, 2 journeys of `search.spec.js` fail (accepting needs the payouts set up). Run them as CI does:
     `AUTH_RATE_LIMIT=false API_RATE_LIMIT=false PASSWORD_BREACH_CHECK=false STRIPE_SECRET_KEY= STRIPE_WEBHOOK_SECRET= docker
     compose up -d --wait`, then `pnpm --filter e2e e2e`. Afterwards, `docker compose up -d --wait` puts it back.
