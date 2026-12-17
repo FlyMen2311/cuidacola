@@ -2,6 +2,8 @@
 
 Estado: **aprobada el 2026-12-17** por el product owner, con las tres decisiones recomendadas del final. Plan aprobado el mismo día.
 Enmienda del 2026-12-17: pantallas vacías y monitores grandes (FR-013), tras verlas el product owner en un monitor grande.
+Enmienda del plan tras la revisión de coherencia (2026-12-17), aprobada por el product owner el mismo día: el código postal no va en la dirección, se añade una
+revisión de seguridad (T011b) y la T009 va después de la T007.
 Continúa la 013 (rediseño), la 014 (web de escritorio) y la 015 (pulido), y aprovecha la galería de la 019.
 
 ## Qué y para qué

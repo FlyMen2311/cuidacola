@@ -10,7 +10,7 @@ axe y capturas a 360, 390, 1280, 1920 y 2560 px, con datos y sin ellos. Las pant
 
 ## Historias 1 y 2: buscar y elegir (P1)
 
-- [ ] T002 [H1] Portada con buscador en `app/index.tsx`, y `postalCode` en la dirección de `app/(tabs)/search.tsx` (D1),
+- [ ] T002 [H1] Portada con buscador en `app/index.tsx`, que pasa el código postal a `app/(tabs)/search.tsx` sin ponerlo en la dirección (D1),
       con el contenido centrado en monitores grandes y Explorar en una columna antes de buscar (D14). (FR-002, 008, 011, 013)
 - [ ] T003 [H2] API: `home` en la búsqueda, en `modules/sitters` (D2), con `pnpm api:generate`. (FR-005, 006)
 - [ ] T004 [H2] Tarjeta con la casa y precio con su unidad, en `features/search/result-card.tsx` (D2, D3). Se mide la búsqueda antes y después.
@@ -34,6 +34,9 @@ axe y capturas a 360, 390, 1280, 1920 y 2560 px, con datos y sin ellos. Las pant
 
 ## Cierre
 
+- [ ] T011b Revisión de seguridad y privacidad, que pide la constitución: `home` solo lleva fotos públicas y nunca retiradas, de cuidadores
+      ocultos, suspendidos o bloqueados; `disputeToAnswer` solo lo ve quien debe contestar; el código postal no sale en direcciones ni
+      registros; y antes de pagar se sigue viendo todo lo de hoy. (FR-004, 005, 007, 012)
 - [ ] T012 Revisión completa en web y en Android: letra grande, sin JavaScript, textos largos, los altos y los tiempos de «Cómo se mide», y
       que ninguna función se ha perdido, una por una. Lo que falle se corrige con su prueba. (FR-001 a 013)
 - [ ] T013 Documentación: `docs/diseno.md`, `docs/competencia.md`, roadmap y notas en la 013, 014, 015 y 019.
@@ -41,5 +44,6 @@ axe y capturas a 360, 390, 1280, 1920 y 2560 px, con datos y sin ellos. Las pant
 
 ## Dependencias
 
-La T001 va antes que todas. T003 antes que T004, y T006 antes que T007. Las historias 1, 2, 3, 4 y 5 no dependen entre sí: si hubiera que
+La T001 va antes que todas. T003 antes que T004, y T006 antes que T007. La T009 va después de la T007: quita de Cuenta el aviso de
+solicitudes pendientes, que pasa al número de la pestaña (D9). Por lo demás, las historias 1, 2, 3, 4 y 5 no dependen entre sí: si hubiera que
 parar, con la T005 ya se puede publicar la mejora que más se nota.

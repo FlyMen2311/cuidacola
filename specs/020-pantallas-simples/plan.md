@@ -6,9 +6,10 @@ campos. Cada pantalla va en su propia PR y deja la app completa y publicable.
 ## Decisiones
 
 **D1. El buscador de la portada usa las mismas reglas que la búsqueda.** Comparte `searchSchema` y los mensajes de error. Al pulsar
-«Buscar» se abre `/search?postalCode=46006&service=boarding`, y la búsqueda rellena el formulario y busca sola. `/search` ya lee `service`
-y `pet` de la dirección; se añade `postalCode`. Una dirección con código postal no se ofrece a los buscadores: su página canónica es
-`/search`. Quien ya tiene perfil encuentra su código postal puesto.
+«Buscar» se abre `/search?service=boarding`, y la búsqueda rellena el formulario y busca sola. El código postal **no va en la dirección**:
+es un dato personal y quedaría en el historial y en los registros (principio VII). La portada lo deja en la memoria de la app y la
+búsqueda lo recoge una sola vez; no se guarda en el dispositivo. A cambio, al recargar los resultados hay que volver a escribirlo, salvo
+quien tiene perfil, que lo encuentra puesto, como hoy.
 
 **D2. La tarjeta enseña la primera foto de la galería.** La búsqueda devuelve `home`, la foto pequeña (640 px) con su ancho y su alto, o
 nada. Sale en la misma consulta, sin una petición por tarjeta, y siempre de la galería actual: si el equipo retira esa foto o el cuidador
@@ -82,7 +83,7 @@ resultados:
 
 - **I:** spec, plan y tareas en `main` antes del código. **III:** las reglas (grupos, siguiente paso, precio) son funciones puras con prueba.
 - **II:** no se toca el dinero; antes de pagar se sigue leyendo todo lo de hoy. **V:** los dos campos son nuevos y nadie deja de recibir nada.
-- **VII:** la búsqueda solo enseña fotos que ya son públicas. **VIII:** una app; D13 justifica la única excepción posible.
+- **VII:** la búsqueda solo enseña fotos que ya son públicas, y el código postal no sale en la dirección (D1). **VIII:** una app; D13 justifica la única excepción posible.
 - **IX:** nada nuevo en la arquitectura. **XII:** Rover y Gudog tienen el buscador en la portada (visto el 2026-12-17); aquí, además, el precio
   dice su unidad y la tarjeta enseña la casa.
 
@@ -91,7 +92,7 @@ resultados:
 - **API:** `home` es la primera foto, cambia al reordenar, pasa a la siguiente al retirarla y es nula sin galería; las fotos no cambian el
   orden; `disputeToAnswer` solo para quien debe contestar, y nunca fuera de plazo.
 - **Reglas de la app:** los tres grupos y la siguiente acción para cada estado y cada papel; el precio con y sin servicio elegido.
-- **Navegador (móvil y escritorio):** de la portada a los resultados en un paso, con el error del código postal; denunciar una ficha y una
+- **Navegador (móvil y escritorio):** de la portada a los resultados en un paso, con el error del código postal y sin que este salga en la dirección; denunciar una ficha y una
   valoración sin cuenta desde el menú, también con teclado; pagar, aceptar, valorar, cancelar, denunciar y bloquear desde su nuevo sitio;
   cambiar y quitar la foto desde el perfil; oferta con un servicio; galería en cuadrícula.
 - **Los recorridos de hoy se adaptan en la misma PR que su pantalla.** Solo cambia cómo se llega a cada cosa; lo que comprueban, no.
