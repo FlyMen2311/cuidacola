@@ -1,17 +1,16 @@
 # Handoff
 
 - Folder: `~/Projects/cuidacola` inside WSL. Do not work in `/mnt/c/Projects/cuidacola`: it is the old copy.
-- Branch: none open. Spec 020 and its plan are approved, and so is the second amendment of 019.
+- Branch: `feat/gallery-lighter-photos-app` (T012 of 019, done). The amendment of 020 (#156, FR-013, empty and wide screens) waits for approval.
 - Spec: `specs/019-galeria-cuidador/spec.md`, approved by the owner on 2026-12-17; like its plan. What is left of
   011 and 012 waits for the owner's accounts and decisions.
-- Last task done: T011 of 019: documents, the exception of FR-012 and the queries of «Cómo se mide» (`docs/medidas.md`). 019 is closed.
+- Last task done: T012 of 019: photos made smaller in the installed app too (D15, `expo-image-manipulator`). It is a native module:
+  the installed app has to be built again.
   Build the images with `docker compose build`: with a service name the containers keep the old code without saying so.
-- Open problem: in the installed app a photo of 48 megapixels is refused for being over 5 MB (seen on an Android emulator). Making it
-  smaller needs `expo-image-manipulator` and an amendment of 019, which the product owner has to decide.
 - Open problem: when the file store refuses to delete, it is only logged and the file stays (all photos, since 005). It needs a job
   that sweeps files nobody points at, with its own spec.
-- Next task: T012 of 019 (photos made smaller in the installed app, D15). Then `/speckit-analyze` and T001 of 020.
-- `pnpm check`: passes on `docs/close-019` (app 113 tests, API 620). Only documents change since the 71 browser journeys passed in T010b.
+- Next task: `/speckit-analyze` and T001 of 020, once T012 and #156 are merged.
+- `pnpm check`: passes on `feat/gallery-lighter-photos-app` (app 119 tests, API 620). The 71 browser journeys last passed in T010b.
 - Open problems:
   - Where the code does not meet the constitution yet: money movements have no append-only ledger (II: `payment` is updated in place and goes
     with the booking), 13 specs have no plan (I), only 012 has a task for its security review, and `main` is not protected on GitHub.
