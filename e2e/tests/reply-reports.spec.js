@@ -55,11 +55,13 @@ test('an answer is reported from the booking after the session ended, and the te
   await page.goto(`/bookings/${id}`);
 
   // The booking itself is reported with its own reasons.
+  await page.getByRole('button', { name: 'Ayuda con esta reserva' }).click();
   await page.getByRole('button', { name: 'Denunciar un problema' }).click();
   await page.getByRole('radio', { name: 'Trato abusivo' }).click();
   await page.getByRole('button', { name: 'Enviar denuncia' }).click();
   await expect(page.getByText('Gracias, hemos recibido tu denuncia.')).toBeVisible();
 
+  await page.getByRole('button', { name: /^Valoraciones/ }).click();
   await openReport(page, 'Su respuesta', 'Denunciar esta respuesta');
   await page.getByRole('radio', { name: 'Otro motivo' }).click();
   await page.getByLabel('Cuéntanos qué pasa').fill('Cuenta cosas de mi casa');

@@ -63,6 +63,7 @@ test('the person reviewed reports it, one of the team withdraws it and another s
 }) => {
   const { id, sitterId, comment, ownerEmail, sitterEmail } = await answered(request, page.request);
   await page.goto(`/bookings/${id}`);
+  await page.getByRole('button', { name: /^Valoraciones/ }).click();
   await openReport(page, 'Su valoración', 'Denunciar esta valoración');
   await page.getByRole('radio', { name: 'Es falsa o se escribió bajo presión' }).click();
   await page.getByLabel(/^Cuéntanos/).fill('Me pidió dinero para cambiarla');

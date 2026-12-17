@@ -103,5 +103,30 @@ test('my bookings say first what waits for me, and the number goes when it is do
     desktop ? 0 : 1,
   );
   await expect(page.getByRole('button', { name: 'Ver y pagar' })).toHaveCount(0);
+
+  // Open, it says how it is and the one thing to do, one after the other.
+  if (!desktop) await page.getByRole('button', { name: 'Contestar a la disputa' }).click();
+  await expect(page.getByText('Vera ha abierto una disputa. Falta tu versión.')).toBeVisible();
+  const rate = page.getByRole('button', { name: 'Valorar a Vera' });
+  await expect(rate).toHaveCount(0);
+  await page.getByLabel(/^Tu versión/).fill('Estuve en casa toda la tarde, esperando.');
+  await page.getByRole('button', { name: 'Enviar mi versión' }).click();
+  await expect(page.getByText('Cuidado terminado, con una disputa abierta.')).toBeVisible();
+  await rate.click();
+  await page.getByRole('radio', { name: '4 estrellas' }).click();
+  await expect.poll(() => audit(page)).toEqual([]);
+  await page.getByRole('button', { name: 'Enviar valoración' }).click();
+  await expect(rate).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Escribir a Vera' })).toBeVisible();
+  await page.getByRole('button', { name: /^Valoraciones\s*La tuya: 4$/ }).click();
+  await expect(page.getByText('Se mostrará su valoración')).toBeVisible();
+
+  // What goes wrong now and then is together, one tap away.
+  const block = page.getByRole('button', { name: 'Bloquear a Vera' });
+  await expect(block).toHaveCount(0);
+  await page.getByRole('button', { name: 'Ayuda con esta reserva' }).click();
+  await expect(block).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Denunciar un problema' })).toBeVisible();
+  await expect.poll(() => audit(page)).toEqual([]);
   await theirs.context().close();
 });

@@ -14,7 +14,7 @@ import {
   type Reason,
   sendDispute,
   sendResponse,
-  useDispute,
+  type useDispute,
 } from './api';
 import { Evidence } from './evidence';
 
@@ -22,12 +22,20 @@ const MIN = 10;
 const MAX = 2000;
 
 /**
- * When the care went wrong: open a dispute, or give one's version of one the other side opened
- * (spec 010). The money stays held while it is open; this block says so and says until when.
+ * When the care went wrong: what each side says of the dispute, with the form of whoever can still answer, or
+ * the way to open one (spec 010). The money stays held while it is open; this block says so and until when.
  */
-export function DisputeSection({ id, onChanged }: { id: string; onChanged: () => void }) {
+export function DisputeSection({
+  id,
+  disputes,
+  onChanged,
+}: {
+  id: string;
+  disputes: ReturnType<typeof useDispute>;
+  onChanged: () => void;
+}) {
   const { t } = useTranslation();
-  const { state, reload } = useDispute(id);
+  const { state, reload } = disputes;
   const [asking, setAsking] = useState(false);
   const [reason, setReason] = useState<Reason | null>(null);
   const [text, setText] = useState('');

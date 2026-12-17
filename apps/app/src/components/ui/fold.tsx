@@ -1,0 +1,40 @@
+import ChevronDown from 'lucide-react-native/icons/chevron-down';
+import { type ReactNode, useState } from 'react';
+import { View } from 'react-native';
+
+import { useThemeColor } from '../../hooks/use-theme-color';
+import { PressableScale } from '../motion';
+import { Text } from './text';
+
+type Props = {
+  label: string;
+  /** What there is inside, so that nobody has to open it to know. */
+  value?: string;
+  /** Inside another card it is only a line of it. */
+  bare?: boolean;
+  children: ReactNode;
+};
+
+/** A line that opens what is under it (spec 020). */
+export function Fold({ label, value, bare = false, children }: Props) {
+  const muted = useThemeColor('muted');
+  const [open, setOpen] = useState(false);
+  return (
+    <View className={bare ? '' : 'rounded-card bg-surface px-4 py-1 shadow-card'}>
+      <PressableScale
+        accessibilityRole="button"
+        accessibilityState={{ expanded: open }}
+        aria-expanded={open}
+        onPress={() => setOpen(!open)}
+        className={`flex-row items-center gap-3 ${bare ? 'min-h-11' : 'min-h-14'}`}
+      >
+        <Text className="flex-1 font-semibold text-ink">{label}</Text>
+        {value ? <Text className="max-w-[50%] text-right text-sm">{value}</Text> : null}
+        <View className={`shrink-0 ${open ? 'rotate-180' : ''}`}>
+          <ChevronDown size={20} color={muted} />
+        </View>
+      </PressableScale>
+      {open ? <View className={bare ? 'gap-2 pb-1' : 'gap-3 pb-3'}>{children}</View> : null}
+    </View>
+  );
+}

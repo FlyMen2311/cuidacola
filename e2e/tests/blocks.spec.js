@@ -31,6 +31,7 @@ test('block someone from a booking and undo it from the account', async ({ page,
   const { id } = await asked.json();
 
   await page.goto(`/bookings/${id}`);
+  await page.getByRole('button', { name: 'Ayuda con esta reserva' }).click();
   await page.getByRole('button', { name: `Bloquear a ${name}` }).click();
   await expect(page.getByText('No le avisamos')).toBeVisible();
   await page.getByRole('button', { name: 'Sí, bloquear' }).click();
