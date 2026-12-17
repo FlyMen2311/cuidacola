@@ -33,6 +33,7 @@ Orden de dependencia. Cada tarea termina con `pnpm check` en verde y sus pruebas
       157); cuatro de 48 megapíxeles, que antes se rechazaban, en 10 y 19 s.
 - [x] T011 Documentación: roadmap, `docs/competencia.md`, `docs/arquitectura.md`, `docs/produccion.md` y notas en la 004, la 005, la 015 y la 018. Además, las
       consultas de «Cómo se mide» (cuidadores con 3 fotos o más, y solicitudes con galería y sin ella), solo con totales.
+- [ ] T012 Reducir las fotos también en la app instalada (D15), probado en el emulador de Android. (FR-003)
 
 La T004 no se publica sin la T007, la T008, la T009 y la T009b: nadie debe poder enseñar fotos que el equipo no puede retirar, ni que se
 queden guardadas al borrar la cuenta.
