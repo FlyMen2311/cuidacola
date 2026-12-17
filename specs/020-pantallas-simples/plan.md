@@ -64,6 +64,15 @@ volver atrás. Sobre una foto hay un velo oscuro arriba para que se lean siempre
 **D13. Código propio de la web (principio VIII).** Solo `menu.web.tsx`, si el `Modal` de la web no devuelve bien el foco; se decide en su
 tarea y, si no hace falta, no existe.
 
+**D14. Pantallas vacías y monitores grandes (FR-013).** `workspace.tsx` y `search.tsx` pintan la segunda columna solo con reservas o con
+resultados:
+
+- **Reservas sin ninguna:** una tarjeta centrada con el dibujo, «Aún no tienes reservas», los tres pasos de «Cómo funciona», que ya están
+  escritos en la portada, y «Buscar cuidador».
+- **Explorar antes de buscar:** el formulario centrado. El mapa aparece con los resultados.
+- **Portada:** el texto y el buscador quedan junto al dibujo, dentro del ancho de página, y el verde sigue hasta el borde.
+- Mientras carga no se enseña el estado vacío, para que la pantalla no salte.
+
 ## Contratos (solo añaden)
 
 - `GET /v1/sitters`: cada cuidador lleva `home: { photo, width, height } | null`.
@@ -86,7 +95,7 @@ tarea y, si no hace falta, no existe.
   valoración sin cuenta desde el menú, también con teclado; pagar, aceptar, valorar, cancelar, denunciar y bloquear desde su nuevo sitio;
   cambiar y quitar la foto desde el perfil; oferta con un servicio; galería en cuadrícula.
 - **Los recorridos de hoy se adaptan en la misma PR que su pantalla.** Solo cambia cómo se llega a cada cosa; lo que comprueban, no.
-- **A mano:** 360, 390 y 1280 px, letra grande, axe, sin JavaScript y Android en el emulador. Se miden el alto de la cuenta y de la reserva
+- **A mano:** 360, 390, 1280, 1920 y 2560 px, con datos y sin ellos, letra grande, axe, sin JavaScript y Android en el emulador. Se miden el alto de la cuenta y de la reserva
   terminada, y el tiempo de la ficha, igual que antes.
 - **Con personas:** cinco que no conozcan la app. La organiza el product owner.
 
