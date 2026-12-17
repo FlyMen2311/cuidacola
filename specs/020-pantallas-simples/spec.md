@@ -4,6 +4,7 @@ Estado: **aprobada el 2026-12-17** por el product owner, con las tres decisiones
 Enmienda del 2026-12-17: pantallas vacías y monitores grandes (FR-013), tras verlas el product owner en un monitor grande.
 Enmienda del plan tras la revisión de coherencia (2026-12-17), aprobada por el product owner el mismo día: el código postal no va en la dirección, se añade una
 revisión de seguridad (T011b) y la T009 va después de la T007.
+Enmienda del 2026-12-17: animaciones en los cambios (FR-014), pedida por el product owner.
 Continúa la 013 (rediseño), la 014 (web de escritorio) y la 015 (pulido), y aprovecha la galería de la 019.
 
 ## Qué y para qué
@@ -101,6 +102,9 @@ obliga al píxel; el escritorio se compone en el plan con la misma idea.
 - FR-013 En escritorio, la segunda columna solo existe si tiene algo que enseñar. Sin reservas, o antes de buscar, hay una sola columna
   centrada con qué hacer ahora. Ningún texto pide elegir de una lista vacía. En monitores de 1920 y 2560 px el contenido de la portada no
   se va a un borde. Hoy Reservas y Explorar enseñan ahí un panel vacío de arriba abajo, y parece que falta algo.
+- FR-014 Lo que cambia se ve cambiar: una hoja sube, una línea se despliega, un interruptor se desliza y una foto va a su sitio. Cada
+  cambio dura alrededor de un cuarto de segundo y nunca hay que esperarlo para seguir. Con «reducir movimiento» el cambio es inmediato, y la
+  primera carga no se retrasa.
 
 ## Cómo se mide
 

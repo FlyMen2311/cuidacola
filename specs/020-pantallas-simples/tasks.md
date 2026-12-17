@@ -44,8 +44,10 @@ axe y capturas a 360, 390, 1280, 1920 y 2560 px, con datos y sin ellos. Las pant
 - [x] T011b Revisión de seguridad y privacidad, que pide la constitución: `home` solo lleva fotos públicas y nunca retiradas, de cuidadores
       ocultos, suspendidos o bloqueados; `disputeToAnswer` solo lo ve quien debe contestar; el código postal no sale en direcciones ni
       registros; y antes de pagar se sigue viendo todo lo de hoy. (FR-004, 005, 007, 012)
+- [ ] T011c Animaciones en los cambios: `components/motion.tsx`, las hojas, las líneas que se abren, los interruptores, la cuadrícula y el
+      número de la pestaña, con «reducir movimiento» respetado (D15). (FR-014)
 - [ ] T012 Revisión completa en web y en Android: letra grande, sin JavaScript, textos largos, los altos y los tiempos de «Cómo se mide», y
-      que ninguna función se ha perdido, una por una. Lo que falle se corrige con su prueba. (FR-001 a 013)
+      que ninguna función se ha perdido, una por una. Lo que falle se corrige con su prueba. (FR-001 a 014)
 - [ ] T013 Documentación: `docs/diseno.md`, `docs/competencia.md`, roadmap y notas en la 013, 014, 015 y 019.
 - [ ] T014 (product owner) Prueba con cinco personas que no conozcan la app: encontrar cuidador y enviar una solicitud en menos de 3 minutos.
 
