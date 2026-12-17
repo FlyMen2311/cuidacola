@@ -22,3 +22,15 @@ export async function removedPrints(
   ]);
   return [...ofGallery, ...ofProfile].flatMap(({ print }) => print ?? []);
 }
+
+/**
+ * Whether the team removed something since those fingerprints were read. Asked while holding the profile,
+ * as whoever removes a photo does: one that was being uploaded meanwhile has to be looked at again.
+ */
+export async function removedSince(
+  db: Pick<Database, 'select'>,
+  userId: string,
+  seen: readonly string[],
+): Promise<boolean> {
+  return (await removedPrints(db, userId)).some((print) => !seen.includes(print));
+}

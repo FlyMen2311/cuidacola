@@ -111,7 +111,8 @@ describe('the gallery of a sitter', () => {
     });
     const { rows } = await sql.query('select id from "user" where email = $1', [email]);
     const mine = async () => (await call('GET', '/me/gallery')).json();
-    return { id: rows[0].id as string, call, upload, mine };
+    const headers = { cookie, origin: WEB };
+    return { id: rows[0].id as string, headers, call, upload, mine };
   }
 
   async function sitter() {
@@ -306,6 +307,67 @@ describe('the gallery of a sitter', () => {
       await sql.query(`delete from ${table}`);
     }
     expect((await vera.upload(bytes)).statusCode).toBe(201);
+  });
+
+  it.each([
+    ['the gallery', '/me/gallery', 'POST'],
+    ['the profile', '/me/photo', 'PUT'],
+  ] as const)(
+    'refuses for %s a photo that the team removes while it is being uploaded',
+    async (_, url, method) => {
+      const vera = await sitter();
+      const bytes = await photograph(60);
+      const hash = Buffer.from(await crypto.subtle.digest('SHA-256', bytes)).toString('hex');
+      const team = new pg.Client({ connectionString: database.getConnectionUri() });
+      await team.connect();
+      await team.query('begin');
+      // As the decision does: it holds the account and the profile until it is written down.
+      await team.query('select id from "user" where id = $1 for update', [vera.id]);
+      await team.query('select 1 from profile where user_id = $1 for update', [vera.id]);
+      const uploading = app.inject({
+        method,
+        url: `/v1${url}`,
+        headers: { ...vera.headers, 'content-type': 'image/jpeg' },
+        payload: bytes,
+      });
+      await vi.waitFor(async () => {
+        const waiting = await sql.query('select 1 from pg_locks where not granted');
+        expect(waiting.rows.length).toBeGreaterThan(0);
+      });
+      await team.query(
+        "insert into removed_photo (user_id, photo_hash, reason, removed_by) values ($1, $2, 'No', 'leo')",
+        [vera.id, hash],
+      );
+      await team.query('commit');
+      await team.end();
+      const answer = await uploading;
+      expect([answer.statusCode, answer.json().detail]).toEqual([422, 'PHOTO_REMOVED']);
+      expect(files.size).toBe(0);
+    },
+  );
+
+  it('is not seen while the sitter is suspended, and goes nowhere', async () => {
+    const vera = await sitter();
+    await fill(vera.id, 2);
+    await sql.query(
+      `insert into suspension (id, user_id, report_id, reason) values ('s', $1, 'r', 'Estafa')`,
+      [vera.id],
+    );
+    expect((await page(vera.id)).statusCode).toBe(404);
+    expect((await sql.query('select id from gallery_photo')).rows).toHaveLength(2);
+  });
+
+  it('limits how many are uploaded from one address', async () => {
+    const vera = await sitter();
+    vi.stubEnv('API_RATE_LIMIT', 'true');
+    try {
+      const codes: number[] = [];
+      for (let n = 0; n < 41; n += 1) codes.push((await vera.upload(Buffer.from('no'))).statusCode);
+      expect(new Set(codes.slice(0, 40))).toEqual(new Set([422]));
+      expect(codes.at(-1)).toBe(429);
+    } finally {
+      vi.stubEnv('API_RATE_LIMIT', 'false');
+    }
   });
 
   it('does not change who appears in the search, nor what is shown there', async () => {
