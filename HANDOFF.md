@@ -1,18 +1,17 @@
 # Handoff
 
 - Folder: `~/Projects/cuidacola` inside WSL. Do not work in `/mnt/c/Projects/cuidacola`: it is the old copy.
-- Branch: `feat/gallery-lighter-photos` (019 T010b).
+- Branch: `docs/close-019` (019 T011), on top of `feat/gallery-lighter-photos`.
 - Spec: `specs/019-galeria-cuidador/spec.md`, approved by the owner on 2026-12-17; like its plan. What is left of
   011 and 012 waits for the owner's accounts and decisions.
-- Last task done: T010b of 019: in a browser, photos of the gallery over 1 MB are made smaller before they are sent
-  (`features/gallery/lighten.web.ts`, D13). Build the images with `docker compose build`: with a service name the containers keep the old
-  code without saying so.
-- To correct in the documents of T011 (found by `/speckit-analyze`): FR-012 says the same file is never accepted again, and the plan admits,
-  with the owner's yes, that a photo over 1 MB is from another browser.
+- Last task done: T011 of 019: documents, the exception of FR-012 and the queries of «Cómo se mide» (`docs/medidas.md`). 019 is closed.
+  Build the images with `docker compose build`: with a service name the containers keep the old code without saying so.
+- Open problem: in the installed app a photo of 48 megapixels is refused for being over 5 MB (seen on an Android emulator). Making it
+  smaller needs `expo-image-manipulator` and an amendment of 019, which the product owner has to decide.
 - Open problem: when the file store refuses to delete, it is only logged and the file stays (all photos, since 005). It needs a job
   that sweeps files nobody points at, with its own spec.
-- Next task: T011, documentation and the queries of «Cómo se mide». It closes 019.
-- `pnpm check`: passes on `feat/gallery-lighter-photos` (app 113 tests, API 620). The 71 browser journeys pass with the settings of CI.
+- Next task: spec 020, making the screens simpler, from a review of the whole interface. It needs the approval of the product owner.
+- `pnpm check`: passes on `docs/close-019` (app 113 tests, API 620). Only documents change since the 71 browser journeys passed in T010b.
 - Open problems:
   - Where the code does not meet the constitution yet: money movements have no append-only ledger (II: `payment` is updated in place and goes
     with the booking), 13 specs have no plan (I), only 012 has a task for its security review, and `main` is not protected on GitHub.

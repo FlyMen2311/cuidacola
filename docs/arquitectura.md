@@ -32,7 +32,8 @@ apps/api/src/modules/<contexto>/
   <contexto>.module.ts
 ```
 
-Contextos previstos: identity, pets, caregivers, search, bookings, payments, reviews, messaging, trust.
+Contextos actuales: admin, blocks, bookings (con el chat), disputes, gallery, health, identity, media, moderation, payments, payouts,
+pets, profile-reports, profiles, reports, reviews y sitters (con la búsqueda).
 
 ## Reserva y dinero
 
@@ -59,6 +60,9 @@ solicitada → aceptada → pagada (retenida) → en curso → terminada → [48
 - Medidas sobre una ficha (018, `profile_measure`): **retirar la foto** guarda su huella para no admitir el mismo archivo otra vez;
   **ocultarla** dura mientras el nombre o la presentación sigan diciendo lo mismo, sin que nadie tenga que reactivarla. Toda
   consulta que enseñe cuidadores pasa por `database/profile-visibility.ts`. **Suspender** es la suspensión de la 011.
+- Galería del cuidador (019, `gallery`): hasta 8 fotos ordenadas, sin recortar, en dos tamaños y sin metadatos. La copia de una
+  denuncia guarda también la galería. **Retirar fotos de la galería** borra solo esas, guarda su huella y la ficha sigue viéndose. Quien
+  toque la cuenta y el perfil en la misma transacción bloquea `user` antes que `profile`.
 - Ranking: media bayesiana + reservas completadas + tasa de respuesta, para que un único 5★ no gane a 80 de 4,9★.
 
 ### Riesgos a confirmar antes de la spec 008

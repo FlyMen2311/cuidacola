@@ -66,7 +66,9 @@ rechazan, y que con 4G lento cuatro fotos tardan más de dos minutos. Si el arch
 de lado mayor, que es lo que guarda el servidor (D2), y lo envía en JPEG con calidad 0,9. Probado en Chromium, WebKit y Firefox: de
 3,4 MB a 280-540 KB y de 13,9 MB a 290-580 KB, en un segundo como mucho, bien orientada y sin metadatos. El servidor no cambia: sigue
 con su límite y vuelve a limpiar lo que llega. Si el navegador no puede abrir el archivo, se envía tal cual y responde el servidor.
-Solo en la galería. La app instalada no cambia: el selector del móvil ya comprime.
+Solo en la galería. La app instalada no cambia: el selector del móvil baja la calidad,
+pero no el tamaño. Probado en un Android virtual el 2026-12-17: dos fotos de 12 megapíxeles entran bien orientadas y una de 48 se rechaza
+por pasar de 5 MB, con su motivo. Reducirla también ahí pide una dependencia nueva (`expo-image-manipulator`), que está sin decidir.
 
 **D14. Código propio de la web (principio VIII).** `components/ui/picture.web.tsx`, porque la imagen de React Native va vacía en lo que
 manda el servidor y la ficha no cumplía los 2,5 segundos (T010), y `features/gallery/lighten.web.ts`, porque la D13 usa el lienzo del

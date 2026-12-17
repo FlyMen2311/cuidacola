@@ -1,6 +1,6 @@
 # Spec 019: Galería de fotos del cuidador
 
-Estado: **aprobada el 2026-12-17** por el product owner, con las cuatro decisiones del final. Plan aprobado el mismo día.
+Estado: **aprobada el 2026-12-17** por el product owner, con las cuatro decisiones del final, y hecha el mismo día. Plan aprobado el mismo día.
 Enmienda del 2026-12-17: las fotos se reducen en el navegador antes de enviarlas (FR-003; plan, D13).
 Depende de la 004 (perfil de cuidador), la 005 (búsqueda y ficha pública) y la 018 (denuncia de fichas), todas en uso.
 Recoge lo que quedó pendiente de la galería en la 015 (T004).
@@ -70,7 +70,8 @@ no es suya.
   privacidad y los mismos plazos de borrado.
 - FR-012 El equipo puede retirar una, varias o todas las fotos de la galería. Cuenta como «retirar la foto» de la 018: motivo
   escrito, registro que no se borra, correo al cuidador y a quien denunció, y otra persona del equipo para deshacerlo. El
-  mismo archivo no se puede volver a subir.
+  mismo archivo no se puede volver a subir. Excepción que acepta el product owner (2026-12-17, plan, D13): desde otro navegador,
+  una foto de más de 1 MB llega reducida de otra manera y no se reconoce; el equipo puede retirarla otra vez.
 - FR-013 Una descripción que incumple se retira junto con su foto.
 - FR-014 Las fotos de la galería salen en los datos que descarga el cuidador y se borran con su cuenta.
 - FR-015 Sin comisión, posición ni insignia por tener más fotos.

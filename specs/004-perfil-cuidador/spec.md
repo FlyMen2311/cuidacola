@@ -2,6 +2,7 @@
 
 Estado: aprobada por la autorización general del 2026-12-11. Se adelanta a la 003 porque hacerse
 cuidador es lo primero que se ha pedido ver completo.
+Ampliada por la 019 (2026-12-17): el cuidador puede añadir a su ficha hasta 8 fotos de su casa.
 
 ## Qué y para qué
 
