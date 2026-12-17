@@ -201,7 +201,7 @@
     "download": "Descargar mis datos",
     "downloadHint": "Un archivo con todo lo que guardamos de ti.",
     "delete": "Borrar mi cuenta",
-    "deleteHint": "Se borran tu cuenta, tu perfil, tus mascotas, tus mensajes y tus sesiones. No se puede deshacer.",
+    "deleteHint": "Se borran tu cuenta, tu perfil, tus fotos, tus mascotas, tus mensajes y tus sesiones. No se puede deshacer.",
     "confirm": "Para confirmarlo, escribe tu contraseña.",
     "confirmDelete": "Borrar definitivamente",
     "cancel": "Cancelar",

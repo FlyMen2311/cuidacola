@@ -15,11 +15,14 @@ import {
   chatMessage,
   dispute,
   disputePhoto,
+  galleryPhoto,
   payment,
   pet,
   profile,
   profileCopy,
+  profileCopyPhoto,
   profileMeasure,
+  removedPhoto,
   report,
   review,
   reviewReply,
@@ -30,9 +33,19 @@ import {
   verification,
 } from '../../../database/schema.js';
 import { toBooking } from '../../bookings/adapters/booking-columns.js';
+import { galleryFiles } from '../../media/domain/photo.js';
 import { petColumns, toPet } from '../../pets/adapters/pet-columns.js';
 import { toOffer } from '../../sitters/adapters/offer-row.js';
 import { AccountStore, type PersonalData } from '../application/account-store.port.js';
+
+const NO_MEASURE = {
+  hiddenName: null,
+  hiddenDescription: null,
+  hiddenReason: null,
+  hiddenAt: null,
+  photoReason: null,
+  photoAt: null,
+};
 
 @Injectable()
 export class DrizzleAccountStore extends AccountStore {
@@ -201,11 +214,26 @@ export class DrizzleAccountStore extends AccountStore {
           or(isNotNull(profileMeasure.hiddenAt), isNotNull(profileMeasure.photoAt)),
         ),
       );
+    const removed = await this.db
+      .selectDistinct({ reason: removedPhoto.reason, removedAt: removedPhoto.removedAt })
+      .from(removedPhoto)
+      .where(eq(removedPhoto.userId, userId))
+      .orderBy(asc(removedPhoto.removedAt));
+    const gallery = await this.db
+      .select({
+        photoKey: galleryPhoto.photoKey,
+        caption: galleryPhoto.caption,
+        createdAt: galleryPhoto.createdAt,
+      })
+      .from(galleryPhoto)
+      .where(eq(galleryPhoto.userId, userId))
+      .orderBy(asc(galleryPhoto.position), asc(galleryPhoto.id));
     const { photoKey = null, ...shown } = details ?? {};
     return {
       account: owner,
       profile: details ? (shown as PersonalData['profile']) : null,
       photoKey,
+      gallery,
       sitterOffer: offered ? toOffer(offered) : null,
       pets: pets.map(toPet),
       reviews,
@@ -214,7 +242,8 @@ export class DrizzleAccountStore extends AccountStore {
       replyReports,
       reviewReports,
       profileReports,
-      measure: measure ?? null,
+      measure:
+        measure || removed.length > 0 ? { ...(measure ?? NO_MEASURE), gallery: removed } : null,
       // The animals in someone else's request are their owner's data, not the sitter's.
       bookings: booked.map(toBooking).map((one) => ({
         ...one,
@@ -276,6 +305,9 @@ export class DrizzleAccountStore extends AccountStore {
 
   async erase(userId: string): Promise<{ photoKeys: (string | null)[] }> {
     return this.db.transaction(async (tx) => {
+      // Nothing new can hang from the account from here on, and whatever was being saved has been: the
+      // files below are all there are.
+      await tx.select({ id: user.id }).from(user).where(eq(user.id, userId)).for('update');
       const [had] = await tx
         .select({ photoKey: profile.photoKey })
         .from(profile)
@@ -290,6 +322,15 @@ export class DrizzleAccountStore extends AccountStore {
         .select({ photoKey: profileCopy.photoKey })
         .from(profileCopy)
         .where(eq(profileCopy.sitterId, userId));
+      const copiedGallery = await tx
+        .select({ photoKey: profileCopyPhoto.photoKey })
+        .from(profileCopyPhoto)
+        .innerJoin(profileCopy, eq(profileCopy.id, profileCopyPhoto.copyId))
+        .where(eq(profileCopy.sitterId, userId));
+      const gallery = await tx
+        .select({ photoKey: galleryPhoto.photoKey })
+        .from(galleryPhoto)
+        .where(eq(galleryPhoto.userId, userId));
       const kept = await keepWhatTheLawRequires(tx, userId);
       // Pending password-reset links point at the account without a foreign key.
       await tx.delete(verification).where(eq(verification.value, userId));
@@ -297,9 +338,12 @@ export class DrizzleAccountStore extends AccountStore {
       await tx.delete(user).where(eq(user.id, userId));
       return {
         photoKeys: [
-          had?.photoKey ?? null,
-          ...[...petPhotos, ...copies].map((row) => row.photoKey),
-          ...kept,
+          ...new Set([
+            had?.photoKey ?? null,
+            ...[...petPhotos, ...copies, ...copiedGallery].map((row) => row.photoKey),
+            ...gallery.flatMap((row) => galleryFiles(row.photoKey)),
+            ...kept,
+          ]),
         ],
       };
     });

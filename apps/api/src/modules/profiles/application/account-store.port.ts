@@ -16,6 +16,8 @@ export interface PersonalData {
   };
   profile: Omit<Profile, 'userId' | 'photoKey'> | null;
   photoKey: string | null;
+  /** The photos of their home, in order. */
+  gallery: { photoKey: string; caption: string | null; createdAt: Date }[];
   /** What they offer as a sitter, if anything. */
   sitterOffer: object | null;
   pets: Pet[];
@@ -36,6 +38,8 @@ export interface PersonalData {
     hiddenAt: Date | null;
     photoReason: string | null;
     photoAt: Date | null;
+    /** Why photos of their gallery were removed, which they cannot upload again. */
+    gallery: { reason: string; removedAt: Date }[];
   } | null;
   /** Those they wrote, and those about them that may be seen already. */
   reviews: {
@@ -68,7 +72,6 @@ export interface PersonalData {
 export abstract class AccountStore {
   abstract exists(userId: string): Promise<boolean>;
   abstract read(userId: string): Promise<PersonalData | null>;
-  /** Removes the account and everything that hangs from it, and says which photos it had. */
   /**
    * Whether money of one of their bookings is still held, with or without a dispute: erasing the
    * account would take the payment and the dispute with it, and the money with nobody to give it to.
@@ -78,5 +81,6 @@ export abstract class AccountStore {
   abstract holdsMoney(userId: string): Promise<boolean>;
   /** A request still waiting or a booking still to happen: the other person is counting on it. */
   abstract hasOpenBooking(userId: string): Promise<boolean>;
+  /** Removes the account and everything that hangs from it, and says which files it had. */
   abstract erase(userId: string): Promise<{ photoKeys: (string | null)[] }>;
 }

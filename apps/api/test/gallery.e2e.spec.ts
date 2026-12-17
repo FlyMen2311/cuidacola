@@ -214,6 +214,24 @@ describe('the gallery of a sitter', () => {
     expect(files.size).toBe(2);
   });
 
+  it('waits for whoever holds the account without holding the profile, which they need too', async () => {
+    const vera = await sitter();
+    const team = new pg.Client({ connectionString: database.getConnectionUri() });
+    await team.connect();
+    await team.query('begin');
+    await team.query('select id from "user" where id = $1 for update', [vera.id]);
+    const uploading = vera.upload(await photograph());
+    await vi.waitFor(async () => {
+      const waiting = await sql.query('select 1 from pg_locks where not granted');
+      expect(waiting.rows.length).toBeGreaterThan(0);
+    });
+    // Were it held, each would wait for the other and one of them would fail.
+    await team.query('select 1 from profile where user_id = $1 for update nowait', [vera.id]);
+    await team.query('commit');
+    await team.end();
+    expect((await uploading).statusCode).toBe(201);
+  });
+
   it('erases a photo with its two files', async () => {
     const vera = await sitter();
     const photo: Shown = (await vera.upload(await photograph())).json();

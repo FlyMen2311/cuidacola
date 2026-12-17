@@ -87,6 +87,9 @@ export const exportResponse = z.object({
   }),
   profile: profileResponse.nullable(),
   photo: z.string().nullable(),
+  gallery: z.array(
+    z.object({ photo: z.string(), caption: z.string().nullable(), createdAt: date }),
+  ),
   sitterOffer: offerResponse.nullable(),
   pets: z.array(petResponse),
   replyReports: z.array(
@@ -121,6 +124,7 @@ export const exportResponse = z.object({
       hiddenAt: date.nullable(),
       photoReason: z.string().nullable(),
       photoAt: date.nullable(),
+      gallery: z.array(z.object({ reason: z.string(), removedAt: date })),
     })
     .nullable(),
   reports: z.array(

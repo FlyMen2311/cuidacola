@@ -1,16 +1,15 @@
 # Handoff
 
 - Folder: `~/Projects/cuidacola` inside WSL. Do not work in `/mnt/c/Projects/cuidacola`: it is the old copy.
-- Branch: `feat/gallery-panel` (019 T008).
+- Branch: `feat/gallery-personal-data` (019 T009).
 - Spec: `specs/019-galeria-cuidador/spec.md`, approved by the owner on 2026-12-17; like its plan. What is left of
   011 and 012 waits for the owner's accounts and decisions.
-- Last task done: T008 of 019: the panel shows the gallery as it was reported and as it is now and chooses which photos go, alone or with the
-  other measures; the sitter reads why in `/account` and closes the notice (`POST /v1/me/measure/seen`). **`main` must not be released until
-  T009 and T009b are done**: the gallery is not in the data export, and its files and those of its copies stay when the account or the
-  copy is erased. Build the images with `docker compose build` (no service name).
-- Next task: T009, personal data: `gallery` in the export, and erasing the files of the gallery and of its copies with the account
-  (`DrizzleAccountStore.erase`) and after 6 months (`forgetCopies`, which only looks at `profile_copy.photo_key` now).
-- `pnpm check`: passes on `feat/gallery-panel` (app 113 tests, API 608). The 69 browser journeys pass with the settings of CI.
+- Last task done: T009 of 019: the gallery goes into `GET /v1/me/export` (with why photos were removed, in `measure.gallery`), and its files
+  and those of its copies are erased with the account and 6 months after the decision. Whoever locks both takes `user` first, then
+  `profile` (decisions, erasing, uploading). **`main` must not be released until T009b is done.** Build the images with `docker compose build`
+  (no service name).
+- Next task: T009b, the security and privacy review of 019 with what `plan.md` says in «Pruebas»; whatever fails is corrected with its test.
+- `pnpm check`: passes on `feat/gallery-personal-data` (app 113 tests, API 614). The 69 browser journeys pass with the settings of CI.
 - Open problems:
   - Where the code does not meet the constitution yet: money movements have no append-only ledger (II: `payment` is updated in place and goes
     with the booking), 13 specs have no plan (I), only 012 has a task for its security review, and `main` is not protected on GitHub.
