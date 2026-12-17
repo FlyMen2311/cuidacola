@@ -1,6 +1,6 @@
 # Spec 020: Pantallas más simples
 
-Estado: **aprobada el 2026-12-17** por el product owner, con las tres decisiones recomendadas del final. Plan pendiente de aprobar.
+Estado: **aprobada el 2026-12-17** por el product owner, con las tres decisiones recomendadas del final. Plan aprobado el mismo día.
 Continúa la 013 (rediseño), la 014 (web de escritorio) y la 015 (pulido), y aprovecha la galería de la 019.
 
 ## Qué y para qué
