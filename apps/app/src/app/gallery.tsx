@@ -1,4 +1,4 @@
-import { Redirect } from 'expo-router';
+import { Redirect, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Platform, View } from 'react-native';
@@ -27,6 +27,9 @@ export default function GalleryScreen() {
 
 function Editor() {
   const { t } = useTranslation();
+  // It is opened from the offer and from the account: it goes back to where it came from.
+  const { from } = useLocalSearchParams<{ from?: string }>();
+  const back = from === 'account' ? '/account' : '/sitter';
   const { gallery, unread, reload, failure, busy, room, uploads, ...editor } = useGalleryEditor();
   const [said, setSaid] = useState('');
   const focus = useRef<string[]>([]);
@@ -45,7 +48,7 @@ function Editor() {
 
   if (!gallery) {
     return (
-      <Screen back="/sitter" title={t('gallery.title')}>
+      <Screen back={back} title={t('gallery.title')}>
         {unread ? <ErrorState message={t(`errors.${unread}`)} retry={reload} /> : <Loading />}
       </Screen>
     );
@@ -55,7 +58,7 @@ function Editor() {
 
   return (
     <Screen
-      back="/sitter"
+      back={back}
       title={t('gallery.title')}
       subtitle={t('gallery.subtitle')}
       error={failure && t([`gallery.failed.${failure}`, 'errors.unknown'])}

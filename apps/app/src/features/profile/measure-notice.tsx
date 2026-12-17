@@ -39,6 +39,9 @@ export function MeasureNotice({ measure }: { measure: NonNullable<Me['measure']>
           onPress={() => router.push(EDIT[part])}
         />
       ))}
+      {photo ? (
+        <Button label={t('measure.change.photo')} onPress={() => router.push('/profile')} />
+      ) : null}
       <Text className="text-sm">{t('measure.appeal')}</Text>
     </View>
   );

@@ -10,6 +10,8 @@ import { Text } from './text';
 type Props = {
   icon: ComponentType<{ size: number; color: string }>;
   label: string;
+  /** A line under it, for what the label alone does not say. */
+  hint?: string;
   /** What there is inside, so that nobody has to open it to know: «3 de 8». */
   value?: string;
 } & (
@@ -19,7 +21,7 @@ type Props = {
 );
 
 /** One line of a list of places to go (spec 020, D9). In a browser it is a real link. */
-export function Row({ icon: Icon, label, value, href, onPress, danger = false }: Props) {
+export function Row({ icon: Icon, label, hint, value, href, onPress, danger = false }: Props) {
   const forest = useThemeColor('forest');
   const red = useThemeColor('danger');
   const muted = useThemeColor('muted');
@@ -30,7 +32,10 @@ export function Row({ icon: Icon, label, value, href, onPress, danger = false }:
       <View className="shrink-0">
         <Icon size={22} color={danger ? red : forest} />
       </View>
-      <Text className={`flex-1 font-semibold ${danger ? 'text-danger' : 'text-ink'}`}>{label}</Text>
+      <View className="flex-1">
+        <Text className={`font-semibold ${danger ? 'text-danger' : 'text-ink'}`}>{label}</Text>
+        {hint ? <Text className="text-ink text-sm">{hint}</Text> : null}
+      </View>
       {value ? <Text className="max-w-[50%] text-right text-sm">{value}</Text> : null}
       {href ? (
         <View className="shrink-0">
@@ -39,25 +44,17 @@ export function Row({ icon: Icon, label, value, href, onPress, danger = false }:
       ) : null}
     </>
   );
-  const name = value ? `${label}, ${value}` : label;
 
   if (!href) {
     return (
-      <PressableScale
-        accessibilityRole="button"
-        accessibilityLabel={name}
-        onPress={onPress}
-        className={look}
-      >
+      <PressableScale accessibilityRole="button" onPress={onPress} className={look}>
         {content}
       </PressableScale>
     );
   }
   return (
     <Link href={href} asChild>
-      <PressableScale accessibilityLabel={name} className={look}>
-        {content}
-      </PressableScale>
+      <PressableScale className={look}>{content}</PressableScale>
     </Link>
   );
 }

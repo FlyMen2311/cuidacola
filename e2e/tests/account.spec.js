@@ -1,13 +1,7 @@
 import { expect, test } from '@playwright/test';
 
+import { audit, MAIL, PICTURE } from './helpers.js';
 import { unique } from './unique.js';
-
-const MAIL = 'http://localhost:8025/api/v1';
-// A tiny real picture, two pixels a side.
-const PICTURE = Buffer.from(
-  'iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAACXBIWXMAAAPoAAAD6AG1e1JrAAAAEklEQVQImWM40eZ1os2LAUIBAC6mBmFrE0fVAAAAAElFTkSuQmCC',
-  'base64',
-);
 
 // A page can look right and still be broken: no journey may leave an uncaught error behind.
 let pageErrors;
@@ -75,11 +69,21 @@ test('sign up, confirm the email, and sign in again', async ({ page, request }) 
   await page.getByLabel('Código postal').fill('46006');
   await page.getByLabel('Municipio').fill('Valencia');
   await page.getByRole('button', { name: 'Guardar' }).click();
-  await expect(page.getByText('Ana G. · Valencia')).toBeVisible();
+  await expect(page.getByText('Ana García')).toBeVisible();
+  await expect(page.getByText('46006 Valencia')).toBeVisible();
+  await expect.poll(() => audit(page)).toEqual([]);
 
   const sitter = page.getByRole('switch', { name: 'Perfil de cuidador activo' });
   await page.getByRole('button', { name: 'Quiero ser cuidador' }).click();
+  // What is offered is the next thing to fill in.
+  await expect(page).toHaveURL(/\/sitter$/);
+  await page.getByRole('button', { name: 'Volver' }).click();
   await expect(sitter).toBeChecked();
+
+  // The photo is changed with the rest of the profile, where it says how the others see me.
+  await page.getByRole('link', { name: 'Añadir mi foto' }).click();
+  await expect(page.getByText('Ana G. · Valencia')).toBeVisible();
+  await page.getByLabel('Municipio').fill('Torrent');
 
   const chooser = page.waitForEvent('filechooser');
   await page.getByRole('button', { name: 'Añadir foto' }).click();
@@ -89,8 +93,13 @@ test('sign up, confirm the email, and sign in again', async ({ page, request }) 
   await expect(page.getByRole('button', { name: 'Cambiar foto' })).toBeVisible();
   await page.getByRole('button', { name: 'Quitar foto' }).click();
   await expect(page.getByRole('button', { name: 'Añadir foto' })).toBeVisible();
+  await expect.poll(() => audit(page)).toEqual([]);
+  // Changing the photo does not lose what was being written.
+  await expect(page.getByLabel('Municipio')).toHaveValue('Torrent');
+  await page.getByRole('button', { name: 'Volver' }).click();
+  await expect(page.getByText('46006 Valencia')).toBeVisible();
 
-  await page.getByRole('button', { name: 'Completar mi oferta' }).click();
+  await page.getByRole('link', { name: 'Completar mi oferta' }).click();
   await page.getByRole('button', { name: 'Guardar mi oferta' }).click();
   await expect(page.getByText('Pon precio al menos a un servicio')).toBeVisible();
   await page.getByLabel('Sobre ti').fill('Tengo un patio grande y paso las tardes en casa.');
@@ -100,9 +109,14 @@ test('sign up, confirm the email, and sign in again', async ({ page, request }) 
   await page.getByRole('checkbox', { name: 'Medianos' }).click();
   await page.getByRole('checkbox', { name: 'Sábado' }).click();
   await page.getByRole('button', { name: 'Guardar mi oferta' }).click();
-  await expect(page.getByText('9,50 €')).toBeVisible();
+  await expect(page.getByRole('link', { name: /^Editar mi oferta\s*Desde 9,50 €$/ })).toBeVisible();
+  await page.getByRole('link', { name: /^Las fotos de tu casa\s*0 de 8$/ }).click();
+  await expect(page.getByRole('button', { name: 'Elegir fotos' })).toBeVisible();
+  await page.getByRole('button', { name: 'Volver' }).click();
+  await expect(sitter).toBeChecked();
+  await expect.poll(() => audit(page)).toEqual([]);
 
-  await page.getByRole('button', { name: 'Mis mascotas' }).click();
+  await page.getByRole('link', { name: 'Mis mascotas' }).click();
   await page.getByRole('button', { name: 'Añadir mascota' }).click();
   await page.getByRole('button', { name: 'Guardar mascota' }).click();
   await expect(page.getByText('Elige qué es')).toBeVisible();
@@ -126,10 +140,10 @@ test('sign up, confirm the email, and sign in again', async ({ page, request }) 
   await page.reload();
   await expect(sitter).toBeChecked();
 
-  await page.getByRole('button', { name: 'Editar perfil' }).click();
+  await page.getByRole('link', { name: 'Editar perfil' }).click();
   await page.getByLabel('Municipio').fill('Paterna');
   await page.getByRole('button', { name: 'Guardar' }).click();
-  await expect(page.getByText('Ana G. · Paterna')).toBeVisible();
+  await expect(page.getByText('46006 Paterna')).toBeVisible();
 
   await page.getByRole('button', { name: 'Cerrar sesión' }).click();
   await page.goto('/account');
@@ -138,7 +152,7 @@ test('sign up, confirm the email, and sign in again', async ({ page, request }) 
   await page.getByLabel('Correo electrónico').fill(email);
   await page.getByLabel('Contraseña', { exact: true }).fill(password);
   await page.getByRole('button', { name: 'Entrar' }).click();
-  await expect(page.getByText('Ana G. · Paterna')).toBeVisible();
+  await expect(page.getByText('46006 Paterna')).toBeVisible();
 });
 
 test('recover a forgotten password', async ({ page, request }) => {
@@ -219,7 +233,7 @@ test('download my data and delete the account', async ({ page, request }) => {
   await page.getByLabel('Código postal').fill('41001');
   await page.getByLabel('Municipio').fill('Sevilla');
   await page.getByRole('button', { name: 'Guardar' }).click();
-  await page.getByRole('button', { name: 'Mis datos' }).click();
+  await page.getByRole('link', { name: 'Mis datos' }).click();
 
   const downloading = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Descargar mis datos' }).click();
