@@ -6,6 +6,8 @@
   011 and 012 waits for the owner's accounts and decisions.
 - Last task done: T011 of 019: documents, the exception of FR-012 and the queries of «Cómo se mide» (`docs/medidas.md`). 019 is closed.
   Build the images with `docker compose build`: with a service name the containers keep the old code without saying so.
+- Open problem: in the installed app a photo of 48 megapixels is refused for being over 5 MB (seen on an Android emulator). Making it
+  smaller needs `expo-image-manipulator` and an amendment of 019, which the product owner has to decide.
 - Open problem: when the file store refuses to delete, it is only logged and the file stays (all photos, since 005). It needs a job
   that sweeps files nobody points at, with its own spec.
 - Next task: the product owner approves or corrects spec 020 (`specs/020-pantallas-simples`, with a mock-up and 3 decisions). Then `/speckit-plan`. No code before.
