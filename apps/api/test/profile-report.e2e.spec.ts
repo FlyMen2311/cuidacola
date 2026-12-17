@@ -7,8 +7,11 @@ import { AppModule } from '../src/app.module.js';
 import { configureApp } from '../src/configure-app.js';
 import { runMigrations } from '../src/database/migrate.js';
 import { type Mail, Mailer } from '../src/modules/identity/application/mailer.port.js';
+import { PhotoLibrary } from '../src/modules/media/application/photo-library.js';
 import { PhotoStorage } from '../src/modules/media/application/photo-storage.port.js';
+import { galleryFiles } from '../src/modules/media/domain/photo.js';
 import { ProfileReports } from '../src/modules/profile-reports/application/profile-reports.js';
+import { AccountStore } from '../src/modules/profiles/application/account-store.port.js';
 import { ReplyReports } from '../src/modules/reviews/application/reply-reports.js';
 
 const WEB = 'http://localhost:8080';
@@ -325,6 +328,7 @@ describe('reporting the profile of a sitter', () => {
       hiddenAt: expect.any(String),
       photoReason: 'No es ella',
       photoAt: expect.any(String),
+      gallery: [],
     });
     expect(own.body).not.toContain('quien-decide');
     // Once undone there is nothing left to show.
@@ -347,6 +351,126 @@ describe('reporting the profile of a sitter', () => {
     expect(keys.filter((key) => files.has(key))).toEqual([]);
     expect((await sql.query('select id from profile_copy')).rows).toEqual([]);
     expect(await saved(vera)).toEqual([]);
+  });
+
+  /** Some of the photos of their home, with their two files each. */
+  async function home(sitter: Person, ...names: string[]) {
+    for (const name of names) {
+      const id = `${sitter.id}-${name}`;
+      const key = `${crypto.randomUUID()}.webp`;
+      for (const file of galleryFiles(key)) files.set(file, Buffer.from(name));
+      await sql.query(
+        `insert into gallery_photo (id, user_id, position, photo_key, width, height, caption)
+         values ($1, $2, (select count(*) from gallery_photo where user_id = $2), $3, 1600, 1200, $4)`,
+        [id, sitter.id, key, name],
+      );
+    }
+  }
+  const copied = async (): Promise<{ copy_id: string; photo_key: string; caption: string }[]> =>
+    (await sql.query('select * from profile_copy_photo order by copy_id, position')).rows;
+
+  it('takes the gallery of the sitter along in their data, and why photos of it were removed', async () => {
+    const [vera, luz] = [
+      await sitterWith('Vera', boarding(2000)),
+      await sitterWith('Luz', boarding(2000)),
+    ];
+    await home(vera, 'salon', 'patio');
+    await home(luz, 'terraza');
+    const data = async () => (await vera.call('GET', '/me/export')).json();
+    const one = (caption: string) => ({
+      photo: expect.stringMatching(/^\/v1\/photos\/[\w-]+\.webp$/),
+      caption,
+      createdAt: expect.any(String),
+    });
+    expect((await data()).gallery).toEqual([one('salon'), one('patio')]);
+    expect((await data()).measure).toBeNull();
+
+    await sql.query(
+      `insert into removed_photo (user_id, photo_hash, reason, removed_by) values
+         ($1, 'large', 'Se ve a un menor', 'quien-decide'), ($1, 'small', 'Se ve a un menor', 'quien-decide')`,
+      [vera.id],
+    );
+    const own = await vera.call('GET', '/me/export');
+    expect(own.json().measure).toMatchObject({
+      hiddenAt: null,
+      photoAt: null,
+      // Once for each decision, not for each file.
+      gallery: [{ reason: 'Se ve a un menor', removedAt: expect.any(String) }],
+    });
+    expect(own.body).not.toContain('quien-decide');
+    expect((await luz.call('GET', '/me/export')).json().measure).toBeNull();
+  });
+
+  it('erases every file of the gallery and of its copies with the account, and nobody else’s', async () => {
+    const [vera, luz] = [
+      await sitterWith('Vera', boarding(2000)),
+      await sitterWith('Luz', boarding(2000)),
+    ];
+    const before = new Set(files.keys());
+    await home(vera, 'salon', 'patio');
+    await visit(vera, eva);
+    await sql.query("delete from gallery_photo where user_id = $1 and caption = 'patio'", [
+      vera.id,
+    ]);
+    await home(vera, 'cocina');
+    await visit(vera, { ...eva, email: 'otra@example.com' });
+    const hers = [...files.keys()].filter((key) => !before.has(key));
+    // The two sizes of three photos and what both copies show: the photo of the profile and the living
+    // room only once.
+    expect(hers).toHaveLength(6 + 4);
+    await home(luz, 'terraza');
+    await visit(luz, eva);
+    const others = [...files.keys()].filter((key) => !before.has(key) && !hers.includes(key));
+    // Taken out by hand here, not by the app, which erases the files too.
+    const orphan = hers.filter((key) => !key.startsWith('reported'));
+    expect((await vera.call('DELETE', '/me')).statusCode).toBe(204);
+
+    const left = hers.filter((key) => files.has(key));
+    expect(left.every((key) => orphan.includes(key))).toBe(true);
+    expect(left).toHaveLength(2);
+    expect(others.filter((key) => !files.has(key))).toEqual([]);
+    expect(await copied()).toHaveLength(1);
+    const rows = await sql.query('select user_id from gallery_photo');
+    expect(rows.rows).toEqual([{ user_id: luz.id }]);
+  });
+
+  it('leaves no copy behind when the sitter goes while a report is being saved', async () => {
+    const vera = await sitterWith('Vera', boarding(2000));
+    await home(vera, 'salon');
+    const before = new Set(files.keys());
+    const library = app.get(PhotoLibrary);
+    const keep = library.keepReported.bind(library);
+    // The report is in, and its files are still to be copied.
+    const spy = vi.spyOn(library, 'keepReported').mockImplementation(async (key) => {
+      await app.get(AccountStore).erase(vera.id);
+      await keep(key);
+    });
+    expect((await visit(vera, eva)).statusCode).toBe(204);
+    spy.mockRestore();
+    expect([...files.keys()].filter((key) => !before.has(key))).toEqual([]);
+  });
+
+  it('waits for a report that is being saved before saying which files go', async () => {
+    const vera = await sitterWith('Vera', boarding(2000));
+    const other = new pg.Client({ connectionString: database.getConnectionUri() });
+    await other.connect();
+    await other.query('begin');
+    await other.query(
+      `insert into profile_copy (id, sitter_id, first_name, last_initial, city, description, photo_key)
+       values ('late', $1, 'Vera', 'S', 'Valencia', '', null)`,
+      [vera.id],
+    );
+    await other.query(
+      "insert into profile_copy_photo (copy_id, position, photo_key) values ('late', 0, 'late.webp')",
+    );
+    const erased = app.get(AccountStore).erase(vera.id);
+    await vi.waitFor(async () => {
+      const waiting = await sql.query('select 1 from pg_locks where not granted');
+      expect(waiting.rows.length).toBeGreaterThan(0);
+    });
+    await other.query('commit');
+    await other.end();
+    expect((await erased).photoKeys).toContain('late.webp');
   });
 
   describe('six months after the decision', () => {
@@ -403,6 +527,30 @@ describe('reporting the profile of a sitter', () => {
       await forget();
       expect((await saved(vera))[1].copy_id).toBe(first.copy_id);
       expect(files.has(first.photo_key)).toBe(true);
+    });
+
+    it('erases the gallery of the copy, except what another copy still shows', async () => {
+      const vera = await sitterWith('Vera', boarding(2000));
+      await home(vera, 'salon', 'patio');
+      await visit(vera, eva);
+      const [salon, patio] = await copied();
+      await resolved(vera, '7 months');
+      await sql.query("delete from gallery_photo where caption = 'patio'");
+      await visit(vera, { ...eva, email: 'otra@example.com' });
+      const [profilePhoto] = (await saved(vera)).map((one) => one.photo_key);
+
+      await forget();
+      expect((await copied()).map((one) => one.photo_key)).toEqual([salon?.photo_key]);
+      expect(files.has(patio?.photo_key as string)).toBe(false);
+      expect(files.has(salon?.photo_key as string)).toBe(true);
+      expect(files.has(profilePhoto)).toBe(true);
+
+      await resolved(vera, '7 months');
+      await forget();
+      expect(await copied()).toEqual([]);
+      expect(files.has(salon?.photo_key as string)).toBe(false);
+      // What the profile shows now is not a copy.
+      expect((await vera.call('GET', '/me/gallery')).json().photos).toHaveLength(1);
     });
 
     it('leaves the photo that a newer copy still shows', async () => {

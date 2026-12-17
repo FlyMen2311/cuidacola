@@ -3,7 +3,7 @@ import { and, asc, eq, sql } from 'drizzle-orm';
 import { DATABASE, type Database } from '../../../database/database.module.js';
 import { switchedOn } from '../../../database/profile-visibility.js';
 import { removedPrints } from '../../../database/removed-photos.js';
-import { galleryPhoto, profile } from '../../../database/schema.js';
+import { galleryPhoto, profile, user } from '../../../database/schema.js';
 import {
   type AddRefusal,
   type ArrangeRefusal,
@@ -57,6 +57,9 @@ export class DrizzleGalleryRepository extends GalleryRepository {
 
   async add(userId: string, photo: GalleryPhoto): Promise<AddRefusal | null> {
     return this.db.transaction(async (tx) => {
+      // The account first, as whoever decides about the profile or erases the account does: the new row
+      // needs it, and asking for it while holding the profile would leave the two waiting for each other.
+      await tx.select({ id: user.id }).from(user).where(eq(user.id, userId)).for('key share');
       await lock(tx, userId);
       const refused = await refusalOf(tx, userId);
       if (refused) return refused;

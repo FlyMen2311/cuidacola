@@ -133,4 +133,6 @@ export abstract class ProfileReportRepository {
    * no copy needs now.
    */
   abstract forgetCopies(months: number): Promise<string[]>;
+  /** Which of these private photos no copy shows. */
+  abstract unused(keys: string[]): Promise<string[]>;
 }

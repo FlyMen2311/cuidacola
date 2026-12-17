@@ -33,12 +33,13 @@ export class MyDataController {
   async exportData(@CurrentUser() user: SessionUser): Promise<z.input<typeof exportResponse>> {
     const data = await this.myData.export(user.id);
     if (!data) throw new NotFoundException();
-    const { photoKey, pets, bookings, ...rest } = data;
+    const { photoKey, gallery, pets, bookings, ...rest } = data;
     // Dates travel as text.
     return JSON.parse(
       JSON.stringify({
         ...rest,
         photo: photoKey && photoPath(photoKey),
+        gallery: gallery.map(({ photoKey: key, ...one }) => ({ photo: photoPath(key), ...one })),
         pets: pets.map(shownPet),
         // Without the other person's account id.
         bookings: bookings.map(({ ownerId, sitterId, chat, ...one }) => ({

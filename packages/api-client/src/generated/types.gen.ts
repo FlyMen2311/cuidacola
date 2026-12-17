@@ -178,6 +178,11 @@ export type ExportDataResponses = {
             sitterEnabled: boolean;
         } | null;
         photo: string | null;
+        gallery: Array<{
+            photo: string;
+            caption: string | null;
+            createdAt: string;
+        }>;
         sitterOffer: {
             description: string;
             prices: {
@@ -224,6 +229,10 @@ export type ExportDataResponses = {
             hiddenAt: string | null;
             photoReason: string | null;
             photoAt: string | null;
+            gallery: Array<{
+                reason: string;
+                removedAt: string;
+            }>;
         } | null;
         reports: Array<{
             bookingId: string;

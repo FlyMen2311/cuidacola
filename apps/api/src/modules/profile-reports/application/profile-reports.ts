@@ -1,7 +1,7 @@
 import { today } from '../../bookings/domain/dates.js';
 import type { Mail, Mailer } from '../../identity/application/mailer.port.js';
 import type { PhotoLibrary } from '../../media/application/photo-library.js';
-import { galleryFiles } from '../../media/domain/photo.js';
+import { galleryFiles, reportedKey } from '../../media/domain/photo.js';
 import type { Moderation } from '../../moderation/application/moderation.js';
 import { decisionProblem } from '../../moderation/domain/moderation.js';
 import { type Reporting, takeReport } from '../../reports/application/take-report.js';
@@ -195,17 +195,18 @@ export class ProfileReports {
 
   /** Worth less than the report: without it the team still has the words and what the profile shows now. */
   private async keep(sitterId: string, ...keys: (string | null)[]): Promise<void> {
+    const there = keys.filter((key) => key !== null);
     await Promise.all(
-      keys
-        .filter((key) => key !== null)
-        .map((key) =>
-          this.photos
-            .keepReported(key)
-            .catch((error: Error) =>
-              this.log(`Photo of reported profile ${sitterId} not kept: ${error.message}`),
-            ),
-        ),
+      there.map((key) =>
+        this.photos
+          .keepReported(key)
+          .catch((error: Error) =>
+            this.log(`Photo of reported profile ${sitterId} not kept: ${error.message}`),
+          ),
+      ),
     );
+    // The sitter may have erased their account meanwhile: their files went before these were made.
+    await this.photos.discard(...(await this.repository.unused(there.map(reportedKey))));
   }
 
   /** After saving and without waiting: what was saved stands even if the email does not go out. */

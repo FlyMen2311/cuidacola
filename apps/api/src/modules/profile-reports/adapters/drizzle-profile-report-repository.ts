@@ -71,6 +71,23 @@ const measureOf = (state: ProfileState) => ({
   galleryRemoved: state.galleryBanned,
 });
 
+/** Two copies can show the same file, which goes away with the last one. */
+async function unusedIn(db: Pick<Database, 'select'>, asked: string[]): Promise<string[]> {
+  const keys = [...new Set(asked)];
+  if (keys.length === 0) return [];
+  const used = [
+    ...(await db
+      .select({ key: profileCopy.photoKey })
+      .from(profileCopy)
+      .where(inArray(profileCopy.photoKey, keys))),
+    ...(await db
+      .select({ key: profileCopyPhoto.photoKey })
+      .from(profileCopyPhoto)
+      .where(inArray(profileCopyPhoto.photoKey, keys))),
+  ];
+  return keys.filter((key) => !used.some((one) => one.key === key));
+}
+
 @Injectable()
 export class DrizzleProfileReportRepository extends ProfileReportRepository {
   constructor(@Inject(DATABASE) private readonly db: Database) {
@@ -488,18 +505,24 @@ export class DrizzleProfileReportRepository extends ProfileReportRepository {
       if (locked.length === 0) return [];
       // Asked again now that nobody can report over them: a report may have come in meanwhile.
       const ids = locked.map((one) => one.id);
+      const pictures = await tx
+        .select({ copyId: profileCopyPhoto.copyId, key: profileCopyPhoto.photoKey })
+        .from(profileCopyPhoto)
+        .where(inArray(profileCopyPhoto.copyId, ids));
       const gone = await tx
         .delete(profileCopy)
         .where(and(inArray(profileCopy.id, ids), due))
-        .returning({ key: profileCopy.photoKey });
-      const keys = [...new Set(gone.flatMap((one) => one.key ?? []))];
-      if (keys.length === 0) return [];
-      const shared = await tx
-        .select({ key: profileCopy.photoKey })
-        .from(profileCopy)
-        .where(inArray(profileCopy.photoKey, keys));
-      return keys.filter((key) => !shared.some((one) => one.key === key));
+        .returning({ id: profileCopy.id, key: profileCopy.photoKey });
+      const erased = new Set(gone.map((one) => one.id));
+      return unusedIn(tx, [
+        ...gone.flatMap((one) => one.key ?? []),
+        ...pictures.filter((one) => erased.has(one.copyId)).map((one) => one.key),
+      ]);
     });
+  }
+
+  unused(keys: string[]) {
+    return unusedIn(this.db, keys);
   }
 
   /** The copy of what the profile shows: the last one, if nothing changed since. */
