@@ -14,6 +14,7 @@ import {
 } from '@nestjs/common';
 import { ApiCookieAuth, ApiOkResponse, ApiQuery } from '@nestjs/swagger';
 import type { z } from 'zod';
+import { shownPhoto } from '../../gallery/adapters/gallery.schemas.js';
 import {
   CurrentUser,
   SessionGuard,
@@ -106,7 +107,11 @@ export class SittersController {
   async publicSitter(@Param('id') id: string): Promise<z.infer<typeof publicSitterResponse>> {
     const sitter = await this.sitters.publicSitter(id);
     if (!sitter) throw new NotFoundException('SITTER_NOT_FOUND');
-    const { photoKey, ...shown } = sitter;
-    return { ...shown, photo: photoKey && photoPath(photoKey) };
+    const { photoKey, gallery, ...shown } = sitter;
+    return {
+      ...shown,
+      photo: photoKey && photoPath(photoKey),
+      gallery: gallery.map(shownPhoto),
+    };
   }
 }

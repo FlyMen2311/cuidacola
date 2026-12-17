@@ -4,6 +4,7 @@ import { AdminModule } from './modules/admin/admin.module.js';
 import { BlocksModule } from './modules/blocks/blocks.module.js';
 import { BookingsModule } from './modules/bookings/bookings.module.js';
 import { DisputesModule } from './modules/disputes/disputes.module.js';
+import { GalleryModule } from './modules/gallery/gallery.module.js';
 import { HealthModule } from './modules/health/health.module.js';
 import { IdentityModule } from './modules/identity/identity.module.js';
 import { PaymentsModule } from './modules/payments/payments.module.js';
@@ -22,6 +23,7 @@ import { RateLimitModule } from './rate-limit/rate-limit.module.js';
     IdentityModule,
     ProfilesModule,
     SittersModule,
+    GalleryModule,
     PetsModule,
     BookingsModule,
     ReviewsModule,

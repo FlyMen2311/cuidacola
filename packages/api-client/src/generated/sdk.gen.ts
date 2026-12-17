@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { AddEvidenceData, AddEvidenceResponses, AddPetData, AddPetResponses, AdminAppealData, AdminAppealResponses, AdminAppealsData, AdminAppealsResponses, AdminDisputeData, AdminDisputeResponses, AdminDisputesData, AdminDisputesResponses, AdminProfileData, AdminProfilePhotoData, AdminProfilePhotoResponses, AdminProfileResponses, AdminProfilesData, AdminProfilesResponses, AdminRepliesData, AdminRepliesResponses, AdminReplyData, AdminReplyResponses, AdminReportData, AdminReportResponses, AdminReportsData, AdminReportsResponses, AdminReviewData, AdminReviewResponses, AdminReviewsData, AdminReviewsResponses, AdminSessionData, AdminSessionErrors, AdminSessionResponses, AnswerBookingData, AnswerBookingResponses, AppealData, AppealResponses, AppealViewData, AppealViewErrors, AppealViewResponses, BlockedPeopleData, BlockedPeopleResponses, BlockOtherData, BlockOtherResponses, BookingCancellationData, BookingCancellationResponses, BookingData, BookingDisputeData, BookingDisputeResponses, BookingPaymentData, BookingPaymentResponses, BookingResponses, BookingReviewData, BookingReviewResponses, ConsentData, ConsentResponses, DecideAppealData, DecideAppealResponses, DecideDisputeData, DecideDisputeResponses, DecideProfileData, DecideProfileResponses, DecideReplyData, DecideReplyResponses, DecideReportData, DecideReportResponses, DecideReviewData, DecideReviewResponses, DeleteAccountData, DeleteAccountResponses, ExportDataData, ExportDataResponses, GetData, GetResponses, LiftSuspensionData, LiftSuspensionResponses, ListBookingsData, ListBookingsResponses, ListMessagesData, ListMessagesResponses, ListPetsData, ListPetsResponses, MarkReadData, MarkReadResponses, MeData, MeResponses, MyOfferData, MyOfferResponses, MyPayoutsData, MyPayoutsResponses, OpenDisputeData, OpenDisputeResponses, PayBookingData, PayBookingResponses, PhotoData, PhotoResponses, PictureData, PictureResponses, PublicSitterData, PublicSitterResponses, RemoveEvidenceData, RemoveEvidenceResponses, RemovePetData, RemovePetPhotoData, RemovePetPhotoResponses, RemovePetResponses, RemovePhotoData, RemovePhotoResponses, ReplyToReviewData, ReplyToReviewResponses, ReportBookingData, ReportBookingResponses, ReportProfileData, ReportProfileResponses, ReportReplyData, ReportReplyResponses, ReportReviewData, ReportReviewResponses, RequestBookingData, RequestBookingResponses, RequestReviewData, RequestReviewResponses, RespondToDisputeData, RespondToDisputeResponses, SaveOfferData, SaveOfferResponses, SaveProfileData, SaveProfileResponses, SearchSittersData, SearchSittersResponses, SendMessageData, SendMessageResponses, SetSitterData, SetSitterResponses, SitemapData, SitemapResponses, SitterReviewsData, SitterReviewsResponses, StartOnboardingData, StartOnboardingResponses, StripeData, StripeResponses, SubstitutesData, SubstitutesResponses, UnblockPersonData, UnblockPersonResponses, UpdatePetData, UpdatePetResponses, UploadPetPhotoData, UploadPetPhotoResponses, UploadPhotoData, UploadPhotoResponses, WriteReviewData, WriteReviewResponses } from './types.gen';
+import type { AddEvidenceData, AddEvidenceResponses, AddGalleryPhotoData, AddGalleryPhotoResponses, AddPetData, AddPetResponses, AdminAppealData, AdminAppealResponses, AdminAppealsData, AdminAppealsResponses, AdminDisputeData, AdminDisputeResponses, AdminDisputesData, AdminDisputesResponses, AdminProfileData, AdminProfilePhotoData, AdminProfilePhotoResponses, AdminProfileResponses, AdminProfilesData, AdminProfilesResponses, AdminRepliesData, AdminRepliesResponses, AdminReplyData, AdminReplyResponses, AdminReportData, AdminReportResponses, AdminReportsData, AdminReportsResponses, AdminReviewData, AdminReviewResponses, AdminReviewsData, AdminReviewsResponses, AdminSessionData, AdminSessionErrors, AdminSessionResponses, AnswerBookingData, AnswerBookingResponses, AppealData, AppealResponses, AppealViewData, AppealViewErrors, AppealViewResponses, ArrangeGalleryData, ArrangeGalleryResponses, BlockedPeopleData, BlockedPeopleResponses, BlockOtherData, BlockOtherResponses, BookingCancellationData, BookingCancellationResponses, BookingData, BookingDisputeData, BookingDisputeResponses, BookingPaymentData, BookingPaymentResponses, BookingResponses, BookingReviewData, BookingReviewResponses, ConsentData, ConsentResponses, DecideAppealData, DecideAppealResponses, DecideDisputeData, DecideDisputeResponses, DecideProfileData, DecideProfileResponses, DecideReplyData, DecideReplyResponses, DecideReportData, DecideReportResponses, DecideReviewData, DecideReviewResponses, DeleteAccountData, DeleteAccountResponses, ExportDataData, ExportDataResponses, GetData, GetResponses, LiftSuspensionData, LiftSuspensionResponses, ListBookingsData, ListBookingsResponses, ListMessagesData, ListMessagesResponses, ListPetsData, ListPetsResponses, MarkReadData, MarkReadResponses, MeData, MeResponses, MyGalleryData, MyGalleryResponses, MyOfferData, MyOfferResponses, MyPayoutsData, MyPayoutsResponses, OpenDisputeData, OpenDisputeResponses, PayBookingData, PayBookingResponses, PhotoData, PhotoResponses, PictureData, PictureResponses, PublicSitterData, PublicSitterResponses, RemoveEvidenceData, RemoveEvidenceResponses, RemoveGalleryPhotoData, RemoveGalleryPhotoResponses, RemovePetData, RemovePetPhotoData, RemovePetPhotoResponses, RemovePetResponses, RemovePhotoData, RemovePhotoResponses, ReplyToReviewData, ReplyToReviewResponses, ReportBookingData, ReportBookingResponses, ReportProfileData, ReportProfileResponses, ReportReplyData, ReportReplyResponses, ReportReviewData, ReportReviewResponses, RequestBookingData, RequestBookingResponses, RequestReviewData, RequestReviewResponses, RespondToDisputeData, RespondToDisputeResponses, SaveOfferData, SaveOfferResponses, SaveProfileData, SaveProfileResponses, SearchSittersData, SearchSittersResponses, SendMessageData, SendMessageResponses, SetSitterData, SetSitterResponses, SitemapData, SitemapResponses, SitterReviewsData, SitterReviewsResponses, StartOnboardingData, StartOnboardingResponses, StripeData, StripeResponses, SubstitutesData, SubstitutesResponses, UnblockPersonData, UnblockPersonResponses, UpdatePetData, UpdatePetResponses, UploadPetPhotoData, UploadPetPhotoResponses, UploadPhotoData, UploadPhotoResponses, WriteReviewData, WriteReviewResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -166,6 +166,55 @@ export const searchSitters = <ThrowOnError extends boolean = false>(options?: Op
 export const sitemap = <ThrowOnError extends boolean = false>(options?: Options<SitemapData, ThrowOnError>): RequestResult<SitemapResponses, unknown, ThrowOnError> => (options?.client ?? client).get<SitemapResponses, unknown, ThrowOnError>({ url: '/v1/sitemap', ...options });
 
 export const publicSitter = <ThrowOnError extends boolean = false>(options: Options<PublicSitterData, ThrowOnError>): RequestResult<PublicSitterResponses, unknown, ThrowOnError> => (options.client ?? client).get<PublicSitterResponses, unknown, ThrowOnError>({ url: '/v1/sitters/{id}', ...options });
+
+export const myGallery = <ThrowOnError extends boolean = false>(options?: Options<MyGalleryData, ThrowOnError>): RequestResult<MyGalleryResponses, unknown, ThrowOnError> => (options?.client ?? client).get<MyGalleryResponses, unknown, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'better-auth.session_token',
+            type: 'apiKey'
+        }],
+    url: '/v1/me/gallery',
+    ...options
+});
+
+export const addGalleryPhoto = <ThrowOnError extends boolean = false>(options: Options<AddGalleryPhotoData, ThrowOnError>): RequestResult<AddGalleryPhotoResponses, unknown, ThrowOnError> => (options.client ?? client).post<AddGalleryPhotoResponses, unknown, ThrowOnError>({
+    bodySerializer: null,
+    security: [{
+            in: 'cookie',
+            name: 'better-auth.session_token',
+            type: 'apiKey'
+        }],
+    url: '/v1/me/gallery',
+    ...options,
+    headers: {
+        'Content-Type': 'image/jpeg',
+        ...options.headers
+    }
+});
+
+export const arrangeGallery = <ThrowOnError extends boolean = false>(options: Options<ArrangeGalleryData, ThrowOnError>): RequestResult<ArrangeGalleryResponses, unknown, ThrowOnError> => (options.client ?? client).put<ArrangeGalleryResponses, unknown, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'better-auth.session_token',
+            type: 'apiKey'
+        }],
+    url: '/v1/me/gallery',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+export const removeGalleryPhoto = <ThrowOnError extends boolean = false>(options: Options<RemoveGalleryPhotoData, ThrowOnError>): RequestResult<RemoveGalleryPhotoResponses, unknown, ThrowOnError> => (options.client ?? client).delete<RemoveGalleryPhotoResponses, unknown, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'better-auth.session_token',
+            type: 'apiKey'
+        }],
+    url: '/v1/me/gallery/{id}',
+    ...options
+});
 
 export const listPets = <ThrowOnError extends boolean = false>(options?: Options<ListPetsData, ThrowOnError>): RequestResult<ListPetsResponses, unknown, ThrowOnError> => (options?.client ?? client).get<ListPetsResponses, unknown, ThrowOnError>({
     security: [{

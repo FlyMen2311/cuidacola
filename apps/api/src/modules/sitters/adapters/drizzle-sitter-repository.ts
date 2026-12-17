@@ -5,6 +5,7 @@ import { seenAsSitter, switchedOn } from '../../../database/profile-visibility.j
 import { madridToday, visibleReview } from '../../../database/review-visibility.js';
 import { booking, postalArea, profile, review, sitterOffer } from '../../../database/schema.js';
 import { RECORD_DAYS, SITTER_PENALTY } from '../../bookings/domain/cancellation.js';
+import { galleryOf } from '../../gallery/adapters/drizzle-gallery-repository.js';
 import { PRIOR_MEAN, PRIOR_WEIGHT, ratingOf } from '../../reviews/domain/review.js';
 import { type Sitter, SitterRepository } from '../application/sitter-repository.port.js';
 import type { Service, SitterOffer } from '../domain/sitter-offer.js';
@@ -80,6 +81,10 @@ export class DrizzleSitterRepository extends SitterRepository {
         ),
       );
     return { accepted: row?.accepted ?? 0, cancelled: row?.cancelled ?? 0 };
+  }
+
+  gallery(userId: string) {
+    return galleryOf(this.db, userId);
   }
 
   async listPublic(limit: number) {
