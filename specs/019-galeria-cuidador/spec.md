@@ -1,6 +1,7 @@
 # Spec 019: Galería de fotos del cuidador
 
 Estado: **aprobada el 2026-12-17** por el product owner, con las cuatro decisiones del final. Plan aprobado el mismo día.
+Enmienda del 2026-12-17: las fotos se reducen en el navegador antes de enviarlas (FR-003; plan, D13).
 Depende de la 004 (perfil de cuidador), la 005 (búsqueda y ficha pública) y la 018 (denuncia de fichas), todas en uso.
 Recoge lo que quedó pendiente de la galería en la 015 (T004).
 
@@ -53,7 +54,8 @@ no es suya.
 
 - FR-001 La galería es aparte de la foto de perfil, que sigue siendo obligatoria para salir en la búsqueda (005).
 - FR-002 Es opcional: no tenerla no oculta la ficha ni la baja en la búsqueda.
-- FR-003 Máximo de **8 fotos** por cuidador. Los tipos y el tamaño de archivo son los de la foto de perfil.
+- FR-003 Máximo de **8 fotos** por cuidador. Los tipos y el tamaño de archivo son los de la foto de perfil. Desde el navegador, las que
+  pesan más de 1 MB se reducen antes de enviarlas: las de un móvil con mucha resolución también entran, y subirlas gasta menos datos.
 - FR-004 Las fotos se guardan sin metadatos, porque muchas llevan dentro el lugar exacto donde se hicieron. Al subirlas se avisa
   de no enseñar el portal, el número de la casa, una llave ni la cara de un menor.
 - FR-005 Solo entran fotos que el cuidador sube él mismo. Nunca se publican las del chat, las de una disputa ni las de una

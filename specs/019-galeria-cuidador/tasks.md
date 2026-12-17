@@ -28,6 +28,7 @@ Orden de dependencia. Cada tarea termina con `pnpm check` en verde y sus pruebas
 
       La primera foto esperaba a que arrancara la app; ahora va en la página que manda el servidor (`components/ui/picture.web.tsx`).
       Desde el navegador, las fotos de 48 megapíxeles (de 8 a 15 MB) pasan del límite de 5 MB y se rechazan con su motivo.
+- [ ] T010b Reducir las fotos en el navegador antes de enviarlas (D13), con su recorrido, y medir otra vez la subida. (FR-003, FR-012)
 - [ ] T011 Documentación: roadmap, `docs/competencia.md`, `docs/arquitectura.md`, `docs/produccion.md` y notas en la 004, la 005, la 015 y la 018. Además, las
       consultas de «Cómo se mide» (cuidadores con 3 fotos o más, y solicitudes con galería y sin ella), solo con totales.
 
