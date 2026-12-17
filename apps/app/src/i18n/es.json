@@ -173,7 +173,8 @@
     "profileDeleted": "Esta ficha ya no existe.",
     "profileDecided": "Otra persona del equipo ya ha decidido sobre esta ficha.",
     "profileChanged": "El cuidador ha cambiado la ficha mientras la mirabas. Mírala otra vez antes de decidir.",
-    "profileHide": "Elige dónde está el problema"
+    "profileHide": "Elige dónde está el problema",
+    "profilePhotos": "Elige al menos una foto de la galería"
   },
   "profile": {
     "welcome": "Hola, {{name}}",
@@ -836,7 +837,8 @@
       "status": {
         "suspended": "Cuenta suspendida",
         "corrected": "Corregida: échale un vistazo",
-        "pending": "Sin corregir"
+        "pending": "Sin corregir",
+        "gallery": "Fotos de la galería retiradas"
       },
       "measuredOn": "Medida del {{date}}",
       "before": "Cuando se denunció · {{date}}",
@@ -846,7 +848,8 @@
       "part": {
         "name": "el nombre",
         "description": "la presentación",
-        "city": "la ciudad"
+        "city": "la ciudad",
+        "gallery": "la galería"
       },
       "noPhoto": "Sin foto.",
       "standing": "Cómo está",
@@ -886,7 +889,14 @@
         "other": "Mínimo 20 caracteres. Se guarda para siempre y se envía por correo, tal cual, al cuidador y a quienes la denunciaron."
       },
       "conflict": "La tiene que decidir otra persona del equipo: la denunciaste tú o tienes o has tenido una reserva con esta persona.",
-      "conflictUndo": "Si hay que quitar la medida, lo decide otra persona del equipo: la tomaste tú, o tienes o has tenido que ver con esta persona."
+      "conflictUndo": "Si hay que quitar la medida, lo decide otra persona del equipo: la tomaste tú, o tienes o has tenido que ver con esta persona.",
+      "galleryRemoved": "El equipo le retiró fotos de la galería, que no puede volver a subir.",
+      "gallery_one": "Galería: {{count}} foto",
+      "gallery_other": "Galería: {{count}} fotos",
+      "openPhoto": "Ver la foto {{n}} de {{total}} en grande",
+      "gone": "Ya no está",
+      "pickPhotos": "¿Qué fotos se retiran?",
+      "pickPhotosToo": "¿Se retira también alguna foto de la galería? (opcional)"
     }
   },
   "disputes": {
@@ -996,7 +1006,11 @@
       "name": "Cambiar mi nombre",
       "description": "Cambiar mi presentación"
     },
-    "appeal": "¿Crees que es un error? Responde al correo que te enviamos y lo revisará otra persona del equipo."
+    "appeal": "¿Crees que es un error? Responde al correo que te enviamos y lo revisará otra persona del equipo.",
+    "galleryTitle": "Hemos retirado fotos de tu galería",
+    "gallery": "Las demás siguen como estaban. Lo que retiramos no se puede volver a subir.",
+    "galleryStillSeen": "Esto no oculta tu ficha y no tienes que corregir nada.",
+    "understood": "Entendido"
   },
   "gallery": {
     "title": "Las fotos de tu casa",

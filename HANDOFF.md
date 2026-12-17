@@ -1,16 +1,16 @@
 # Handoff
 
 - Folder: `~/Projects/cuidacola` inside WSL. Do not work in `/mnt/c/Projects/cuidacola`: it is the old copy.
-- Branch: `feat/gallery-reports` (019 T007).
+- Branch: `feat/gallery-panel` (019 T008).
 - Spec: `specs/019-galeria-cuidador/spec.md`, approved by the owner on 2026-12-17; like its plan. What is left of
   011 and 012 waits for the owner's accounts and decisions.
-- Last task done: T007 of 019: reports and decisions with the gallery (API). The copy keeps the gallery, `gallery_removed` takes `photos`,
-  `removed_photo` bans both sizes in the gallery and as the photo of the profile, undoing erases the bans. **`main` must not be released until
-  T008, T009 and T009b are done**: the panel cannot choose the photos yet (`measureChoices` leaves `gallery_removed` out on purpose),
-  and the files of the gallery and of its copies stay when the account or the copy is erased. Build the images with `docker compose build`.
-- Next task: T008, the panel (gallery before and now, choosing which go; `GET /v1/admin/profile-copies/{id}/gallery/{position}`) and the
-  notice to the sitter (`measure.gallery` in `/me`, `POST /v1/me/measure/seen`, D12).
-- `pnpm check`: passes on `feat/gallery-reports` (app 109 tests, API 607). The 67 browser journeys pass with the settings of CI.
+- Last task done: T008 of 019: the panel shows the gallery as it was reported and as it is now and chooses which photos go, alone or with the
+  other measures; the sitter reads why in `/account` and closes the notice (`POST /v1/me/measure/seen`). **`main` must not be released until
+  T009 and T009b are done**: the gallery is not in the data export, and its files and those of its copies stay when the account or the
+  copy is erased. Build the images with `docker compose build` (no service name).
+- Next task: T009, personal data: `gallery` in the export, and erasing the files of the gallery and of its copies with the account
+  (`DrizzleAccountStore.erase`) and after 6 months (`forgetCopies`, which only looks at `profile_copy.photo_key` now).
+- `pnpm check`: passes on `feat/gallery-panel` (app 113 tests, API 608). The 69 browser journeys pass with the settings of CI.
 - Open problems:
   - Where the code does not meet the constitution yet: money movements have no append-only ledger (II: `payment` is updated in place and goes
     with the booking), 13 specs have no plan (I), only 012 has a task for its security review, and `main` is not protected on GitHub.

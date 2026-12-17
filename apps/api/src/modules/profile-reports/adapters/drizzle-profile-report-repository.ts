@@ -10,6 +10,7 @@ import {
   gte,
   inArray,
   isNotNull,
+  isNull,
   max,
   min,
   ne,
@@ -182,8 +183,12 @@ export class DrizzleProfileReportRepository extends ProfileReportRepository {
         ...row,
         lastInitial: initial(lastName),
         hidden,
+        // Photos of the gallery that were removed leave nothing to correct.
         corrected:
-          !row.suspended && hidden.length === 0 && (!row.photoRemoved || row.photoKey !== null),
+          !row.suspended &&
+          (row.photoRemoved || hiddenName !== null || hiddenDescription !== null) &&
+          hidden.length === 0 &&
+          (!row.photoRemoved || row.photoKey !== null),
       };
     });
   }
@@ -203,6 +208,7 @@ export class DrizzleProfileReportRepository extends ProfileReportRepository {
         copyId: profileCopyPhoto.copyId,
         position: profileCopyPhoto.position,
         caption: profileCopyPhoto.caption,
+        photoKey: profileCopyPhoto.photoKey,
       })
       .from(profileCopyPhoto)
       .innerJoin(profileCopy, eq(profileCopy.id, profileCopyPhoto.copyId))
@@ -239,7 +245,11 @@ export class DrizzleProfileReportRepository extends ProfileReportRepository {
         ...one,
         gallery: pictures
           .filter(({ copyId }) => copyId === one.id)
-          .map(({ position, caption }) => ({ position, caption })),
+          .map(({ position, caption, photoKey: kept }) => ({
+            position,
+            caption,
+            id: gallery.find((photo) => reportedKey(photo.photoKey) === kept)?.id ?? null,
+          })),
       })),
       reports,
       decisions,
@@ -267,6 +277,13 @@ export class DrizzleProfileReportRepository extends ProfileReportRepository {
       .from(profile)
       .where(eq(profile.userId, sitterId));
     return found?.key ?? null;
+  }
+
+  async sawRemoval(sitterId: string) {
+    await this.db
+      .update(removedPhoto)
+      .set({ seenAt: sql`now()` })
+      .where(and(eq(removedPhoto.userId, sitterId), isNull(removedPhoto.seenAt)));
   }
 
   async galleryKeys(sitterId: string, ids: readonly string[]) {

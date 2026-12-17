@@ -8,12 +8,13 @@ import {
   StandardSchemaValidationPipe,
   UseGuards,
 } from '@nestjs/common';
-import { ApiNoContentResponse } from '@nestjs/swagger';
+import { ApiCookieAuth, ApiNoContentResponse } from '@nestjs/swagger';
 import type { z } from 'zod';
 import { RateLimited } from '../../../rate-limit/rate-limit.guard.js';
 import {
   CurrentUser,
   OptionalSessionGuard,
+  SessionGuard,
   type SessionUser,
 } from '../../identity/adapters/session.guard.js';
 import { refuseReport, reporterOf } from '../../reports/adapters/report-requests.js';
@@ -43,5 +44,20 @@ export class ProfileReportsController {
   ): Promise<void> {
     const { reason, details = null } = body;
     refuseReport(await this.reports.file(reporterOf(user, body), id, { reason, details }));
+  }
+}
+
+@Controller('me/measure')
+@UseGuards(SessionGuard)
+@ApiCookieAuth()
+export class MyMeasureController {
+  constructor(private readonly reports: ProfileReports) {}
+
+  /** They have read why photos of their gallery were removed: there is nothing to correct (spec 019, D12). */
+  @Post('seen')
+  @HttpCode(204)
+  @ApiNoContentResponse()
+  async sawMeasure(@CurrentUser() user: SessionUser): Promise<void> {
+    await this.reports.sawRemoval(user.id);
   }
 }

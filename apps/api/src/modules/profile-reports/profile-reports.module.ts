@@ -7,7 +7,10 @@ import { MediaModule } from '../media/media.module.js';
 import { Moderation } from '../moderation/application/moderation.js';
 import { ModerationModule } from '../moderation/moderation.module.js';
 import { DrizzleProfileReportRepository } from './adapters/drizzle-profile-report-repository.js';
-import { ProfileReportsController } from './adapters/profile-reports.controller.js';
+import {
+  MyMeasureController,
+  ProfileReportsController,
+} from './adapters/profile-reports.controller.js';
 import { ProfileReportRepository } from './application/profile-report-repository.port.js';
 import { ProfileReports } from './application/profile-reports.js';
 
@@ -15,7 +18,7 @@ const EVERY_MS = 60 * 60_000;
 
 @Module({
   imports: [IdentityModule, MediaModule, ModerationModule],
-  controllers: [ProfileReportsController],
+  controllers: [ProfileReportsController, MyMeasureController],
   providers: [
     { provide: ProfileReportRepository, useClass: DrizzleProfileReportRepository },
     {

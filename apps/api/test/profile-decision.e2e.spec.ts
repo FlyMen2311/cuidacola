@@ -610,9 +610,19 @@ describe('deciding about a reported profile', () => {
     const measure = async () => (await vera.call('GET', '/me')).json().measure;
     expect(await measure()).toBeNull();
     await decide(leo, vera, ['hidden', 'photo_removed']);
-    expect(await measure()).toEqual({ hidden: ['description'], photo: true, reasons: [why] });
+    expect(await measure()).toEqual({
+      hidden: ['description'],
+      photo: true,
+      reasons: [why],
+      gallery: [],
+    });
     await upload(vera, Buffer.from('another picture'));
-    expect(await measure()).toEqual({ hidden: ['description'], photo: false, reasons: [why] });
+    expect(await measure()).toEqual({
+      hidden: ['description'],
+      photo: false,
+      reasons: [why],
+      gallery: [],
+    });
     await write(vera, 'Ahora sin ningún teléfono en la presentación.');
     expect(await measure()).toBeNull();
   });
@@ -668,11 +678,11 @@ describe('deciding about a reported profile', () => {
       );
       const [copy] = shown.copies;
       expect(copy.gallery).toEqual([
-        { position: 0, caption: 'El salón' },
-        { position: 1, caption: 'El patio' },
-        { position: 2, caption: null },
-        { position: 3, caption: null },
-        { position: 4, caption: null },
+        { position: 0, caption: 'El salón', id: null },
+        { position: 1, caption: 'El patio', id: photos[1]?.id },
+        { position: 2, caption: null, id: photos[2]?.id },
+        { position: 3, caption: null, id: photos[3]?.id },
+        { position: 4, caption: null, id: photos[4]?.id },
       ]);
       const url = `/admin/profile-copies/${copy.id}/gallery/0`;
       const kept = await leo.call('GET', url);
@@ -722,7 +732,13 @@ describe('deciding about a reported profile', () => {
       expect(measure).toEqual({ hidden: [], photoRemoved: false, galleryRemoved: true });
       expect(decisions).toMatchObject([{ outcome: 'gallery_removed', reason: why }]);
       expect((await queue(leo)).measured).toMatchObject([
-        { sitterId: vera.id, galleryRemoved: true, photoRemoved: false, hidden: [] },
+        {
+          sitterId: vera.id,
+          galleryRemoved: true,
+          photoRemoved: false,
+          hidden: [],
+          corrected: false,
+        },
       ]);
 
       const text = await told(vera.email, /Hemos retirado 2 fotos de tu galería/);
@@ -731,6 +747,36 @@ describe('deciding about a reported profile', () => {
       expect(text).toMatch(/otra persona del equipo/);
       expect(text).not.toMatch(/Eva|example\.com/);
       expect(await told(email, /Hemos retirado fotos de la ficha/)).toContain(why);
+    });
+
+    it('tells the sitter in their account until they close the notice', async () => {
+      const [leo, { vera, photos }] = [await admin('Leo'), await reportedHome()];
+      const measure = async (who: Person) => (await who.call('GET', '/me')).json().measure;
+      expect(await measure(vera)).toBeNull();
+      await decide(leo, vera, ['gallery_removed'], { photos: [photos[0]?.id, photos[1]?.id] });
+      const notice = { hidden: [], photo: false, reasons: [], gallery: [why] };
+      expect(await measure(vera)).toEqual(notice);
+      // Only they close their own.
+      expect((await leo.call('POST', '/me/measure/seen')).statusCode).toBe(204);
+      expect(await measure(vera)).toEqual(notice);
+      expect((await vera.call('POST', '/me/measure/seen')).statusCode).toBe(204);
+      expect(await measure(vera)).toBeNull();
+      // It still counts for the team, and the file is still refused.
+      expect((await file(leo, vera)).json().measure.galleryRemoved).toBe(true);
+      expect((await add(vera, 'patio')).statusCode).toBe(422);
+
+      // Another one later is told too, with its own reason.
+      const reason = 'En esta se ve la cara de un menor.';
+      await visit(vera, { ...eva, email: `${crypto.randomUUID()}@example.com` });
+      await decide(leo, vera, ['gallery_removed', 'hidden'], { photos: [photos[2]?.id], reason });
+      expect(await measure(vera)).toEqual({
+        hidden: ['description'],
+        photo: false,
+        reasons: [reason],
+        gallery: [reason],
+      });
+      const anyone = await app.inject({ method: 'POST', url: '/v1/me/measure/seen' });
+      expect(anyone.statusCode).toBe(401);
     });
 
     it('does not take a removed one again, neither here nor as the photo of the profile', async () => {

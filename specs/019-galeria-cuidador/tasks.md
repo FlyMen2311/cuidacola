@@ -12,7 +12,7 @@ Orden de dependencia. Cada tarea termina con `pnpm check` en verde y sus pruebas
 - [x] T006 La galería en la ficha y el visor, en móvil y escritorio (D7). (historia 2, FR-006, 007, 008)
 - [x] T007 Denuncias: la copia con la galería, la versión, retirar una o varias, las huellas, deshacer y los correos (D8, D9, D10). (historia 3,
       FR-011, 012, 013)
-- [ ] T008 Panel: galería de antes y de ahora y elegir cuáles se retiran; aviso al cuidador (D12). (historia 3)
+- [x] T008 Panel: galería de antes y de ahora y elegir cuáles se retiran; aviso al cuidador (D12). (historia 3)
 - [ ] T009 Datos personales: descarga, borrado con la cuenta y borrado a los 6 meses, también de las copias. (FR-011, 014)
 - [ ] T009b Revisión de seguridad y privacidad de todo lo anterior, con lo que dice el plan en «Pruebas». Lo que falle se corrige con su
       prueba.

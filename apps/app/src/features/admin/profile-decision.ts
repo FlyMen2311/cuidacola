@@ -23,11 +23,20 @@ export const HIDES: Record<HideChoice, ProfilePart[]> = {
 };
 
 export const measureChoices = (options: ProfileOutcome[]): ProfileMeasure[] =>
-  (Object.keys(OUTCOMES) as ProfileMeasure[]).filter(
-    (one) =>
-      // The panel cannot say which photos yet, and without them it is refused (spec 019, T008).
-      one !== 'gallery_removed' && OUTCOMES[one].every((outcome) => options.includes(outcome)),
+  (Object.keys(OUTCOMES) as ProfileMeasure[]).filter((one) =>
+    OUTCOMES[one].every((outcome) => options.includes(outcome)),
   );
+
+/** Whether photos of the gallery can go with this measure (spec 019, D9). */
+export const takesPhotos = (measure: ProfileMeasure, options: ProfileOutcome[]): boolean =>
+  options.includes('gallery_removed') &&
+  OUTCOMES[measure].some((one) => ['gallery_removed', 'photo_removed', 'hidden'].includes(one));
+
+/** All that is decided: choosing photos adds the measure about the gallery to the other ones. */
+export const outcomesOf = (measure: ProfileMeasure, photos: string[]): ProfileOutcome[] =>
+  photos.length > 0 && !OUTCOMES[measure].includes('gallery_removed')
+    ? [...OUTCOMES[measure], 'gallery_removed']
+    : OUTCOMES[measure];
 
 /** What can still be hidden: not what is hidden already. */
 export const hideChoices = (hidden: ProfilePart[]): HideChoice[] =>
@@ -35,15 +44,24 @@ export const hideChoices = (hidden: ProfilePart[]): HideChoice[] =>
     HIDES[one].every((part) => !hidden.includes(part)),
   );
 
-type Shown = Pick<ProfileFile['now'], 'firstName' | 'lastInitial' | 'city' | 'description'>;
+type Shown = Pick<ProfileFile['now'], 'firstName' | 'lastInitial' | 'city' | 'description'> & {
+  gallery: { id: string | null; caption: string | null }[];
+};
 
-/** What the sitter changed since it was reported. The photos are there to be looked at. */
-export const changedSince = (copy: Shown, now: Shown): (ProfilePart | 'city')[] => [
+const sameGallery = (copy: Shown, now: Shown) =>
+  copy.gallery.length === now.gallery.length &&
+  copy.gallery.every(
+    ({ id, caption }, n) => id === now.gallery[n]?.id && caption === now.gallery[n]?.caption,
+  );
+
+/** What the sitter changed since it was reported. The photo of the profile is there to be looked at. */
+export const changedSince = (copy: Shown, now: Shown): (ProfilePart | 'city' | 'gallery')[] => [
   ...(copy.firstName !== now.firstName || copy.lastInitial !== now.lastInitial
     ? (['name'] as const)
     : []),
   ...(copy.description !== now.description ? (['description'] as const) : []),
   ...(copy.city !== now.city ? (['city'] as const) : []),
+  ...(sameGallery(copy, now) ? [] : (['gallery'] as const)),
 ];
 
 /** Two measures taken at once are two lines of the record, with one reason. */
@@ -59,3 +77,24 @@ export function together(decisions: ProfileFile['decisions']) {
   }
   return [...grouped.values()];
 }
+
+interface Standing {
+  hidden: ProfilePart[];
+  photoRemoved: boolean;
+  galleryRemoved: boolean;
+  suspended: boolean;
+  corrected: boolean;
+}
+
+/** In the list of those with a measure. Photos removed from a gallery leave nothing to correct. */
+export const statusOf = ({
+  hidden,
+  photoRemoved,
+  galleryRemoved,
+  suspended,
+  corrected,
+}: Standing) => {
+  if (suspended) return 'suspended';
+  if (corrected) return 'corrected';
+  return galleryRemoved && !photoRemoved && hidden.length === 0 ? 'gallery' : 'pending';
+};
