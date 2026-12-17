@@ -99,12 +99,12 @@ no es suya.
 4. **Si se retira una foto de la galería, la ficha sigue viéndose.** El problema desaparece con la foto y el cuidador no pierde
    solicitudes.
 
-## Enmienda propuesta el 2026-12-17
+## Enmienda del 2026-12-17
 
 Sale de la revisión de coherencia. El último criterio de «Cómo se mide» comparaba **visitas** que acaban en solicitud, pero la app no
 cuenta visitas. Contarlas pide guardar un dato nuevo, y los robots de los buscadores lo falsearían. Se compara con las solicitudes, que
-ya existen. No prueba que la galería sea la causa (quien la llena suele cuidar más su ficha), pero enseña si va a mejor. Queda
-aprobada cuando el product owner lo diga.
+ya existen. No prueba que la galería sea la causa (quien la llena suele cuidar más su ficha), pero enseña si va a mejor. Aprobada
+por el product owner el mismo día.
 
 ## Fuera de alcance
 
