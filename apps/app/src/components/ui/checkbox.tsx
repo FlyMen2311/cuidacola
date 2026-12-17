@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Pressable, View } from 'react-native';
 
 import { useThemeColor } from '../../hooks/use-theme-color';
+import { SpaceKey } from './space-key';
 import { Text } from './text';
 
 type Props<T extends FieldValues> = {
@@ -23,23 +24,25 @@ export function Checkbox<T extends FieldValues>({ control, name, label }: Props<
       name={name}
       render={({ field, fieldState }) => (
         <View>
-          <Pressable
-            accessibilityRole="checkbox"
-            accessibilityLabel={label}
-            accessibilityState={{ checked: Boolean(field.value) }}
-            aria-checked={Boolean(field.value)}
-            onPress={() => field.onChange(!field.value)}
-            className="min-h-12 flex-row items-center gap-3"
-          >
-            <View
-              className={`h-6 w-6 items-center justify-center rounded-md border-2 border-forest ${
-                field.value ? 'bg-forest' : 'bg-surface'
-              }`}
+          <SpaceKey onSpace={() => field.onChange(!field.value)}>
+            <Pressable
+              accessibilityRole="checkbox"
+              accessibilityLabel={label}
+              accessibilityState={{ checked: Boolean(field.value) }}
+              aria-checked={Boolean(field.value)}
+              onPress={() => field.onChange(!field.value)}
+              className="min-h-12 flex-row items-center gap-3"
             >
-              {field.value ? <Check size={16} color={surface} /> : null}
-            </View>
-            <Text className="flex-1">{label}</Text>
-          </Pressable>
+              <View
+                className={`h-6 w-6 items-center justify-center rounded-md border-2 border-forest ${
+                  field.value ? 'bg-forest' : 'bg-surface'
+                }`}
+              >
+                {field.value ? <Check size={16} color={surface} /> : null}
+              </View>
+              <Text className="flex-1">{label}</Text>
+            </Pressable>
+          </SpaceKey>
           {fieldState.error ? (
             <Text accessibilityRole="alert" className="text-sm text-danger">
               {t(`errors.${fieldState.error.message}`)}

@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
 import { PressableScale } from '../motion';
+import { SpaceKey } from './space-key';
 import { Text } from './text';
 
 type Props<T extends FieldValues> = {
@@ -13,6 +14,8 @@ type Props<T extends FieldValues> = {
   options: readonly { value: string; label: string; name?: string }[];
   /** One answer only: the value is a string instead of a list. */
   single?: boolean;
+  /** All on one line, sharing its width: for many short ones, like the days. */
+  oneLine?: boolean;
 };
 
 /** A few choices, all in sight. `name` is what a screen reader says. */
@@ -22,6 +25,7 @@ export function ChipGroup<T extends FieldValues>({
   label,
   options,
   single = false,
+  oneLine = false,
 }: Props<T>) {
   const { t } = useTranslation();
 
@@ -43,26 +47,33 @@ export function ChipGroup<T extends FieldValues>({
             <View
               accessibilityRole={single ? 'radiogroup' : 'group'}
               accessibilityLabel={label}
-              className="flex-row flex-wrap gap-2"
+              className={`flex-row ${oneLine ? 'gap-1 sm:gap-2' : 'flex-wrap gap-2'}`}
             >
               {options.map((option) => {
                 const on = chosen.includes(option.value);
                 return (
-                  <PressableScale
+                  <SpaceKey
                     key={option.value}
-                    accessibilityRole={single ? 'radio' : 'checkbox'}
-                    accessibilityLabel={option.name ?? option.label}
-                    accessibilityState={{ checked: on }}
-                    aria-checked={on}
-                    onPress={() => toggle(option.value)}
-                    className={`min-h-12 min-w-12 items-center justify-center rounded-full border px-4 ${
-                      on ? 'border-forest bg-forest' : 'border-line bg-surface hover:bg-forest-soft'
-                    }`}
+                    onSpace={() => toggle(option.value)}
+                    className={oneLine ? 'flex-1' : ''}
                   >
-                    <Text className={`font-semibold ${on ? 'text-surface' : 'text-ink'}`}>
-                      {option.label}
-                    </Text>
-                  </PressableScale>
+                    <PressableScale
+                      accessibilityRole={single ? 'radio' : 'checkbox'}
+                      accessibilityLabel={option.name ?? option.label}
+                      accessibilityState={{ checked: on }}
+                      aria-checked={on}
+                      onPress={() => toggle(option.value)}
+                      className={`min-h-12 items-center justify-center rounded-full border ${oneLine ? '' : 'min-w-12 px-4'} ${
+                        on
+                          ? 'border-forest bg-forest'
+                          : 'border-line bg-surface hover:bg-forest-soft'
+                      }`}
+                    >
+                      <Text className={`font-semibold ${on ? 'text-surface' : 'text-ink'}`}>
+                        {option.label}
+                      </Text>
+                    </PressableScale>
+                  </SpaceKey>
                 );
               })}
             </View>

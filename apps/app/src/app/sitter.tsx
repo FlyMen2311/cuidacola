@@ -15,8 +15,8 @@ import { noindex } from '../features/seo/site';
 import { type Offer, storeOffer, useMyOffer } from '../features/sitter/api';
 import { typed } from '../features/sitter/money';
 import { offerSchema } from '../features/sitter/schema';
+import { ServicePrices } from '../features/sitter/service-prices';
 
-const services = ['boarding', 'visits', 'walks'] as const;
 const pets = ['dog', 'cat', 'other'] as const;
 const sizes = ['small', 'medium', 'large'] as const;
 const days = ['1', '2', '3', '4', '5', '6', '7'] as const;
@@ -49,14 +49,19 @@ function OfferForm({ offer }: { offer: Offer | null }) {
   const { t } = useTranslation();
   const router = useRouter();
   const [failure, setFailure] = useState<string | null>(null);
-  const price = (cents: number | null | undefined) => (cents ? typed(cents) : '');
+  const service = (cents: number | null | undefined) => ({
+    on: Boolean(cents),
+    price: cents ? typed(cents) : '',
+  });
   const { control, handleSubmit, formState } = useForm({
     resolver: zodResolver(offerSchema),
     defaultValues: {
       description: offer?.description ?? '',
-      boarding: price(offer?.prices.boarding),
-      visits: price(offer?.prices.visits),
-      walks: price(offer?.prices.walks),
+      services: {
+        boarding: service(offer?.prices.boarding),
+        visits: service(offer?.prices.visits),
+        walks: service(offer?.prices.walks),
+      },
       pets: offer?.pets ?? [],
       dogSizes: offer?.dogSizes ?? [],
       maxPets: String(offer?.maxPets ?? 1),
@@ -65,10 +70,10 @@ function OfferForm({ offer }: { offer: Offer | null }) {
   });
   const takesDogs = useWatch({ control, name: 'pets' }).includes('dog');
 
-  const send = handleSubmit(async ({ boarding, visits, walks, weekdays, dogSizes, ...rest }) => {
+  const send = handleSubmit(async ({ services, weekdays, dogSizes, ...rest }) => {
     const saved = await storeOffer({
       ...rest,
-      prices: { boarding, visits, walks },
+      prices: services,
       dogSizes: rest.pets.includes('dog') ? dogSizes : [],
       weekdays: weekdays.map(Number),
     });
@@ -92,17 +97,7 @@ function OfferForm({ offer }: { offer: Offer | null }) {
         multiline
         maxLength={1000}
       />
-      {services.map((service) => (
-        <TextField
-          key={service}
-          control={control}
-          name={service}
-          label={t(`offer.price.${service}`)}
-          hint={t('offer.priceHint')}
-          keyboardType="decimal-pad"
-          maxLength={6}
-        />
-      ))}
+      <ServicePrices control={control} error={formState.errors.services?.message} />
       <ChipGroup
         control={control}
         name="pets"
@@ -127,6 +122,7 @@ function OfferForm({ offer }: { offer: Offer | null }) {
       <ChipGroup
         control={control}
         name="weekdays"
+        oneLine
         label={t('offer.weekdays')}
         options={days.map((value) => ({
           value,
