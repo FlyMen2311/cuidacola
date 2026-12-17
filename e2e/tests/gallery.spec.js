@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { expect, test } from '@playwright/test';
 
 import { API, audit, origin, PICTURE, query, sitter } from './helpers.js';
@@ -97,6 +98,77 @@ test('a connection that drops keeps what went up and sends the rest later', asyn
   await page.getByRole('button', { name: 'Reintentar' }).click();
   await expect(page.getByText('Foto 3 de 3')).toBeVisible();
   await expect(page.getByText('dos.png')).toHaveCount(0);
+});
+
+/** As a phone with many megapixels takes it: too heavy to be sent, lying down, and with a note that says so. */
+async function heavy(page) {
+  const jpeg = await page.evaluate(async () => {
+    const canvas = document.createElement('canvas');
+    canvas.width = 3600;
+    canvas.height = 2700;
+    const pen = canvas.getContext('2d');
+    const grain = pen.createImageData(canvas.width, canvas.height);
+    for (let at = 0; at < grain.data.length; at += 1) {
+      grain.data[at] = at % 4 === 3 ? 255 : Math.random() * 255;
+    }
+    pen.putImageData(grain, 0, 0);
+    const blob = await new Promise((done) => canvas.toBlob(done, 'image/jpeg', 0.9));
+    const reader = new FileReader();
+    return new Promise((done) => {
+      reader.onload = () => done(reader.result.split(',')[1]);
+      reader.readAsDataURL(blob);
+    });
+  });
+  const bytes = Buffer.from(jpeg, 'base64');
+  // Exif with a single note: turn it a quarter to see it as it was taken.
+  const turned = Buffer.from(
+    'ffe100224578696600004d4d002a00000008000101120003000000010006000000000000',
+    'hex',
+  );
+  return Buffer.concat([bytes.subarray(0, 2), turned, bytes.subarray(2)]);
+}
+
+test('a photo too heavy to be sent is made smaller in the browser, and is known if removed', async ({
+  page,
+}) => {
+  const email = await sitter(page.request, 'Vera');
+  const [{ id }] = await query('select id from "user" where email = $1', [email]);
+  await page.goto('/gallery');
+  const photo = { name: 'salon.jpg', mimeType: 'image/jpeg', buffer: await heavy(page) };
+  expect(photo.buffer.length).toBeGreaterThan(5 * 1024 * 1024);
+
+  await page.evaluate(() => {
+    window.sent = [];
+    const real = window.fetch;
+    window.fetch = async (url, options) => {
+      if (options?.method === 'POST' && options.body instanceof Blob) {
+        const text = await options.body.text();
+        window.sent.push({ size: options.body.size, exif: text.includes('Exif') });
+      }
+      return real(url, options);
+    };
+  });
+  await choose(page, 'Elegir fotos', [photo, picture('patio.png')]);
+  await expect(page.getByText('Foto 2 de 2')).toBeVisible();
+  const [large, small] = await page.evaluate(() => window.sent);
+  expect(large.size).toBeLessThan(photo.buffer.length / 2);
+  // What the phone wrote in it, like the place, does not leave the phone.
+  expect(large.exif).toBe(false);
+  // One that is light goes as it is.
+  expect(small.size).toBe(PICTURE.length);
+  const { photos } = await (await page.request.get(`${API}/me/gallery`)).json();
+  // Standing, as it was taken.
+  expect(photos[0]).toMatchObject({ width: 1200, height: 1600 });
+
+  // As the team leaves it when it removes one.
+  const file = await (await page.request.get(`${API.replace('/v1', '')}${photos[0].photo}`)).body();
+  await query(
+    `insert into removed_photo (user_id, photo_hash, reason, removed_by) values ($1, $2, 'No', 'leo')`,
+    [id, createHash('sha256').update(file).digest('hex')],
+  );
+  await choose(page, 'Elegir fotos', [photo]);
+  await expect(page.getByText(/retir/)).toBeVisible();
+  await expect(page.getByText('Foto 2 de 2')).toBeVisible();
 });
 
 test('a visitor sees the home of the sitter and opens the photos at full size', async ({
