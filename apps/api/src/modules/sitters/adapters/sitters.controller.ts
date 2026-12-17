@@ -21,6 +21,7 @@ import {
   type SessionUser,
 } from '../../identity/adapters/session.guard.js';
 import { photoPath } from '../../media/adapters/photo-path.js';
+import { smallKey } from '../../media/domain/photo.js';
 import { Sitters } from '../application/sitters.js';
 import { DOG_SIZES, PETS, SERVICES } from '../domain/sitter-offer.js';
 import { RADII_KM, SITEMAP_LIMIT, SORTS, snap } from '../domain/sitter-search.js';
@@ -85,9 +86,14 @@ export class SittersController {
     if (typeof result === 'string') throw new UnprocessableEntityException(result);
     return {
       hasMore: result.hasMore,
-      sitters: result.sitters.map(({ photoKey, ...shown }) => ({
+      sitters: result.sitters.map(({ photoKey, home, ...shown }) => ({
         ...shown,
         photo: photoPath(photoKey),
+        home: home && {
+          photo: photoPath(smallKey(home.photoKey)),
+          width: home.width,
+          height: home.height,
+        },
       })),
     };
   }

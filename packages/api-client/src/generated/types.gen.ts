@@ -441,6 +441,11 @@ export type SearchSittersResponses = {
                 average: number;
                 count: number;
             } | null;
+            home: {
+                photo: string;
+                width: number;
+                height: number;
+            } | null;
             distanceKm: number;
             area: {
                 lat: number;

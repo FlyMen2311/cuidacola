@@ -5,7 +5,7 @@ import { seenAsSitter, switchedOn } from '../../../database/profile-visibility.j
 import { madridToday, visibleReview } from '../../../database/review-visibility.js';
 import { booking, postalArea, profile, review, sitterOffer } from '../../../database/schema.js';
 import { RECORD_DAYS, SITTER_PENALTY } from '../../bookings/domain/cancellation.js';
-import { galleryOf } from '../../gallery/adapters/drizzle-gallery-repository.js';
+import { galleryOf, mainPhotoOf } from '../../gallery/adapters/drizzle-gallery-repository.js';
 import { PRIOR_MEAN, PRIOR_WEIGHT, ratingOf } from '../../reviews/domain/review.js';
 import { type Sitter, SitterRepository } from '../application/sitter-repository.port.js';
 import type { Service, SitterOffer } from '../domain/sitter-offer.js';
@@ -154,6 +154,7 @@ export class DrizzleSitterRepository extends SitterRepository {
       rating: [asc(behind), desc(smoothed), asc(meters)],
       distance: [asc(meters)],
     }[search.sort];
+    const home = mainPhotoOf(this.db, profile.userId);
     const rows = await this.db
       .select({
         id: profile.userId,
@@ -161,6 +162,7 @@ export class DrizzleSitterRepository extends SitterRepository {
         lastName: profile.lastName,
         city: profile.city,
         photoKey: profile.photoKey,
+        home: { photoKey: home.photoKey, width: home.width, height: home.height },
         meters,
         postalCode: postalArea.code,
         lat: sql<number>`ST_Y(${postalArea.location}::geometry)`.mapWith(Number),
@@ -173,6 +175,7 @@ export class DrizzleSitterRepository extends SitterRepository {
       .innerJoin(profile, eq(profile.postalCode, postalArea.code))
       .innerJoin(sitterOffer, eq(sitterOffer.userId, profile.userId))
       .leftJoin(ratings, eq(ratings.subjectId, profile.userId))
+      .leftJoinLateral(home, sql`true`)
       .where(
         and(
           sql`ST_DWithin(${postalArea.location}, ${here}, ${search.radiusKm * 1000})`,

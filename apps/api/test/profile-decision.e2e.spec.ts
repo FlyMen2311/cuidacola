@@ -711,6 +711,20 @@ describe('deciding about a reported profile', () => {
       expect(await copies()).toBe(2);
     });
 
+    it('shows the next one in the search when the first is removed (spec 020)', async () => {
+      const [leo, { vera, photos }] = [await admin('Leo'), await reportedHome()];
+      await sql.query("update profile set photo_key = 'cara.webp' where user_id = $1", [vera.id]);
+      const home = async () =>
+        (await app.inject({ url: '/v1/sitters?postalCode=46006' }))
+          .json()
+          .sitters.find((one: { id: string }) => one.id === vera.id).home.photo;
+      const [salon, patio] = photos as [Photo, Photo];
+      expect(await home()).toBe(salon.small);
+      const decided = await decide(leo, vera, ['gallery_removed'], { photos: [salon.id] });
+      expect(decided.statusCode).toBe(204);
+      expect(await home()).toBe(patio.small);
+    });
+
     it('removes only the ones that are wrong, and the profile is still seen', async () => {
       const [leo, { vera, email, photos }] = [await admin('Leo'), await reportedHome()];
       const [, patio, , cama] = photos as [Photo, Photo, Photo, Photo, Photo];

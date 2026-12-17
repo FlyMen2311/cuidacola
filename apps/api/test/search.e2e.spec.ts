@@ -91,6 +91,7 @@ describe('sitter search', () => {
       'city',
       'distanceKm',
       'firstName',
+      'home',
       'id',
       'lastInitial',
       'pets',

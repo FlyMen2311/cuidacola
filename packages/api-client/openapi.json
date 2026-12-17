@@ -1827,6 +1827,27 @@
                             ],
                             "additionalProperties": false
                           },
+                          "home": {
+                            "nullable": true,
+                            "type": "object",
+                            "properties": {
+                              "photo": {
+                                "type": "string"
+                              },
+                              "width": {
+                                "type": "number"
+                              },
+                              "height": {
+                                "type": "number"
+                              }
+                            },
+                            "required": [
+                              "photo",
+                              "width",
+                              "height"
+                            ],
+                            "additionalProperties": false
+                          },
                           "distanceKm": {
                             "type": "number"
                           },
@@ -1860,6 +1881,7 @@
                           "prices",
                           "pets",
                           "rating",
+                          "home",
                           "distanceKm",
                           "area"
                         ],

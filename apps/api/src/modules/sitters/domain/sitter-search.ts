@@ -45,6 +45,8 @@ export interface Found {
   lastName: string;
   city: string;
   photoKey: string;
+  /** The first photo of their gallery; null when there are none. */
+  home: { photoKey: string; width: number; height: number } | null;
   meters: number;
   /** Where the postal code really is. Stays inside the server: see `sitterArea`. */
   postalCode: string;
