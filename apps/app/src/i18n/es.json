@@ -69,6 +69,7 @@
     "sitter": "Perfil de cuidador activo",
     "data": "Mis datos",
     "addPhoto": "Añadir foto",
+    "addMyPhoto": "Añadir mi foto",
     "changePhoto": "Cambiar foto",
     "removePhoto": "Quitar foto",
     "blocked": "Personas bloqueadas"
@@ -217,14 +218,11 @@
     "home": "Volver al inicio"
   },
   "sitter": {
-    "title": "Hazte cuidador",
     "body": "Cuida mascotas cerca de ti y cobra por ello.",
     "boarding": "Alojamiento",
     "visits": "Visitas",
     "walks": "Paseos",
     "join": "Quiero ser cuidador",
-    "activeTitle": "Eres cuidador",
-    "activeBody": "Esto es lo que verá quien busque cuidador.",
     "from": "Desde",
     "unit": {
       "boarding": "la noche",
@@ -285,7 +283,6 @@
   },
   "pets": {
     "title": "Tus mascotas",
-    "hint": "Descríbelas una vez y úsalas en cada reserva.",
     "mine": "Mis mascotas",
     "empty": "Descríbelas una vez y úsalas en cada reserva.",
     "add": "Añadir mascota",
@@ -391,8 +388,6 @@
     "disputeToAnswer": "Disputa por contestar",
     "one": "Reserva",
     "empty": "Cuando pidas o recibas una, la verás aquí.",
-    "waiting_one": "{{count}} solicitud por responder",
-    "waiting_other": "{{count}} solicitudes por responder",
     "ask": "Pedir reserva",
     "askTo": "Reservar con {{name}}",
     "noPets": "Para reservar necesitas una mascota que esta persona admita. Añádela o revisa su ficha.",
@@ -1044,7 +1039,8 @@
     "reason": "Motivo",
     "change": {
       "name": "Cambiar mi nombre",
-      "description": "Cambiar mi presentación"
+      "description": "Cambiar mi presentación",
+      "photo": "Añadir otra foto"
     },
     "appeal": "¿Crees que es un error? Responde al correo que te enviamos y lo revisará otra persona del equipo.",
     "galleryTitle": "Hemos retirado fotos de tu galería",

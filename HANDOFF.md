@@ -1,21 +1,20 @@
 # Handoff
 
 - Folder: `~/Projects/cuidacola` inside WSL. Do not work in `/mnt/c/Projects/cuidacola`: it is the old copy.
-- Branch: `feat/booking-one-action` (T008 of 020, done). T001 to T007 are merged (#158, #160 to #165).
+- Branch: `feat/account-rows` (T009 of 020, done). T001 to T008 are merged (#158, #160 to #166).
 - Spec: `specs/020-pantallas-simples/spec.md`, approved by the owner on 2026-12-17; like its plan. What is left of
   011 and 012 waits for the owner's accounts and decisions.
-- Last task done: T008 of 020: a booking says how it is in one sentence and has one thing to do (`next-step.ts`), what was agreed is in one box,
-  and cancelling, disputes, reporting and blocking are in «Ayuda con esta reserva». `components/ui/fold.tsx` is the line that opens.
-  The payment is now `features/payments/booking-money.tsx`. A dispute that is not settled stays at the top, out of the help.
-  «Cuenta» still has the button about pending requests: T009 takes it out.
+- Last task done: T009 of 020: «Cuenta» is the face, the name and lines with an icon (`row.tsx`). What is about caring is in `sitter-rows.tsx`;
+  the photo is changed in «Editar perfil» (`my-photo.tsx`). The button about pending requests is gone: the number is in the tab.
+  Who starts caring goes on to the offer. The gallery goes back to the offer or to the account (`?from=account`).
   In the app (not in a browser) the search loads the photos of all the cards of a page at once: still to do, see D2 and T012.
-  `row.tsx` (T001) is not used by any screen yet: its browser journey comes with T009.
   Build the images with `docker compose build`: with a service name the containers keep the old code without saying so.
 - Open problem: when the file store refuses to delete, it is only logged and the file stays (all photos, since 005). It needs a job
   that sweeps files nobody points at, with its own spec.
-- Next task: T009 of 020 («Cuenta» with rows, and the photo in the profile, D9), on a new branch from `main`.
-- `pnpm check`: passes on `feat/booking-one-action` (app 169 tests, API 623), and so do the 76 browser journeys. T008 was looked at in 360,
-  768, 1280 and 1920 px and on the Android emulator. A finished booking is 837 px high at 360 px: T012 compares it with before.
+- Next task: T010 of 020 (the offer with a switch for each service, D10), on a new branch from `main`.
+- `pnpm check`: passes on `feat/account-rows`, and so do the 76 browser journeys. T009 was looked at from 360 to 2560 px, and on the
+  Android emulator as an owner only. Heights at 360 px for T012: account 1120 to 623 px (owner) and 1236 to 721 (sitter); «Editar
+  perfil» grows from 792 to 1096. A finished booking is 837 px high. The payout box under the rows needs Stripe and was not seen.
 - Open problems:
   - Where the code does not meet the constitution yet: money movements have no append-only ledger (II: `payment` is updated in place and goes
     with the booking), 13 specs have no plan (I), only 012 has a task for its security review, and `main` is not protected on GitHub.

@@ -77,6 +77,7 @@ test('a visitor reports the profile of a sitter, who reads what to change and is
 
   // Only the photo is left to change.
   await expect(page.getByRole('heading', { name: 'Hemos retirado tu foto' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Añadir otra foto' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Cambiar mi presentación' })).toHaveCount(0);
   expect((await visitor.reload()).status()).toBe(200);
   await visitor.context().close();
@@ -134,8 +135,10 @@ test('somebody else of the team undoes a measure', async ({ page, browser }) => 
   await expect
     .poll(() => subjects(page.request, sitterEmail))
     .toContain('Hemos quitado la medida sobre tu ficha de cuidador');
-  await page.goto('/account');
+  await page.goto('/profile');
   await expect(page.getByRole('button', { name: 'Cambiar foto' })).toBeVisible();
+  await page.goto('/account');
+  await expect(page.getByRole('link', { name: 'Editar perfil' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Tu ficha está oculta' })).toHaveCount(0);
   for (const other of [visitor, one, another]) await other.context().close();
 });

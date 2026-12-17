@@ -10,6 +10,7 @@ import { Button } from '../components/ui/button';
 import { ChipGroup } from '../components/ui/chip-group';
 import { TextField } from '../components/ui/text-field';
 import { type Me, updateProfile, updateSitter } from '../features/profile/api';
+import { MyPhoto } from '../features/profile/my-photo';
 import { profileSchema } from '../features/profile/schema';
 import { SignedIn } from '../features/profile/signed-in';
 import { noindex } from '../features/seo/site';
@@ -18,10 +19,10 @@ import { noindex } from '../features/seo/site';
 export const generateMetadata = () => noindex('Mi perfil');
 
 export default function Profile() {
-  return <SignedIn>{(me) => <ProfileForm me={me} />}</SignedIn>;
+  return <SignedIn>{(me, reload) => <ProfileForm me={me} reload={reload} />}</SignedIn>;
 }
 
-function ProfileForm({ me }: { me: Me }) {
+function ProfileForm({ me, reload }: { me: Me; reload: () => void }) {
   const { t } = useTranslation();
   const router = useRouter();
   const { intent } = useLocalSearchParams<{ intent?: string }>();
@@ -68,6 +69,8 @@ function ProfileForm({ me }: { me: Me }) {
             label: t(`profile.role.${value}`),
           }))}
         />
+      ) : me.preview ? (
+        <MyPhoto photo={me.photo} preview={me.preview} reload={reload} />
       ) : null}
       <TextField
         control={control}
