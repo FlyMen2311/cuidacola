@@ -747,6 +747,7 @@ export type ListBookingsResponses = {
             payBy: string | null;
             cancelledBy: 'owner' | 'sitter' | null;
             unread: number;
+            disputeToAnswer: boolean;
             other: {
                 firstName: string;
                 lastInitial: string;
@@ -814,6 +815,7 @@ export type BookingResponses = {
         payBy: string | null;
         cancelledBy: 'owner' | 'sitter' | null;
         unread: number;
+        disputeToAnswer: boolean;
         other: {
             firstName: string;
             lastInitial: string;

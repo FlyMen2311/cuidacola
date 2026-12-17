@@ -136,6 +136,13 @@ describe('disputes', () => {
     who.call('PUT', `/me/bookings/${id}/dispute/response`, { description });
   const seen = async (who: Person, id: string) =>
     (await who.call('GET', `/me/bookings/${id}/dispute`)).json();
+  /** What the list of bookings and the booking itself say about it: the two have to agree. */
+  const toAnswer = async (who: Person, id: string) => {
+    const { bookings } = (await who.call('GET', '/me/bookings')).json();
+    const listed = bookings.find((one: { id: string }) => one.id === id).disputeToAnswer;
+    expect((await who.call('GET', `/me/bookings/${id}`)).json().disputeToAnswer).toBe(listed);
+    return listed;
+  };
   const mailsTo = (who: Person) => inbox.filter((mail) => mail.to === who.email);
 
   /** Paid, and the care ended `daysAgo` days ago. */
@@ -255,6 +262,34 @@ describe('disputes', () => {
     // It is decided with what there is: the money is still held for that.
     expect(await state(owner, id)).toMatchObject({ status: 'held', frozen: true });
   });
+
+  it('says in the bookings whose turn it is to answer, and only while there is time', async () => {
+    const { owner, sitter, id } = await paidAndOver(1);
+    expect(await toAnswer(owner, id)).toBe(false);
+    expect(await toAnswer(sitter, id)).toBe(false);
+
+    await open(owner, id);
+    expect(await toAnswer(owner, id)).toBe(false);
+    expect(await toAnswer(sitter, id)).toBe(true);
+
+    const respondBy = (change: string) =>
+      sql.query(`update dispute set respond_by = now() ${change} where booking_id = $1`, [id]);
+    await respondBy("- interval '1 minute'");
+    expect(await toAnswer(sitter, id)).toBe(false);
+    await respondBy("+ interval '1 hour'");
+    expect(await toAnswer(sitter, id)).toBe(true);
+
+    await respond(sitter, id);
+    expect(await toAnswer(sitter, id)).toBe(false);
+
+    // Opened by the sitter, it is the owner who has to answer, until it is decided without them.
+    const other = await paidAndOver(1);
+    await open(other.sitter, other.id);
+    expect(await toAnswer(other.owner, other.id)).toBe(true);
+    expect(await toAnswer(other.sitter, other.id)).toBe(false);
+    await sql.query(`update dispute set status = 'decided' where booking_id = $1`, [other.id]);
+    expect(await toAnswer(other.owner, other.id)).toBe(false);
+  }, 30_000);
 
   it('refuses a reason that does not exist or a text that says nothing', async () => {
     const { owner, id } = await paidAndOver(1);

@@ -2929,6 +2929,9 @@
                           "unread": {
                             "type": "number"
                           },
+                          "disputeToAnswer": {
+                            "type": "boolean"
+                          },
                           "other": {
                             "type": "object",
                             "properties": {
@@ -3020,6 +3023,7 @@
                           "payBy",
                           "cancelledBy",
                           "unread",
+                          "disputeToAnswer",
                           "other",
                           "pets"
                         ],
@@ -3235,6 +3239,9 @@
                     "unread": {
                       "type": "number"
                     },
+                    "disputeToAnswer": {
+                      "type": "boolean"
+                    },
                     "other": {
                       "type": "object",
                       "properties": {
@@ -3326,6 +3333,7 @@
                     "payBy",
                     "cancelledBy",
                     "unread",
+                    "disputeToAnswer",
                     "other",
                     "pets"
                   ],

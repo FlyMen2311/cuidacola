@@ -12,6 +12,8 @@ export interface BookingRecord extends Booking {
   other: Person;
   /** Messages of the other side not read yet. */
   unread: number;
+  /** The other side opened a dispute and is still waiting, in time, for this person's version. */
+  disputeToAnswer: boolean;
   /** Current photos of the booked pets that still have one. */
   petPhotos: Record<string, string>;
 }
