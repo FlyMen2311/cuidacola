@@ -48,7 +48,12 @@ export function ResultCard({ sitter, service, compact, first, active = false, on
   return (
     <PressableScale
       accessibilityRole="button"
-      onPress={() => router.push({ pathname: '/sitters/[id]', params: { id: sitter.id } })}
+      onPress={() =>
+        router.push({
+          pathname: '/sitters/[id]',
+          params: { id: sitter.id, ...(service && { service }) },
+        })
+      }
       onHoverIn={() => onHover?.(true)}
       onHoverOut={() => onHover?.(false)}
       // The border only exists on a desktop, where it marks the card picked on the map.

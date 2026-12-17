@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { API, confirmationFor, origin, PICTURE, sitter } from './helpers.js';
+import { API, audit, confirmationFor, origin, PICTURE, sitter } from './helpers.js';
 import { unique } from './unique.js';
 
 test('find a sitter nearby without an account', async ({ page, playwright }) => {
@@ -21,8 +21,8 @@ test('find a sitter nearby without an account', async ({ page, playwright }) => 
   expect(page.url()).toMatch(/\/search\?service=walks$/);
   await page.getByRole('button', { name: `${name} S.` }).click();
   await expect(page.getByText('Vivo junto al parque')).toBeVisible();
-  // The price shows twice: in the header, as "from", and in the row of the service.
-  await expect(page.getByText('9,50 €', { exact: true }).filter({ visible: true })).toHaveCount(2);
+  // With a single service the price shows once, next to the button to ask for a booking.
+  await expect(page.getByText('9,50 €', { exact: true }).filter({ visible: true })).toHaveCount(1);
 
   // The address of a profile works on its own.
   await page.reload();
@@ -65,6 +65,14 @@ test('the results show the home and say what the price is for', async ({ page, p
   await page.getByRole('radio', { name: 'Cualquier servicio' }).click();
   await page.getByRole('button', { name: 'Buscar', exact: true }).click();
   await expect(card(face)).toContainText(/Desde\s*9,50\s€\s*el paseo/);
+
+  // Their page opens with the home and the price of the card, with its unit.
+  await card(home).click();
+  await expect(page.getByRole('button', { name: `Foto 1 de 1 de ${home}` })).toBeVisible();
+  await expect(
+    page.getByText('el paseo', { exact: true }).filter({ visible: true }).first(),
+  ).toBeVisible();
+  await expect.poll(() => audit(page)).toEqual([]);
 
   // A photo that does not load leaves the card with the face.
   await page.route(/\/v1\/photos\/.*-s\.webp/, (route) => route.fulfill({ status: 404 }));

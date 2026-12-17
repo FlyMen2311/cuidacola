@@ -77,6 +77,7 @@
     "skip": "Saltar al contenido",
     "back": "Volver",
     "close": "Cerrar",
+    "moreOptions": "Más opciones: {{about}}",
     "home": "Volver al inicio",
     "goToSignIn": "Ir a entrar",
     "loading": "Cargando",
@@ -511,8 +512,12 @@
     }
   },
   "textReport": {
-    "open": "Denunciar",
-    "openLabel": "Denunciar: {{text}}",
+    "open": {
+      "profile": "Denunciar esta ficha",
+      "review": "Denunciar esta valoración",
+      "reply": "Denunciar esta respuesta"
+    },
+    "profileOf": "Ficha de {{name}}",
     "title": {
       "reply": "¿Qué pasa con esta respuesta?",
       "review": "¿Qué pasa con esta valoración?",
@@ -545,7 +550,6 @@
       "review": "Ya habías denunciado esta valoración. La decisión te llega por correo.",
       "profile": "Ya habías denunciado esta ficha y la estamos revisando. La decisión te llega por correo."
     },
-    "openProfile": "Denunciar esta ficha",
     "behaviour": "Si tuviste un problema en una reserva, denúncialo desde esa reserva: así vemos los mensajes y los pagos, y podemos ayudarte mejor.",
     "toBookings": "Ver mis reservas",
     "privateProfile": "El cuidador no sabrá quién ha denunciado su ficha."
@@ -1070,7 +1074,6 @@
       "unknown": "Algo ha fallado. Inténtalo de nuevo.",
       "galleryChanged": "Tus fotos habían cambiado en otro sitio. Estas son las de ahora: repite el cambio."
     },
-    "home": "Su casa",
     "photoOf": "Foto {{n}} de {{total}} de {{name}}",
     "more_one": "Y {{count}} más",
     "more_other": "Y {{count}} más",

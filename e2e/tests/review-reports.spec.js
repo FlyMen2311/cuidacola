@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-import { audit } from './helpers.js';
+import { audit, openReport } from './helpers.js';
 import { answered, decide, panel, subjects } from './reviews.js';
 import { unique } from './unique.js';
 
@@ -20,7 +20,7 @@ test('someone without an account reports a review, and the team hides its commen
   await page.getByRole('button', { name: 'Cómo funcionan las valoraciones' }).click();
   await expect(page.getByText('Cuándo ocultamos o retiramos una')).toBeVisible();
 
-  await page.getByRole('button', { name: 'Denunciar: Valoración de Nora' }).click();
+  await openReport(page, 'Valoración de Nora', 'Denunciar esta valoración');
   // Not agreeing with the stars is no report: it is explained, and there is nothing to send.
   await page.getByRole('radio', { name: 'No estoy de acuerdo con la nota' }).click();
   await expect(page.getByText('No retiramos una valoración por no estar de acuerdo')).toBeVisible();
@@ -63,7 +63,7 @@ test('the person reviewed reports it, one of the team withdraws it and another s
 }) => {
   const { id, sitterId, comment, ownerEmail, sitterEmail } = await answered(request, page.request);
   await page.goto(`/bookings/${id}`);
-  await page.getByRole('button', { name: 'Denunciar: Su valoración' }).click();
+  await openReport(page, 'Su valoración', 'Denunciar esta valoración');
   await page.getByRole('radio', { name: 'Es falsa o se escribió bajo presión' }).click();
   await page.getByLabel(/^Cuéntanos/).fill('Me pidió dinero para cambiarla');
   // With an account there is nothing else to fill in.

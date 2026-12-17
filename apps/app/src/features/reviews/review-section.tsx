@@ -5,7 +5,7 @@ import { View } from 'react-native';
 import { Button } from '../../components/ui/button';
 import { Field } from '../../components/ui/field';
 import { Text } from '../../components/ui/text';
-import { ReviewReportForm } from '../reports/text-report-form';
+import { useReport } from '../reports/text-report-form';
 import { sendReply, sendReview, useBookingReview } from './api';
 import { ReplyBlock } from './reply-block';
 import { ReviewComment } from './review-comment';
@@ -32,6 +32,7 @@ export function ReviewSection({
   const [answer, setAnswer] = useState('');
   const [replyFailure, setReplyFailure] = useState<string | null>(null);
   const [replying, setReplying] = useState(false);
+  const report = useReport('review', state?.theirs?.id ?? '', t('reviews.theirs'));
 
   if (!state) return null;
   const { canReview, mine, theirs, waiting, about } = state;
@@ -116,10 +117,13 @@ export function ReviewSection({
       ) : null}
       {theirs ? (
         <View className="gap-1">
-          <Text variant="label">{t('reviews.theirs')}</Text>
+          <View className="flex-row items-center justify-between">
+            <Text variant="label">{t('reviews.theirs')}</Text>
+            {report.menu}
+          </View>
           <Stars value={theirs.rating} />
           <ReviewComment review={theirs} />
-          <ReviewReportForm id={theirs.id} label={t('reviews.theirs')} />
+          {report.form}
           {theirs.reply ? (
             <ReplyBlock own label={t('reviews.yourReply')} reply={theirs.reply} />
           ) : null}
