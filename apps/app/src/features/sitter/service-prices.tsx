@@ -2,6 +2,7 @@ import { type Control, Controller, type FieldValues, useWatch } from 'react-hook
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
+import { Unfold } from '../../components/motion';
 import { Switch } from '../../components/ui/switch';
 import { Text } from '../../components/ui/text';
 import { TextField } from '../../components/ui/text-field';
@@ -41,7 +42,7 @@ export function ServicePrices({
                     onChange={field.onChange}
                   />
                 </View>
-                {field.value ? (
+                <Unfold open={field.value}>
                   <View className="pb-4">
                     <TextField
                       control={control}
@@ -51,7 +52,7 @@ export function ServicePrices({
                       maxLength={6}
                     />
                   </View>
-                ) : null}
+                </Unfold>
               </View>
             )}
           />

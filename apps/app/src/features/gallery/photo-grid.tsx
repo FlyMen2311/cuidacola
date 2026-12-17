@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { Image, View } from 'react-native';
 
-import { PressableScale } from '../../components/motion';
+import { Movable, PressableScale } from '../../components/motion';
 import { Text } from '../../components/ui/text';
 import { photoUrl } from '../media/photo';
 import type { GalleryPhoto } from './use-gallery';
@@ -23,7 +23,7 @@ export function PhotoGrid({
       {photos.map((photo, index) => {
         const place = t('gallery.photo', { n: index + 1, total: photos.length });
         return (
-          <View key={photo.id} className="w-1/3 p-1 lg:w-1/4">
+          <Movable key={photo.id} className="w-1/3 p-1 lg:w-1/4">
             <PressableScale
               nativeID={tileId(photo.id)}
               accessibilityRole="button"
@@ -43,7 +43,7 @@ export function PhotoGrid({
                 <Text className="font-semibold text-ink text-sm">{index + 1}</Text>
               </View>
             </PressableScale>
-          </View>
+          </Movable>
         );
       })}
     </View>

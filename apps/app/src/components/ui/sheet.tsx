@@ -13,7 +13,7 @@ import { useReducedMotion } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useDesktop } from '../../hooks/use-desktop';
-import { PressableScale } from '../motion';
+import { PressableScale, SlideUp } from '../motion';
 import { placeMenu } from './menu-place';
 import { Text } from './text';
 
@@ -85,20 +85,21 @@ export function Sheet({
         </View>
       ) : (
         // The keyboard pushes the sheet up instead of covering what is being written.
-        <KeyboardAvoidingView
-          behavior="padding"
-          pointerEvents="box-none"
-          className="flex-1 justify-end lg:items-center lg:justify-center"
-        >
-          <View
-            style={{ paddingBottom: Math.max(insets.bottom, 16) }}
-            className="max-h-[90%] rounded-t-[28px] bg-surface px-3 pt-4 lg:w-[440px] lg:rounded-card lg:shadow-lift"
+        <KeyboardAvoidingView behavior="padding" pointerEvents="box-none" className="flex-1">
+          <SlideUp
+            from={desktop ? 40 : screen.height / 2}
+            className="flex-1 justify-end lg:items-center lg:justify-center"
           >
-            <ScrollView keyboardShouldPersistTaps="handled" className="shrink grow-0">
-              {children}
-            </ScrollView>
-            {close}
-          </View>
+            <View
+              style={{ paddingBottom: Math.max(insets.bottom, 16) }}
+              className="max-h-[90%] rounded-t-[28px] bg-surface px-3 pt-4 lg:w-[440px] lg:rounded-card lg:shadow-lift"
+            >
+              <ScrollView keyboardShouldPersistTaps="handled" className="shrink grow-0">
+                {children}
+              </ScrollView>
+              {close}
+            </View>
+          </SlideUp>
         </KeyboardAvoidingView>
       )}
     </Modal>
