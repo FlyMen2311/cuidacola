@@ -17,4 +17,11 @@ export const EVIDENCE_KEY = new RegExp(`^evidence/${UUID}/${UUID}\\.webp$`);
 export const reportedKey = (photoKey: string) => `reported/${photoKey}`;
 export const REPORTED_KEY = new RegExp(`^reported/${UUID}\\.webp$`);
 
-export const PHOTO_KEY = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.webp$/;
+/** A public photo: that of a profile or a pet, or either of the two sizes of one of a gallery. */
+export const PHOTO_KEY = new RegExp(`^${UUID}(-s)?\\.webp$`);
+
+/** The small size of a photo of a gallery, which is kept next to the large one. */
+export const smallKey = (photoKey: string) => photoKey.replace(/\.webp$/, '-s.webp');
+
+/** All that is stored of a photo of a gallery. */
+export const galleryFiles = (photoKey: string) => [photoKey, smallKey(photoKey)];

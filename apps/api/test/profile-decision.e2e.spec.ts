@@ -42,6 +42,12 @@ describe('deciding about a reported profile', () => {
       // Always the same file from the same picture, as the real one does.
       .useValue({
         toAvatar: async (bytes: Uint8Array) => Buffer.concat([Buffer.from('clean '), bytes]),
+        toGallery: async (bytes: Uint8Array) => ({
+          large: Buffer.concat([Buffer.from('large '), bytes]),
+          small: Buffer.concat([Buffer.from('small '), bytes]),
+          width: 1600,
+          height: 1200,
+        }),
       })
       .overrideProvider(PhotoStorage)
       .useValue(storage)

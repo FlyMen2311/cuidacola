@@ -1,4 +1,11 @@
-import { EVIDENCE_KEY, PHOTO_KEY, REPORTED_KEY, reportedKey } from '../domain/photo.js';
+import {
+  EVIDENCE_KEY,
+  galleryFiles,
+  PHOTO_KEY,
+  REPORTED_KEY,
+  reportedKey,
+  smallKey,
+} from '../domain/photo.js';
 import type { ImageProcessor } from './image-processor.port.js';
 import type { PhotoStorage } from './photo-storage.port.js';
 
@@ -20,6 +27,26 @@ export class PhotoLibrary {
     const key = `${crypto.randomUUID()}.webp`;
     await this.storage.put(key, picture);
     return key;
+  }
+
+  /**
+   * Stores the two sizes of a photo of a gallery, and says how big the large one is. Null when it is not
+   * a picture.
+   */
+  async addToGallery(
+    bytes: Uint8Array,
+  ): Promise<{ key: string; width: number; height: number } | null> {
+    const picture = await this.images.toGallery(bytes);
+    if (!picture) return null;
+    const key = `${crypto.randomUUID()}.webp`;
+    try {
+      await this.storage.put(key, picture.large);
+      await this.storage.put(smallKey(key), picture.small);
+    } catch (error) {
+      await this.discard(...galleryFiles(key));
+      throw error;
+    }
+    return { key, width: picture.width, height: picture.height };
   }
 
   /** Stores a picture that proves something, apart from the public ones. Null when it is not a picture. */
@@ -50,11 +77,21 @@ export class PhotoLibrary {
     return fingerprint((await this.read(key)) ?? new Uint8Array());
   }
 
-  /** Whether these bytes are that public photo: the file it was made from, or the photo itself. */
-  async isSame(bytes: Uint8Array, print: string): Promise<boolean> {
-    if ((await fingerprint(bytes)) === print) return true;
-    const picture = await this.images.toAvatar(bytes);
-    return picture !== null && (await fingerprint(picture)) === print;
+  /**
+   * Whether these bytes are one of those public photos: the photo itself, or the file it was made from,
+   * be it for a profile or for a gallery.
+   */
+  async isSame(bytes: Uint8Array, ...prints: string[]): Promise<boolean> {
+    if (prints.length === 0) return false;
+    if (prints.includes(await fingerprint(bytes))) return true;
+    const [avatar, gallery] = [
+      await this.images.toAvatar(bytes),
+      await this.images.toGallery(bytes),
+    ];
+    for (const made of [avatar, gallery?.large]) {
+      if (made && prints.includes(await fingerprint(made))) return true;
+    }
+    return false;
   }
 
   async read(key: string): Promise<Uint8Array | null> {
