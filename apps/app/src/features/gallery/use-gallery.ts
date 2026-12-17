@@ -10,6 +10,7 @@ import { useCallback, useRef, useState } from 'react';
 
 import { sendPhoto } from '../media/send-photo';
 import { API_URL, request } from '../profile/api';
+import { lighten } from './lighten';
 import {
   canRetry,
   failureOf,
@@ -100,7 +101,13 @@ export function useGalleryEditor() {
 
   const send = async ({ uri, mimeType }: Upload): Promise<UploadFailure | null> => {
     try {
-      const response = await sendPhoto(`${API_URL}/v1/me/gallery`, uri, mimeType, 'POST');
+      const light = await lighten(uri, mimeType);
+      const response = await sendPhoto(
+        `${API_URL}/v1/me/gallery`,
+        light.uri,
+        light.mimeType,
+        'POST',
+      ).finally(light.release);
       const body = await response.json().catch(() => null);
       if (response.status !== 201) {
         return failureOf(response.status, (body as { detail?: string } | null)?.detail);
