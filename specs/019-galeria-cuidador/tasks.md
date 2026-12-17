@@ -16,8 +16,18 @@ Orden de dependencia. Cada tarea termina con `pnpm check` en verde y sus pruebas
 - [x] T009 Datos personales: descarga, borrado con la cuenta y borrado a los 6 meses, también de las copias. (FR-011, 014)
 - [x] T009b Revisión de seguridad y privacidad de todo lo anterior, con lo que dice el plan en «Pruebas». Lo que falle se corrige con su
       prueba.
-- [ ] T010 Revisión en navegador (360 px y escritorio), recorridos e2e, accesibilidad, `pnpm check` y los dos tiempos de la spec: subir
+- [x] T010 Revisión en navegador (360 px y escritorio), recorridos e2e, accesibilidad, `pnpm check` y los dos tiempos de la spec: subir
       cuatro fotos en menos de un minuto y ver la ficha en menos de 2,5 segundos.
+      Medido con la CPU frenada 4 veces y fotos de 12 megapíxeles (unos 3,3 MB cada una):
+
+      | | 4G normal (9/5 Mbps) | 4G lento (1,6/0,75 Mbps) |
+      |---|---|---|
+      | Subir cuatro fotos | 28 s | 157 s |
+      | Primera foto de la ficha, antes | 5,3 s | 9,4 s |
+      | Primera foto de la ficha, ahora | 0,8 s | 1,1 s |
+
+      La primera foto esperaba a que arrancara la app; ahora va en la página que manda el servidor (`components/ui/picture.web.tsx`).
+      Desde el navegador, las fotos de 48 megapíxeles (de 8 a 15 MB) pasan del límite de 5 MB y se rechazan con su motivo.
 - [ ] T011 Documentación: roadmap, `docs/competencia.md`, `docs/arquitectura.md`, `docs/produccion.md` y notas en la 004, la 005, la 015 y la 018. Además, las
       consultas de «Cómo se mide» (cuidadores con 3 fotos o más, y solicitudes con galería y sin ella), solo con totales.
 

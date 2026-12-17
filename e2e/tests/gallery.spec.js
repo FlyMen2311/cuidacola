@@ -129,6 +129,14 @@ test('a visitor sees the home of the sitter and opens the photos at full size', 
   // Already in what the server answers, for who has no scripts.
   expect(await (await visitor.request.get(`${origin}/sitters/${id}`)).text()).toContain('Su casa');
 
+  // With the photos: the first one does not wait for the code of the app (2.5 seconds with 4G).
+  const plain = await (await browser.newContext({ javaScriptEnabled: false })).newPage();
+  await plain.goto(`/sitters/${id}`);
+  const home = plain.getByRole('button', { name: 'El patio' }).locator('img');
+  await expect(home).toBeVisible();
+  await expect.poll(() => home.evaluate((one) => one.naturalWidth > 0)).toBe(true);
+  await plain.context().close();
+
   const asked = [];
   visitor.on('request', (one) => {
     if (one.url().includes('/v1/photos/')) asked.push(one.url());
