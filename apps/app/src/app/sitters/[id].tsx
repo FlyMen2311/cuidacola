@@ -15,6 +15,7 @@ import { Button } from '../../components/ui/button';
 import { Text } from '../../components/ui/text';
 import { authClient } from '../../features/auth/client';
 import { CancellationPolicy } from '../../features/bookings/cancellation-policy';
+import { HomePhotos } from '../../features/gallery/home-photos';
 import { photoUrl } from '../../features/media/photo';
 import { ProfileReportForm, ReviewReportForm } from '../../features/reports/text-report-form';
 import { useSitterReviews } from '../../features/reviews/api';
@@ -197,6 +198,8 @@ function Profile({ sitter }: { sitter: PublicSitter }) {
           ) : null}
         </View>
       </Rise>
+      <HomePhotos photos={sitter.gallery} name={sitter.firstName} />
+
       <Rise order={1}>
         <Text className="text-base text-ink">{sitter.description}</Text>
       </Rise>
