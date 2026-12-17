@@ -15,6 +15,7 @@ import {
 import { useReducedMotion } from 'react-native-reanimated';
 
 import { PressableScale } from '../../components/motion';
+import { LightStatusIcons } from '../../components/status-icons';
 import { SafeArea } from '../../components/ui/safe-area';
 import { Text } from '../../components/ui/text';
 import { useThemeColor } from '../../hooks/use-theme-color';
@@ -125,6 +126,7 @@ export function Viewer({
       onRequestClose={onClose}
       accessibilityLabel={t('gallery.viewer', { name })}
     >
+      <LightStatusIcons />
       <SafeArea className="flex-1 bg-ink">
         <View className="flex-row items-center justify-between p-4">
           <Text accessibilityLiveRegion="polite" className="font-semibold text-surface">

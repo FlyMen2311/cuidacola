@@ -74,6 +74,7 @@
   "common": {
     "skip": "Saltar al contenido",
     "back": "Volver",
+    "close": "Cerrar",
     "home": "Volver al inicio",
     "goToSignIn": "Ir a entrar",
     "loading": "Cargando",

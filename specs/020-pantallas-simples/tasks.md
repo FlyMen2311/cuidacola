@@ -5,7 +5,7 @@ axe y capturas a 360, 390, 1280, 1920 y 2560 px, con datos y sin ellos. Las pant
 
 ## Base
 
-- [ ] T001 Piezas comunes: `menu.tsx` (D5, D13) y `row.tsx` (D9) en `apps/app/src/components/ui/`, con teclado, foco y lector de pantalla, y los
+- [x] T001 Piezas comunes: `menu.tsx` (D5, D13) y `row.tsx` (D9) en `apps/app/src/components/ui/`, con teclado, foco y lector de pantalla, y los
       iconos de la barra de estado en `components/page.tsx`, `screen.tsx` y la portada (D12). (FR-001, 009, 010)
 
 ## Historias 1 y 2: buscar y elegir (P1)
