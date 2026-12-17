@@ -860,6 +860,7 @@
       "choose": {
         "kept": "Mantener la ficha",
         "photo_removed": "Retirar la foto",
+        "gallery_removed": "Retirar fotos de la galería",
         "hidden": "Ocultar la ficha hasta que la corrija",
         "both": "Retirar la foto y ocultar la ficha",
         "suspended": "Suspender la cuenta: estafa, peligro o la misma falta otra vez",
@@ -868,6 +869,7 @@
       "outcome": {
         "kept": "Ficha mantenida",
         "photo_removed": "Foto retirada",
+        "gallery_removed": "Fotos de la galería retiradas",
         "hidden": "Ficha oculta",
         "suspended": "Cuenta suspendida",
         "restored": "Medida quitada"

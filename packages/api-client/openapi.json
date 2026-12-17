@@ -6716,6 +6716,7 @@
                             "enum": [
                               "kept",
                               "photo_removed",
+                              "gallery_removed",
                               "hidden",
                               "suspended",
                               "restored"
@@ -6747,6 +6748,7 @@
                         "enum": [
                           "kept",
                           "photo_removed",
+                          "gallery_removed",
                           "hidden",
                           "suspended",
                           "restored"
@@ -6850,6 +6852,7 @@
                       "enum": [
                         "kept",
                         "photo_removed",
+                        "gallery_removed",
                         "hidden",
                         "suspended",
                         "restored"

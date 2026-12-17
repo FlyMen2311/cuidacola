@@ -1,6 +1,6 @@
 # Spec 019: Galería de fotos del cuidador
 
-Estado: **aprobada el 2026-12-17** por el product owner, con las cuatro decisiones del final. Plan pendiente de su aprobación.
+Estado: **aprobada el 2026-12-17** por el product owner, con las cuatro decisiones del final. Plan aprobado el mismo día.
 Depende de la 004 (perfil de cuidador), la 005 (búsqueda y ficha pública) y la 018 (denuncia de fichas), todas en uso.
 Recoge lo que quedó pendiente de la galería en la 015 (T004).
 

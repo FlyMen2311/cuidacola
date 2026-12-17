@@ -474,10 +474,13 @@ export class DrizzleProfileReportRepository extends ProfileReportRepository {
         { name: publicName(shown.firstName, shown.lastName), description: shown.description },
       ),
       photoBanned: photoHash !== null,
+      // Nobody has a gallery yet (spec 019, T007).
+      galleryBanned: false,
     };
     const state: ProfileState = {
       ...measures,
       hasPhoto: shown.photoKey !== null,
+      gallery: [],
       suspended,
       measuresBy: measuresInForce(decisions, measures),
       openReports: await db.$count(

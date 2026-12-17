@@ -32,6 +32,10 @@ const TO_REPORTER: Record<Told, { subject: string; what: string }> = {
     subject: 'Hemos retirado la foto de la ficha que denunciaste',
     what: 'hemos decidido retirar su foto. La ficha no saldrá en la búsqueda mientras no tenga otra',
   },
+  gallery_removed: {
+    subject: 'Hemos retirado fotos de la ficha que denunciaste',
+    what: 'hemos decidido retirar una o varias fotos de su galería. El resto de la ficha sigue viéndose',
+  },
   hidden: {
     subject: 'Hemos ocultado la ficha que denunciaste',
     what: 'hemos decidido ocultarla hasta que el cuidador la corrija',

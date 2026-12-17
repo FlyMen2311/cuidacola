@@ -2,7 +2,7 @@
 
 Orden de dependencia. Cada tarea termina con `pnpm check` en verde y sus pruebas.
 
-- [ ] T001 Dominio: máximo, orden, descripción y las medidas que se combinan con `gallery_removed`, con pruebas antes. (FR-003, 007, 012)
+- [x] T001 Dominio: máximo, orden, descripción y las medidas que se combinan con `gallery_removed`, con pruebas antes. (FR-003, 007, 012)
 - [ ] T002 Migración y tablas (D1, D8, D10), con una prueba de que las denuncias, copias y decisiones anteriores siguen igual.
 - [ ] T003 Fotos en dos tamaños, sin recortar y sin metadatos (D2). (FR-004, 006)
 - [ ] T004 API del cuidador: ver, subir, ordenar, describir y quitar; y la galería en la ficha pública. (historia 1, FR-001, 002, 005, 008,

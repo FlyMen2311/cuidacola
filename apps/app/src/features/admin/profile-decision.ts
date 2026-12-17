@@ -10,6 +10,7 @@ export type HideChoice = ProfilePart | 'name_description';
 export const OUTCOMES: Record<ProfileMeasure, ProfileOutcome[]> = {
   kept: ['kept'],
   photo_removed: ['photo_removed'],
+  gallery_removed: ['gallery_removed'],
   hidden: ['hidden'],
   both: ['photo_removed', 'hidden'],
   suspended: ['suspended'],

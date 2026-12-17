@@ -106,8 +106,8 @@ export class ProfileReports {
   }
 
   async decide(asked: ProfileDecision): Promise<ProfileDecisionRefusal | null> {
-    const { sitterId, adminId } = asked;
-    const verdict = { outcomes: asked.outcomes, hide: asked.hide, reason: asked.reason.trim() };
+    const { sitterId, adminId, outcomes, hide, photos } = asked;
+    const verdict = { outcomes, hide, photos, reason: asked.reason.trim() };
     const sanction = verdict.outcomes.includes('suspended') ? 'suspension' : 'no_action';
     const badly = decisionProblem(sanction, verdict.reason, asked.until, this.now());
     if (badly) return badly;

@@ -56,6 +56,8 @@ describe('hiddenParts', () => {
 describe('profileDecisionProblem', () => {
   const reported: ProfileState = {
     hasPhoto: true,
+    gallery: ['one', 'two'],
+    galleryBanned: false,
     hidden: [],
     photoBanned: false,
     suspended: false,
@@ -66,6 +68,7 @@ describe('profileDecisionProblem', () => {
   const verdict = (outcomes: ProfileOutcome[], more: Partial<ProfileVerdict> = {}) => ({
     outcomes,
     hide: outcomes.includes('hidden') ? (['description'] as const) : [],
+    photos: outcomes.includes('gallery_removed') ? ['one'] : [],
     reason: 'x'.repeat(MIN_REASON),
     ...more,
   });
@@ -76,7 +79,7 @@ describe('profileDecisionProblem', () => {
     who = admin,
   ) => profileDecisionProblem({ ...reported, ...state }, who, verdict(outcomes, more));
 
-  it.each([['kept'], ['photo_removed'], ['hidden'], ['suspended']] as const)(
+  it.each([['kept'], ['photo_removed'], ['gallery_removed'], ['hidden'], ['suspended']] as const)(
     'answers the reports with %s',
     (outcome) => expect(problem({}, [outcome])).toBeNull(),
   );
@@ -87,6 +90,21 @@ describe('profileDecisionProblem', () => {
     expect(problem({}, ['kept', 'hidden'])).toBe('BAD_COMBINATION');
     expect(problem({}, ['suspended', 'photo_removed'])).toBe('BAD_COMBINATION');
     expect(problem({}, ['hidden', 'hidden'])).toBe('BAD_COMBINATION');
+  });
+
+  it('removes photos of the gallery, also with the other two', () => {
+    expect(problem({}, ['gallery_removed', 'hidden'])).toBeNull();
+    expect(problem({}, ['photo_removed', 'gallery_removed'])).toBeNull();
+    expect(problem({}, ['photo_removed', 'gallery_removed', 'hidden'])).toBeNull();
+    expect(problem({}, ['gallery_removed', 'suspended'])).toBe('BAD_COMBINATION');
+    expect(problem({}, ['gallery_removed', 'gallery_removed', 'hidden'])).toBe('BAD_COMBINATION');
+  });
+
+  it('says which photos of the gallery go, and only those that are there', () => {
+    expect(problem({}, ['gallery_removed'], { photos: ['one', 'two'] })).toBeNull();
+    expect(problem({}, ['gallery_removed'], { photos: [] })).toBe('PHOTOS_REQUIRED');
+    expect(problem({}, ['gallery_removed'], { photos: ['one', 'gone'] })).toBe('NO_PHOTO');
+    expect(problem({}, ['hidden'], { photos: ['one'] })).toBe('BAD_COMBINATION');
   });
 
   it('says what has to be corrected to hide it, and only then', () => {
@@ -130,6 +148,7 @@ describe('profileDecisionProblem', () => {
     expect(problem(measured, ['restored'], {}, { ...admin, id: 'first' })).toBe(
       'CONFLICT_OF_INTEREST',
     );
+    expect(problem({ ...measured, hidden: [], galleryBanned: true }, ['restored'])).toBeNull();
     // Corrected already: there is nothing to undo.
     expect(problem({ ...measured, hidden: [] }, ['restored'])).toBe('ALREADY_DECIDED');
   });
@@ -139,6 +158,8 @@ describe('what is offered', () => {
   const admin = { id: 'admin', involved: false };
   const state: ProfileState = {
     hasPhoto: false,
+    gallery: [],
+    galleryBanned: false,
     hidden: [],
     photoBanned: false,
     suspended: false,
@@ -149,6 +170,7 @@ describe('what is offered', () => {
   it('offers only what would be accepted', () => {
     expect(profileOptions(state, admin)).toEqual(['kept', 'hidden', 'suspended']);
     expect(profileOptions({ ...state, hasPhoto: true }, admin)).toContain('photo_removed');
+    expect(profileOptions({ ...state, gallery: ['one'] }, admin)).toContain('gallery_removed');
     // With the presentation hidden, the name can still be.
     expect(profileOptions({ ...state, hidden: ['description'] }, admin)).toContain('hidden');
     expect(profileOptions({ ...state, hidden: ['name', 'description'] }, admin)).not.toContain(
@@ -171,13 +193,28 @@ describe('measuresInForce', () => {
   const by = (decidedBy: string, outcome: ProfileOutcome) => ({ decidedBy, outcome });
   it('tells who took what is still there', () => {
     const decisions = [by('a', 'hidden'), by('b', 'kept'), by('c', 'photo_removed')];
-    expect(measuresInForce(decisions, { hidden: ['name'], photoBanned: true })).toEqual(['a', 'c']);
-    expect(measuresInForce(decisions, { hidden: [], photoBanned: true })).toEqual(['c']);
-    expect(measuresInForce(decisions, { hidden: ['name'], photoBanned: false })).toEqual(['a']);
+    expect(
+      measuresInForce(decisions, { hidden: ['name'], photoBanned: true, galleryBanned: false }),
+    ).toEqual(['a', 'c']);
+    expect(
+      measuresInForce(decisions, { hidden: [], photoBanned: true, galleryBanned: false }),
+    ).toEqual(['c']);
+    expect(
+      measuresInForce(decisions, { hidden: ['name'], photoBanned: false, galleryBanned: false }),
+    ).toEqual(['a']);
+  });
+
+  it('counts the photos of the gallery that cannot come back', () => {
+    const decisions = [by('a', 'gallery_removed'), by('b', 'kept')];
+    const now = { hidden: [], photoBanned: false };
+    expect(measuresInForce(decisions, { ...now, galleryBanned: true })).toEqual(['a']);
+    expect(measuresInForce(decisions, { ...now, galleryBanned: false })).toEqual([]);
   });
 
   it('forgets what was undone', () => {
     const decisions = [by('a', 'hidden'), by('b', 'restored'), by('c', 'hidden')];
-    expect(measuresInForce(decisions, { hidden: ['name'], photoBanned: false })).toEqual(['c']);
+    expect(
+      measuresInForce(decisions, { hidden: ['name'], photoBanned: false, galleryBanned: false }),
+    ).toEqual(['c']);
   });
 });

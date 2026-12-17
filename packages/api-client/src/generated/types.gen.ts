@@ -1825,12 +1825,12 @@ export type AdminProfileResponses = {
             createdAt: string;
         }>;
         decisions: Array<{
-            outcome: 'kept' | 'photo_removed' | 'hidden' | 'suspended' | 'restored';
+            outcome: 'kept' | 'photo_removed' | 'gallery_removed' | 'hidden' | 'suspended' | 'restored';
             reason: string;
             decidedAt: string;
             byMe: boolean;
         }>;
-        options: Array<'kept' | 'photo_removed' | 'hidden' | 'suspended' | 'restored'>;
+        options: Array<'kept' | 'photo_removed' | 'gallery_removed' | 'hidden' | 'suspended' | 'restored'>;
         conflict: boolean;
     };
 };
@@ -1854,7 +1854,7 @@ export type AdminProfilePhotoResponse = AdminProfilePhotoResponses[keyof AdminPr
 
 export type DecideProfileData = {
     body: {
-        outcomes: Array<'kept' | 'photo_removed' | 'hidden' | 'suspended' | 'restored'>;
+        outcomes: Array<'kept' | 'photo_removed' | 'gallery_removed' | 'hidden' | 'suspended' | 'restored'>;
         hide?: Array<'name' | 'description'>;
         reason: string;
         version: string;
