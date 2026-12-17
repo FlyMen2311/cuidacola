@@ -8,10 +8,10 @@ const tones: Record<Booking['status'], string> = {
   requested: 'bg-sun',
   accepted: 'bg-forest',
   awaiting_payment: 'bg-sun',
-  completed: 'bg-cream',
+  completed: 'bg-mist',
   declined: 'bg-coral-soft',
   cancelled: 'bg-coral-soft',
-  expired: 'bg-cream',
+  expired: 'bg-mist',
 };
 
 export function StatusTag({ status }: { status: Booking['status'] }) {

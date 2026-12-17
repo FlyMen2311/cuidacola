@@ -7,22 +7,29 @@ import { Celebration } from '../../components/celebration';
 import { Rise } from '../../components/motion';
 import { Avatar } from '../../components/ui/avatar';
 import { Button } from '../../components/ui/button';
+import { Fold } from '../../components/ui/fold';
 import { Text } from '../../components/ui/text';
 import { BlockSection } from '../blocks/block-section';
+import { useDispute } from '../disputes/api';
 import { DisputeSection } from '../disputes/dispute-section';
 import { photoUrl } from '../media/photo';
-import { PaymentSection } from '../payments/payment-section';
+import { MoneyLine, PayNow, useMoney } from '../payments/booking-money';
+import { PayoutSetup } from '../payments/payout-setup';
 import { PetPicture } from '../pets/pet-picture';
 import { ReportSection } from '../reports/report-section';
-import { ReviewSection } from '../reviews/review-section';
-import { euros } from '../sitter/money';
+import { useBookingReview } from '../reviews/api';
+import { ReviewForm, ReviewsFold } from '../reviews/review-section';
 import { answer, type Booking } from './api';
-import { period, shownMoment } from './calendar';
+import { period, shownMoment, today } from './calendar';
 import { CancelSection } from './cancel-section';
+import { nextStep } from './next-step';
 import { StatusTag } from './status';
 import { SubstitutesSection } from './substitutes-section';
 
-/** What there is to see and do about a booking, on a phone page or in the desktop panel. */
+/**
+ * A booking, on a phone page or in the desktop panel (spec 020, D7 and D8): how it is and the one thing to do,
+ * what was agreed in one box, and what goes wrong now and then behind «Ayuda con esta reserva».
+ */
 export function BookingDetail({
   booking,
   reload,
@@ -38,35 +45,59 @@ export function BookingDetail({
   const router = useRouter();
   const [failure, setFailure] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
-  // Bumped when a dispute is opened or answered, so that the money block reads itself again.
+  // Bumped when a dispute is opened or answered, so that the money reads itself again.
   const [moneyVersion, setMoneyVersion] = useState(0);
   const [justPaid, setJustPaid] = useState(false);
+  const [reviewOpen, setReviewOpen] = useState(false);
+
+  const { id, role, other } = booking;
+  const name = other.firstName;
+  const cancelled = booking.status === 'cancelled';
+  const money = useMoney({
+    id,
+    cancelled,
+    refresh: moneyVersion,
+    onChange: (status) => {
+      if (status === 'held') setJustPaid(true);
+      reload();
+    },
+  });
+  const disputes = useDispute(id);
+  const reviewing = useBookingReview(id);
+
+  const dispute = disputes.state?.dispute ?? null;
+  const disputed = dispute !== null && dispute.status !== 'resolved';
+  const reviews = reviewing.state;
+  const canReview = booking.status === 'completed' && Boolean(reviews?.canReview);
+  const { says, action } = nextStep(booking, { canReview, disputed, today: today() });
 
   const say = async (status: 'accepted' | 'declined') => {
     setBusy(status);
-    const result = await answer(booking.id, status);
+    const result = await answer(id, status);
     setFailure('failure' in result ? result.failure : null);
     await reload();
     setBusy(null);
   };
-  const may = (status: 'accepted' | 'declined' | 'cancelled') => booking.choices.includes(status);
 
-  const next =
-    booking.status === 'requested'
-      ? t(booking.role === 'sitter' ? 'bookings.nextAccept' : 'bookings.nextWait')
-      : null;
-
-  // While it waits for payment, the owner has the payment first: it is the one thing left to do.
-  const payFirst = booking.status === 'awaiting_payment' && booking.role === 'owner';
-  const money = (
-    <PaymentSection
-      id={booking.id}
-      role={booking.role}
-      cancelled={booking.status === 'cancelled'}
-      refresh={moneyVersion}
-      payBy={booking.payBy}
-      onChange={(status) => {
-        if (status === 'held') setJustPaid(true);
+  const write = inChat ? null : (
+    <Button
+      variant={action === 'write' ? 'primary' : 'soft'}
+      label={
+        booking.unread
+          ? t('chat.openUnread', { count: booking.unread })
+          : action === null
+            ? t('chat.read')
+            : t('chat.open', { name })
+      }
+      onPress={() => router.push({ pathname: '/chat', params: { booking: id } })}
+    />
+  );
+  const disputeBlock = (
+    <DisputeSection
+      id={id}
+      disputes={disputes}
+      onChanged={() => {
+        setMoneyVersion((now) => now + 1);
         reload();
       }}
     />
@@ -80,121 +111,128 @@ export function BookingDetail({
         </View>
       ) : null}
       <Rise>
-        <View className="flex-row items-center gap-4 rounded-card bg-surface p-4 shadow-card">
-          <Avatar
-            size="lg"
-            uri={booking.other.photo && photoUrl(booking.other.photo)}
-            name={booking.other.firstName}
-          />
-          <View className="flex-1 gap-1">
-            <Text variant="title" numberOfLines={1}>
-              {`${booking.other.firstName} ${booking.other.lastInitial}.`}
-            </Text>
-            <Text className="text-sm">{booking.other.city}</Text>
+        <View className="gap-3 rounded-card bg-surface p-4 shadow-card">
+          <View className="gap-2">
             <StatusTag status={booking.status} />
-            {booking.cancelledBy ? (
-              <Text className="text-sm">{t(`bookings.cancelledBy.${booking.cancelledBy}`)}</Text>
-            ) : null}
+            <Text variant="title" accessibilityRole="header" aria-level={2}>
+              {t(`bookings.says.${says}`, { name })}
+            </Text>
           </View>
+          {says === 'waitPayment' && booking.payBy ? (
+            <Text className="text-ink">
+              {t('bookings.payWaiting', { when: shownMoment(booking.payBy) })}
+            </Text>
+          ) : null}
+          {action === 'pay' ? <PayNow money={money} payBy={booking.payBy} /> : null}
+          {action === 'answer' ? (
+            <View className="gap-2">
+              <Button
+                label={t('bookings.accept')}
+                loading={busy === 'accepted'}
+                onPress={() => say('accepted')}
+              />
+              {booking.choices.includes('declined') ? (
+                <Button
+                  variant="critical"
+                  label={t('bookings.decline')}
+                  loading={busy === 'declined'}
+                  onPress={() => say('declined')}
+                />
+              ) : null}
+            </View>
+          ) : null}
+          {action === 'review' ? (
+            reviewOpen ? (
+              <ReviewForm focused id={id} role={role} reviewing={reviewing} />
+            ) : (
+              <Button label={t('reviews.write', { name })} onPress={() => setReviewOpen(true)} />
+            )
+          ) : null}
+          {write}
         </View>
       </Rise>
       {sent && booking.status === 'requested' ? (
         <Celebration title={t('bookings.sentTitle')} body={t('bookings.sentBody')} />
-      ) : next ? (
-        <View className="rounded-control bg-sun-soft p-3">
-          <Text className="text-ink">{next}</Text>
-        </View>
-      ) : null}
-      {booking.status === 'awaiting_payment' && booking.role === 'sitter' && booking.payBy ? (
-        <View className="rounded-control bg-sun-soft p-3">
-          <Text className="text-ink">
-            {t('bookings.payWaiting', { when: shownMoment(booking.payBy) })}
-          </Text>
-        </View>
       ) : null}
       {justPaid ? (
         <Celebration title={t('bookings.paidTitle')} body={t('bookings.paidBody')} />
       ) : null}
-      {payFirst ? money : null}
-
-      <Rise order={1}>
-        <View className="gap-1 rounded-card bg-surface p-4 shadow-card">
-          <Text variant="title">{t(`sitter.${booking.service}`)}</Text>
-          <Text className="text-ink">{period(booking.from, booking.to)}</Text>
-          <Text className="font-semibold text-ink">
-            {t('bookings.total', { amount: euros(booking.totalCents) })}
-          </Text>
-          {booking.message ? <Text className="text-ink">{`“${booking.message}”`}</Text> : null}
-        </View>
-      </Rise>
-
-      {booking.pets.map((pet, index) => (
-        <View
-          // biome-ignore lint/suspicious/noArrayIndexKey: a stored copy that never reorders.
-          key={index}
-          className="flex-row gap-4 rounded-card bg-mist p-4"
-        >
-          <PetPicture pet={pet} />
-          <View className="flex-1">
-            <Text variant="title">{pet.name}</Text>
-            <Text className="text-sm">
-              {[t(`pets.species.${pet.species}`), pet.size && t(`pets.size.${pet.size}`)]
-                .filter(Boolean)
-                .join(' · ')}
-            </Text>
-            {pet.notes ? <Text className="text-ink">{pet.notes}</Text> : null}
-          </View>
-        </View>
-      ))}
-
-      {payFirst ? null : money}
-
-      {may('accepted') ? (
-        <Button
-          label={t('bookings.accept')}
-          loading={busy === 'accepted'}
-          onPress={() => say('accepted')}
-        />
-      ) : null}
-      {inChat ? null : (
-        <Button
-          variant="soft"
-          label={
-            booking.unread
-              ? t('chat.openUnread', { count: booking.unread })
-              : t('chat.open', { name: booking.other.firstName })
-          }
-          onPress={() => router.push({ pathname: '/chat', params: { booking: booking.id } })}
-        />
-      )}
-
-      <ReviewSection id={booking.id} role={booking.role} done={booking.status === 'completed'} />
-
-      {may('declined') ? (
-        <Button
-          variant="critical"
-          label={t('bookings.decline')}
-          loading={busy === 'declined'}
-          onPress={() => say('declined')}
-        />
-      ) : null}
-      {booking.status === 'cancelled' &&
-      booking.cancelledBy === 'sitter' &&
-      booking.role === 'owner' ? (
+      {disputed ? disputeBlock : null}
+      {cancelled && booking.cancelledBy === 'sitter' && role === 'owner' ? (
         <SubstitutesSection booking={booking} />
       ) : null}
-      {may('cancelled') ? (
-        <CancelSection booking={booking} onDone={reload} onFailure={setFailure} />
+
+      <Rise order={1}>
+        <View className="gap-3 rounded-card bg-surface p-4 shadow-card">
+          <View className="flex-row items-center gap-3">
+            <Avatar size="md" uri={other.photo && photoUrl(other.photo)} name={name} />
+            <View className="flex-1">
+              <Text variant="title" numberOfLines={1}>
+                {`${name} ${other.lastInitial}.`}
+              </Text>
+              <Text className="text-sm">{other.city}</Text>
+            </View>
+          </View>
+          <View>
+            <Text className="font-semibold text-ink">{t(`sitter.${booking.service}`)}</Text>
+            <Text className="text-ink">{period(booking.from, booking.to)}</Text>
+          </View>
+          {booking.pets.map((pet, index) => (
+            <View
+              // biome-ignore lint/suspicious/noArrayIndexKey: a stored copy that never reorders.
+              key={index}
+              className="flex-row items-center gap-3"
+            >
+              <PetPicture size="md" pet={pet} />
+              <View className="flex-1">
+                <Text className="font-semibold text-ink">{pet.name}</Text>
+                <Text className="text-sm">
+                  {[t(`pets.species.${pet.species}`), pet.size && t(`pets.size.${pet.size}`)]
+                    .filter(Boolean)
+                    .join(' · ')}
+                </Text>
+                {pet.notes ? <Text className="text-ink text-sm">{pet.notes}</Text> : null}
+              </View>
+            </View>
+          ))}
+          {booking.message ? <Text className="text-ink">{`“${booking.message}”`}</Text> : null}
+          <View className="border-mist border-t pt-2">
+            <MoneyLine
+              money={money}
+              role={role}
+              totalCents={booking.totalCents}
+              cancelled={cancelled}
+            />
+          </View>
+        </View>
+      </Rise>
+      {/* Without it the sitter is not paid: it is not left behind a line that opens. */}
+      {money.state?.payoutBlocked ? <PayoutSetup waiting /> : null}
+
+      {reviews && (booking.status === 'completed' || reviews.mine) ? (
+        <ReviewsFold
+          id={id}
+          role={role}
+          reviewing={reviewing}
+          withForm={canReview && action !== 'review'}
+        />
       ) : null}
-      <DisputeSection
-        id={booking.id}
-        onChanged={() => {
-          setMoneyVersion((now) => now + 1);
-          reload();
-        }}
-      />
-      <ReportSection id={booking.id} />
-      <BlockSection bookingId={booking.id} name={booking.other.firstName} />
+      {dispute && !disputed ? disputeBlock : null}
+
+      <Fold label={t('bookings.help')}>
+        {booking.choices.includes('cancelled') ? (
+          <CancelSection booking={booking} onDone={reload} onFailure={setFailure} />
+        ) : null}
+        {dispute ? null : disputeBlock}
+        {/* Opened from here, it has gone to the top: whoever is here would not see it. */}
+        {disputed && dispute.byMe ? (
+          <Text accessibilityRole="alert" className="text-ink">
+            {t('bookings.disputeAbove')}
+          </Text>
+        ) : null}
+        <ReportSection id={id} />
+        <BlockSection bookingId={id} name={name} />
+      </Fold>
     </>
   );
 }

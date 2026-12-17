@@ -1,51 +1,103 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { View } from 'react-native';
+import { Platform, View, type ViewInstance } from 'react-native';
 
 import { Button } from '../../components/ui/button';
 import { Field } from '../../components/ui/field';
+import { Fold } from '../../components/ui/fold';
 import { Text } from '../../components/ui/text';
 import { useReport } from '../reports/text-report-form';
-import { sendReply, sendReview, useBookingReview } from './api';
+import { sendReply, sendReview, type useBookingReview } from './api';
 import { ReplyBlock } from './reply-block';
 import { ReviewComment } from './review-comment';
 import { REVIEW_DAYS } from './review-days';
 import { ReviewsExplained } from './reviews-explained';
 import { RatingTag, Stars } from './stars';
 
-/** On a finished booking: write yours, see what the other wrote, and how they are rated. */
-export function ReviewSection({
+type Reviewing = ReturnType<typeof useBookingReview>;
+type Role = 'owner' | 'sitter';
+
+/** Writing mine, on a finished booking. It opens from its button, which is gone: it takes the focus. */
+export function ReviewForm({
   id,
   role,
-  done,
+  reviewing,
+  focused = false,
 }: {
   id: string;
-  role: 'owner' | 'sitter';
-  done: boolean;
+  role: Role;
+  reviewing: Reviewing;
+  focused?: boolean;
 }) {
   const { t } = useTranslation();
-  const { state, reload } = useBookingReview(id);
   const [rating, setRating] = useState(0);
   const [comment, setComment] = useState('');
   const [failure, setFailure] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const [answer, setAnswer] = useState('');
-  const [replyFailure, setReplyFailure] = useState<string | null>(null);
-  const [replying, setReplying] = useState(false);
-  const report = useReport('review', state?.theirs?.id ?? '', t('reviews.theirs'));
-
-  if (!state) return null;
-  const { canReview, mine, theirs, waiting, about } = state;
-  if (!done && !mine) return null;
+  const top = useRef<ViewInstance>(null);
+  useEffect(() => {
+    if (focused && Platform.OS === 'web') top.current?.focus();
+  }, [focused]);
 
   const submit = async () => {
     if (rating === 0) return setFailure('reviewNoRating');
     setBusy(true);
     const failed = await sendReview(id, rating, comment.trim() || null);
     setFailure(failed);
-    if (!failed) await reload();
+    if (!failed) await reviewing.reload();
     setBusy(false);
   };
+
+  return (
+    <View ref={top} tabIndex={-1} className="gap-3 outline-none web:scroll-my-24">
+      <Text className="text-ink">
+        {t(role === 'owner' ? 'reviews.askOwner' : 'reviews.askSitter')}
+      </Text>
+      <Stars value={rating} onChange={setRating} />
+      <View className="gap-1">
+        <Text variant="label">{t('reviews.comment')}</Text>
+        <Field
+          box="short"
+          accessibilityLabel={t('reviews.comment')}
+          value={comment}
+          onChangeText={setComment}
+          multiline
+          maxLength={1000}
+        />
+      </View>
+      {failure ? (
+        <Text accessibilityRole="alert" className="text-sm text-danger">
+          {t(`errors.${failure}`)}
+        </Text>
+      ) : null}
+      <Button label={t('reviews.send')} loading={busy} onPress={submit} />
+      <Text className="text-sm">{t('reviews.blind', { days: REVIEW_DAYS })}</Text>
+    </View>
+  );
+}
+
+/** What each side wrote, how the other is rated and how reviews work, in one line that opens. */
+export function ReviewsFold({
+  id,
+  role,
+  reviewing,
+  withForm,
+}: {
+  id: string;
+  role: Role;
+  reviewing: Reviewing;
+  /** Something more pressing has the button, and mine can still be written: the form is here. */
+  withForm: boolean;
+}) {
+  const { t } = useTranslation();
+  const { state, reload } = reviewing;
+  const report = useReport('review', state?.theirs?.id ?? '', t('reviews.theirs'));
+  const [answer, setAnswer] = useState('');
+  const [replyFailure, setReplyFailure] = useState<string | null>(null);
+  const [replying, setReplying] = useState(false);
+
+  if (!state) return null;
+  const { mine, theirs, waiting, about } = state;
 
   const reply = async () => {
     if (!theirs || replying || !answer.trim()) return;
@@ -59,9 +111,14 @@ export function ReviewSection({
     if (!failed) await reload();
     setReplying(false);
   };
+
+  const value = [
+    mine && t('reviews.yoursShort', { rating: mine.rating }),
+    theirs && t('reviews.theirsShort', { rating: theirs.rating }),
+  ].filter(Boolean);
+
   return (
-    <View className="gap-3 rounded-card bg-surface p-4 shadow-card">
-      <Text variant="title">{t('reviews.title')}</Text>
+    <Fold label={t('reviews.title')} value={value.join(' · ') || undefined}>
       <ReviewsExplained />
       {about ? (
         <View className="gap-1">
@@ -72,33 +129,7 @@ export function ReviewSection({
         </View>
       ) : null}
 
-      {canReview ? (
-        <View className="gap-3">
-          <Text className="text-ink">
-            {t(role === 'owner' ? 'reviews.askOwner' : 'reviews.askSitter')}
-          </Text>
-          <Stars value={rating} onChange={setRating} />
-          <View className="gap-1">
-            <Text variant="label">{t('reviews.comment')}</Text>
-            <Field
-              box="short"
-              accessibilityLabel={t('reviews.comment')}
-              value={comment}
-              onChangeText={setComment}
-              multiline
-              maxLength={1000}
-            />
-          </View>
-          {failure ? (
-            <Text accessibilityRole="alert" className="text-sm text-danger">
-              {t(`errors.${failure}`)}
-            </Text>
-          ) : null}
-          <Button label={t('reviews.send')} loading={busy} onPress={submit} />
-          <Text className="text-sm">{t('reviews.blind', { days: REVIEW_DAYS })}</Text>
-        </View>
-      ) : null}
-
+      {withForm ? <ReviewForm id={id} role={role} reviewing={reviewing} /> : null}
       {mine ? (
         <View className="gap-1">
           <Text variant="label">{t('reviews.yours')}</Text>
@@ -150,6 +181,6 @@ export function ReviewSection({
           ) : null}
         </View>
       ) : null}
-    </View>
+    </Fold>
   );
 }

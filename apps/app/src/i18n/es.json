@@ -430,18 +430,29 @@
     "cancel": "Cancelar reserva",
     "confirmCancel": "Sí, cancelar",
     "keep": "No cancelar",
-    "nextPay": "Falta el pago para asegurar la reserva",
-    "nextWait": "Esperando a que el cuidador responda",
-    "nextAccept": "Responde a esta solicitud",
-    "nextDone": "Todo listo",
     "sentTitle": "¡Solicitud enviada!",
     "sentBody": "Te avisaremos en cuanto responda. Mientras, puedes escribirle por el chat.",
     "emptyTitle": "Aún no tienes reservas",
     "explore": "Buscar cuidador",
-    "cancelledBy": {
-      "owner": "Cancelada por el dueño",
-      "sitter": "Cancelada por el cuidador"
+    "says": {
+      "dispute": "{{name}} ha abierto una disputa. Falta tu versión.",
+      "pay": "Aceptada. Falta tu pago para confirmarla.",
+      "answer": "{{name}} te pide esta reserva.",
+      "review": "Cuidado terminado. Falta tu valoración.",
+      "wait": "Esperando a que {{name}} responda.",
+      "waitPayment": "Aceptada. Falta el pago de {{name}}.",
+      "confirmed": "Confirmada: el pago ya está hecho.",
+      "done": "Cuidado terminado.",
+      "disputed": "Cuidado terminado, con una disputa abierta.",
+      "declinedByMe": "Rechazaste esta solicitud.",
+      "declinedByThem": "{{name}} ha rechazado la solicitud.",
+      "cancelled": "Reserva cancelada.",
+      "cancelledByOwner": "Cancelada por el dueño",
+      "cancelledBySitter": "Cancelada por el cuidador",
+      "expired": "Caducada: no se confirmó a tiempo."
     },
+    "help": "Ayuda con esta reserva",
+    "disputeAbove": "Tu disputa está al principio de esta reserva.",
     "findAnother": "Buscar otro cuidador",
     "substitutesTitle": "Cuidadores libres esas fechas",
     "substitutesHint": "Pueden cubrir las mismas fechas, el mismo servicio y a tus animales. Eliges tú y revisas la solicitud antes de enviarla.",
@@ -458,6 +469,7 @@
   "chat": {
     "title": "Chat",
     "open": "Escribir a {{name}}",
+    "read": "Ver la conversación",
     "openUnread_one": "Leer {{count}} mensaje nuevo",
     "openUnread_other": "Leer {{count}} mensajes nuevos",
     "unread_one": "{{count}} mensaje sin leer",
@@ -483,6 +495,9 @@
     "comment": "Comentario (opcional)",
     "send": "Enviar valoración",
     "blind": "No se verá hasta que valoréis los dos o pasen {{days}} días, y no se puede cambiar.",
+    "write": "Valorar a {{name}}",
+    "yoursShort": "La tuya: {{rating}}",
+    "theirsShort": "La suya: {{rating}}",
     "yours": "Tu valoración",
     "theirs": "Su valoración",
     "waiting": "Se mostrará su valoración cuando también valore, o pasados {{days}} días.",
@@ -580,12 +595,10 @@
     }
   },
   "payments": {
-    "title": "Pago",
     "pay": "Pagar {{amount}}",
     "heldNote": "El dinero queda retenido y se entrega al cuidador 2 días después de terminar el cuidado, para dar tiempo a reclamar. Si cancelas, te devolvemos todo con 7 días o más de margen, la mitad con 2 a 6 y nada con menos de 2.",
     "simulated": "Pagos de prueba: de momento no se cobra dinero real.",
     "owner": {
-      "unpaid": "Paga para dejar la reserva asegurada: {{amount}}.",
       "held": "Pagado: {{amount}} retenidos hasta 2 días después de terminar el cuidado.",
       "released": "Cuidado terminado: {{amount}} entregados al cuidador.",
       "refunded": "Reserva cancelada: te hemos devuelto {{amount}}.",
@@ -595,14 +608,20 @@
       "pending": "Esperando a que se confirme el pago de {{amount}}. Si cerraste la página de pago, puedes volver a abrirla."
     },
     "sitter": {
-      "unpaid": "Cuando el dueño pague, recibirás {{amount}}.",
       "held": "El dueño ha pagado: recibirás {{amount}} 2 días después de terminar el cuidado.",
       "released": "Entregados: {{amount}}, ya son tuyos.",
       "refunded": "Reserva cancelada: se ha devuelto el pago al dueño.",
       "partly_refunded": "Reserva cancelada por el dueño: recibirás {{amount}}, la parte que no se devolvió, menos la comisión.",
       "cancelledKept": "Reserva cancelada por el dueño: recibes {{amount}}.",
-      "frozen": "Hay una disputa abierta: el dinero sigue retenido hasta que se decida.",
-      "pending": "El dueño está pagando."
+      "frozen": "Hay una disputa abierta: el dinero sigue retenido hasta que se decida."
+    },
+    "short": {
+      "held": "Retenido",
+      "frozen": "Retenido por la disputa",
+      "released": "Entregado",
+      "cancelledKept": "Entregado",
+      "refunded": "Devuelto",
+      "partly_refunded": "Devuelto en parte"
     },
     "continuePay": "Seguir con el pago de {{amount}}",
     "deadline": "Tienes hasta el {{when}} para pagar. Si no, la reserva caduca."

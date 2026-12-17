@@ -271,7 +271,7 @@ test('ask a sitter for a walk, and have it accepted', async ({ page, playwright 
   expect(answered.status()).toBe(201);
   await expect(page.getByText('A las seis.')).toBeVisible({ timeout: 10_000 });
   // On a desktop the whole booking is beside the conversation; on a phone it is one tap away.
-  const beside = page.getByRole('button', { name: 'Cancelar reserva' });
+  const beside = page.getByRole('button', { name: 'Ayuda con esta reserva' });
   if (testInfo.project.name === 'desktop-web') {
     await expect(beside).toBeVisible();
     await page.screenshot({ path: 'test-results/chat-desktop.png' });
@@ -291,10 +291,13 @@ test('ask a sitter for a walk, and have it accepted', async ({ page, playwright 
   // Accepted, but only confirmed once it is paid.
   await expect(page.getByText('Pendiente de pago', { exact: true }).first()).toBeVisible();
   await page.getByRole('button', { name: 'Pagar 9,50 €' }).click();
+  // Where the money is, in a line; the whole of it, on tapping it.
+  await page.getByRole('button', { name: /^Total: 9,50 €\s*Retenido$/ }).click();
   await expect(page.getByText('Pagado: 9,50 € retenidos')).toBeVisible();
   await expect(page.getByText('Confirmada', { exact: true }).first()).toBeVisible();
 
   // Cancelling says what happens to the money before it is done: the day is far ahead, so all of it.
+  await page.getByRole('button', { name: 'Ayuda con esta reserva' }).click();
   await page.getByRole('button', { name: 'Cancelar reserva' }).click();
   await expect(page.getByText('Te devolvemos todo: 9,50 €.')).toBeVisible();
   await expect(page.getByText(/Hasta el .* \(incluido\) te devolveríamos lo mismo/)).toBeVisible();
