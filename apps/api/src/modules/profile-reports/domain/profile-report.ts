@@ -53,6 +53,7 @@ export const hiddenParts = (
 export const PROFILE_OUTCOMES = [
   'kept',
   'photo_removed',
+  'gallery_removed',
   'hidden',
   'suspended',
   'restored',
@@ -62,10 +63,14 @@ export type ProfileOutcome = (typeof PROFILE_OUTCOMES)[number];
 /** How a profile stands when someone is about to decide. */
 export interface ProfileState {
   hasPhoto: boolean;
+  /** The photos of the gallery there are now (spec 019). */
+  gallery: readonly string[];
   /** What is hidden and not corrected yet. */
   hidden: ProfilePart[];
   /** A photo was removed, and that same one cannot be uploaded again. */
   photoBanned: boolean;
+  /** The same for one of the gallery, or more. */
+  galleryBanned: boolean;
   suspended: boolean;
   /** The administrators who took the measures in force now. */
   measuresBy: string[];
@@ -76,6 +81,8 @@ export interface ProfileVerdict {
   outcomes: readonly ProfileOutcome[];
   /** Only to hide it: what is wrong with it. */
   hide: readonly ProfilePart[];
+  /** Only to remove photos of the gallery: which ones. */
+  photos: readonly string[];
   reason: string;
 }
 
@@ -89,6 +96,7 @@ export type ProfileDecisionProblem =
   | 'REASON_TOO_SHORT'
   | 'BAD_COMBINATION'
   | 'HIDE_REQUIRED'
+  | 'PHOTOS_REQUIRED'
   | 'NO_PHOTO'
   | 'ALREADY_DECIDED'
   | 'CONFLICT_OF_INTEREST';
@@ -99,7 +107,7 @@ export type ProfileDecisionProblem =
  */
 export function measuresInForce(
   decisions: { decidedBy: string; outcome: ProfileOutcome }[],
-  now: Pick<ProfileState, 'hidden' | 'photoBanned'>,
+  now: Pick<ProfileState, 'hidden' | 'photoBanned' | 'galleryBanned'>,
 ): string[] {
   const since = decisions.findLastIndex((one) => one.outcome === 'restored') + 1;
   return decisions
@@ -107,35 +115,44 @@ export function measuresInForce(
     .filter(
       ({ outcome }) =>
         (outcome === 'hidden' && now.hidden.length > 0) ||
-        (outcome === 'photo_removed' && now.photoBanned),
+        (outcome === 'photo_removed' && now.photoBanned) ||
+        (outcome === 'gallery_removed' && now.galleryBanned),
     )
     .map((one) => one.decidedBy);
 }
+
+/** What can be decided at once, with one reason (FR-006; spec 019, FR-012). */
+const TOGETHER: readonly ProfileOutcome[] = ['photo_removed', 'gallery_removed', 'hidden'];
 
 /** When the hiding or the removing that undoing would take away was decided. The oldest first. */
 export const measuredOn = (decisions: { decidedAt: Date; outcome: ProfileOutcome }[]): Date[] =>
   decisions
     .slice(decisions.findLastIndex((one) => one.outcome === 'restored') + 1)
-    .filter(({ outcome }) => outcome === 'hidden' || outcome === 'photo_removed')
+    .filter(({ outcome }) => TOGETHER.includes(outcome))
     .map((one) => one.decidedAt);
 
-/** One measure, or the only two that go together: removing the photo and hiding the profile (FR-006). */
 const goTogether = (outcomes: readonly ProfileOutcome[]) =>
   outcomes.length === 1 ||
-  (outcomes.length === 2 && outcomes.includes('photo_removed') && outcomes.includes('hidden'));
+  (outcomes.length > 1 &&
+    new Set(outcomes).size === outcomes.length &&
+    outcomes.every((one) => TOGETHER.includes(one)));
 
-const canUndo = (profile: ProfileState) => profile.hidden.length > 0 || profile.photoBanned;
+const canUndo = (profile: ProfileState) =>
+  profile.hidden.length > 0 || profile.photoBanned || profile.galleryBanned;
 
 /** Whether this administrator may take this decision now. */
 export function profileDecisionProblem(
   profile: ProfileState,
   admin: Decider,
-  { outcomes, hide, reason }: ProfileVerdict,
+  { outcomes, hide, photos, reason }: ProfileVerdict,
 ): ProfileDecisionProblem | null {
   if (reason.trim().length < MIN_REASON) return 'REASON_TOO_SHORT';
   const hides = outcomes.includes('hidden');
-  if (!goTogether(outcomes) || (!hides && hide.length > 0)) return 'BAD_COMBINATION';
+  const clears = outcomes.includes('gallery_removed');
+  if (!goTogether(outcomes)) return 'BAD_COMBINATION';
+  if ((!hides && hide.length > 0) || (!clears && photos.length > 0)) return 'BAD_COMBINATION';
   if (hides && hide.length === 0) return 'HIDE_REQUIRED';
+  if (clears && photos.length === 0) return 'PHOTOS_REQUIRED';
   if (admin.involved) return 'CONFLICT_OF_INTEREST';
   if (outcomes.includes('restored')) {
     if (!canUndo(profile)) return 'ALREADY_DECIDED';
@@ -144,6 +161,7 @@ export function profileDecisionProblem(
   if (profile.openReports === 0) return 'ALREADY_DECIDED';
   if (outcomes.includes('suspended') && profile.suspended) return 'ALREADY_DECIDED';
   if (hides && hide.every((part) => profile.hidden.includes(part))) return 'ALREADY_DECIDED';
+  if (photos.some((id) => !profile.gallery.includes(id))) return 'NO_PHOTO';
   return outcomes.includes('photo_removed') && !profile.hasPhoto ? 'NO_PHOTO' : null;
 }
 
@@ -153,6 +171,7 @@ export const profileOptions = (profile: ProfileState, admin: Decider): ProfileOu
     const complete = {
       outcomes: [outcome],
       hide: outcome === 'hidden' ? PROFILE_PARTS : [],
+      photos: outcome === 'gallery_removed' ? profile.gallery : [],
       reason: 'x'.repeat(MIN_REASON),
     };
     return profileDecisionProblem(profile, admin, complete) === null;

@@ -109,6 +109,8 @@ export class AdminProfilesController {
     const refusal = await this.reports.decide({
       outcomes: [...new Set(body.outcomes)],
       hide: [...new Set(body.hide)],
+      // Nobody has a gallery yet (spec 019, T007).
+      photos: [],
       reason: body.reason,
       version: body.version,
       until: body.until ? new Date(body.until) : null,
@@ -123,6 +125,7 @@ export class AdminProfilesController {
       case 'REASON_TOO_SHORT':
       case 'BAD_COMBINATION':
       case 'HIDE_REQUIRED':
+      case 'PHOTOS_REQUIRED':
       case 'BAD_DATE':
         throw new UnprocessableEntityException(refusal);
       case 'CONFLICT_OF_INTEREST':

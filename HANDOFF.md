@@ -1,12 +1,13 @@
 # Handoff
 
 - Folder: `~/Projects/cuidacola` inside WSL. Do not work in `/mnt/c/Projects/cuidacola`: it is the old copy.
-- Branch: `docs/plan-019`.
-- Spec: `specs/019-galeria-cuidador/spec.md`, approved by the owner on 2026-12-17; its plan and tasks wait for approval. What is left of
+- Branch: `feat/gallery-domain` (019 T001).
+- Spec: `specs/019-galeria-cuidador/spec.md`, approved by the owner on 2026-12-17; like its plan. What is left of
   011 and 012 waits for the owner's accounts and decisions.
-- Last task done: plan and tasks of 019. Build the images with `docker compose build` (no service name).
-- Next task: once the plan of 019 is approved, its T001. Do not write code before.
-- `pnpm check`: passes on `docs/plan-019` (app 90 tests, API 561). Browser journeys: 61 pass, 1 skipped (011 T002c).
+- Last task done: T001 of 019: the rules of the gallery (`modules/gallery/domain`) and the measure `gallery_removed`, declared everywhere but
+  never offered: the API passes an empty gallery until T007. Build the images with `docker compose build` (no service name).
+- Next task: T002, the migration and its tables. The gallery must not be released before T008.
+- `pnpm check`: passes on `feat/gallery-domain` (app 90 tests, API 569). Browser journeys not repeated: no screen changed (61 pass, 1 skipped).
 - Open problems:
   - With Stripe keys in `.env`, 2 journeys of `search.spec.js` fail (accepting needs the payouts set up). Run them as CI does:
     `AUTH_RATE_LIMIT=false API_RATE_LIMIT=false PASSWORD_BREACH_CHECK=false STRIPE_SECRET_KEY= STRIPE_WEBHOOK_SECRET= docker
