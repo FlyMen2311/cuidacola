@@ -9,6 +9,7 @@ import { Loading } from '../components/states';
 import { Button } from '../components/ui/button';
 import { ChipGroup } from '../components/ui/chip-group';
 import { TextField } from '../components/ui/text-field';
+import { GalleryCard } from '../features/gallery/gallery-card';
 import { SignedIn } from '../features/profile/signed-in';
 import { noindex } from '../features/seo/site';
 import { type Offer, storeOffer, useMyOffer } from '../features/sitter/api';
@@ -82,6 +83,7 @@ function OfferForm({ offer }: { offer: Offer | null }) {
       subtitle={t('offer.subtitle')}
       error={failure && t(`errors.${failure}`)}
     >
+      <GalleryCard />
       <TextField
         control={control}
         name="description"

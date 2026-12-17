@@ -24,6 +24,7 @@ const PRIVATE = [
   '/book',
   '/chat',
   '/data',
+  '/gallery',
   '/goodbye',
   '/pet',
   '/pets',

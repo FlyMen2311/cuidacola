@@ -37,6 +37,7 @@ describe('robots.txt', () => {
       '/pets',
       '/profile',
       '/sitter',
+      '/gallery',
     ]) {
       expect(blocks(txt, path), path).toBe(true);
     }
