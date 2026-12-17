@@ -27,7 +27,8 @@ limpia, las guarda y las retira. Los contratos solo añaden campos y rutas.
 - **D9. Retirar fotos de la galería es una medida nueva, `gallery_removed`,** con la lista de las que se retiran. `photo_removed` sigue
   siendo la de perfil, así que lo guardado y lo que ya usa el panel no cambia. Se puede juntar con retirar la foto de perfil y con
   ocultar la ficha, con un solo motivo. Nunca oculta la ficha por sí sola.
-- **D10. Las huellas de las retiradas van en una tabla,** porque pueden ser varias y de decisiones distintas. Ninguna se puede volver a
+- **D10. Las huellas de las retiradas van en una tabla,** porque pueden ser varias y de decisiones distintas. Se guardan las de los dos
+  tamaños, porque el pequeño también se puede descargar de la ficha. Ninguna se puede volver a
   subir, ni a la galería ni como foto de perfil. Deshacer la medida borra las huellas; las fotos las vuelve a subir el cuidador,
   como ya pasa con la de perfil.
 - **D11. Los buscadores siguen viendo la foto de perfil** como imagen de la ficha. Poner la casa de alguien en una vista previa que se
@@ -45,7 +46,7 @@ limpia, las guarda y las retira. Los contratos solo añaden campos y rutas.
 ## Contratos (solo añadidos)
 
 - `GET /v1/me/gallery`: mis fotos en orden, con su descripción, y cuántas caben.
-- `POST /v1/me/gallery`: una imagen, como la foto de perfil. 201 con la foto; 409 `GALLERY_FULL`; 409 `NOT_A_SITTER` con el modo
+- `POST /v1/me/gallery`: una imagen, como la foto de perfil. 201 con la foto; 409 `GALLERY_FULL`; 409 `SITTER_MODE_OFF` con el modo
   cuidador apagado; 413; 422 si no se puede leer o `PHOTO_REMOVED`.
 - `PUT /v1/me/gallery`: `[{ id, caption }]`, en orden. 204; 409 `GALLERY_CHANGED`; 422 si la descripción pasa de 100 caracteres.
 - `DELETE /v1/me/gallery/{id}`: 204 o 404.
@@ -67,6 +68,8 @@ está y la ficha se ve. El aviso dice el motivo y tiene un botón «Entendido».
   los dos tamaños; la galería no se ve con la ficha oculta, apagada o suspendida; la copia no cambia aunque cambie la galería;
   retirar dos de cinco deja tres y la ficha visible; la retirada no vuelve a entrar por ningún sitio.
 - **Regresión:** las pruebas de la 005 y la 018 pasan sin tocar lo que comprueban.
+- **Seguridad y privacidad** (puerta de calidad de la constitución): nadie ve, ordena ni quita lo de otra persona; las copias solo las
+  ve el equipo; los archivos no llevan metadatos; los límites de tamaño y de peticiones se cumplen; nada queda sin borrar.
 - **Navegador:** subir varias, ordenarlas, verlas con el dedo y con el teclado, denunciar y retirar una, en móvil y escritorio, con la
   auditoría de accesibilidad.
 
@@ -76,4 +79,6 @@ está y la ficha se ve. El aviso dice el motivo y tiene un botón «Entendido».
 - **Peso de la ficha:** solo se cargan las primeras fotos pequeñas y el resto al acercarse. Se mide antes de cerrar, en la T010.
 - **Enseñar de más:** una foto de casa puede dar pistas de dónde vive alguien. Se quitan los metadatos y se avisa al subir, pero lo
   que se ve en la foto lo decide cada uno.
+- **La dirección directa de una foto** sigue respondiendo a quien la guardó mientras la ficha está oculta, como ya pasa con la de
+  perfil. Deja de hacerlo al quitarla, al retirarla o al borrar la cuenta.
 - **La huella solo reconoce el mismo archivo,** como en la 018: recortada o guardada de nuevo, pasa.

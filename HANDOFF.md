@@ -16,6 +16,7 @@
     compose up -d --wait`, then `pnpm --filter e2e e2e`. Afterwards, `docker compose up -d --wait` puts it back.
   - A stale incremental build of `apps/api` can make `pnpm api:generate` pass locally and fail in CI; delete
     `apps/api/dist` and regenerate if CI says the client is stale.
-- To verify by the next agent: nothing pending.
+- To verify by the next agent: the coherence review of 019 (`/speckit-analyze`) changed its documents, and the owner approved
+  them. 13 older specs have no `plan.md`: 003, 005 to 015 and 008b.
 - Rules: no subagents, never commit on `main`, `--no-verify` pushes only when the owner allows, Spec Kit for behavior
   changes. Commit your work and update this file before you stop.
