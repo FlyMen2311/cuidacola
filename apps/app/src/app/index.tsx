@@ -1,108 +1,194 @@
-import { type Href, useRouter } from 'expo-router';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { type Href, Link, useRouter } from 'expo-router';
 import Check from 'lucide-react-native/icons/check';
+import ChevronRight from 'lucide-react-native/icons/chevron-right';
+import { useEffect } from 'react';
+import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import { ScrollView, useWindowDimensions, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 import { AnimatedLogo } from '../components/brand/animated-mark';
 import { PetBadge } from '../components/illustrations/pet-badge';
-import { Float, Pop, Rise } from '../components/motion';
+import { Float, Pop, PressableScale, Rise } from '../components/motion';
+import { MAIN_ID } from '../components/skip-link';
 import { LightStatusIcons } from '../components/status-icons';
 import { Button } from '../components/ui/button';
+import { ChipGroup } from '../components/ui/chip-group';
 import { SafeArea } from '../components/ui/safe-area';
 import { Text } from '../components/ui/text';
+import { TextField } from '../components/ui/text-field';
 import { authClient } from '../features/auth/client';
-import { SitterCard } from '../features/profile/sitter-card';
+import { myPostalCode } from '../features/profile/api';
+import { homeSchema } from '../features/search/schema';
+import { leaveWish } from '../features/search/wish';
 import { useThemeColor } from '../hooks/use-theme-color';
 
-/** Welcome: one picture, one promise; look around, join or sign in. */
+const services = ['boarding', 'visits', 'walks'] as const;
+
+/** Welcome: one promise and the search itself (spec 020, D1). */
 export const generateMetadata = () => ({
   title: 'Cuidacola · Cuidadores de mascotas cerca de ti',
   description:
     'Encuentra cuidadores de confianza cerca de ti para alojar, pasear o visitar a tu perro, gato u otra mascota. Pagas seguro y el cuidador cobra al terminar.',
 });
 
-export default function Home() {
+function Pets({ dog, cat }: { dog: number; cat: number }) {
+  return (
+    <View className="flex-row items-end">
+      <Pop>
+        <Float>
+          <PetBadge kind="dog" size={dog} />
+        </Float>
+      </Pop>
+      <View className="-ml-6">
+        <Pop order={3}>
+          <Float delay={600}>
+            <PetBadge kind="cat" size={cat} tone="coral" />
+          </Float>
+        </Pop>
+      </View>
+    </View>
+  );
+}
+
+/** The two questions that start a search; the rest of the filters are in the search itself. */
+function HomeSearch({ signedIn }: { signedIn: boolean }) {
   const { t } = useTranslation();
   const router = useRouter();
-  const { data } = authClient.useSession();
-  const { width } = useWindowDimensions();
-  const forest = useThemeColor('forest');
-  const start = (query = '') => router.push(`${data ? '/account' : '/sign-up'}${query}` as Href);
+  const { control, handleSubmit, setValue, getValues } = useForm({
+    resolver: zodResolver(homeSchema),
+    defaultValues: { postalCode: '', service: 'boarding' as (typeof services)[number] },
+  });
+
+  // Someone with a profile finds their postal code written.
+  useEffect(() => {
+    if (!signedIn) return;
+    myPostalCode().then((postalCode) => {
+      if (postalCode && !getValues('postalCode')) setValue('postalCode', postalCode);
+    });
+  }, [signedIn, getValues, setValue]);
+
+  const search = handleSubmit((wish) => {
+    leaveWish(wish);
+    router.push({ pathname: '/search', params: { service: wish.service } });
+  });
 
   return (
-    <SafeArea className="flex-1 bg-forest md:bg-cream" edges={['top']} testID="screen">
-      {/* The top stays green while the page scrolls, except on a tablet (`md:`), where it is cream. */}
-      {width < 768 ? <LightStatusIcons /> : null}
-      <ScrollView className="flex-1 bg-cream" contentContainerClassName="grow md:flex-row">
-        <View className="grow items-center justify-center gap-5 overflow-hidden rounded-b-[40px] bg-forest px-6 py-8 md:flex-1 md:rounded-b-none md:rounded-r-[40px] lg:gap-12">
-          <View className="absolute -top-24 -right-20 hidden h-96 w-96 rounded-full bg-forest-deep lg:flex" />
-          <View className="absolute -bottom-32 -left-24 hidden h-[28rem] w-[28rem] rounded-full bg-forest-deep lg:flex" />
-          <View className="flex-row items-end lg:scale-150">
-            <Pop>
-              <Float>
-                <PetBadge kind="dog" size={170} />
-              </Float>
-            </Pop>
-            <View className="-ml-8">
-              <Pop order={3}>
-                <Float delay={600}>
-                  <PetBadge kind="cat" size={118} tone="coral" />
-                </Float>
-              </Pop>
+    <View className="gap-4 rounded-card bg-surface p-4 shadow-card sm:p-5">
+      <ChipGroup
+        single
+        control={control}
+        name="service"
+        label={t('search.serviceLabel')}
+        options={services.map((value) => ({ value, label: t(`search.service.${value}`) }))}
+      />
+      <TextField
+        control={control}
+        name="postalCode"
+        label={t('search.postalCode')}
+        keyboardType="number-pad"
+        maxLength={5}
+        returnKeyType="search"
+        onSubmitEditing={() => search()}
+      />
+      <Button label={t('home.go')} onPress={() => search()} />
+    </View>
+  );
+}
+
+export default function Home() {
+  const { t } = useTranslation();
+  const { data } = authClient.useSession();
+  const forest = useThemeColor('forest');
+  const ink = useThemeColor('ink');
+
+  return (
+    <SafeArea className="flex-1 bg-forest" edges={['top']} testID="screen">
+      <LightStatusIcons />
+      <ScrollView
+        className="flex-1 bg-cream"
+        contentContainerClassName="grow"
+        keyboardShouldPersistTaps="handled"
+      >
+        <View nativeID={MAIN_ID} role="main" tabIndex={-1} className="w-full outline-none">
+          <View>
+            {/* On a phone the search hangs over the edge of the green; on a desktop it is all on it. */}
+            <View className="absolute inset-x-0 top-0 bottom-36 overflow-hidden rounded-b-[40px] bg-forest lg:bottom-0">
+              <View className="absolute -top-24 -right-20 hidden h-96 w-96 rounded-full bg-forest-deep lg:flex" />
+              <View className="absolute -bottom-32 -left-24 hidden h-[28rem] w-[28rem] rounded-full bg-forest-deep lg:flex" />
             </View>
-          </View>
-          <View className="lg:scale-125">
-            <AnimatedLogo />
-          </View>
-        </View>
-        <View className="w-full max-w-md self-center gap-3 px-6 py-8 md:flex-1 lg:max-w-lg lg:justify-center lg:gap-4 lg:px-12">
-          <Rise order={2}>
-            <Text variant="display" accessibilityRole="header">
-              {t('home.title')}
-            </Text>
-          </Rise>
-          <Rise order={3}>
-            <Text className="mb-1">{t('home.subtitle')}</Text>
-          </Rise>
-          <Rise order={3}>
-            <View className="mb-2 gap-2">
-              {(['held', 'reviews', 'near'] as const).map((key) => (
-                <View key={key} className="flex-row items-center gap-2">
-                  <Check size={18} color={forest} />
-                  <Text className="flex-1 text-sm text-ink">{t(`home.trust.${key}`)}</Text>
+            <View className="w-full max-w-md self-center px-5 pt-4 sm:max-w-xl lg:max-w-page lg:px-8 lg:pb-16">
+              <View className="min-h-12 flex-row items-center justify-between">
+                <AnimatedLogo size={30} />
+                <Link href={data ? '/account' : '/sign-in'} asChild>
+                  <PressableScale className="min-h-12 justify-center rounded-full px-4 hover:bg-forest-deep">
+                    <Text className="font-semibold text-cream">
+                      {t(data ? 'home.account' : 'home.enter')}
+                    </Text>
+                  </PressableScale>
+                </Link>
+              </View>
+              <View className="lg:flex-row lg:items-center lg:justify-center lg:gap-20 lg:pt-10">
+                <View className="gap-5 pt-4 lg:w-[480px]">
+                  <View className="flex-row items-end justify-between gap-2">
+                    <View className="flex-1">
+                      <Text
+                        variant="display"
+                        accessibilityRole="header"
+                        className="text-3xl text-cream sm:text-4xl lg:text-5xl"
+                      >
+                        {t('home.title')}
+                      </Text>
+                    </View>
+                    <View className="lg:hidden">
+                      <Pets dog={84} cat={60} />
+                    </View>
+                  </View>
+                  <Text className="hidden text-cream lg:flex">{t('home.subtitle')}</Text>
+                  <HomeSearch signedIn={Boolean(data)} />
                 </View>
-              ))}
+                <View className="hidden lg:flex">
+                  <Pets dog={300} cat={204} />
+                </View>
+              </View>
             </View>
-          </Rise>
-          <Rise order={4}>
-            <View className="gap-2">
-              <Button label={t('home.owner')} onPress={() => router.push('/search')} />
-              <Button
-                variant="secondary"
-                label={t(data ? 'home.account' : 'home.enter')}
-                onPress={() => start()}
-              />
+          </View>
+
+          <View className="w-full max-w-md gap-6 self-center px-5 py-6 sm:max-w-xl lg:max-w-page lg:flex-row lg:items-start lg:justify-center lg:gap-20 lg:px-8 lg:py-12">
+            <View className="gap-6 lg:w-[480px]">
+              <Rise order={2}>
+                <View className="gap-3">
+                  {(['held', 'reviews', 'refund'] as const).map((key) => (
+                    <View key={key} className="flex-row items-center gap-3">
+                      <Check size={18} color={forest} />
+                      <Text className="flex-1 text-ink">{t(`home.trust.${key}`)}</Text>
+                    </View>
+                  ))}
+                </View>
+              </Rise>
+              <Rise order={3}>
+                <Link href={`${data ? '/account' : '/sign-up'}?intent=sitter` as Href} asChild>
+                  <PressableScale className="flex-row items-center gap-3 rounded-card bg-sun-soft p-5 hover:bg-sun-light">
+                    <View className="flex-1">
+                      <Text className="font-heading text-ink text-lg">{t('home.sitter')}</Text>
+                      <Text className="text-ink text-sm">{t('home.sitterBody')}</Text>
+                    </View>
+                    <View className="shrink-0">
+                      <ChevronRight size={22} color={ink} />
+                    </View>
+                  </PressableScale>
+                </Link>
+              </Rise>
             </View>
-          </Rise>
-          <Rise order={5}>
-            <View className="hidden gap-3 pt-2 lg:flex">
+            <View className="hidden w-[480px] gap-3 lg:flex">
               <Text variant="title">{t('home.how.title')}</Text>
               {(['search', 'book', 'care'] as const).map((key) => (
-                <View key={key} className="flex-row items-center gap-2">
+                <View key={key} className="flex-row items-center gap-3">
                   <Check size={18} color={forest} />
-                  <Text className="flex-1 text-sm text-ink">{t(`home.how.${key}`)}</Text>
+                  <Text className="flex-1 text-ink">{t(`home.how.${key}`)}</Text>
                 </View>
               ))}
             </View>
-          </Rise>
-          <Rise order={6}>
-            <SitterCard title={t('sitter.title')} body={t('sitter.body')}>
-              <Button
-                variant="accent"
-                label={t('sitter.join')}
-                onPress={() => start('?intent=sitter')}
-              />
-            </SitterCard>
-          </Rise>
+          </View>
         </View>
       </ScrollView>
     </SafeArea>

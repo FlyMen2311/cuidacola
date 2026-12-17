@@ -9,13 +9,16 @@ test('find a sitter nearby without an account', async ({ page, playwright }) => 
   await theirs.dispose();
 
   await page.goto('/');
-  await page.getByRole('button', { name: 'Busco cuidador' }).click();
-  await page.getByRole('button', { name: 'Buscar' }).click();
+  await page.getByRole('button', { name: 'Buscar cuidador' }).click();
   await expect(page.getByText('Escribe un código postal español, de 5 cifras')).toBeVisible();
 
+  // One screen and one press: the results are there without writing anything again (spec 020).
   await page.getByLabel('Tu código postal').fill('46006');
   await page.getByRole('radio', { name: 'Paseos' }).click();
-  await page.getByRole('button', { name: 'Buscar' }).click();
+  await page.getByRole('button', { name: 'Buscar cuidador' }).click();
+  await expect(page.getByRole('button', { name: /^46006 · Paseos/ })).toBeVisible();
+  // A postal code is personal: it stays out of the address, and so of the history and the logs.
+  expect(page.url()).toMatch(/\/search\?service=walks$/);
   await page.getByRole('button', { name: `${name} S.` }).click();
   await expect(page.getByText('Vivo junto al parque')).toBeVisible();
   // The price shows twice: in the header, as "from", and in the row of the service.
@@ -24,6 +27,31 @@ test('find a sitter nearby without an account', async ({ page, playwright }) => 
   // The address of a profile works on its own.
   await page.reload();
   await expect(page.getByText('Sábado y Domingo')).toBeVisible();
+});
+
+test('before searching there is one column, and the map comes with the results', async ({
+  page,
+  playwright,
+}, testInfo) => {
+  test.skip(testInfo.project.name !== 'desktop-web', 'a phone has one column always');
+  const theirs = await playwright.request.newContext();
+  await sitter(theirs, `Ancha${unique()}`);
+  await theirs.dispose();
+  await page.route('https://tiles.openfreemap.org/**', (route) => route.fulfill({ status: 404 }));
+
+  for (const width of [1280, 1920, 2560]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/search');
+    const field = page.getByLabel('Tu código postal');
+    await expect(field).toBeVisible();
+    await expect(async () => {
+      const box = await field.boundingBox();
+      expect(Math.abs(box.x + box.width / 2 - width / 2), `${width} px`).toBeLessThan(24);
+    }).toPass();
+  }
+  await page.getByLabel('Tu código postal').fill('46006');
+  await page.getByRole('button', { name: 'Buscar' }).click();
+  await expect(page.locator('.maplibregl-map')).toBeVisible();
 });
 
 test('see the results on a map and go back to the list', async ({ page, playwright }, testInfo) => {

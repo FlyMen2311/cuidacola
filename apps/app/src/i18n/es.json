@@ -2,13 +2,15 @@
   "home": {
     "title": "Tu mascota,\nen buenas manos",
     "subtitle": "Cuidadores cerca de ti. Pagas seguro y cobran al terminar.",
-    "owner": "Busco cuidador",
+    "go": "Buscar cuidador",
     "account": "Mi cuenta",
-    "enter": "Entrar o crear cuenta",
+    "enter": "Entrar",
+    "sitter": "Hazte cuidador",
+    "sitterBody": "Cuida cerca de casa y cobra por ello.",
     "trust": {
       "held": "Pago retenido hasta que termine el cuidado",
-      "reviews": "Reseñas de cuidados reales",
-      "near": "Cuidadores cerca de ti"
+      "reviews": "Reseñas solo de cuidados reales",
+      "refund": "Si cancela el cuidador, recuperas todo"
     },
     "how": {
       "title": "Cómo funciona",

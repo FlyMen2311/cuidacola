@@ -6,13 +6,22 @@ import { price } from '../sitter/schema';
 const optional = <const T extends [string, ...string[]]>(values: T) =>
   z.enum(values).or(z.literal(''));
 
+const postalCode = z
+  .string()
+  .trim()
+  .regex(/^\d{5}$/, 'postalCode');
+
+/** The search of the welcome screen: the two questions that matter, with the rules of the whole form. */
+export const homeSchema = z.object({
+  postalCode,
+  service: z.enum(['boarding', 'visits', 'walks']),
+});
+export type Wish = z.infer<typeof homeSchema>;
+
 /** The search form, turned into what the server expects. Empty means "any". */
 export const searchSchema = z
   .object({
-    postalCode: z
-      .string()
-      .trim()
-      .regex(/^\d{5}$/, 'postalCode'),
+    postalCode,
     service: optional(['boarding', 'visits', 'walks']),
     pet: optional(['dog', 'cat', 'other']),
     dogSize: optional(['small', 'medium', 'large']),
