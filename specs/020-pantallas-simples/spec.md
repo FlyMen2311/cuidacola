@@ -1,6 +1,6 @@
 # Spec 020: Pantallas más simples
 
-Estado: **borrador, pendiente de aprobación** del product owner. Nada de esto se implementa hasta entonces.
+Estado: **aprobada el 2026-12-17** por el product owner, con las tres decisiones recomendadas del final. Plan pendiente de aprobar.
 Continúa la 013 (rediseño), la 014 (web de escritorio) y la 015 (pulido), y aprovecha la galería de la 019.
 
 ## Qué y para qué
@@ -36,9 +36,9 @@ obliga al píxel; el escritorio se compone en el plan con la misma idea.
 
 ## Qué hace la competencia
 
-- **Rover** pide código postal y fechas, y enseña su buscador en las páginas de cada servicio.
-- **Gudog** busca por código postal o dirección, y algunas de sus fichas enseñan un calendario de disponibilidad.
-- Visto en sus páginas públicas a través de un buscador, **sin probar sus apps**. Se comprueba antes de aprobar el plan.
+- **Rover** tiene el buscador en la portada: servicio, dirección y «Busca».
+- **Gudog** también: un campo y «Buscar». Algunas de sus fichas enseñan un calendario de disponibilidad.
+- Visto en sus portadas públicas, en tamaño móvil, el 2026-12-17. Sin crear cuenta ni probar el resto.
 
 ## Historias
 
@@ -115,17 +115,17 @@ obliga al píxel; el escritorio se compone en el plan con la misma idea.
 
 ## Fuera de alcance
 
-- Buscar por fechas. Hoy la búsqueda no las pide y es lo que más se echa en falta frente a Rover, pero cambia las reglas de búsqueda:
-  merece su propia spec, justo después de esta.
+- Buscar por fechas. Hoy la búsqueda no las pide y solo se sabe si alguien está libre al reservar. Cambia las reglas de búsqueda: merece
+  su propia spec, justo después de esta.
 - El panel del equipo, que se usa solo en escritorio y funciona.
 - Modo oscuro, otros idiomas y cambiar la marca.
 - Fotos de stock en la portada: prometerían casas y personas que no son de Cuidacola.
 
-## Decisiones que se piden al product owner
+## Decisiones del product owner (2026-12-17)
 
-1. **Conservar el estilo y simplificar** (recomendado), o rediseñar desde cero. Desde cero retrasa el lanzamiento y pone en riesgo lo que ya
+1. **Conservar el estilo y simplificar**, en lugar de rediseñar desde cero. Desde cero retrasa el lanzamiento y pone en riesgo lo que ya
    está probado.
-2. **La casa primero en la tarjeta cuando hay fotos** (recomendado), o seguir con la cara primero. Enseñar la casa ayuda a comparar y anima a
+2. **La casa primero en la tarjeta cuando hay fotos**, en lugar de seguir con la cara primero. Enseñar la casa ayuda a comparar y anima a
    subir fotos; a cambio, la 019 dejó dicho que la tarjeta no cambiaba, y esta spec lo amplía.
-3. **«Denunciar» dentro de un menú de tres puntos** en cada valoración (recomendado), o siempre escrito. El menú limpia mucho la ficha y deja
+3. **«Denunciar» dentro de un menú de tres puntos** en cada valoración, en lugar de siempre escrito. El menú limpia mucho la ficha y deja
    la denuncia a dos toques.

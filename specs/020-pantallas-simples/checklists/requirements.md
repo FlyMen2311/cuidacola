@@ -7,5 +7,5 @@
 - [x] Casos límite y dependencias identificados
 - [x] Coherente con la 013, la 014, la 015 y la 019 (la tarjeta de la búsqueda se amplía a propósito)
 - [x] Pantallas principales vistas en la app de Android (móvil virtual); sin ver en iPhone
-- [ ] Preguntas del product owner contestadas
-- [ ] Datos de la competencia comprobados probando las apps
+- [x] Preguntas del product owner contestadas
+- [x] Portadas de Rover y Gudog vistas en su web (no sus apps)

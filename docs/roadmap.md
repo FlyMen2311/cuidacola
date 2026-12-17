@@ -21,7 +21,7 @@
 | 017 | Denunciar valoraciones   | Denunciar una valoración: el equipo la mantiene, oculta el comentario o la retira con su nota; cómo funcionan, explicado    | Hecha     |
 | 018 | Denunciar perfiles       | Denunciar una ficha de cuidador: el equipo la mantiene, retira la foto, la oculta hasta que se corrija o suspende la cuenta | Hecha     |
 | 019 | Galería del cuidador     | Hasta 8 fotos de la casa y de cómo cuida en la ficha pública, que se pueden denunciar                                       | Hecha     |
-| 020 | Pantallas más simples    | Portada con buscador, tarjetas con la casa, reservas con una sola acción y cuenta como lista; borrador sin aprobar          | Pendiente |
+| 020 | Pantallas más simples    | Portada con buscador, tarjetas con la casa, reservas con una sola acción y cuenta como lista; spec aprobada                 | Pendiente |
 
 Pendientes que dependen de cuentas o decisiones externas:
 
