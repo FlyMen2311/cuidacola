@@ -1,3 +1,4 @@
+import type { GalleryPhoto } from '../../gallery/domain/gallery.js';
 import { initial } from '../../profiles/domain/profile.js';
 import { type Area, type Noise, sitterArea } from '../domain/sitter-area.js';
 import { type OfferProblem, offerProblem, type SitterOffer, tidy } from '../domain/sitter-offer.js';
@@ -15,6 +16,7 @@ export interface PublicSitter extends SitterOffer {
   rating: { average: number; count: number } | null;
   /** The last year: of the bookings this sitter accepted, how many they cancelled. */
   cancellations: { cancelled: number; accepted: number };
+  gallery: GalleryPhoto[];
 }
 
 export type SearchRefusal = 'UNKNOWN_POSTAL_CODE' | 'PRICE_NEEDS_SERVICE';
@@ -53,6 +55,7 @@ export class Sitters {
       photoKey: sitter.photoKey,
       rating: await this.repository.rating(userId),
       cancellations: await this.repository.cancellations(userId),
+      gallery: await this.repository.gallery(userId),
       description,
       prices,
       pets,

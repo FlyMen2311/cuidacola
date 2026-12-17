@@ -8,6 +8,13 @@ export interface Arranged {
   caption: string | null;
 }
 
+export interface GalleryPhoto extends Arranged {
+  /** The large file; the small one has a name made from it. */
+  photoKey: string;
+  width: number;
+  height: number;
+}
+
 export const hasRoom = (photos: number): boolean => photos < MAX_GALLERY_PHOTOS;
 
 /**

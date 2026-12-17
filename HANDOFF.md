@@ -1,15 +1,15 @@
 # Handoff
 
 - Folder: `~/Projects/cuidacola` inside WSL. Do not work in `/mnt/c/Projects/cuidacola`: it is the old copy.
-- Branch: `feat/gallery-photo-sizes` (019 T003).
+- Branch: `feat/gallery-api` (019 T004).
 - Spec: `specs/019-galeria-cuidador/spec.md`, approved by the owner on 2026-12-17; like its plan. What is left of
   011 and 012 waits for the owner's accounts and decisions.
-- Last task done: T003 of 019: `PhotoLibrary.addToGallery` stores a photo in two sizes (`galleryFiles(key)` lists both, to erase them) and
-  `isSame` takes several fingerprints. Nothing calls it yet. When T007 removes a photo, ban the small file too: it can also be
-  downloaded. `gallery_removed` is declared but never offered until then. Build the images with `docker compose build` (no
-  service name).
-- Next task: T004, the API of the sitter and the gallery in the public profile. The gallery must not be released before T008.
-- `pnpm check`: passes on `feat/gallery-photo-sizes` (app 90 tests, API 582). Browser journeys not repeated: no screen changed (61 pass, 1 skipped).
+- Last task done: T004 of 019: `/v1/me/gallery` (see, add, arrange, remove) and `gallery` in `GET /v1/sitters/{id}`. **`main` must not be
+  released until T007, T008, T009 and T009b are done**: the team cannot remove those photos yet, and their files stay when the account
+  is erased. When T007 removes a photo, ban both sizes, and refuse them as the photo of the profile too. Build the images with
+  `docker compose build` (no service name).
+- Next task: T005, the screen of the sitter.
+- `pnpm check`: passes on `feat/gallery-api` (app 90 tests, API 591). Browser journeys: run by the CI of the pull request.
 - Open problems:
   - Where the code does not meet the constitution yet: money movements have no append-only ledger (II: `payment` is updated in place and goes
     with the booking), 13 specs have no plan (I), only 012 has a task for its security review, and `main` is not protected on GitHub.

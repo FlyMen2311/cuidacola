@@ -495,10 +495,92 @@ export type PublicSitterResponses = {
             cancelled: number;
             accepted: number;
         };
+        gallery: Array<{
+            id: string;
+            photo: string;
+            small: string;
+            width: number;
+            height: number;
+            caption: string | null;
+        }>;
     };
 };
 
 export type PublicSitterResponse = PublicSitterResponses[keyof PublicSitterResponses];
+
+export type MyGalleryData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/v1/me/gallery';
+};
+
+export type MyGalleryResponses = {
+    200: {
+        photos: Array<{
+            id: string;
+            photo: string;
+            small: string;
+            width: number;
+            height: number;
+            caption: string | null;
+        }>;
+        max: number;
+    };
+};
+
+export type MyGalleryResponse = MyGalleryResponses[keyof MyGalleryResponses];
+
+export type AddGalleryPhotoData = {
+    body: Blob | File;
+    path?: never;
+    query?: never;
+    url: '/v1/me/gallery';
+};
+
+export type AddGalleryPhotoResponses = {
+    201: {
+        id: string;
+        photo: string;
+        small: string;
+        width: number;
+        height: number;
+        caption: string | null;
+    };
+};
+
+export type AddGalleryPhotoResponse = AddGalleryPhotoResponses[keyof AddGalleryPhotoResponses];
+
+export type ArrangeGalleryData = {
+    body: Array<{
+        id: string;
+        caption: string | null;
+    }>;
+    path?: never;
+    query?: never;
+    url: '/v1/me/gallery';
+};
+
+export type ArrangeGalleryResponses = {
+    204: void;
+};
+
+export type ArrangeGalleryResponse = ArrangeGalleryResponses[keyof ArrangeGalleryResponses];
+
+export type RemoveGalleryPhotoData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/v1/me/gallery/{id}';
+};
+
+export type RemoveGalleryPhotoResponses = {
+    204: void;
+};
+
+export type RemoveGalleryPhotoResponse = RemoveGalleryPhotoResponses[keyof RemoveGalleryPhotoResponses];
 
 export type ListPetsData = {
     body?: never;

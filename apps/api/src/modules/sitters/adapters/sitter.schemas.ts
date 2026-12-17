@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { galleryPhotoResponse } from '../../gallery/adapters/gallery.schemas.js';
 import {
   DOG_SIZES,
   MAX_DESCRIPTION,
@@ -48,6 +49,8 @@ export const publicSitterResponse = offerResponse.extend({
   rating: z.object({ average: z.number(), count: z.number() }).nullable(),
   /** The last year: of the bookings this sitter accepted, how many they cancelled. */
   cancellations: z.object({ cancelled: z.number(), accepted: z.number() }),
+  /** Their home and their care, the main photo first. Empty when there are none. */
+  gallery: z.array(galleryPhotoResponse),
 });
 
 // Everything in a query string arrives as text.

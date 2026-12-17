@@ -1,6 +1,7 @@
 // The generated code is the contract; regenerate it with `pnpm api:generate`.
 export { client } from './generated/client.gen';
 export {
+  addGalleryPhoto,
   addPet,
   adminAppeal,
   adminAppeals,
@@ -19,6 +20,7 @@ export {
   answerBooking,
   appeal,
   appealView,
+  arrangeGallery,
   blockedPeople,
   blockOther,
   booking,
@@ -41,12 +43,14 @@ export {
   listPets,
   markRead,
   me,
+  myGallery,
   myOffer,
   myPayouts,
   openDispute,
   payBooking,
   publicSitter,
   removeEvidence,
+  removeGalleryPhoto,
   removePet,
   removePetPhoto,
   removePhoto,
