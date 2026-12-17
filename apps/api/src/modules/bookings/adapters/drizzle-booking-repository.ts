@@ -5,18 +5,20 @@ import { DELETED_ACCOUNT } from '../../../database/deleted-account.js';
 import {
   booking,
   chatMessage,
+  dispute,
   payment,
   pet,
   profile,
   sitterOffer,
   user,
 } from '../../../database/schema.js';
+import { type DisputeStatus, mayRespond } from '../../disputes/domain/dispute.js';
 import {
   type BookingRecord,
   BookingRepository,
   type Decision,
 } from '../application/booking-repository.port.js';
-import { type Booking, hasRoom, lapsed, MAX_PENDING } from '../domain/booking.js';
+import { type Booking, hasRoom, lapsed, MAX_PENDING, type Role } from '../domain/booking.js';
 import { today } from '../domain/dates.js';
 import { toBooking } from './booking-columns.js';
 import { unreadBy } from './unread.js';
@@ -128,8 +130,15 @@ export class DrizzleBookingRepository extends BookingRepository {
           city: profile.city,
           photoKey: profile.photoKey,
         },
+        dispute: {
+          status: dispute.status,
+          openedBy: dispute.openedBy,
+          response: dispute.response,
+          respondBy: dispute.respondBy,
+        },
       })
       .from(booking)
+      .leftJoin(dispute, eq(dispute.bookingId, booking.id))
       .leftJoin(profile, eq(profile.userId, other))
       .where(and(takingPart(userId), id ? eq(booking.id, id) : undefined))
       .orderBy(asc(booking.fromDate), asc(booking.createdAt), asc(booking.id));
@@ -138,11 +147,23 @@ export class DrizzleBookingRepository extends BookingRepository {
       this.db,
       rows.map((row) => row.booking),
     );
+    const now = new Date();
     const found = rows.map((row, index) => ({
       ...(bookings[index] as Booking),
       // Nothing joins when the person has deleted their account: the booking stays without them.
       other: row.other ?? { firstName: DELETED_ACCOUNT, lastName: '', city: '', photoKey: null },
       unread: row.unread,
+      disputeToAnswer:
+        row.dispute !== null &&
+        mayRespond(
+          {
+            ...row.dispute,
+            status: row.dispute.status as DisputeStatus,
+            openedBy: row.dispute.openedBy as Role,
+          },
+          row.booking.ownerId === userId ? 'owner' : 'sitter',
+          now,
+        ),
     }));
     const petIds = found.flatMap((one) => one.pets.map((booked) => booked.id));
     const photos = petIds.length

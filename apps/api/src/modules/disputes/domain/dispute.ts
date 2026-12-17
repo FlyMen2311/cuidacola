@@ -56,7 +56,11 @@ export function openProblem(
 }
 
 /** The side that did not open it, once, while the time lasts. */
-export function mayRespond(dispute: Dispute, role: Role, now: Date): boolean {
+export function mayRespond(
+  dispute: Pick<Dispute, 'status' | 'openedBy' | 'response' | 'respondBy'>,
+  role: Role,
+  now: Date,
+): boolean {
   return (
     dispute.status === 'open' &&
     role !== dispute.openedBy &&

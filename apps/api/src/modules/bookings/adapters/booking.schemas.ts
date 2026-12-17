@@ -41,6 +41,8 @@ export const bookingResponse = z.object({
   /** Who cancelled it, when it is. */
   cancelledBy: z.enum(['owner', 'sitter']).nullable(),
   unread: z.number(),
+  /** The other side opened a dispute and whoever asks can still give their version. */
+  disputeToAnswer: z.boolean(),
   other: z.object({
     firstName: z.string(),
     lastInitial: z.string(),
@@ -82,6 +84,7 @@ export const shownBooking = (one: Viewed): z.infer<typeof bookingResponse> => ({
   totalCents: one.totalCents,
   sitterId: one.sitterId,
   unread: one.unread,
+  disputeToAnswer: one.disputeToAnswer,
   other: {
     firstName: one.other.firstName,
     lastInitial: ([...one.other.lastName][0] ?? '').toLocaleUpperCase('es'),

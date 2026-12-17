@@ -1,20 +1,19 @@
 # Handoff
 
 - Folder: `~/Projects/cuidacola` inside WSL. Do not work in `/mnt/c/Projects/cuidacola`: it is the old copy.
-- Branch: `feat/sitter-page-home` (T005 of 020, done). T001 to T004 are merged (#158, #160, #161, #162).
+- Branch: `feat/dispute-to-answer` (T006 of 020, done). T001 to T005 are merged (#158, #160, #161, #162, #163).
 - Spec: `specs/020-pantallas-simples/spec.md`, approved by the owner on 2026-12-17; like its plan. What is left of
   011 and 012 waits for the owner's accounts and decisions.
-- Last task done: T005 of 020: the page of a sitter starts with their home, its price is the one of the card (`?service=` in the address),
-  and «Denunciar» is in the three dots of the page, of each review and of each answer (`useReport` gives the dots and the form).
-  `Page` takes `photo` when its hero is a photo: it goes under the clock of the phone, with a dark veil (D12).
+- Last task done: T006 of 020: `GET /v1/me/bookings` and `/:id` say `disputeToAnswer`, with the same rule that lets a person answer
+  (`mayRespond`). No screen uses it yet: T007 does.
   In the app (not in a browser) the search loads the photos of all the cards of a page at once: still to do, see D2 and T012.
   `row.tsx` (T001) is not used by any screen yet: its browser journey comes with T009.
   Build the images with `docker compose build`: with a service name the containers keep the old code without saying so.
 - Open problem: when the file store refuses to delete, it is only logged and the file stays (all photos, since 005). It needs a job
   that sweeps files nobody points at, with its own spec.
-- Next task: T006 of 020 (API: `disputeToAnswer` in the bookings, D6), on a new branch from `main`.
-- `pnpm check`: passes on `feat/sitter-page-home` (app 133 tests, API 622), and so do the 74 browser journeys. T005 was looked at in 360,
-  390, 768, 1280, 1920 and 2560 px and on the Android emulator.
+- Next task: T007 of 020 (the bookings in three groups, D6), on a new branch from `main`.
+- `pnpm check`: passes on `feat/dispute-to-answer` (app 133 tests, API 623). The 74 browser journeys were last run in T005; T006 changes
+  no screen.
 - Open problems:
   - Where the code does not meet the constitution yet: money movements have no append-only ledger (II: `payment` is updated in place and goes
     with the booking), 13 specs have no plan (I), only 012 has a task for its security review, and `main` is not protected on GitHub.
