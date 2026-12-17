@@ -1,17 +1,19 @@
 # Handoff
 
 - Folder: `~/Projects/cuidacola` inside WSL. Do not work in `/mnt/c/Projects/cuidacola`: it is the old copy.
-- Branch: `fix/gallery-security-review` (019 T009b).
+- Branch: `test/gallery-review` (019 T010).
 - Spec: `specs/019-galeria-cuidador/spec.md`, approved by the owner on 2026-12-17; like its plan. What is left of
   011 and 012 waits for the owner's accounts and decisions.
-- Last task done: T009b of 019, the security and privacy review. Corrected: a photo that was being uploaded while the team removed it got in
-  again (gallery and profile), and large pictures took the API over 1.5 GB (now two at once and without the cache of sharp: about 760 MB with 40 at once).
-  Nothing in 019 keeps `main` from being released now. Build the images with `docker compose build`: with a service name the containers keep the
-  old code without saying so.
+- Last task done: T010 of 019, the review in the browser. The first photo of the public page took 5.3 s with 4G because the `Image` of
+  React Native is empty in what the server sends; `components/ui/picture` is a real `img` on the web (0.8 s). Use it for whatever a public page
+  shows first. The times are in `tasks.md`. Build the images with `docker compose build`: with a service name the containers keep the old
+  code without saying so.
+- Open problem: in a browser nothing makes a photo smaller before sending it, so those over 5 MB (48 megapixels) are refused and with slow 4G
+  four take over two minutes. Making them smaller in the browser needs the owner's yes: it is not in the plan.
 - Open problem: when the file store refuses to delete, it is only logged and the file stays (all photos, since 005). It needs a job
   that sweeps files nobody points at, with its own spec.
-- Next task: T010, review in the browser (360 px and desktop), accessibility and the two times of the spec, and whether 5 MB is short on phones.
-- `pnpm check`: passes on `fix/gallery-security-review` (app 113 tests, API 620). The 69 browser journeys pass with the settings of CI.
+- Next task: T011, documentation and the queries of «Cómo se mide». It closes 019.
+- `pnpm check`: passes on `test/gallery-review` (app 113 tests, API 620). The 69 browser journeys pass with the settings of CI.
 - Open problems:
   - Where the code does not meet the constitution yet: money movements have no append-only ledger (II: `payment` is updated in place and goes
     with the booking), 13 specs have no plan (I), only 012 has a task for its security review, and `main` is not protected on GitHub.

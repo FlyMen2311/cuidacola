@@ -1,8 +1,9 @@
 import { useState } from 'react';
-import { Image, View } from 'react-native';
+import { Platform, View } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
 import { entrance } from '../motion';
 
+import { Picture } from './picture';
 import { Text } from './text';
 
 const sizes = {
@@ -35,18 +36,13 @@ export function Avatar({ uri, name, size = 'lg', square = false }: Props) {
       className={`items-center justify-center overflow-hidden ${square ? 'rounded-card' : 'rounded-full'} ${shown ? 'bg-mist' : tintFor(name)} ${shape.box}`}
     >
       {shown ? (
-        // A short fade over the colour behind it. It starts on mounting, not on loading: the server
-        // renders this and a load that ends before the page takes over would never be heard.
+        // A short fade over the colour behind it, on mounting. Not in a browser: there the picture is seen
+        // before the app takes over, and fading it in then would make it blink.
         <Animated.View
-          entering={entrance(FadeIn.duration(260))}
+          entering={Platform.OS === 'web' ? undefined : entrance(FadeIn.duration(260))}
           style={{ width: '100%', height: '100%' }}
         >
-          <Image
-            source={{ uri }}
-            accessibilityLabel={name}
-            onError={() => setBroken(true)}
-            style={{ width: '100%', height: '100%' }}
-          />
+          <Picture uri={uri} label={name} onError={() => setBroken(true)} />
         </Animated.View>
       ) : (
         <Text className={`font-heading text-ink ${shape.letter}`}>

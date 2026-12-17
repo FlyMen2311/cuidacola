@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Image, View } from 'react-native';
+import { View } from 'react-native';
 
 import { PressableScale } from '../../components/motion';
+import { Picture } from '../../components/ui/picture';
 import { Text } from '../../components/ui/text';
 import { photoUrl } from '../media/photo';
 import type { GalleryPhoto } from './use-gallery';
@@ -32,12 +33,7 @@ export function HomePhotos({ photos, name }: { photos: GalleryPhoto[]; name: str
       onPress={() => setOpen(index)}
       className={`overflow-hidden bg-mist ${shape}`}
     >
-      <Image
-        source={{ uri: photoUrl(photo.small) }}
-        className="h-full w-full"
-        resizeMode="cover"
-        aria-hidden
-      />
+      <Picture uri={photoUrl(photo.small)} first={index === 0} />
       {more > 0 ? (
         <View className="absolute inset-0 items-center justify-center bg-ink/60">
           <Text className="font-heading text-lg text-surface">{`+${more}`}</Text>
