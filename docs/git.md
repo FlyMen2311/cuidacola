@@ -12,6 +12,16 @@
 
 Una PR con la spec (se aprueba antes de implementar) y una o varias con la implementación.
 
+La CI lo comprueba (`scripts/check-specs.mjs`):
+
+- Cada spec tiene `spec.md`, `plan.md` y `tasks.md`. Las 13 que se hicieron sin plan están en una lista que solo puede menguar.
+- Una PR con código empieza una línea de su descripción con `Spec NNN`. Esa spec ya está en `main`, completa y con su «Estado»
+  aprobado.
+- Una PR con código no cambia ningún `spec.md`: la enmienda se aprueba y se fusiona antes.
+- Lo que no cambia nada para nadie lleva `Sin spec: motivo`. No vale para un `feat`.
+
+No comprueba si el motivo es cierto ni si el código hace lo que dice la spec: eso es de la revisión.
+
 ## Protecciones
 
 Los hooks (`lefthook`) comprueban formato y secretos al confirmar, el mensaje del commit, e impiden empujar a `main`.
