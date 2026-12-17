@@ -4,7 +4,7 @@ import { useReducedMotion } from 'react-native-reanimated';
 
 import { Rise } from '../../../components/motion';
 import { SafeArea } from '../../../components/ui/safe-area';
-import type { Result } from '../api';
+import type { Query, Result } from '../api';
 import { ResultCard } from '../result-card';
 import type { MapProps } from './map-props';
 import { ResultsMap } from './results-map';
@@ -23,11 +23,14 @@ const PEEK = 36;
  */
 export function MapScreen({
   sitters,
+  service,
   header,
   onMoved,
   areaButton,
 }: {
   sitters: Result[];
+  /** What was looked for. */
+  service?: Query['service'];
   header: ReactNode;
   onMoved?: MapProps['onMoved'];
   /** Over the top of the map, for what the screen does with a moved map. */
@@ -83,7 +86,7 @@ export function MapScreen({
               >
                 {sitters.map((sitter) => (
                   <View key={sitter.id} style={{ width: cardWidth }}>
-                    <ResultCard sitter={sitter} />
+                    <ResultCard compact sitter={sitter} service={service} />
                   </View>
                 ))}
               </ScrollView>

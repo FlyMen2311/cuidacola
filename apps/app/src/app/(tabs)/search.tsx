@@ -171,6 +171,7 @@ export default function Search() {
     return (
       <MapScreen
         sitters={found.sitters}
+        service={found.query.service}
         onMoved={setMoved}
         areaButton={<AreaButton visible={moved !== null} loading={loading} onPress={searchHere} />}
         header={
@@ -289,6 +290,8 @@ export default function Search() {
             <Rise order={index % 5}>
               <ResultCard
                 sitter={sitter}
+                service={found.query.service}
+                first={index < 2}
                 active={desktop && pointed === sitter.id}
                 onHover={(over) => desktop && setPointed(over ? sitter.id : null)}
               />
