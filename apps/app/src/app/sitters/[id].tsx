@@ -1,6 +1,5 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import type { GenerateMetadataFunction, LoaderFunction } from 'expo-server';
-import MapPin from 'lucide-react-native/icons/map-pin';
 import ShieldCheck from 'lucide-react-native/icons/shield-check';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -17,7 +16,7 @@ import { authClient } from '../../features/auth/client';
 import { CancellationPolicy } from '../../features/bookings/cancellation-policy';
 import { HomePhotos } from '../../features/gallery/home-photos';
 import { photoUrl } from '../../features/media/photo';
-import { ProfileReportForm, ReviewReportForm } from '../../features/reports/text-report-form';
+import { useReport } from '../../features/reports/text-report-form';
 import { useSitterReviews } from '../../features/reviews/api';
 import { ReplyBlock, reviewMonth } from '../../features/reviews/reply-block';
 import { ReviewComment } from '../../features/reviews/review-comment';
@@ -30,9 +29,8 @@ import { JsonLd } from '../../features/seo/json-ld';
 import { noindex } from '../../features/seo/site';
 import { joinList } from '../../features/sitter/join-list';
 import { euros } from '../../features/sitter/money';
+import { SERVICES, shownPrice } from '../../features/sitter/shown-price';
 import { useThemeColor } from '../../hooks/use-theme-color';
-
-const services = ['boarding', 'visits', 'walks'] as const;
 
 // Run on the server, which is what makes the page readable without running any script (FR-011).
 // Without a public sitter the page says so by itself; the 404 status comes from `server.mjs`.
@@ -94,10 +92,22 @@ function Profile({ sitter }: { sitter: PublicSitter }) {
   const router = useRouter();
   const session = authClient.useSession();
   const forest = useThemeColor('forest');
+  // What was looked for, when they come from the search: the price is the one its card showed.
+  const asked = useLocalSearchParams<{ service?: string }>().service;
+  const price = shownPrice(
+    sitter.prices,
+    SERVICES.find((service) => service === asked),
+  );
+  const report = useReport(
+    'profile',
+    sitter.id,
+    t('textReport.profileOf', { name: sitter.firstName }),
+  );
   const days = joinList(sitter.weekdays.map((day) => t(`offer.day.${day}`)));
-  const offered = services.filter((service) => sitter.prices[service]);
-  const cheapest = Math.min(...offered.map((service) => sitter.prices[service] ?? Infinity));
+  const offered = SERVICES.filter((service) => sitter.prices[service]);
   const own = session.data?.user.id === sitter.id;
+  const home = sitter.gallery.length > 0;
+  const photo = sitter.photo && photoUrl(sitter.photo);
   const ask = (
     <Button
       label={t('bookings.ask')}
@@ -110,30 +120,45 @@ function Profile({ sitter }: { sitter: PublicSitter }) {
       }
     />
   );
+  const cost = price ? (
+    <View>
+      {price.from ? <Text className="text-sm">{t('sitter.from')}</Text> : null}
+      <Text variant="headline">{euros(price.cents)}</Text>
+      <Text className="text-sm">{t(`sitter.unit.${price.service}`)}</Text>
+    </View>
+  ) : null;
+  const prices = (
+    <View className="gap-2">
+      {offered.map((service) => (
+        <View key={service} className="flex-row items-center justify-between gap-3">
+          <Text className="flex-1 text-ink text-sm">{t(`offer.price.${service}`)}</Text>
+          <Text className="font-semibold text-ink">{euros(sitter.prices[service] ?? 0)}</Text>
+        </View>
+      ))}
+    </View>
+  );
 
   return (
     <Page
       back="/search"
+      photo={home}
       hero={
-        <View className="h-60 w-full items-center justify-center bg-forest lg:h-72">
-          <View className="absolute -top-16 -right-10 h-56 w-56 rounded-full bg-forest-deep" />
-          <View className="absolute -bottom-20 -left-12 h-60 w-60 rounded-full bg-forest-deep" />
-          <View className="h-40 w-40 overflow-hidden rounded-full border-4 border-sun-light lg:h-48 lg:w-48">
-            <Avatar
-              size="fill"
-              uri={sitter.photo && photoUrl(sitter.photo)}
-              name={sitter.firstName}
-            />
+        home ? (
+          <HomePhotos photos={sitter.gallery} name={sitter.firstName} />
+        ) : (
+          <View className="h-48 w-full items-center justify-center bg-forest pb-4">
+            <View className="absolute -top-16 -right-10 h-56 w-56 rounded-full bg-forest-deep" />
+            <View className="absolute -bottom-20 -left-12 h-60 w-60 rounded-full bg-forest-deep" />
+            <View className="h-32 w-32 overflow-hidden rounded-full border-4 border-sun-light">
+              <Avatar size="fill" uri={photo} name={sitter.firstName} />
+            </View>
           </View>
-        </View>
+        )
       }
       footer={
         own ? null : (
           <View className="flex-row items-center gap-4">
-            <View>
-              <Text className="text-sm">{t('sitter.from')}</Text>
-              <Text variant="headline">{euros(cheapest)}</Text>
-            </View>
+            {cost}
             <View className="flex-1">{ask}</View>
           </View>
         )
@@ -141,20 +166,8 @@ function Profile({ sitter }: { sitter: PublicSitter }) {
       aside={
         own ? null : (
           <>
-            <View>
-              <Text className="text-sm">{t('sitter.from')}</Text>
-              <Text variant="headline">{euros(cheapest)}</Text>
-            </View>
-            <View className="gap-2">
-              {offered.map((service) => (
-                <View key={service} className="flex-row items-center justify-between">
-                  <Text className="text-sm text-ink">{t(`offer.price.${service}`)}</Text>
-                  <Text className="font-semibold text-ink">
-                    {euros(sitter.prices[service] ?? 0)}
-                  </Text>
-                </View>
-              ))}
-            </View>
+            {cost}
+            {offered.length > 1 ? prices : null}
             {ask}
             <View className="flex-row items-center gap-2">
               <ShieldCheck size={16} color={forest} />
@@ -166,60 +179,29 @@ function Profile({ sitter }: { sitter: PublicSitter }) {
       }
     >
       <Rise>
-        <View className="gap-2">
-          <Text variant="headline" accessibilityRole="header">
-            {`${sitter.firstName} ${sitter.lastInitial}.`}
-          </Text>
-          <View className="flex-row flex-wrap items-center gap-x-4 gap-y-2">
-            <View className="flex-row items-center gap-1">
-              <MapPin size={16} color={forest} />
-              <Text className="text-sm">{sitter.city}</Text>
-            </View>
-            {sitter.rating ? (
-              <RatingTag rating={sitter.rating} />
-            ) : (
-              <Badge tone="sun" label={t('search.newSitter')} />
-            )}
-          </View>
-          {sitter.cancellations.accepted > 0 ? (
-            <View className="flex-row items-center gap-1">
-              {sitter.cancellations.cancelled === 0 ? (
-                <ShieldCheck size={16} color={forest} />
-              ) : null}
-              <Text className="flex-1 text-sm">
-                {sitter.cancellations.cancelled === 0
-                  ? t('sitter.noCancellations')
-                  : t('sitter.cancellations', {
-                      cancelled: sitter.cancellations.cancelled,
-                      count: sitter.cancellations.accepted,
-                    })}
+        <View>
+          <View className="flex-row items-center gap-3">
+            {home ? <Avatar size="md" uri={photo} name={sitter.firstName} /> : null}
+            <View className="flex-1 gap-1">
+              <Text variant="headline" accessibilityRole="header">
+                {`${sitter.firstName} ${sitter.lastInitial}.`}
               </Text>
+              <View className="flex-row flex-wrap items-center gap-x-3 gap-y-1">
+                {sitter.rating ? (
+                  <RatingTag rating={sitter.rating} />
+                ) : (
+                  <Badge tone="sun" label={t('search.newSitter')} />
+                )}
+                <Text className="text-sm">{sitter.city}</Text>
+              </View>
             </View>
-          ) : null}
+            {own ? null : report.menu}
+          </View>
+          {own ? null : report.form}
         </View>
       </Rise>
-      <HomePhotos photos={sitter.gallery} name={sitter.firstName} />
 
       <Rise order={1}>
-        <Text className="text-base text-ink">{sitter.description}</Text>
-      </Rise>
-
-      <Rise order={2}>
-        <View className={`gap-3 ${own ? '' : 'lg:hidden'}`}>
-          {offered.map((service) => (
-            <View
-              key={service}
-              className="flex-row items-center justify-between rounded-card bg-surface p-4 shadow-card"
-            >
-              <Text className="font-semibold text-ink">{t(`offer.price.${service}`)}</Text>
-              <Text variant="title">{euros(sitter.prices[service] ?? 0)}</Text>
-            </View>
-          ))}
-          {own ? null : <CancellationPolicy />}
-        </View>
-      </Rise>
-
-      <Rise order={3}>
         <View className="flex-row flex-wrap gap-2">
           {sitter.pets.map((pet) => (
             <Badge key={pet} tone="forest" label={t(`offer.pet.${pet}`)} />
@@ -227,13 +209,38 @@ function Profile({ sitter }: { sitter: PublicSitter }) {
           {sitter.dogSizes.map((size) => (
             <Badge key={size} label={t(`offer.size.${size}`)} />
           ))}
-          <Badge tone="sun" label={t('search.facts.upTo', { count: sitter.maxPets })} />
+          <Badge label={t('search.facts.upTo', { count: sitter.maxPets })} />
           <Badge label={sitter.weekdays.length === 7 ? t('search.facts.everyDay') : days} />
         </View>
       </Rise>
 
+      <Rise order={2}>
+        <Text className="text-base text-ink">{sitter.description}</Text>
+      </Rise>
+
+      {sitter.cancellations.accepted > 0 ? (
+        <View className="flex-row items-center gap-2">
+          {sitter.cancellations.cancelled === 0 ? <ShieldCheck size={18} color={forest} /> : null}
+          <Text className="flex-1 text-sm">
+            {sitter.cancellations.cancelled === 0
+              ? t('sitter.noCancellations')
+              : t('sitter.cancellations', {
+                  cancelled: sitter.cancellations.cancelled,
+                  count: sitter.cancellations.accepted,
+                })}
+          </Text>
+        </View>
+      ) : null}
+
+      {/* A desktop has them next to the page. With one service, the bar at the bottom says it all. */}
+      {own || offered.length > 1 ? (
+        <View className={`rounded-card bg-surface p-4 shadow-card ${own ? '' : 'lg:hidden'}`}>
+          {prices}
+        </View>
+      ) : null}
+
       <Reviews id={sitter.id} sitterName={sitter.firstName} own={own} />
-      {own ? null : <ProfileReportForm id={sitter.id} />}
+      {own ? null : <CancellationPolicy className="lg:hidden" />}
     </Page>
   );
 }
@@ -248,22 +255,43 @@ function Reviews({ id, sitterName, own }: { id: string; sitterName: string; own:
       <Text variant="title">{t('reviews.title')}</Text>
       <ReviewsExplained />
       {state.reviews.map((one) => (
-        <View key={one.id} className="gap-1 rounded-card bg-surface p-4 shadow-card">
-          <Stars value={one.rating} />
-          <ReviewComment review={one} />
-          <Text className="text-sm">
-            {`${one.author} · ${reviewMonth.format(new Date(one.writtenAt))}`}
-          </Text>
-          <ReviewReportForm id={one.id} label={t('reviews.by', { name: one.author })} />
-          {one.reply ? (
-            <ReplyBlock
-              own={own}
-              label={t('reviews.replyBy', { name: sitterName })}
-              reply={one.reply}
-            />
-          ) : null}
-        </View>
+        <OneReview key={one.id} review={one} sitterName={sitterName} own={own} />
       ))}
+    </View>
+  );
+}
+
+type Review = NonNullable<ReturnType<typeof useSitterReviews>>['reviews'][number];
+
+function OneReview({
+  review,
+  sitterName,
+  own,
+}: {
+  review: Review;
+  sitterName: string;
+  own: boolean;
+}) {
+  const { t } = useTranslation();
+  const report = useReport('review', review.id, t('reviews.by', { name: review.author }));
+  return (
+    <View className="gap-1 rounded-card bg-surface p-4 shadow-card">
+      <View className="flex-row items-center justify-between">
+        <Stars value={review.rating} />
+        {report.menu}
+      </View>
+      <ReviewComment review={review} />
+      <Text className="text-sm">
+        {`${review.author} · ${reviewMonth.format(new Date(review.writtenAt))}`}
+      </Text>
+      {report.form}
+      {review.reply ? (
+        <ReplyBlock
+          own={own}
+          label={t('reviews.replyBy', { name: sitterName })}
+          reply={review.reply}
+        />
+      ) : null}
     </View>
   );
 }

@@ -171,7 +171,7 @@ test('a photo too heavy to be sent is made smaller in the browser, and is known 
   await expect(page.getByText('Foto 2 de 2')).toBeVisible();
 });
 
-test('a visitor sees the home of the sitter and opens the photos at full size', async ({
+test('a visitor sees the home of the sitter first and opens the photos at full size', async ({
   page,
   browser,
 }) => {
@@ -182,7 +182,7 @@ test('a visitor sees the home of the sitter and opens the photos at full size', 
   await visitor.goto(`/sitters/${id}`);
   await expect(visitor.getByRole('heading', { name: 'Vera S.' })).toBeVisible();
   // Without a gallery there is no gap.
-  await expect(visitor.getByRole('heading', { name: 'Su casa' })).toHaveCount(0);
+  await expect(visitor.getByRole('button', { name: /^Foto 1 de/ })).toHaveCount(0);
 
   for (let n = 0; n < 6; n += 1) {
     const added = await page.request.post(`${API}/me/gallery`, {
@@ -199,7 +199,7 @@ test('a visitor sees the home of the sitter and opens the photos at full size', 
   expect(arranged.status()).toBe(204);
 
   // Already in what the server answers, for who has no scripts.
-  expect(await (await visitor.request.get(`${origin}/sitters/${id}`)).text()).toContain('Su casa');
+  expect(await (await visitor.request.get(`${origin}/sitters/${id}`)).text()).toContain('El patio');
 
   // With the photos: the first one does not wait for the code of the app (2.5 seconds with 4G).
   const plain = await (await browser.newContext({ javaScriptEnabled: false })).newPage();
@@ -214,16 +214,32 @@ test('a visitor sees the home of the sitter and opens the photos at full size', 
     if (one.url().includes('/v1/photos/')) asked.push(one.url());
   });
   await visitor.reload();
-  await expect(visitor.getByRole('heading', { name: 'Su casa' })).toBeVisible();
-  await expect(visitor.getByRole('button', { name: /Y 1 más$/ })).toBeVisible();
+  // At the top of the page, over the name, and with how many there are.
+  const first = visitor.getByRole('button', { name: 'El patio. 1 de 6' });
+  const above = (await first.boundingBox()).y;
+  expect(above).toBeLessThan(
+    (await visitor.getByRole('heading', { name: 'Vera S.' }).boundingBox()).y,
+  );
+  // A desktop has room for some more under it.
+  const desktop = visitor.viewportSize().width >= 1024;
+  const second = visitor.getByRole('button', { name: 'Foto 2 de 6 de Vera' });
+  await expect(second).toBeVisible({ visible: desktop });
+  await expect(visitor.getByRole('button', { name: /Y 1 más$/ })).toBeVisible({ visible: desktop });
   await expect.poll(() => audit(visitor)).toEqual([]);
   const large = () => photos.filter((one) => asked.some((url) => url.endsWith(one.photo))).length;
   // The page itself is light: only the small ones.
   expect(large()).toBe(0);
+  // And a phone does not ask for those it does not show.
+  const small = () => photos.filter((one) => asked.some((url) => url.endsWith(one.small))).length;
+  if (!desktop) expect(small()).toBe(1);
 
-  const second = visitor.getByRole('button', { name: 'Foto 2 de 6 de Vera' });
-  await second.press('Enter');
+  const opened = desktop ? second : first;
+  await opened.press('Enter');
   const viewer = visitor.getByRole('dialog', { name: 'Fotos de la casa de Vera' });
+  if (!desktop) {
+    await expect(viewer.getByText('1 de 6')).toBeVisible();
+    await visitor.keyboard.press('ArrowRight');
+  }
   await expect(viewer.getByText('2 de 6')).toBeVisible();
   await expect(viewer.getByRole('img', { name: 'Foto 2 de 6 de Vera' })).toBeVisible();
   // The open one and the two beside it.
@@ -243,10 +259,11 @@ test('a visitor sees the home of the sitter and opens the photos at full size', 
 
   await visitor.keyboard.press('Escape');
   await expect(viewer).toHaveCount(0);
-  await expect(second).toBeFocused();
+  await expect(opened).toBeFocused();
 
   // With the finger or a trackpad, which drag the row itself.
-  await second.click();
+  await opened.click();
+  if (!desktop) await visitor.keyboard.press('ArrowRight');
   await expect(viewer.getByText('2 de 6')).toBeVisible();
   await viewer.getByRole('img', { name: 'Foto 2 de 6 de Vera' }).hover();
   await visitor.mouse.wheel(visitor.viewportSize().width, 0);

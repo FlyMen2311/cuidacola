@@ -19,6 +19,8 @@ type Props = {
   back?: Href | null;
   /** Picture or colour at the top, edge to edge. */
   hero?: ReactNode;
+  /** The hero is a photo: it goes under the clock of the phone, with a veil so that it can be read. */
+  photo?: boolean;
   /**
    * The hero is for phones: from a desktop up it gives way to the compact header (back button and
    * title), so that a form does not sit under a band that looks like a phone pasted on the page.
@@ -67,6 +69,7 @@ export function Page({
   title,
   back = '/',
   hero,
+  photo,
   heroOnPhone,
   intro,
   footer,
@@ -106,10 +109,17 @@ export function Page({
             {hero && !(heroOnPhone && desktop) ? (
               <View
                 onLayout={icons.measure}
-                style={{ paddingTop: insets.top }}
-                className={`overflow-hidden bg-forest ${aside ? 'lg:rounded-card' : ''} ${heroOnPhone ? 'lg:hidden' : ''}`}
+                style={{ paddingTop: photo ? 0 : insets.top }}
+                className={`overflow-hidden ${photo ? 'bg-cream' : 'bg-forest'} ${aside ? 'lg:rounded-card' : ''} ${heroOnPhone ? 'lg:hidden' : ''}`}
               >
                 {hero}
+                {photo && insets.top > 0 ? (
+                  <View
+                    pointerEvents="none"
+                    style={{ height: insets.top * 2 }}
+                    className="absolute inset-x-0 top-0 bg-linear-to-b from-ink/80 to-ink/0"
+                  />
+                ) : null}
               </View>
             ) : null}
             <View

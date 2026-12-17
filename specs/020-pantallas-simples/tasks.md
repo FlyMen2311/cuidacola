@@ -15,9 +15,16 @@ axe y capturas a 360, 390, 1280, 1920 y 2560 px, con datos y sin ellos. Las pant
 - [x] T003 [H2] API: `home` en la búsqueda, en `modules/sitters` (D2), con `pnpm api:generate`. (FR-005, 006)
 - [x] T004 [H2] Tarjeta con la casa y precio con su unidad, en `features/search/result-card.tsx` (D2, D3). Se mide la búsqueda antes y después.
       (FR-005, 008)
-- [ ] T005 [H2] Ficha con la casa primero en `app/sitters/[id].tsx`, y «Denunciar» en el menú de la ficha, de cada valoración y de cada respuesta
+- [x] T005 [H2] Ficha con la casa primero en `app/sitters/[id].tsx`, y «Denunciar» en el menú de la ficha, de cada valoración y de cada respuesta
       (D3, D4, D5). Se mide el tiempo con 4G. (FR-002, 003, 004, 007, 011)
+      Medido a 390 px con la CPU frenada 4 veces y seis fotos de ruido, más pesadas que las reales (mediana de 7):
 
+      | | 4G normal (9/5 Mbps) | 4G lento (1,6/0,75 Mbps) | Descarga |
+      |---|---|---|---|
+      | Primera foto, antes | 1,1 s | 6,5 s | 1.731 kB |
+      | Primera foto, ahora | 0,8 s | 3,7 s | 1.060 kB |
+
+      El precio va junto a «Pedir reserva», siempre a la vista, y no debajo del nombre, para no repetirlo.
 ## Historia 3: mis reservas (P1)
 
 - [ ] T006 [H3] API: `disputeToAnswer` en `modules/bookings` (D6), con `pnpm api:generate`. (FR-012)

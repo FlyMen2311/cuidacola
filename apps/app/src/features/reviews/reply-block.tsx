@@ -1,7 +1,7 @@
 import { View } from 'react-native';
 
 import { Text } from '../../components/ui/text';
-import { ReplyReportForm } from '../reports/text-report-form';
+import { useReport } from '../reports/text-report-form';
 
 export const reviewMonth = new Intl.DateTimeFormat('es-ES', { month: 'long', year: 'numeric' });
 
@@ -16,12 +16,18 @@ export function ReplyBlock({
   /** Written by who is looking: nobody reports their own answer. */
   own?: boolean;
 }) {
+  const report = useReport('reply', reply.id, label);
   return (
     <View className="mt-2 gap-1 rounded-control bg-mist p-3">
-      <Text variant="label">{label}</Text>
+      <View className="flex-row items-center justify-between">
+        <Text variant="label" className="flex-1">
+          {label}
+        </Text>
+        {own ? null : report.menu}
+      </View>
       <Text className="text-ink">{reply.body}</Text>
       <Text className="text-sm">{reviewMonth.format(new Date(reply.writtenAt))}</Text>
-      {own ? null : <ReplyReportForm id={reply.id} label={label} />}
+      {own ? null : report.form}
     </View>
   );
 }

@@ -132,3 +132,13 @@ export async function owner(request) {
   });
   return email;
 }
+
+/** Opens the three dots of something published and its report, whose form takes the focus. */
+export async function openReport(page, about, report) {
+  await page.getByRole('button', { name: `Más opciones: ${about}` }).click();
+  await page.getByRole('button', { name: report }).click();
+  await expect(page.getByRole('button', { name: report })).toHaveCount(0);
+  await expect
+    .poll(() => page.evaluate(() => document.activeElement?.textContent ?? ''))
+    .toContain('Enviar denuncia');
+}

@@ -1,10 +1,12 @@
 import { useRouter } from 'expo-router';
-import { useState } from 'react';
+import Flag from 'lucide-react-native/icons/flag';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, View } from 'react-native';
+import { Platform, View, type ViewInstance } from 'react-native';
 
 import { Button } from '../../components/ui/button';
 import { Field } from '../../components/ui/field';
+import { Menu } from '../../components/ui/menu';
 import { Text } from '../../components/ui/text';
 import { authClient } from '../auth/client';
 import { REVIEW_DAYS } from '../reviews/review-days';
@@ -21,39 +23,60 @@ import {
   textReportProblem,
 } from './text-report';
 
-/** Says that an answer to a review should not be there (spec 016, amendment A). */
-export function ReplyReportForm({ id, label }: { id: string; label: string }) {
-  return (
-    <TextReportForm
-      about="reply"
-      label={label}
-      reasons={REPLY_REASONS}
-      send={(report) => sendReplyReport(id, report)}
-    />
-  );
-}
+type About = 'reply' | 'review' | 'profile';
 
-/** Says that a review should not be there (spec 017). */
-export function ReviewReportForm({ id, label }: { id: string; label: string }) {
-  return (
-    <TextReportForm
-      about="review"
-      label={label}
-      reasons={REVIEW_REASONS}
-      send={(report) => sendReviewReport(id, report)}
-    />
-  );
-}
-
-/** Says that the public profile of a sitter should not be as it is (spec 018). */
-export function ProfileReportForm({ id }: { id: string }) {
-  return (
-    <TextReportForm
-      about="profile"
-      reasons={PROFILE_REASONS}
-      send={(report) => sendProfileReport(id, report)}
-    />
-  );
+/**
+ * The three dots of something published, and the form that opens from them (spec 020, D5). They are two
+ * pieces because the dots go next to the title and the form under the text.
+ */
+export function useReport(about: About, id: string, label: string) {
+  const { t } = useTranslation();
+  const [open, setOpen] = useState(false);
+  const form = { open, onClose: () => setOpen(false) };
+  return {
+    menu: (
+      <Menu
+        label={t('common.moreOptions', { about: label })}
+        items={[
+          {
+            key: 'report',
+            label: t(`textReport.open.${about}`),
+            icon: Flag,
+            onPress: () => setOpen(true),
+          },
+        ]}
+      />
+    ),
+    form: {
+      // Says that an answer to a review should not be there (spec 016, amendment A).
+      reply: (
+        <TextReportForm
+          {...form}
+          about="reply"
+          reasons={REPLY_REASONS}
+          send={(report) => sendReplyReport(id, report)}
+        />
+      ),
+      // Says that a review should not be there (spec 017).
+      review: (
+        <TextReportForm
+          {...form}
+          about="review"
+          reasons={REVIEW_REASONS}
+          send={(report) => sendReviewReport(id, report)}
+        />
+      ),
+      // Says that the public profile of a sitter should not be as it is (spec 018).
+      profile: (
+        <TextReportForm
+          {...form}
+          about="profile"
+          reasons={PROFILE_REASONS}
+          send={(report) => sendProfileReport(id, report)}
+        />
+      ),
+    }[about],
+  };
 }
 
 /**
@@ -71,20 +94,25 @@ const isElsewhere = (reason: string | null): reason is Elsewhere =>
  */
 function TextReportForm<Reason extends ReviewReason | ProfileReason>({
   about,
-  label,
+  open,
+  onClose,
   reasons,
   send,
 }: {
-  about: 'reply' | 'review' | 'profile';
-  /** Which one it is, where there are several. */
-  label?: string;
+  about: About;
+  open: boolean;
+  onClose: () => void;
   reasons: readonly Reason[];
   send: (report: TextReport<Reason> & { reason: Reason }) => Promise<string | null>;
 }) {
   const { t } = useTranslation();
   const router = useRouter();
   const session = authClient.useSession();
-  const [open, setOpen] = useState(false);
+  const top = useRef<ViewInstance>(null);
+  // It opens away from the menu, which gives the focus back to its dots: whoever uses the keyboard is taken to it.
+  useEffect(() => {
+    if (open && Platform.OS === 'web') top.current?.focus();
+  }, [open]);
   const [reason, setReason] = useState<Reason | Elsewhere | null>(null);
   const [details, setDetails] = useState('');
   const [name, setName] = useState('');
@@ -102,20 +130,7 @@ function TextReportForm<Reason extends ReviewReason | ProfileReason>({
       </Text>
     );
   }
-  if (!open) {
-    return (
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={label && t('textReport.openLabel', { text: label })}
-        onPress={() => setOpen(true)}
-        className="min-h-11 justify-center self-start"
-      >
-        <Text className="text-sm underline">
-          {t(about === 'profile' ? 'textReport.openProfile' : 'textReport.open')}
-        </Text>
-      </Pressable>
-    );
-  }
+  if (!open) return null;
 
   const contact = asked || (!session.isPending && !session.data) ? { name, email } : null;
 
@@ -143,7 +158,11 @@ function TextReportForm<Reason extends ReviewReason | ProfileReason>({
   const detailsLabel = t(needsDetails(reason) ? 'textReport.detailsNeeded' : 'textReport.details');
 
   return (
-    <View className="mt-2 gap-3 rounded-2xl bg-surface p-3">
+    <View
+      ref={top}
+      tabIndex={-1}
+      className="mt-2 gap-3 rounded-2xl bg-surface p-3 outline-none web:scroll-my-24"
+    >
       <Text variant="label">{t(`textReport.title.${about}`)}</Text>
       <ReasonPicker
         label={t(`textReport.title.${about}`)}
@@ -214,7 +233,7 @@ function TextReportForm<Reason extends ReviewReason | ProfileReason>({
           <Button label={t('textReport.send')} loading={busy} onPress={submit} />
         </>
       )}
-      <Button variant="ghost" label={t('textReport.cancel')} onPress={() => setOpen(false)} />
+      <Button variant="ghost" label={t('textReport.cancel')} onPress={onClose} />
       {isElsewhere(reason) ? null : (
         <Text className="text-sm">
           {t(about === 'profile' ? 'textReport.privateProfile' : 'textReport.private')}

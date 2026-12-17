@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-import { audit, confirmationFor, query, sitter } from './helpers.js';
+import { audit, confirmationFor, openReport, query, sitter } from './helpers.js';
 import { panel, subjects } from './reviews.js';
 import { unique } from './unique.js';
 
@@ -17,11 +17,11 @@ test('a visitor reports the profile of a sitter, who reads what to change and is
   // Their own profile has nothing to report.
   await page.goto(`/sitters/${id}`);
   await expect(page.getByRole('heading', { name: /Vera/ }).first()).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Denunciar esta ficha' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Más opciones: Ficha de Vera' })).toHaveCount(0);
 
   const visitor = await (await browser.newContext()).newPage();
   await visitor.goto(`/sitters/${id}`);
-  await visitor.getByRole('button', { name: 'Denunciar esta ficha' }).click();
+  await openReport(visitor, 'Ficha de Vera', 'Denunciar esta ficha');
   // How they behaved is reported from the booking: it is explained, and there is nothing to send.
   await visitor.getByRole('radio', { name: 'Tuve un problema con esta persona' }).click();
   await expect(visitor.getByRole('button', { name: 'Ver mis reservas' })).toBeVisible();
@@ -90,7 +90,7 @@ async function reportProfile(browser, id) {
   const visitor = await (await browser.newContext()).newPage();
   const email = `e2e-visitor-${unique()}@example.com`;
   await visitor.goto(`/sitters/${id}`);
-  await visitor.getByRole('button', { name: 'Denunciar esta ficha' }).click();
+  await openReport(visitor, 'Ficha de Vera', 'Denunciar esta ficha');
   await visitor.getByRole('radio', { name: 'Es ofensiva' }).click();
   await visitor.getByLabel('Tu nombre').fill('Leo');
   await visitor.getByLabel('Correo electrónico').fill(email);

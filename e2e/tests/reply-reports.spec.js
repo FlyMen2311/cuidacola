@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-import { audit } from './helpers.js';
+import { audit, openReport } from './helpers.js';
 import { answered, decide, panel, subjects } from './reviews.js';
 import { unique } from './unique.js';
 
@@ -15,7 +15,7 @@ test('someone without an account reports an answer, and the team hides it', asyn
 
   await page.goto(`/sitters/${sitterId}`);
   await expect(page.getByText(answer)).toBeVisible();
-  await page.getByRole('button', { name: 'Denunciar: Respuesta de Vera' }).click();
+  await openReport(page, 'Respuesta de Vera', 'Denunciar esta respuesta');
   await page.getByRole('radio', { name: 'Es ofensiva o amenazante' }).click();
   await page.getByRole('button', { name: 'Enviar denuncia' }).click();
   await expect(page.getByText('Escribe tu nombre')).toBeVisible();
@@ -60,7 +60,7 @@ test('an answer is reported from the booking after the session ended, and the te
   await page.getByRole('button', { name: 'Enviar denuncia' }).click();
   await expect(page.getByText('Gracias, hemos recibido tu denuncia.')).toBeVisible();
 
-  await page.getByRole('button', { name: 'Denunciar: Su respuesta' }).click();
+  await openReport(page, 'Su respuesta', 'Denunciar esta respuesta');
   await page.getByRole('radio', { name: 'Otro motivo' }).click();
   await page.getByLabel('Cuéntanos qué pasa').fill('Cuenta cosas de mi casa');
   await expect(page.getByLabel('Tu nombre')).toHaveCount(0);
