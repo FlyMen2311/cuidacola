@@ -1,17 +1,11 @@
 import EllipsisVertical from 'lucide-react-native/icons/ellipsis-vertical';
-import { type ComponentType, type ReactNode, useRef, useState } from 'react';
-import { useTranslation } from 'react-i18next';
-import { Modal, Pressable, useWindowDimensions, View, type ViewInstance } from 'react-native';
-import { useReducedMotion } from 'react-native-reanimated';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { type ComponentType, useRef, useState } from 'react';
+import { View, type ViewInstance } from 'react-native';
 
-import { useDesktop } from '../../hooks/use-desktop';
 import { useThemeColor } from '../../hooks/use-theme-color';
 import { PressableScale } from '../motion';
-import { placeMenu } from './menu-place';
+import { type Box, Sheet } from './sheet';
 import { Text } from './text';
-
-type Box = { x: number; y: number; width: number; height: number };
 
 export type MenuItem = {
   key: string;
@@ -70,72 +64,5 @@ export function Menu({ label, items }: { label: string; items: MenuItem[] }) {
         </Sheet>
       ) : null}
     </View>
-  );
-}
-
-/**
- * The modal keeps the focus inside and gives it back to the button when it goes; Escape and the back
- * button of the phone close it.
- */
-function Sheet({
-  label,
-  anchor,
-  onClose,
-  children,
-}: {
-  label: string;
-  anchor: Box;
-  onClose: () => void;
-  children: ReactNode;
-}) {
-  const { t } = useTranslation();
-  const desktop = useDesktop();
-  const reduced = useReducedMotion();
-  const insets = useSafeAreaInsets();
-  const screen = useWindowDimensions();
-  const [size, setSize] = useState({ width: 0, height: 0 });
-
-  return (
-    <Modal
-      visible
-      transparent
-      statusBarTranslucent
-      navigationBarTranslucent
-      animationType={reduced ? 'none' : 'fade'}
-      onRequestClose={onClose}
-      accessibilityLabel={label}
-    >
-      {/* Whoever does not see it has the button that closes. */}
-      <Pressable
-        onPress={onClose}
-        tabIndex={-1}
-        aria-hidden
-        importantForAccessibility="no"
-        className={`absolute inset-0 ${desktop ? '' : 'bg-ink/40'}`}
-      />
-      <View
-        onLayout={({ nativeEvent: { layout } }) =>
-          setSize({ width: layout.width, height: layout.height })
-        }
-        style={
-          desktop ? placeMenu(anchor, size, screen) : { paddingBottom: Math.max(insets.bottom, 16) }
-        }
-        className={
-          desktop
-            ? `absolute w-72 rounded-card bg-surface p-2 shadow-lift ${size.height ? '' : 'opacity-0'}`
-            : 'absolute inset-x-0 bottom-0 rounded-t-[28px] bg-surface px-3 pt-4'
-        }
-      >
-        {children}
-        <PressableScale
-          accessibilityRole="button"
-          accessibilityLabel={t('common.close')}
-          onPress={onClose}
-          className="min-h-12 justify-center rounded-control px-3 py-2 hover:bg-forest-soft"
-        >
-          <Text className="font-semibold">{t('common.close')}</Text>
-        </PressableScale>
-      </View>
-    </Modal>
   );
 }

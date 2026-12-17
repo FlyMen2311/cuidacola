@@ -37,7 +37,7 @@ axe y capturas a 360, 390, 1280, 1920 y 2560 px, con datos y sin ellos. Las pant
 
 - [x] T009 [H4] Cuenta con filas en `app/(tabs)/account.tsx`, y la foto en `app/profile.tsx` (D9). (FR-002, 003)
 - [x] T010 [H5] Oferta con un interruptor por servicio en `app/sitter.tsx` (D10). (FR-002, 012)
-- [ ] T011 [H5] Fotos de la casa en cuadrícula en `app/gallery.tsx` (D11). (FR-003, 009)
+- [x] T011 [H5] Fotos de la casa en cuadrícula en `app/gallery.tsx` (D11). (FR-003, 009)
 
 ## Cierre
 

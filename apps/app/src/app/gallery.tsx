@@ -1,5 +1,5 @@
 import { Redirect, useLocalSearchParams } from 'expo-router';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Platform, View } from 'react-native';
 
@@ -7,7 +7,8 @@ import { Screen } from '../components/screen';
 import { ErrorState, Loading } from '../components/states';
 import { Button } from '../components/ui/button';
 import { Text } from '../components/ui/text';
-import { controlId, PhotoCard } from '../features/gallery/photo-card';
+import { PhotoGrid, tileId } from '../features/gallery/photo-grid';
+import { PhotoSheet } from '../features/gallery/photo-sheet';
 import { UploadList } from '../features/gallery/upload-list';
 import { useGalleryEditor } from '../features/gallery/use-gallery';
 import { SignedIn } from '../features/profile/signed-in';
@@ -32,19 +33,15 @@ function Editor() {
   const back = from === 'account' ? '/account' : '/sitter';
   const { gallery, unread, reload, failure, busy, room, uploads, ...editor } = useGalleryEditor();
   const [said, setSaid] = useState('');
-  const focus = useRef<string[]>([]);
+  const [openId, setOpenId] = useState<string | null>(null);
+  const [focus, setFocus] = useState<string | null>(null);
 
-  // Moving a card takes the focus away from its button in a browser: it goes back there, or to the
-  // other one when the photo has reached an end.
+  // The photo that had the focus of the keyboard is gone: it goes to the one that took its place.
   useEffect(() => {
-    if (Platform.OS !== 'web' || busy || focus.current.length === 0) return;
-    const ids = focus.current;
-    focus.current = [];
-    const enabled = ids
-      .map((id) => document.getElementById(id))
-      .find((one) => one && one.getAttribute('aria-disabled') !== 'true');
-    enabled?.focus();
-  }, [busy]);
+    if (Platform.OS !== 'web' || !focus) return;
+    document.getElementById(focus)?.focus();
+    setFocus(null);
+  }, [focus]);
 
   if (!gallery) {
     return (
@@ -55,6 +52,7 @@ function Editor() {
   }
 
   const { photos, max } = gallery;
+  const open = photos.find((photo) => photo.id === openId);
 
   return (
     <Screen
@@ -63,6 +61,12 @@ function Editor() {
       subtitle={t('gallery.subtitle')}
       error={failure && t([`gallery.failed.${failure}`, 'errors.unknown'])}
     >
+      {photos.length > 0 ? (
+        <View className="gap-2">
+          <PhotoGrid photos={photos} onOpen={setOpenId} />
+          <Text className="text-sm">{t('gallery.touch')}</Text>
+        </View>
+      ) : null}
       <Text>{t('gallery.ideas')}</Text>
       <View className="gap-2 rounded-card bg-sun-soft p-4">
         <Text className="font-semibold text-ink">{t('gallery.privacy.title')}</Text>
@@ -83,32 +87,33 @@ function Editor() {
       <Text accessibilityLiveRegion="polite" className="sr-only">
         {said}
       </Text>
-      {photos.map((photo, index) => (
-        <PhotoCard
-          key={photo.id}
-          photo={photo}
-          index={index}
+      {open ? (
+        <PhotoSheet
+          key={open.id}
+          photo={open}
+          index={photos.indexOf(open)}
           total={photos.length}
           busy={busy}
+          failure={failure}
+          onClose={() => setOpenId(null)}
           onMove={(by) => {
-            const [first, other] =
-              by < 0 ? (['before', 'after'] as const) : (['after', 'before'] as const);
-            focus.current = [controlId(first, photo.id), controlId(other, photo.id)];
-            const place = t('gallery.moved', { n: index + 1 + by, total: photos.length });
-            editor.move(photo.id, by).then((done) => setSaid(done ? place : ''));
+            editor.move(open.id, by);
           }}
           onDescribe={(caption) => {
             editor
-              .describe(photo.id, caption)
+              .describe(open.id, caption)
               .then((done) => setSaid(done ? t('gallery.captionSaved') : ''));
           }}
           onRemove={() => {
+            const index = photos.indexOf(open);
             const next = photos[index + 1] ?? photos[index - 1];
-            focus.current = next ? [controlId('remove', next.id)] : [];
-            editor.remove(photo.id).then((done) => setSaid(done ? t('gallery.removed') : ''));
+            editor.remove(open.id).then((done) => {
+              setSaid(done ? t('gallery.removed') : '');
+              if (done) setFocus(next ? tileId(next.id) : null);
+            });
           }}
         />
-      ))}
+      ) : null}
     </Screen>
   );
 }

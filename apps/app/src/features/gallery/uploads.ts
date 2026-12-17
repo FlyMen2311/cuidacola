@@ -81,7 +81,7 @@ export function failureOf(status: number, detail?: string): UploadFailure {
 }
 
 /** One place towards the start (-1) or the end (1); at the ends it stays where it is. */
-export function moved<T extends { id: string }>(photos: T[], id: string, by: -1 | 1): T[] {
+export function moved<T extends { id: string }>(photos: T[], id: string, by: number): T[] {
   const from = photos.findIndex((one) => one.id === id);
   const to = from + by;
   const one = photos[from];
