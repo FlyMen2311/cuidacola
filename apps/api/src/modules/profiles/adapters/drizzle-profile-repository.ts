@@ -1,6 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { eq, sql } from 'drizzle-orm';
 import { DATABASE, type Database } from '../../../database/database.module.js';
+import { removedPrints } from '../../../database/removed-photos.js';
 import { profile, profileMeasure, sitterOffer } from '../../../database/schema.js';
 import { hiddenParts } from '../../profile-reports/domain/profile-report.js';
 import { ProfileRepository, type ToChange } from '../application/profile-repository.port.js';
@@ -76,12 +77,8 @@ export class DrizzleProfileRepository extends ProfileRepository {
     };
   }
 
-  async removedPhoto(userId: string): Promise<string | null> {
-    const [row] = await this.db
-      .select({ print: profileMeasure.photoHash })
-      .from(profileMeasure)
-      .where(eq(profileMeasure.userId, userId));
-    return row?.print ?? null;
+  removedPrints(userId: string): Promise<string[]> {
+    return removedPrints(this.db, userId);
   }
 
   async setPhoto(userId: string, key: string | null): Promise<{ previous: string | null } | null> {

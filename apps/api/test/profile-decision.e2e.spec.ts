@@ -359,7 +359,11 @@ describe('deciding about a reported profile', () => {
       'hidden',
       'photo_removed',
     ]);
-    expect(measure).toEqual({ hidden: ['description'], photoRemoved: true });
+    expect(measure).toEqual({
+      hidden: ['description'],
+      photoRemoved: true,
+      galleryRemoved: false,
+    });
   });
 
   it('decides only on what was looked at', async () => {
@@ -611,5 +615,231 @@ describe('deciding about a reported profile', () => {
     expect(await measure()).toEqual({ hidden: ['description'], photo: false, reasons: [why] });
     await write(vera, 'Ahora sin ningún teléfono en la presentación.');
     expect(await measure()).toBeNull();
+  });
+
+  describe('with a gallery (spec 019)', () => {
+    const picture = (name: string) => Buffer.from(`${name} as it was taken`);
+    let adds = 0;
+    // From an address of their own: there is a limit of uploads for each.
+    const add = (who: Person, name: string) =>
+      app.inject({
+        method: 'POST',
+        url: '/v1/me/gallery',
+        remoteAddress: `10.40.${++adds}.1`,
+        headers: { cookie: who.cookie, origin: WEB, 'content-type': 'image/jpeg' },
+        payload: picture(name),
+      });
+    interface Photo {
+      id: string;
+      photo: string;
+      small: string;
+      caption: string | null;
+    }
+    const gallery = async (who: Person): Promise<Photo[]> =>
+      (await who.call('GET', '/me/gallery')).json().photos;
+    const keyOf = (path: string) => path.split('/').at(-1) as string;
+    const publicGallery = async (sitter: Person): Promise<Photo[]> =>
+      (await app.inject({ url: `/v1/sitters/${sitter.id}` })).json().gallery;
+
+    /** Five photos, the first two with a description, and a report by someone new. */
+    async function reportedHome() {
+      const email = `${crypto.randomUUID()}@example.com`;
+      const vera = await sitterWith('Vera', boarding(2000));
+      for (const name of ['salon', 'patio', 'cocina', 'cama', 'parque']) {
+        expect((await add(vera, name)).statusCode).toBe(201);
+      }
+      const photos = await gallery(vera);
+      const captions = ['El salón', 'El patio'];
+      await vera.call(
+        'PUT',
+        '/me/gallery',
+        photos.map(({ id }, n) => ({ id, caption: captions[n] ?? null })),
+      );
+      expect((await visit(vera, { ...eva, email })).statusCode).toBeLessThan(300);
+      return { vera, email, photos: await gallery(vera) };
+    }
+
+    it('keeps the gallery as it was reported, whatever the sitter does later', async () => {
+      const [leo, { vera, photos }] = [await admin('Leo'), await reportedHome()];
+      await vera.call('DELETE', `/me/gallery/${photos[0]?.id}`);
+      const shown = (await file(leo, vera)).json();
+      expect(shown.now.gallery.map((one: Photo) => one.id)).toEqual(
+        photos.slice(1).map((one) => one.id),
+      );
+      const [copy] = shown.copies;
+      expect(copy.gallery).toEqual([
+        { position: 0, caption: 'El salón' },
+        { position: 1, caption: 'El patio' },
+        { position: 2, caption: null },
+        { position: 3, caption: null },
+        { position: 4, caption: null },
+      ]);
+      const url = `/admin/profile-copies/${copy.id}/gallery/0`;
+      const kept = await leo.call('GET', url);
+      expect(kept.statusCode).toBe(200);
+      expect(kept.headers['cache-control']).toBe('private, no-store');
+      expect(kept.rawPayload.toString()).toBe('large salon as it was taken');
+      expect((await vera.call('GET', url)).statusCode).toBe(404);
+      for (const other of ['9', '-1', 'x', '1.5', '99999999999']) {
+        const answer = await leo.call('GET', `/admin/profile-copies/${copy.id}/gallery/${other}`);
+        expect(answer.statusCode, other).toBe(404);
+      }
+    });
+
+    it('shares a copy while the gallery is the same, and not when it changes', async () => {
+      const { vera, photos } = await reportedHome();
+      const copies = async () =>
+        new Set((await saved(vera)).map((one: { copy_id: string }) => one.copy_id)).size;
+      await visit(vera, { ...eva, email: 'luz@example.com' });
+      expect(await copies()).toBe(1);
+      await vera.call(
+        'PUT',
+        '/me/gallery',
+        photos.map(({ id }, n) => ({ id, caption: n === 0 ? 'Otra cosa' : null })),
+      );
+      await visit(vera, { ...eva, email: 'pau@example.com' });
+      expect(await copies()).toBe(2);
+    });
+
+    it('removes only the ones that are wrong, and the profile is still seen', async () => {
+      const [leo, { vera, email, photos }] = [await admin('Leo'), await reportedHome()];
+      const [, patio, , cama] = photos as [Photo, Photo, Photo, Photo, Photo];
+      const chosen = { photos: [patio.id, cama.id] };
+      expect((await file(leo, vera)).json().options).toContain('gallery_removed');
+      expect((await decide(leo, vera, ['gallery_removed'], chosen)).statusCode).toBe(204);
+
+      expect(await seen(vera)).toBe(true);
+      expect((await publicGallery(vera)).map((one) => one.id)).toEqual(
+        photos.filter((one) => one !== patio && one !== cama).map((one) => one.id),
+      );
+      for (const one of [patio, cama]) {
+        expect(files.has(keyOf(one.photo))).toBe(false);
+        expect(files.has(keyOf(one.small))).toBe(false);
+        // The team keeps a private one, to look again if the sitter asks for it.
+        expect(files.has(`reported/${keyOf(one.photo)}`)).toBe(true);
+      }
+      const { measure, decisions } = (await file(leo, vera)).json();
+      expect(measure).toEqual({ hidden: [], photoRemoved: false, galleryRemoved: true });
+      expect(decisions).toMatchObject([{ outcome: 'gallery_removed', reason: why }]);
+      expect((await queue(leo)).measured).toMatchObject([
+        { sitterId: vera.id, galleryRemoved: true, photoRemoved: false, hidden: [] },
+      ]);
+
+      const text = await told(vera.email, /Hemos retirado 2 fotos de tu galería/);
+      expect(text).toContain(why);
+      expect(text).toMatch(/no oculta tu ficha/);
+      expect(text).toMatch(/otra persona del equipo/);
+      expect(text).not.toMatch(/Eva|example\.com/);
+      expect(await told(email, /Hemos retirado fotos de la ficha/)).toContain(why);
+    });
+
+    it('does not take a removed one again, neither here nor as the photo of the profile', async () => {
+      const [leo, { vera, photos }] = [await admin('Leo'), await reportedHome()];
+      const patio = photos[1] as Photo;
+      const downloaded = [patio.photo, patio.small].map(
+        (one) => files.get(keyOf(one)) as Uint8Array,
+      );
+      await decide(leo, vera, ['gallery_removed'], { photos: [patio.id] });
+      // The file it was made from, and the two that could be downloaded from the profile.
+      for (const bytes of [picture('patio'), ...downloaded]) {
+        const [here, there] = [
+          await app.inject({
+            method: 'POST',
+            url: '/v1/me/gallery',
+            headers: { cookie: vera.cookie, origin: WEB, 'content-type': 'image/webp' },
+            payload: Buffer.from(bytes),
+          }),
+          await upload(vera, bytes),
+        ];
+        expect([here.statusCode, here.json().detail]).toEqual([422, 'PHOTO_REMOVED']);
+        expect([there.statusCode, there.json().detail]).toEqual([422, 'PHOTO_REMOVED']);
+      }
+      expect((await add(vera, 'terraza')).statusCode).toBe(201);
+      // It is about this sitter: the same picture may be fine in the profile of somebody else.
+      const other = await sitterWith('Ana', boarding(2000));
+      expect((await add(other, 'patio')).statusCode).toBe(201);
+    });
+
+    it('removes the same picture twice in a gallery without stumbling', async () => {
+      const [leo, vera] = [await admin('Leo'), await sitterWith('Vera', boarding(2000))];
+      await add(vera, 'patio');
+      await add(vera, 'patio');
+      await visit(vera, eva);
+      const ids = (await gallery(vera)).map((one) => one.id);
+      expect((await decide(leo, vera, ['gallery_removed'], { photos: ids })).statusCode).toBe(204);
+      expect(await publicGallery(vera)).toEqual([]);
+      expect(await seen(vera)).toBe(true);
+    });
+
+    it('takes the three measures at once, with a line for each and one email', async () => {
+      const [leo, { vera, email, photos }] = [await admin('Leo'), await reportedHome()];
+      const all = ['gallery_removed', 'photo_removed', 'hidden'];
+      const chosen = { photos: [photos[0]?.id] };
+      expect((await decide(leo, vera, all, chosen)).statusCode).toBe(204);
+      const { decisions, measure } = (await file(leo, vera)).json();
+      expect(decisions).toHaveLength(3);
+      expect(measure).toEqual({
+        hidden: ['description'],
+        photoRemoved: true,
+        galleryRemoved: true,
+      });
+      expect(await photoKey(vera)).toBeNull();
+      const text = await told(vera.email, /Hemos ocultado tu ficha/);
+      expect(text).toMatch(/ha retirado tu foto, ha retirado una foto de tu galería y ha ocultado/);
+      expect(about(vera.email)).toHaveLength(1);
+      expect(await told(email, /Hemos ocultado la ficha/)).toMatch(
+        /retirar su foto, retirar fotos de su galería y ocultarla/,
+      );
+    });
+
+    it('decides only on the gallery that was looked at', async () => {
+      const [leo, { vera, photos }] = [await admin('Leo'), await reportedHome()];
+      const { version } = (await file(leo, vera)).json();
+      const asked = { version, photos: [photos[0]?.id] };
+      await vera.call('DELETE', `/me/gallery/${photos[4]?.id}`);
+      const late = await decide(leo, vera, ['gallery_removed'], asked);
+      expect([late.statusCode, late.json().detail]).toEqual([409, 'PROFILE_CHANGED']);
+      expect(await gallery(vera)).toHaveLength(4);
+      expect((await saved(vera))[0].status).toBe('open');
+    });
+
+    it('asks which ones, and takes only photos of this gallery', async () => {
+      const [leo, { vera, photos }] = [await admin('Leo'), await reportedHome()];
+      const other = await sitterWith('Ana', boarding(2000));
+      await add(other, 'ajena');
+      const foreign = (await gallery(other))[0]?.id;
+      const refused = async (outcomes: string[], more: object) => {
+        const answer = await decide(leo, vera, outcomes, more);
+        return [answer.statusCode, answer.json().detail];
+      };
+      expect(await refused(['gallery_removed'], {})).toEqual([422, 'PHOTOS_REQUIRED']);
+      expect(await refused(['kept'], { photos: [photos[0]?.id] })).toEqual([
+        422,
+        'BAD_COMBINATION',
+      ]);
+      expect((await refused(['gallery_removed'], { photos: [foreign] }))[1]).toBe('NO_PHOTO');
+      expect(await gallery(vera)).toHaveLength(5);
+      expect(await gallery(other)).toHaveLength(1);
+    });
+
+    it('is undone by another administrator: the photos can be uploaded again', async () => {
+      const [leo, mar, { vera, email, photos }] = [
+        await admin('Leo'),
+        await admin('Mar'),
+        await reportedHome(),
+      ];
+      await decide(leo, vera, ['gallery_removed'], { photos: [photos[1]?.id] });
+      const own = await decide(leo, vera, ['restored']);
+      expect([own.statusCode, own.json().detail]).toEqual([403, 'CONFLICT_OF_INTEREST']);
+      expect((await decide(mar, vera, ['restored'])).statusCode).toBe(204);
+      expect((await file(mar, vera)).json().measure.galleryRemoved).toBe(false);
+      expect((await queue(mar)).measured).toEqual([]);
+      expect(await gallery(vera)).toHaveLength(4);
+      expect((await add(vera, 'patio')).statusCode).toBe(201);
+      expect(await told(vera.email, /Hemos quitado la medida/)).toMatch(
+        /de tu galería no vuelven solas/,
+      );
+      await told(email, /Hemos quitado la medida/);
+    });
   });
 });

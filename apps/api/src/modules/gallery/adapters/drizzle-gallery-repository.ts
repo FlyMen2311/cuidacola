@@ -1,8 +1,9 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { and, asc, eq, isNotNull, sql } from 'drizzle-orm';
+import { and, asc, eq, sql } from 'drizzle-orm';
 import { DATABASE, type Database } from '../../../database/database.module.js';
 import { switchedOn } from '../../../database/profile-visibility.js';
-import { galleryPhoto, profile, profileMeasure, removedPhoto } from '../../../database/schema.js';
+import { removedPrints } from '../../../database/removed-photos.js';
+import { galleryPhoto, profile } from '../../../database/schema.js';
 import {
   type AddRefusal,
   type ArrangeRefusal,
@@ -95,17 +96,7 @@ export class DrizzleGalleryRepository extends GalleryRepository {
     });
   }
 
-  async removedPrints(userId: string): Promise<string[]> {
-    const [ofGallery, ofProfile] = await Promise.all([
-      this.db
-        .select({ print: removedPhoto.photoHash })
-        .from(removedPhoto)
-        .where(eq(removedPhoto.userId, userId)),
-      this.db
-        .select({ print: profileMeasure.photoHash })
-        .from(profileMeasure)
-        .where(and(eq(profileMeasure.userId, userId), isNotNull(profileMeasure.photoHash))),
-    ]);
-    return [...ofGallery, ...ofProfile].flatMap(({ print }) => print ?? []);
+  removedPrints(userId: string): Promise<string[]> {
+    return removedPrints(this.db, userId);
   }
 }

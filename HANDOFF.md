@@ -1,17 +1,16 @@
 # Handoff
 
 - Folder: `~/Projects/cuidacola` inside WSL. Do not work in `/mnt/c/Projects/cuidacola`: it is the old copy.
-- Branch: `feat/gallery-viewer` (019 T006).
+- Branch: `feat/gallery-reports` (019 T007).
 - Spec: `specs/019-galeria-cuidador/spec.md`, approved by the owner on 2026-12-17; like its plan. What is left of
   011 and 012 waits for the owner's accounts and decisions.
-- Last task done: T006 of 019: the gallery in the public page (`home-photos.tsx`) and its viewer (`viewer.tsx`). The sitter
-  manages it in `/gallery`, opened from `/sitter`.
-  The API is `/v1/me/gallery`, and `gallery` comes in `GET /v1/sitters/{id}`. **`main` must not be
-  released until T007, T008, T009 and T009b are done**: the team cannot remove those photos yet, and their files stay when the account
-  is erased. When T007 removes a photo, ban both sizes, and refuse them as the photo of the profile too. Build the images with
-  `docker compose build` (no service name).
-- Next task: T007, reports: the copy with the gallery, removing one or several, fingerprints, undo, emails (D8, D9, D10).
-- `pnpm check`: passes on `feat/gallery-viewer` (app 109 tests, API 591). The 67 browser journeys pass with the settings of CI.
+- Last task done: T007 of 019: reports and decisions with the gallery (API). The copy keeps the gallery, `gallery_removed` takes `photos`,
+  `removed_photo` bans both sizes in the gallery and as the photo of the profile, undoing erases the bans. **`main` must not be released until
+  T008, T009 and T009b are done**: the panel cannot choose the photos yet (`measureChoices` leaves `gallery_removed` out on purpose),
+  and the files of the gallery and of its copies stay when the account or the copy is erased. Build the images with `docker compose build`.
+- Next task: T008, the panel (gallery before and now, choosing which go; `GET /v1/admin/profile-copies/{id}/gallery/{position}`) and the
+  notice to the sitter (`measure.gallery` in `/me`, `POST /v1/me/measure/seen`, D12).
+- `pnpm check`: passes on `feat/gallery-reports` (app 109 tests, API 607). The 67 browser journeys pass with the settings of CI.
 - Open problems:
   - Where the code does not meet the constitution yet: money movements have no append-only ledger (II: `payment` is updated in place and goes
     with the booking), 13 specs have no plan (I), only 012 has a task for its security review, and `main` is not protected on GitHub.

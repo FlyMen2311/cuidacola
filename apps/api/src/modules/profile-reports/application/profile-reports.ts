@@ -1,6 +1,7 @@
 import { today } from '../../bookings/domain/dates.js';
 import type { Mail, Mailer } from '../../identity/application/mailer.port.js';
 import type { PhotoLibrary } from '../../media/application/photo-library.js';
+import { galleryFiles } from '../../media/domain/photo.js';
 import type { Moderation } from '../../moderation/application/moderation.js';
 import { decisionProblem } from '../../moderation/domain/moderation.js';
 import { type Reporting, takeReport } from '../../reports/application/take-report.js';
@@ -67,7 +68,13 @@ export class ProfileReports {
     return takeReport(reporter, sitterEmail, said, {
       save: async (report) => {
         const added = await this.repository.add(report, profile);
-        if (added === 'ADDED') await this.keepPhoto(sitterId, profile.photoKey);
+        if (added === 'ADDED') {
+          await this.keep(
+            sitterId,
+            profile.photoKey,
+            ...profile.gallery.map((one) => one.photoKey),
+          );
+        }
         return added;
       },
       confirm: (email) => this.send(profileReportReceivedMail(email)),
@@ -100,8 +107,9 @@ export class ProfileReports {
     };
   }
 
-  async copyPhoto(copyId: string): Promise<Uint8Array | null> {
-    const key = await this.repository.copyPhoto(copyId);
+  /** With a position, one of its gallery. */
+  async copyPhoto(copyId: string, position?: number): Promise<Uint8Array | null> {
+    const key = await this.repository.copyPhoto(copyId, position);
     return key ? this.photos.readReported(key) : null;
   }
 
@@ -114,19 +122,32 @@ export class ProfileReports {
     const photo = verdict.outcomes.includes('photo_removed')
       ? await this.repository.photoOf(sitterId)
       : null;
+    const galleryPrints = [];
+    if (verdict.outcomes.includes('gallery_removed')) {
+      for (const key of await this.repository.galleryKeys(sitterId, photos)) {
+        // The small one too: it can also be downloaded from the profile.
+        for (const size of galleryFiles(key)) {
+          galleryPrints.push(await this.photos.fingerprint(size));
+        }
+      }
+    }
     const decided = await this.repository.decide(
       {
         ...asked,
         ...verdict,
         print: photo && (await this.photos.fingerprint(photo)),
+        galleryPrints,
         today: today(),
       },
       (state, involved) => profileDecisionProblem(state, { id: adminId, involved }, verdict),
     );
     if (typeof decided === 'string') return decided;
     // The team keeps a private one, to look again if the sitter asks for it.
-    await this.keepPhoto(sitterId, decided.removedPhoto);
-    await this.photos.discard(decided.removedPhoto);
+    await this.keep(sitterId, decided.removedPhoto, ...decided.removedGallery);
+    await this.photos.discard(
+      decided.removedPhoto,
+      ...decided.removedGallery.flatMap((key) => galleryFiles(key)),
+    );
     if (decided.suspended) {
       await this.moderation.tellSuspended(decided.suspended, verdict.reason, asked.until);
     } else {
@@ -142,14 +163,22 @@ export class ProfileReports {
 
   /** Nobody tells the sitter about reports that came to nothing (FR-011). */
   private tellSitter(
-    { sitterEmail, toChange, before, removedPhoto }: ProfileDecided,
+    { sitterEmail, toChange, before, removedPhoto, removedGallery }: ProfileDecided,
     { outcomes, reason }: ProfileVerdict,
   ): void {
     if (outcomes.includes('restored')) {
-      const lifted = { hidden: before.hidden.length > 0, photo: before.photoRemoved };
+      const lifted = {
+        hidden: before.hidden.length > 0,
+        photo: before.photoRemoved,
+        gallery: before.galleryRemoved,
+      };
       this.send(profileRestoredMail(sitterEmail, lifted, reason, this.editUrl));
-    } else if (toChange || removedPhoto) {
-      const measure = { hidden: toChange?.parts ?? [], photoRemoved: removedPhoto !== null };
+    } else if (toChange || removedPhoto || removedGallery.length > 0) {
+      const measure = {
+        hidden: toChange?.parts ?? [],
+        photoRemoved: removedPhoto !== null,
+        galleryRemoved: removedGallery.length,
+      };
       this.send(profileMeasureMail(sitterEmail, measure, toChange?.reason ?? reason, this.editUrl));
     }
   }
@@ -160,13 +189,18 @@ export class ProfileReports {
   }
 
   /** Worth less than the report: without it the team still has the words and what the profile shows now. */
-  private async keepPhoto(sitterId: string, photoKey: string | null): Promise<void> {
-    if (!photoKey) return;
-    await this.photos
-      .keepReported(photoKey)
-      .catch((error: Error) =>
-        this.log(`Photo of reported profile ${sitterId} not kept: ${error.message}`),
-      );
+  private async keep(sitterId: string, ...keys: (string | null)[]): Promise<void> {
+    await Promise.all(
+      keys
+        .filter((key) => key !== null)
+        .map((key) =>
+          this.photos
+            .keepReported(key)
+            .catch((error: Error) =>
+              this.log(`Photo of reported profile ${sitterId} not kept: ${error.message}`),
+            ),
+        ),
+    );
   }
 
   /** After saving and without waiting: what was saved stands even if the email does not go out. */
