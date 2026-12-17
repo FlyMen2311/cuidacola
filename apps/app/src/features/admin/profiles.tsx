@@ -20,6 +20,7 @@ import {
   useProfileQueue,
 } from './api';
 import { type Duration, DurationPicker, MONTH, untilOf } from './duration';
+import { GalleryAt, type Looked, PhotoPicker } from './gallery-photos';
 import {
   changedSince,
   HIDES,
@@ -27,8 +28,11 @@ import {
   hideChoices,
   measureChoices,
   OUTCOMES,
+  outcomesOf,
   type ProfileFile,
   type ProfileMeasure,
+  statusOf,
+  takesPhotos,
   together,
 } from './profile-decision';
 import { QueueWorkspace, Waiting } from './queue-workspace';
@@ -96,7 +100,7 @@ function ProfileCard({
 /** Whether the sitter corrected it: the team looks at what they changed (FR-009). */
 function Standing({ one }: { one: MeasuredProfile }) {
   const { t } = useTranslation();
-  const status = one.suspended ? 'suspended' : one.corrected ? 'corrected' : 'pending';
+  const status = statusOf(one);
   return (
     <>
       <Text
@@ -136,6 +140,7 @@ function SelectedProfile({ id, onDecided }: { id: string; onDecided: () => void 
     t(visible ? 'admin.profiles.visible' : 'admin.profiles.notVisible'),
     ...measure.hidden.map((part) => t(`admin.profiles.hiddenFor.${part}`)),
     ...(measure.photoRemoved ? [t('admin.profiles.photoRemoved')] : []),
+    ...(measure.galleryRemoved ? [t('admin.profiles.galleryRemoved')] : []),
   ];
 
   return (
@@ -147,12 +152,14 @@ function SelectedProfile({ id, onDecided }: { id: string; onDecided: () => void 
             title={t('admin.profiles.before', { date: moment(copy.createdAt) })}
             shown={copy}
             photo={copy.hasPhoto ? photoUrl(`/v1/admin/profile-copies/${copy.id}/photo`) : null}
+            gallery={copiedGallery(copy)}
           />
         ))}
         <Version
           title={t('admin.profiles.now')}
           shown={now}
           photo={now.photo && photoUrl(now.photo)}
+          gallery={now.gallery}
           note={
             changed.length > 0
               ? t('admin.profiles.changed', {
@@ -202,16 +209,33 @@ function SelectedProfile({ id, onDecided }: { id: string; onDecided: () => void 
   );
 }
 
+/** The copies have only one size of each photo, which is asked for with its position. */
+const copiedGallery = (copy: ProfileFile['copies'][number]): Looked[] =>
+  copy.gallery.map(({ position, caption, id }) => {
+    const path = `/v1/admin/profile-copies/${copy.id}/gallery/${position}`;
+    return {
+      id: path,
+      photo: path,
+      small: path,
+      width: 0,
+      height: 0,
+      caption,
+      gone: id === null,
+    };
+  });
+
 /** What anyone saw at one moment. */
 function Version({
   title,
   shown,
   photo,
+  gallery,
   note,
 }: {
   title: string;
   shown: { firstName: string; lastInitial: string; city: string; description: string };
   photo: string | null;
+  gallery: Looked[];
   note?: string;
 }) {
   const { t } = useTranslation();
@@ -228,6 +252,7 @@ function Version({
         )}
         <Text className="font-semibold text-ink">{`${nameOf(shown)} · ${shown.city}`}</Text>
         <Text className="text-ink">{shown.description}</Text>
+        <GalleryAt photos={gallery} name={shown.firstName} />
       </Card>
     </View>
   );
@@ -245,6 +270,7 @@ function Decide({
   const { t } = useTranslation();
   const parts = hideChoices(file.measure.hidden);
   const [hide, setHide] = useState<HideChoice | null>(null);
+  const [picked, setPicked] = useState<string[]>([]);
   const [duration, setDuration] = useState<Duration>(MONTH);
   if (file.conflict) {
     const waiting = file.reports.some((one) => one.open);
@@ -255,19 +281,37 @@ function Decide({
   const choices = measureChoices(file.options);
   if (choices.length === 0) return <Text>{t('admin.texts.nothing')}</Text>;
 
+  // One of those chosen may be gone when the file is read again.
+  const there = picked.filter((id) => file.now.gallery.some((one) => one.id === id));
+  const photosFor = (measure: ProfileMeasure) => (takesPhotos(measure, file.options) ? there : []);
   const hides = (measure: ProfileMeasure) => OUTCOMES[measure].includes('hidden');
   const more = (measure: ProfileMeasure) => {
     if (measure === 'suspended') return <DurationPicker value={duration} onChange={setDuration} />;
-    if (!hides(measure)) return null;
     return (
       <>
-        <Text variant="label">{t('admin.profiles.hideLabel')}</Text>
-        <ReasonPicker
-          label={t('admin.profiles.hideLabel')}
-          options={parts.map((one) => ({ value: one, label: t(`admin.profiles.hide.${one}`) }))}
-          value={hide}
-          onChange={setHide}
-        />
+        {hides(measure) ? (
+          <>
+            <Text variant="label">{t('admin.profiles.hideLabel')}</Text>
+            <ReasonPicker
+              label={t('admin.profiles.hideLabel')}
+              options={parts.map((one) => ({ value: one, label: t(`admin.profiles.hide.${one}`) }))}
+              value={hide}
+              onChange={setHide}
+            />
+          </>
+        ) : null}
+        {takesPhotos(measure, file.options) ? (
+          <PhotoPicker
+            label={t(
+              measure === 'gallery_removed'
+                ? 'admin.profiles.pickPhotos'
+                : 'admin.profiles.pickPhotosToo',
+            )}
+            photos={file.now.gallery}
+            value={there}
+            onChange={setPicked}
+          />
+        ) : null}
       </>
     );
   };
@@ -277,8 +321,12 @@ function Decide({
       options={choices.map((one) => ({
         value: one,
         label: t(`admin.profiles.choose.${one}`),
-        recorded: OUTCOMES[one]
-          .map((outcome) => t(`admin.profiles.outcome.${outcome}`))
+        recorded: outcomesOf(one, photosFor(one))
+          .map((outcome) =>
+            outcome === 'gallery_removed'
+              ? `${t('admin.profiles.outcome.gallery_removed')} (${photosFor(one).length})`
+              : t(`admin.profiles.outcome.${outcome}`),
+          )
           .join(' · '),
         hint: t(
           one === 'kept' || one === 'suspended'
@@ -287,10 +335,14 @@ function Decide({
         ),
         more: more(one),
       }))}
-      problem={(measure) => (hides(measure) && !hide ? 'profileHide' : null)}
+      problem={(measure) => {
+        if (hides(measure) && !hide) return 'profileHide';
+        return measure === 'gallery_removed' && there.length === 0 ? 'profilePhotos' : null;
+      }}
       send={(measure, reason) =>
         decideAboutProfile(id, {
-          outcomes: OUTCOMES[measure],
+          outcomes: outcomesOf(measure, photosFor(measure)),
+          photos: photosFor(measure),
           reason,
           version: file.version,
           ...(hides(measure) && hide && { hide: HIDES[hide] }),

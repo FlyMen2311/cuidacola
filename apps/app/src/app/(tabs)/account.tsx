@@ -14,7 +14,7 @@ import { authClient } from '../../features/auth/client';
 import { useBookings } from '../../features/bookings/api';
 import { choosePhoto, deletePhoto, photoUrl } from '../../features/media/photo';
 import { type Me, updateSitter } from '../../features/profile/api';
-import { MeasureNotice } from '../../features/profile/measure-notice';
+import { GalleryNotice, MeasureNotice } from '../../features/profile/measure-notice';
 import { SignedIn } from '../../features/profile/signed-in';
 import { SitterCard } from '../../features/profile/sitter-card';
 import { noindex } from '../../features/seo/site';
@@ -83,6 +83,7 @@ function MyProfile({ photo, email, profile, preview, measure, reload }: Props) {
   return (
     <Page back={null} columns title={t('account.title')} error={failure && t(`errors.${failure}`)}>
       {measure ? <MeasureNotice measure={measure} /> : null}
+      {measure ? <GalleryNotice measure={measure} onClosed={reload} /> : null}
       <BookingsButton />
 
       <Rise>

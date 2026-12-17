@@ -64,6 +64,8 @@ export const meResponse = z.object({
       /** Their photo was removed and there is no other yet. */
       photo: z.boolean(),
       reasons: z.array(z.string()),
+      /** Why photos of their gallery were removed. There is nothing to change: they close the notice. */
+      gallery: z.array(z.string()),
     })
     .nullable(),
 });

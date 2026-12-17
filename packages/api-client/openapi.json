@@ -127,12 +127,19 @@
                           "items": {
                             "type": "string"
                           }
+                        },
+                        "gallery": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
                         }
                       },
                       "required": [
                         "hidden",
                         "photo",
-                        "reasons"
+                        "reasons",
+                        "gallery"
                       ],
                       "additionalProperties": false
                     }
@@ -4441,6 +4448,25 @@
         ]
       }
     },
+    "/v1/me/measure/seen": {
+      "post": {
+        "operationId": "sawMeasure",
+        "parameters": [],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "tags": [
+          "MyMeasure"
+        ]
+      }
+    },
     "/v1/appeals/{token}": {
       "get": {
         "operationId": "appealView",
@@ -6970,11 +6996,16 @@
                                 "caption": {
                                   "nullable": true,
                                   "type": "string"
+                                },
+                                "id": {
+                                  "nullable": true,
+                                  "type": "string"
                                 }
                               },
                               "required": [
                                 "position",
-                                "caption"
+                                "caption",
+                                "id"
                               ],
                               "additionalProperties": false
                             }

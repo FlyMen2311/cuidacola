@@ -80,8 +80,17 @@ export const profileFileResponse = z.object({
       id: z.string(),
       ...shown,
       hasPhoto: z.boolean(),
-      /** Each picture is asked for apart, with its position. */
-      gallery: z.array(z.object({ position: z.number(), caption: z.string().nullable() })),
+      /**
+       * Each picture is asked for apart, with its position. `id` is that of the same photo in `now`, or
+       * null when it is not there any more.
+       */
+      gallery: z.array(
+        z.object({
+          position: z.number(),
+          caption: z.string().nullable(),
+          id: z.string().nullable(),
+        }),
+      ),
       createdAt: z.string(),
     }),
   ),

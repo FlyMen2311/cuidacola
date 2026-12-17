@@ -64,6 +64,7 @@ export {
   respondToDispute,
   saveOffer,
   saveProfile,
+  sawMeasure,
   searchSitters,
   sendMessage,
   setSitter,

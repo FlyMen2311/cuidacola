@@ -1,8 +1,8 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { eq, sql } from 'drizzle-orm';
+import { and, asc, eq, isNull, sql } from 'drizzle-orm';
 import { DATABASE, type Database } from '../../../database/database.module.js';
 import { removedPrints } from '../../../database/removed-photos.js';
-import { profile, profileMeasure, sitterOffer } from '../../../database/schema.js';
+import { profile, profileMeasure, removedPhoto, sitterOffer } from '../../../database/schema.js';
 import { hiddenParts } from '../../profile-reports/domain/profile-report.js';
 import { ProfileRepository, type ToChange } from '../application/profile-repository.port.js';
 import { type Profile, type ProfileData, publicName } from '../domain/profile.js';
@@ -57,23 +57,29 @@ export class DrizzleProfileRepository extends ProfileRepository {
         description: sitterOffer.description,
         measure: profileMeasure,
       })
-      .from(profileMeasure)
-      .innerJoin(profile, eq(profile.userId, profileMeasure.userId))
-      .leftJoin(sitterOffer, eq(sitterOffer.userId, profileMeasure.userId))
-      .where(eq(profileMeasure.userId, userId));
+      .from(profile)
+      .leftJoin(profileMeasure, eq(profileMeasure.userId, profile.userId))
+      .leftJoin(sitterOffer, eq(sitterOffer.userId, profile.userId))
+      .where(eq(profile.userId, userId));
     if (!row) return null;
     const { measure } = row;
     const hidden = hiddenParts(
-      { name: measure.hiddenName, description: measure.hiddenDescription },
+      { name: measure?.hiddenName ?? null, description: measure?.hiddenDescription ?? null },
       { name: publicName(row.firstName, row.lastName), description: row.description ?? '' },
     );
-    const photo = measure.photoHash !== null && row.photoKey === null;
-    if (hidden.length === 0 && !photo) return null;
-    const reasons = [hidden.length > 0 && measure.hiddenReason, photo && measure.photoReason];
+    const photo = row.photoKey === null && (measure?.photoHash ?? null) !== null;
+    const unseen = await this.db
+      .select({ reason: removedPhoto.reason })
+      .from(removedPhoto)
+      .where(and(eq(removedPhoto.userId, userId), isNull(removedPhoto.seenAt)))
+      .orderBy(asc(removedPhoto.removedAt));
+    if (hidden.length === 0 && !photo && unseen.length === 0) return null;
+    const reasons = [hidden.length > 0 && measure?.hiddenReason, photo && measure?.photoReason];
     return {
       hidden,
       photo,
       reasons: [...new Set(reasons.filter((one) => typeof one === 'string'))],
+      gallery: [...new Set(unseen.map((one) => one.reason))],
     };
   }
 

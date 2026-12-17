@@ -52,6 +52,7 @@ export type MeResponses = {
             hidden: Array<'name' | 'description'>;
             photo: boolean;
             reasons: Array<string>;
+            gallery: Array<string>;
         } | null;
     };
 };
@@ -1181,6 +1182,19 @@ export type ReportProfileResponses = {
 
 export type ReportProfileResponse = ReportProfileResponses[keyof ReportProfileResponses];
 
+export type SawMeasureData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/v1/me/measure/seen';
+};
+
+export type SawMeasureResponses = {
+    204: void;
+};
+
+export type SawMeasureResponse = SawMeasureResponses[keyof SawMeasureResponses];
+
 export type AppealViewData = {
     body?: never;
     path: {
@@ -1909,6 +1923,7 @@ export type AdminProfileResponses = {
             gallery: Array<{
                 position: number;
                 caption: string | null;
+                id: string | null;
             }>;
             createdAt: string;
         }>;

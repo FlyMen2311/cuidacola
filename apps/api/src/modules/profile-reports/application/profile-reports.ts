@@ -113,6 +113,11 @@ export class ProfileReports {
     return key ? this.photos.readReported(key) : null;
   }
 
+  /** The sitter closes the notice about the photos of their gallery that were removed. */
+  sawRemoval(sitterId: string): Promise<void> {
+    return this.repository.sawRemoval(sitterId);
+  }
+
   async decide(asked: ProfileDecision): Promise<ProfileDecisionRefusal | null> {
     const { sitterId, adminId, outcomes, hide, photos } = asked;
     const verdict = { outcomes, hide, photos, reason: asked.reason.trim() };

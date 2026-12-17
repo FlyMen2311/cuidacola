@@ -56,7 +56,8 @@ export interface ProfileFile {
     city: string;
     description: string;
     hasPhoto: boolean;
-    gallery: { position: number; caption: string | null }[];
+    /** `id`: that of the photo of `now` that is the same file, if it is still there. */
+    gallery: { position: number; caption: string | null; id: string | null }[];
     createdAt: Date;
   }[];
   reports: {
@@ -114,6 +115,8 @@ export abstract class ProfileReportRepository {
   /** The private photo of a copy or, with a position, one of its gallery. */
   abstract copyPhoto(copyId: string, position?: number): Promise<string | null>;
   abstract photoOf(sitterId: string): Promise<string | null>;
+  /** The sitter knows about the photos of the gallery that were removed. */
+  abstract sawRemoval(sitterId: string): Promise<void>;
   /** The large files of these photos of the gallery; those that are not there are left out. */
   abstract galleryKeys(sitterId: string, ids: readonly string[]): Promise<string[]>;
   /**

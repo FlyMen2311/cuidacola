@@ -7,6 +7,8 @@ export interface ToChange {
   /** The photo was removed and there is no other yet. */
   photo: boolean;
   reasons: string[];
+  /** Why photos of their gallery were removed, until they close the notice (spec 019, D12). */
+  gallery: string[];
 }
 
 export abstract class ProfileRepository {
@@ -15,7 +17,7 @@ export abstract class ProfileRepository {
   abstract save(userId: string, data: ProfileData): Promise<Profile>;
   /** Null when the person has no profile yet. */
   abstract setSitter(userId: string, enabled: boolean): Promise<Profile | null>;
-  /** What the team asks them to change now. Null when there is nothing left. */
+  /** What the team asks them to change now, and what it removed. Null when there is nothing to tell. */
   abstract toChange(userId: string): Promise<ToChange | null>;
   /** The fingerprints of the photos the team removed and does not accept again (specs 018 and 019). */
   abstract removedPrints(userId: string): Promise<string[]>;
