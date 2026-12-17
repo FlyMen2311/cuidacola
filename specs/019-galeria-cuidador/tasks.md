@@ -9,7 +9,7 @@ Orden de dependencia. Cada tarea termina con `pnpm check` en verde y sus pruebas
       009, 010, 015)
 - [x] T005 Pantalla del cuidador: subir varias, ver cómo va cada una, ordenar, describir y quitar, con los avisos de privacidad
       (D3, D4, D5). Si elige más de las que caben, entran las primeras y se dice cuáles no. (historia 1, FR-004, 007)
-- [ ] T006 La galería en la ficha y el visor, en móvil y escritorio (D7). (historia 2, FR-006, 007, 008)
+- [x] T006 La galería en la ficha y el visor, en móvil y escritorio (D7). (historia 2, FR-006, 007, 008)
 - [ ] T007 Denuncias: la copia con la galería, la versión, retirar una o varias, las huellas, deshacer y los correos (D8, D9, D10). (historia 3,
       FR-011, 012, 013)
 - [ ] T008 Panel: galería de antes y de ahora y elegir cuáles se retiran; aviso al cuidador (D12). (historia 3)

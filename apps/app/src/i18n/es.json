@@ -1048,6 +1048,15 @@
       "offline": "No hay conexión. Inténtalo de nuevo.",
       "unknown": "Algo ha fallado. Inténtalo de nuevo.",
       "galleryChanged": "Tus fotos habían cambiado en otro sitio. Estas son las de ahora: repite el cambio."
-    }
+    },
+    "home": "Su casa",
+    "photoOf": "Foto {{n}} de {{total}} de {{name}}",
+    "more_one": "Y {{count}} más",
+    "more_other": "Y {{count}} más",
+    "viewer": "Fotos de la casa de {{name}}",
+    "position": "{{n}} de {{total}}",
+    "close": "Cerrar las fotos",
+    "previous": "Foto anterior",
+    "next": "Foto siguiente"
   }
 }

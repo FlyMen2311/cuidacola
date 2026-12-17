@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-import { API, audit, PICTURE, query, sitter } from './helpers.js';
+import { API, audit, origin, PICTURE, query, sitter } from './helpers.js';
 
 const picture = (name) => ({ name, mimeType: 'image/png', buffer: PICTURE });
 
@@ -97,4 +97,81 @@ test('a connection that drops keeps what went up and sends the rest later', asyn
   await page.getByRole('button', { name: 'Reintentar' }).click();
   await expect(page.getByText('Foto 3 de 3')).toBeVisible();
   await expect(page.getByText('dos.png')).toHaveCount(0);
+});
+
+test('a visitor sees the home of the sitter and opens the photos at full size', async ({
+  page,
+  browser,
+}) => {
+  const email = await sitter(page.request, 'Vera');
+  const [{ id }] = await query('select id from "user" where email = $1', [email]);
+
+  const visitor = await (await browser.newContext()).newPage();
+  await visitor.goto(`/sitters/${id}`);
+  await expect(visitor.getByRole('heading', { name: 'Vera S.' })).toBeVisible();
+  // Without a gallery there is no gap.
+  await expect(visitor.getByRole('heading', { name: 'Su casa' })).toHaveCount(0);
+
+  for (let n = 0; n < 6; n += 1) {
+    const added = await page.request.post(`${API}/me/gallery`, {
+      headers: { origin, 'content-type': 'image/png' },
+      data: PICTURE,
+    });
+    expect(added.status()).toBe(201);
+  }
+  const { photos } = await (await page.request.get(`${API}/me/gallery`)).json();
+  const arranged = await page.request.put(`${API}/me/gallery`, {
+    headers: { origin },
+    data: photos.map((one, n) => ({ id: one.id, caption: n === 0 ? 'El patio' : null })),
+  });
+  expect(arranged.status()).toBe(204);
+
+  // Already in what the server answers, for who has no scripts.
+  expect(await (await visitor.request.get(`${origin}/sitters/${id}`)).text()).toContain('Su casa');
+
+  const asked = [];
+  visitor.on('request', (one) => {
+    if (one.url().includes('/v1/photos/')) asked.push(one.url());
+  });
+  await visitor.reload();
+  await expect(visitor.getByRole('heading', { name: 'Su casa' })).toBeVisible();
+  await expect(visitor.getByRole('button', { name: /Y 1 más$/ })).toBeVisible();
+  await expect.poll(() => audit(visitor)).toEqual([]);
+  const large = () => photos.filter((one) => asked.some((url) => url.endsWith(one.photo))).length;
+  // The page itself is light: only the small ones.
+  expect(large()).toBe(0);
+
+  const second = visitor.getByRole('button', { name: 'Foto 2 de 6 de Vera' });
+  await second.press('Enter');
+  const viewer = visitor.getByRole('dialog', { name: 'Fotos de la casa de Vera' });
+  await expect(viewer.getByText('2 de 6')).toBeVisible();
+  await expect(viewer.getByRole('img', { name: 'Foto 2 de 6 de Vera' })).toBeVisible();
+  // The open one and the two beside it.
+  await expect.poll(large).toBe(3);
+  await expect.poll(() => audit(visitor)).toEqual([]);
+
+  await visitor.keyboard.press('ArrowLeft');
+  await expect(viewer.getByText('1 de 6')).toBeVisible();
+  await expect(viewer.getByText('El patio')).toBeVisible();
+  await expect(viewer.getByRole('button', { name: 'Foto anterior' })).toBeDisabled();
+  // Two presses in a row: the second one comes while the first is still moving the photos.
+  await viewer.getByRole('button', { name: 'Foto siguiente' }).click();
+  await viewer.getByRole('button', { name: 'Foto siguiente' }).click();
+  await expect(viewer.getByText('3 de 6')).toBeVisible();
+  const third = viewer.getByRole('img', { name: 'Foto 3 de 6 de Vera' });
+  await expect.poll(async () => Math.round((await third.boundingBox()).x)).toBe(0);
+
+  await visitor.keyboard.press('Escape');
+  await expect(viewer).toHaveCount(0);
+  await expect(second).toBeFocused();
+
+  // With the finger or a trackpad, which drag the row itself.
+  await second.click();
+  await expect(viewer.getByText('2 de 6')).toBeVisible();
+  await viewer.getByRole('img', { name: 'Foto 2 de 6 de Vera' }).hover();
+  await visitor.mouse.wheel(visitor.viewportSize().width, 0);
+  await expect(viewer.getByText('3 de 6')).toBeVisible();
+  await viewer.getByRole('button', { name: 'Cerrar las fotos' }).click();
+  await expect(viewer).toHaveCount(0);
+  await visitor.context().close();
 });
