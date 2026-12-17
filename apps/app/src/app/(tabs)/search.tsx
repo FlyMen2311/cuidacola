@@ -1,12 +1,11 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useLocalSearchParams } from 'expo-router';
+import { useFocusEffect, useLocalSearchParams } from 'expo-router';
 import SlidersHorizontal from 'lucide-react-native/icons/sliders-horizontal';
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, type ScrollViewInstance, View } from 'react-native';
-import { Pet } from '../../components/illustrations/pet';
-import { Float, PressableScale, Rise, Skeleton } from '../../components/motion';
+import { PressableScale, Rise, Skeleton } from '../../components/motion';
 import { Page } from '../../components/page';
 import { MAIN_ID } from '../../components/skip-link';
 import { EmptyState } from '../../components/states';
@@ -24,6 +23,7 @@ import { ResultsMap } from '../../features/search/map/results-map';
 import { ResultCard } from '../../features/search/result-card';
 import { searchSchema } from '../../features/search/schema';
 import { type ResultsView, ViewToggle } from '../../features/search/view-toggle';
+import { takeWish } from '../../features/search/wish';
 import { page } from '../../features/seo/site';
 import { useDesktop } from '../../hooks/use-desktop';
 import { useThemeColor } from '../../hooks/use-theme-color';
@@ -111,6 +111,17 @@ export default function Search() {
     const { postalCode: _gone, page: _first, ...wishes } = found.query;
     run({ ...wishes, ...moved });
   };
+
+  // What was asked on the welcome screen is already being looked for on arriving.
+  const arrive = useRef(() => {});
+  arrive.current = () => {
+    const wish = takeWish();
+    if (!wish) return;
+    setValue('postalCode', wish.postalCode);
+    setValue('service', wish.service);
+    search();
+  };
+  useFocusEffect(useCallback(() => arrive.current(), []));
 
   // Someone with a profile lands on the sitters around them.
   const signedIn = Boolean(session.data);
@@ -297,8 +308,9 @@ export default function Search() {
     </>
   );
 
-  // From the desktop width up the list and the map are side by side, each with its own scroll.
-  if (desktop) {
+  // From the desktop width up the list and the map are side by side, each with its own scroll. Without
+  // results there is nothing to put on the map, so there is one column (spec 020, D14).
+  if (desktop && found && found.sitters.length > 0) {
     return (
       <View nativeID={MAIN_ID} role="main" tabIndex={-1} className="flex-1 bg-cream outline-none">
         <View className="w-full max-w-page flex-1 flex-row self-center">
@@ -321,28 +333,20 @@ export default function Search() {
           </ScrollView>
           <View className="flex-1 py-4 pr-8 pl-0">
             <View className="flex-1 overflow-hidden rounded-card bg-mist">
-              {found && found.sitters.length > 0 && !editing ? (
-                <ResultsMap
-                  sitters={found.sitters}
-                  selectedId={pointed}
-                  onSelect={(id) => {
-                    setPointed(id);
-                    list.current?.scrollTo({
-                      y: Math.max(0, (rows.current[id] ?? 0) - 16),
-                      animated: true,
-                    });
-                  }}
-                  onMoved={setMoved}
-                  recentre={false}
-                  reducedMotion={false}
-                />
-              ) : (
-                <View className="flex-1 items-center justify-center gap-4">
-                  <Float>
-                    <Pet kind="dog" size={160} />
-                  </Float>
-                </View>
-              )}
+              <ResultsMap
+                sitters={found.sitters}
+                selectedId={pointed}
+                onSelect={(id) => {
+                  setPointed(id);
+                  list.current?.scrollTo({
+                    y: Math.max(0, (rows.current[id] ?? 0) - 16),
+                    animated: true,
+                  });
+                }}
+                onMoved={setMoved}
+                recentre={false}
+                reducedMotion={false}
+              />
               <AreaButton
                 visible={moved !== null && !editing}
                 loading={loading}

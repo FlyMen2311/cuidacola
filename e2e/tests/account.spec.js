@@ -36,7 +36,7 @@ async function linkSentTo(request, email, subject) {
   return link;
 }
 
-test('sign up, confirm the email, and sign in again', async ({ page, request }, testInfo) => {
+test('sign up, confirm the email, and sign in again', async ({ page, request }) => {
   const email = `e2e-${unique()}@example.com`;
   const password = `clave-de-prueba-${unique()}`;
 
@@ -44,19 +44,15 @@ test('sign up, confirm the email, and sign in again', async ({ page, request }, 
   // The page must arrive styled and in the right language.
   await expect(page.locator('html')).toHaveAttribute('lang', 'es');
   await expect(page.locator('body')).toHaveCSS('margin-top', '0px');
-  await expect(page.getByRole('button', { name: 'Busco cuidador' })).toHaveCSS(
+  await expect(page.getByRole('button', { name: 'Buscar cuidador' })).toHaveCSS(
     'background-color',
     'rgb(31, 111, 84)',
   );
   // Drawings get their colours, and the themed background reaches the screen.
   await expect(page.locator('[fill="undefined"], [stroke="undefined"]')).toHaveCount(0);
-  // A phone gets the green welcome; from tablet width up the screen is cream (`md:bg-cream`).
-  const green = testInfo.project.name === 'mobile-web';
-  await expect(page.getByTestId('screen')).toHaveCSS(
-    'background-color',
-    green ? 'rgb(31, 111, 84)' : 'rgb(251, 247, 242)',
-  );
-  await page.getByRole('button', { name: 'Entrar o crear cuenta' }).click();
+  await expect(page.getByTestId('screen')).toHaveCSS('background-color', 'rgb(31, 111, 84)');
+  await page.getByRole('link', { name: 'Entrar' }).click();
+  await page.getByRole('button', { name: 'Crear una cuenta' }).click();
 
   await page.getByLabel('Tu nombre').fill('Ana');
   await page.getByLabel('Correo electrónico').fill(email);
@@ -182,7 +178,7 @@ test('links with parameters load cleanly', async ({ page }) => {
 test('someone who wants to look after pets starts with that mode on', async ({ page, request }) => {
   const email = `e2e-sitter-${unique()}@example.com`;
   await page.goto('/');
-  await page.getByRole('button', { name: 'Quiero ser cuidador' }).click();
+  await page.getByRole('link', { name: /^Hazte cuidador/ }).click();
   await page.getByLabel('Tu nombre').fill('Leo');
   await page.getByLabel('Correo electrónico').fill(email);
   await page.getByLabel('Contraseña', { exact: true }).fill(`clave-de-cuidador-${unique()}`);

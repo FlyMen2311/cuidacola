@@ -101,7 +101,7 @@ export function AuthPage({ title, subtitle, error, art, back, children }: Props)
                   </Rise>
                 </View>
                 <View className="gap-3">
-                  {(['held', 'reviews', 'near'] as const).map((key, index) => (
+                  {(['held', 'reviews', 'refund'] as const).map((key, index) => (
                     <Rise key={key} order={3 + index}>
                       <View className="flex-row items-center gap-3">
                         <View className="h-7 w-7 items-center justify-center rounded-full bg-forest-deep">
