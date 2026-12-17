@@ -1,18 +1,16 @@
 # Handoff
 
 - Folder: `~/Projects/cuidacola` inside WSL. Do not work in `/mnt/c/Projects/cuidacola`: it is the old copy.
-- Branch: `test/gallery-review` (019 T010).
+- Branch: `docs/019-smaller-photos` (019, amendment: D13).
 - Spec: `specs/019-galeria-cuidador/spec.md`, approved by the owner on 2026-12-17; like its plan. What is left of
   011 and 012 waits for the owner's accounts and decisions.
 - Last task done: T010 of 019, the review in the browser. The first photo of the public page took 5.3 s with 4G because the `Image` of
   React Native is empty in what the server sends; `components/ui/picture` is a real `img` on the web (0.8 s). Use it for whatever a public page
   shows first. The times are in `tasks.md`. Build the images with `docker compose build`: with a service name the containers keep the old
   code without saying so.
-- Open problem: in a browser nothing makes a photo smaller before sending it, so those over 5 MB (48 megapixels) are refused and with slow 4G
-  four take over two minutes. Making them smaller in the browser needs the owner's yes: it is not in the plan.
 - Open problem: when the file store refuses to delete, it is only logged and the file stays (all photos, since 005). It needs a job
   that sweeps files nobody points at, with its own spec.
-- Next task: T011, documentation and the queries of «Cómo se mide». It closes 019.
+- Next task: T010b, making photos smaller in the browser (plan, D13), once the amendment is merged. Then T011 closes 019.
 - `pnpm check`: passes on `test/gallery-review` (app 113 tests, API 620). The 69 browser journeys pass with the settings of CI.
 - Open problems:
   - Where the code does not meet the constitution yet: money movements have no append-only ledger (II: `payment` is updated in place and goes

@@ -61,6 +61,17 @@ limpia, las guarda y las retira. Los contratos solo añaden campos y rutas.
 **D12. El aviso de la galería se cierra a mano.** Los de la 018 se van solos al corregir. Aquí no hay nada que corregir: la foto ya no
 está y la ficha se ve. El aviso dice el motivo y tiene un botón «Entendido». El correo sale igual.
 
+**D13. En el navegador, la foto se reduce antes de enviarla.** En la T010 se vio que las de 48 megapíxeles pasan de 5 MB y se
+rechazan, y que con 4G lento cuatro fotos tardan más de dos minutos. Si el archivo pesa más de 1 MB, el navegador lo dibuja a 1600 px
+de lado mayor, que es lo que guarda el servidor (D2), y lo envía en JPEG con calidad 0,9. Probado en Chromium, WebKit y Firefox: de
+3,4 MB a 280-540 KB y de 13,9 MB a 290-580 KB, en un segundo como mucho, bien orientada y sin metadatos. El servidor no cambia: sigue
+con su límite y vuelve a limpiar lo que llega. Si el navegador no puede abrir el archivo, se envía tal cual y responde el servidor.
+Solo en la galería. La app instalada no cambia: el selector del móvil ya comprime.
+
+**D14. Código propio de la web (principio VII).** `components/ui/picture.web.tsx`, porque la imagen de React Native va vacía en lo que
+manda el servidor y la ficha no cumplía los 2,5 segundos (T010), y `features/gallery/lighten.web.ts`, porque la D13 usa el lienzo del
+navegador. Cada uno tiene su pareja para el móvil.
+
 ## Pruebas
 
 - **Dominio:** máximo, orden, descripción, combinaciones de medidas y conflicto de interés.
@@ -70,7 +81,7 @@ está y la ficha se ve. El aviso dice el motivo y tiene un botón «Entendido».
 - **Regresión:** las pruebas de la 005 y la 018 pasan sin tocar lo que comprueban.
 - **Seguridad y privacidad** (puerta de calidad de la constitución): nadie ve, ordena ni quita lo de otra persona; las copias solo las
   ve el equipo; los archivos no llevan metadatos; los límites de tamaño y de peticiones se cumplen; nada queda sin borrar.
-- **Navegador:** subir varias, ordenarlas, verlas con el dedo y con el teclado, denunciar y retirar una, en móvil y escritorio, con la
+- **Navegador:** una foto de más de 5 MB entra, derecha y ligera, y una vez retirada no vuelve a entrar; subir varias, ordenarlas, verlas con el dedo y con el teclado, denunciar y retirar una, en móvil y escritorio, con la
   auditoría de accesibilidad.
 
 ## Riesgos
@@ -82,3 +93,5 @@ está y la ficha se ve. El aviso dice el motivo y tiene un botón «Entendido».
 - **La dirección directa de una foto** sigue respondiendo a quien la guardó mientras la ficha está oculta, como ya pasa con la de
   perfil. Deja de hacerlo al quitarla, al retirarla o al borrar la cuenta.
 - **La huella solo reconoce el mismo archivo,** como en la 018: recortada o guardada de nuevo, pasa.
+  Con la D13 también pasa la misma foto si se sube desde otro navegador, porque cada uno la reduce a su manera; desde el mismo, se rechaza.
+  El equipo la puede volver a retirar.
