@@ -28,7 +28,7 @@ axe y capturas a 360, 390, 1280, 1920 y 2560 px, con datos y sin ellos. Las pant
 ## Historia 3: mis reservas (P1)
 
 - [x] T006 [H3] API: `disputeToAnswer` en `modules/bookings` (D6), con `pnpm api:generate`. (FR-012)
-- [ ] T007 [H3] Los tres grupos en `features/bookings/groups.ts`, la lista, la columna de escritorio y el número de la pestaña (D6). Sin
+- [x] T007 [H3] Los tres grupos en `features/bookings/groups.ts`, la lista, la columna de escritorio y el número de la pestaña (D6). Sin
       reservas, una sola columna (D14). (FR-002, 008, 013)
 - [ ] T008 [H3] Detalle de la reserva: estado, una acción, una caja y «Ayuda con esta reserva», con `next-step.ts` (D7, D8). Se prueba cada estado
       con cada papel. (FR-002, 003, 007, 012)

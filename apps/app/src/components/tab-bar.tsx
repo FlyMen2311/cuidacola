@@ -13,7 +13,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { authClient } from '../features/auth/client';
-import { useBookings } from '../features/bookings/api';
+import { usePending } from '../features/bookings/api';
 import { useThemeColor } from '../hooks/use-theme-color';
 import { PressableScale } from './motion';
 import { Text } from './ui/text';
@@ -67,7 +67,6 @@ export function TabBar({ state, emitter, navigateToTab }: TabBarProps) {
               <PressableScale
                 accessibilityRole="tab"
                 accessibilityState={{ selected: focused }}
-                accessibilityLabel={label}
                 onPress={() => {
                   const event = emitter.emit({
                     type: 'tabPress',
@@ -78,13 +77,12 @@ export function TabBar({ state, emitter, navigateToTab }: TabBarProps) {
                 }}
                 className="items-center gap-1 py-2"
               >
-                <View>
-                  <Icon size={22} color={focused ? forest : muted} />
-                  {route.name === 'bookings' && signedIn ? <Unread /> : null}
-                </View>
+                <Icon size={22} color={focused ? forest : muted} />
                 <Text className={`font-semibold text-xs ${focused ? 'text-forest' : 'text-ink'}`}>
                   {label}
                 </Text>
+                {/* After the name, so that it is read «Reservas 2». */}
+                {route.name === 'bookings' && signedIn ? <Pending /> : null}
               </PressableScale>
             </View>
           );
@@ -95,16 +93,12 @@ export function TabBar({ state, emitter, navigateToTab }: TabBarProps) {
 }
 
 /** Only asked for when there is someone to ask for: it would be a 401 for a visitor. */
-function Unread() {
-  const { state } = useBookings();
-  const unread =
-    state && 'data' in state
-      ? state.data.bookings.reduce((sum, one) => sum + (one.unread ?? 0), 0)
-      : 0;
-  if (!unread) return null;
+function Pending() {
+  const pending = usePending();
+  if (!pending) return null;
   return (
-    <View className="-top-1 -right-3 absolute min-w-4 items-center rounded-full bg-coral px-1">
-      <Text className="font-heading text-[10px] text-surface">{unread}</Text>
+    <View className="absolute top-1 left-1/2 ml-1.5 min-w-4 items-center rounded-full bg-coral px-1">
+      <Text className="font-heading text-[10px] text-ink">{pending}</Text>
     </View>
   );
 }

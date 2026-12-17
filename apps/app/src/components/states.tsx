@@ -35,7 +35,7 @@ type EmptyProps = {
 };
 
 /** Nothing here yet: a friendly face, what it means and what to do next. */
-export function EmptyState({ kind = 'dog', title, text, action }: EmptyProps) {
+export function EmptyState({ kind = 'dog', title, text, action, children }: EmptyProps) {
   return (
     <Rise>
       <View className="items-center gap-3 rounded-card bg-surface px-6 py-8 shadow-card">
@@ -44,6 +44,7 @@ export function EmptyState({ kind = 'dog', title, text, action }: EmptyProps) {
           {title}
         </Text>
         {text ? <Text className="text-center">{text}</Text> : null}
+        {children}
         {action ? (
           <View className="mt-2 self-stretch">
             <Button label={action.label} onPress={action.onPress} />

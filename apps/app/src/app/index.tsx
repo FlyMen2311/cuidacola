@@ -7,6 +7,7 @@ import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, View } from 'react-native';
 import { AnimatedLogo } from '../components/brand/animated-mark';
+import { HowItWorks } from '../components/how-it-works';
 import { PetBadge } from '../components/illustrations/pet-badge';
 import { Float, Pop, PressableScale, Rise } from '../components/motion';
 import { MAIN_ID } from '../components/skip-link';
@@ -180,13 +181,7 @@ export default function Home() {
               </Rise>
             </View>
             <View className="hidden w-[480px] gap-3 lg:flex">
-              <Text variant="title">{t('home.how.title')}</Text>
-              {(['search', 'book', 'care'] as const).map((key) => (
-                <View key={key} className="flex-row items-center gap-3">
-                  <Check size={18} color={forest} />
-                  <Text className="flex-1 text-ink">{t(`home.how.${key}`)}</Text>
-                </View>
-              ))}
+              <HowItWorks />
             </View>
           </View>
         </View>
