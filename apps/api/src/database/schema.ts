@@ -9,6 +9,7 @@ import {
   integer,
   jsonb,
   pgTable,
+  primaryKey,
   text,
   timestamp,
   uniqueIndex,
@@ -419,6 +420,68 @@ export const profileCopy = pgTable(
   (table) => [index('profile_copy_sitter_idx').on(table.sitterId)],
 );
 
+/** The photos of the home and the care that a sitter adds to their profile, apart from that of their face (spec 019). */
+export const galleryPhoto = pgTable(
+  'gallery_photo',
+  {
+    id: text('id').primaryKey(),
+    userId: text('user_id')
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    // The first one is the main one. Not unique: they all change at once when the sitter arranges them.
+    position: integer('position').notNull(),
+    // The big one. The small one has the same name with an ending of its own.
+    photoKey: text('photo_key').notNull().unique(),
+    // Of the big one, to leave its place in the page before it loads.
+    width: integer('width').notNull(),
+    height: integer('height').notNull(),
+    caption: text('caption'),
+    createdAt: time('created_at').notNull().defaultNow(),
+  },
+  (table) => [
+    index('gallery_photo_user_idx').on(table.userId, table.position),
+    check('gallery_photo_size', sql`${table.width} > 0 and ${table.height} > 0`),
+  ],
+);
+
+/** The gallery in the copy of a reported profile: private files of its own, like the photo of the copy. */
+export const profileCopyPhoto = pgTable(
+  'profile_copy_photo',
+  {
+    copyId: text('copy_id')
+      .notNull()
+      .references(() => profileCopy.id, { onDelete: 'cascade' }),
+    position: integer('position').notNull(),
+    photoKey: text('photo_key').notNull(),
+    caption: text('caption'),
+  },
+  (table) => [
+    primaryKey({ columns: [table.copyId, table.position] }),
+    // Two copies can show the same file, which goes away with the last one.
+    index('profile_copy_photo_key_idx').on(table.photoKey),
+  ],
+);
+
+/**
+ * The photos of a gallery that the team removed. The same file is not accepted again, neither here nor
+ * as the photo of the profile, until somebody else of the team undoes it.
+ */
+export const removedPhoto = pgTable(
+  'removed_photo',
+  {
+    userId: text('user_id')
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    photoHash: text('photo_hash').notNull(),
+    reason: text('reason').notNull(),
+    removedBy: text('removed_by').notNull(),
+    removedAt: time('removed_at').notNull().defaultNow(),
+    // When the sitter closed the notice: there is nothing to correct that would take it away.
+    seenAt: time('seen_at'),
+  },
+  (table) => [primaryKey({ columns: [table.userId, table.photoHash] })],
+);
+
 /**
  * What the team did about a profile and is still in force (spec 018). It is hidden only while the name
  * or the presentation says what it said here, so correcting it is enough to be seen again.
@@ -519,7 +582,7 @@ export const textDecision = pgTable(
     targetId: text('target_id').notNull(),
     decidedBy: text('decided_by').notNull(),
     // An answer: hidden, kept or restored. A review: comment_hidden, withdrawn, kept or restored. A
-    // profile: photo_removed, hidden, suspended, kept or restored.
+    // profile: photo_removed, gallery_removed, hidden, suspended, kept or restored.
     outcome: text('outcome').notNull(),
     reason: text('reason').notNull(),
     // Why a review was withdrawn: not_this_care, fake or pressured.
