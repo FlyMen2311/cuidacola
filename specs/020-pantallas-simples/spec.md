@@ -6,7 +6,8 @@ Continúa la 013 (rediseño), la 014 (web de escritorio) y la 015 (pulido), y ap
 ## Qué y para qué
 
 El product owner pidió revisar si la interfaz es la mejor posible: «algo guapo pero a su vez simple». Se han visto todas las pantallas
-de dueño y de cuidador, a 390 y a 1280 px (2026-12-17).
+de dueño y de cuidador en la web, a 390 y a 1280 px, y las principales en la app de Android, en un móvil virtual (2026-12-17). La app
+instalada se ve igual que la web en el móvil. No se ha visto en un iPhone.
 
 **Conclusión: no hace falta otro rediseño.** Los colores, la letra, los dibujos y los componentes se ven cuidados y coherentes, y
 cambiarlos costaría mucho sin ganar nada. El problema es otro: en varias pantallas **todo pesa igual**. Hay demasiadas cajas, botones
@@ -23,6 +24,7 @@ y avisos a la vez, y lo importante no destaca. Esta spec quita y ordena; casi no
 | Reserva terminada   | Cinco cajas, dos columnas de valoraciones, tres «Denunciar», un formulario y «Bloquear», todo abierto a la vez                                                  |
 | Cuenta              | Cuatro cajas con un botón cada una y tres enlaces sueltos. Parece un panel, no unos ajustes                                                                     |
 | Oferta del cuidador | Tres campos de precio aunque solo ofrezca uno, con la misma ayuda repetida, y el domingo cae solo a otra línea                                                  |
+| App de Android      | La hora y la batería salen oscuras sobre la cabecera verde (portada, ficha, editar perfil) y casi no se leen                                                    |
 | Fotos de la casa    | Cada foto ocupa media pantalla con su campo y sus dos flechas; con ocho hay que bajar mucho                                                                     |
 
 ## Cómo quedaría
@@ -90,8 +92,9 @@ obliga al píxel; el escritorio se compone en el plan con la misma idea.
   retenido.
 - FR-008 La web y la app enseñan lo mismo. En escritorio se aprovecha el ancho (014), y en el móvil todo se usa con una mano.
 - FR-009 Contraste AA, controles de 44 px o más, uso con teclado y con lector de pantalla, y respeto a «reducir movimiento».
-- FR-010 La portada y la ficha se siguen leyendo sin JavaScript, para buscadores y conexiones lentas.
-- FR-011 No cambia ninguna regla de reservas, precios, pagos, cancelaciones, moderación ni privacidad.
+- FR-010 En la app, la hora y la batería del móvil se leen bien sobre cualquier cabecera.
+- FR-011 La portada y la ficha se siguen leyendo sin JavaScript, para buscadores y conexiones lentas.
+- FR-012 No cambia ninguna regla de reservas, precios, pagos, cancelaciones, moderación ni privacidad.
 
 ## Cómo se mide
 

@@ -6,6 +6,6 @@
 - [x] Criterios de éxito medibles y alcance acotado
 - [x] Casos límite y dependencias identificados
 - [x] Coherente con la 013, la 014, la 015 y la 019 (la tarjeta de la búsqueda se amplía a propósito)
-- [ ] Pantallas vistas también en la app instalada
+- [x] Pantallas principales vistas en la app de Android (móvil virtual); sin ver en iPhone
 - [ ] Preguntas del product owner contestadas
 - [ ] Datos de la competencia comprobados probando las apps
