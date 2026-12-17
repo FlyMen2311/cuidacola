@@ -1,6 +1,6 @@
 # Plan de la spec 019: Galería de fotos del cuidador
 
-Sin dependencias nuevas: la app ya sabe elegir fotos (`expo-image-picker`, que también permite elegir varias) y la API ya las
+Sin dependencias nuevas, salvo la de la D15: la app ya sabe elegir fotos (`expo-image-picker`, que también permite elegir varias) y la API ya las
 limpia, las guarda y las retira. Los contratos solo añaden campos y rutas.
 
 ## Decisiones
@@ -68,11 +68,16 @@ de lado mayor, que es lo que guarda el servidor (D2), y lo envía en JPEG con ca
 con su límite y vuelve a limpiar lo que llega. Si el navegador no puede abrir el archivo, se envía tal cual y responde el servidor.
 Solo en la galería. La app instalada no cambia: el selector del móvil baja la calidad,
 pero no el tamaño. Probado en un Android virtual el 2026-12-17: dos fotos de 12 megapíxeles entran bien orientadas y una de 48 se rechaza
-por pasar de 5 MB, con su motivo. Reducirla también ahí pide una dependencia nueva (`expo-image-manipulator`), que está sin decidir.
+por pasar de 5 MB, con su motivo. Lo resuelve la D15.
 
 **D14. Código propio de la web (principio VIII).** `components/ui/picture.web.tsx`, porque la imagen de React Native va vacía en lo que
 manda el servidor y la ficha no cumplía los 2,5 segundos (T010), y `features/gallery/lighten.web.ts`, porque la D13 usa el lienzo del
 navegador. Cada uno tiene su pareja para el móvil.
+
+**D15. En la app instalada, también.** `lighten.ts` hace lo mismo que la D13 con `expo-image-manipulator`, el componente oficial de Expo
+(versión 58, la de la app): 1600 px de lado mayor, JPEG con calidad 0,9 y solo si pesa más de 1 MB. Es la única dependencia nueva y se
+justifica porque nada de lo instalado sabe guardar una foto a otro tamaño (principio IX). Si falla, se envía la original y responde el
+servidor. El archivo temporal se borra al terminar. Al ser un componente nativo, hay que volver a compilar la app.
 
 ## Pruebas
 
@@ -83,6 +88,7 @@ navegador. Cada uno tiene su pareja para el móvil.
 - **Regresión:** las pruebas de la 005 y la 018 pasan sin tocar lo que comprueban.
 - **Seguridad y privacidad** (puerta de calidad de la constitución): nadie ve, ordena ni quita lo de otra persona; las copias solo las
   ve el equipo; los archivos no llevan metadatos; los límites de tamaño y de peticiones se cumplen; nada queda sin borrar.
+- **Android, en el emulador:** tres fotos a la vez, una de 48 megapíxeles y otra girada, entran derechas y a 1600 px.
 - **Navegador:** una foto de más de 5 MB entra, derecha y ligera, y una vez retirada no vuelve a entrar; subir varias, ordenarlas, verlas con el dedo y con el teclado, denunciar y retirar una, en móvil y escritorio, con la
   auditoría de accesibilidad.
 

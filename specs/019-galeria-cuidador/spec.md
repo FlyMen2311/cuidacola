@@ -2,6 +2,7 @@
 
 Estado: **aprobada el 2026-12-17** por el product owner, con las cuatro decisiones del final, y hecha el mismo día. Plan aprobado el mismo día.
 Enmienda del 2026-12-17: las fotos se reducen en el navegador antes de enviarlas (FR-003; plan, D13).
+Segunda enmienda del 2026-12-17: también en la app instalada (FR-003; plan, D15).
 Depende de la 004 (perfil de cuidador), la 005 (búsqueda y ficha pública) y la 018 (denuncia de fichas), todas en uso.
 Recoge lo que quedó pendiente de la galería en la 015 (T004).
 
@@ -54,8 +55,8 @@ no es suya.
 
 - FR-001 La galería es aparte de la foto de perfil, que sigue siendo obligatoria para salir en la búsqueda (005).
 - FR-002 Es opcional: no tenerla no oculta la ficha ni la baja en la búsqueda.
-- FR-003 Máximo de **8 fotos** por cuidador. Los tipos y el tamaño de archivo son los de la foto de perfil. Desde el navegador, las que
-  pesan más de 1 MB se reducen antes de enviarlas: las de un móvil con mucha resolución también entran, y subirlas gasta menos datos.
+- FR-003 Máximo de **8 fotos** por cuidador. Los tipos y el tamaño de archivo son los de la foto de perfil. Las que
+  pesan más de 1 MB se reducen antes de enviarlas, en el navegador y en la app: las de un móvil con mucha resolución también entran, y subirlas gasta menos datos.
 - FR-004 Las fotos se guardan sin metadatos, porque muchas llevan dentro el lugar exacto donde se hicieron. Al subirlas se avisa
   de no enseñar el portal, el número de la casa, una llave ni la cara de un menor.
 - FR-005 Solo entran fotos que el cuidador sube él mismo. Nunca se publican las del chat, las de una disputa ni las de una
@@ -70,8 +71,8 @@ no es suya.
   privacidad y los mismos plazos de borrado.
 - FR-012 El equipo puede retirar una, varias o todas las fotos de la galería. Cuenta como «retirar la foto» de la 018: motivo
   escrito, registro que no se borra, correo al cuidador y a quien denunció, y otra persona del equipo para deshacerlo. El
-  mismo archivo no se puede volver a subir. Excepción que acepta el product owner (2026-12-17, plan, D13): desde otro navegador,
-  una foto de más de 1 MB llega reducida de otra manera y no se reconoce; el equipo puede retirarla otra vez.
+  mismo archivo no se puede volver a subir. Excepción que acepta el product owner (2026-12-17, plan, D13): desde otro navegador
+  u otro móvil, una foto de más de 1 MB llega reducida de otra manera y no se reconoce; el equipo puede retirarla otra vez.
 - FR-013 Una descripción que incumple se retira junto con su foto.
 - FR-014 Las fotos de la galería salen en los datos que descarga el cuidador y se borran con su cuenta.
 - FR-015 Sin comisión, posición ni insignia por tener más fotos.
