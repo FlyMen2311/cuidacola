@@ -1,14 +1,14 @@
 # Handoff
 
 - Folder: `~/Projects/cuidacola` inside WSL. Do not work in `/mnt/c/Projects/cuidacola`: it is the old copy.
-- Branch: `docs/close-019` (019 T011), on top of `feat/gallery-lighter-photos`.
+- Branch: `docs/020-simpler-screens`, on top of `docs/close-019` (#153) and `feat/gallery-lighter-photos` (#152). Merge them in that order: #152, #153, this one.
 - Spec: `specs/019-galeria-cuidador/spec.md`, approved by the owner on 2026-12-17; like its plan. What is left of
   011 and 012 waits for the owner's accounts and decisions.
 - Last task done: T011 of 019: documents, the exception of FR-012 and the queries of «Cómo se mide» (`docs/medidas.md`). 019 is closed.
   Build the images with `docker compose build`: with a service name the containers keep the old code without saying so.
 - Open problem: when the file store refuses to delete, it is only logged and the file stays (all photos, since 005). It needs a job
   that sweeps files nobody points at, with its own spec.
-- Next task: spec 020, making the screens simpler, from a review of the whole interface. It needs the approval of the product owner.
+- Next task: the product owner approves or corrects spec 020 (`specs/020-pantallas-simples`, with a mock-up and 3 decisions). Then `/speckit-plan`. No code before.
 - `pnpm check`: passes on `docs/close-019` (app 113 tests, API 620). Only documents change since the 71 browser journeys passed in T010b.
 - Open problems:
   - Where the code does not meet the constitution yet: money movements have no append-only ledger (II: `payment` is updated in place and goes
