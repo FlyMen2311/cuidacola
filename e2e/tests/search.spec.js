@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { API, confirmationFor, origin, sitter } from './helpers.js';
+import { API, confirmationFor, origin, PICTURE, sitter } from './helpers.js';
 import { unique } from './unique.js';
 
 test('find a sitter nearby without an account', async ({ page, playwright }) => {
@@ -27,6 +27,49 @@ test('find a sitter nearby without an account', async ({ page, playwright }) => 
   // The address of a profile works on its own.
   await page.reload();
   await expect(page.getByText('Sábado y Domingo')).toBeVisible();
+});
+
+test('the results show the home and say what the price is for', async ({ page, playwright }) => {
+  const [home, face] = [`Casa${unique()}`, `Cara${unique()}`];
+  for (const name of [home, face]) {
+    const theirs = await playwright.request.newContext();
+    await sitter(theirs, name);
+    if (name === home) {
+      const added = await theirs.post(`${API}/me/gallery`, {
+        headers: { origin, 'content-type': 'image/png' },
+        data: PICTURE,
+      });
+      expect(added.ok()).toBe(true);
+    }
+    await theirs.dispose();
+  }
+  await page.route('https://tiles.openfreemap.org/**', (route) => route.fulfill({ status: 404 }));
+  const card = (name) => page.getByRole('button', { name: `${name} S.` });
+  const look = async (service) => {
+    await page.goto('/');
+    await page.getByLabel('Tu código postal').fill('46006');
+    await page.getByRole('radio', { name: service }).click();
+    await page.getByRole('button', { name: 'Buscar cuidador' }).click();
+    await expect(card(home)).toBeVisible();
+  };
+
+  await look('Paseos');
+  // The home and the face over it; without photos, the face alone and no gap.
+  await expect(card(home).locator('img')).toHaveCount(2);
+  await expect(card(face).locator('img')).toHaveCount(1);
+  await expect(card(face)).toContainText(/9,50\s€\s*el paseo/);
+  await expect(card(face)).not.toContainText('Desde');
+
+  // Looking for anything, the lowest price says that it is only where they start.
+  await page.getByRole('button', { name: /^46006 · Paseos/ }).click();
+  await page.getByRole('radio', { name: 'Cualquier servicio' }).click();
+  await page.getByRole('button', { name: 'Buscar', exact: true }).click();
+  await expect(card(face)).toContainText(/Desde\s*9,50\s€\s*el paseo/);
+
+  // A photo that does not load leaves the card with the face.
+  await page.route(/\/v1\/photos\/.*-s\.webp/, (route) => route.fulfill({ status: 404 }));
+  await look('Paseos');
+  await expect(card(home).locator('img')).toHaveCount(1);
 });
 
 test('before searching there is one column, and the map comes with the results', async ({

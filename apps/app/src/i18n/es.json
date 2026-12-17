@@ -225,6 +225,11 @@
     "activeTitle": "Eres cuidador",
     "activeBody": "Esto es lo que verá quien busque cuidador.",
     "from": "Desde",
+    "unit": {
+      "boarding": "la noche",
+      "visits": "la visita",
+      "walks": "el paseo"
+    },
     "noCancellations": "Sin cancelaciones en el último año",
     "cancellations_one": "Cancelaciones del último año: {{cancelled}} de {{count}} reserva aceptada",
     "cancellations_other": "Cancelaciones del último año: {{cancelled}} de {{count}} reservas aceptadas"
@@ -359,7 +364,6 @@
       "rating": "Mejor valorados"
     },
     "credit": "Códigos postales: datos de GeoNames (geonames.org), licencia CC BY 4.0.",
-    "from": "Desde {{price}}",
     "change": "Cambiar",
     "thisArea": "Buscar en esta zona",
     "searching": "Buscando…",
