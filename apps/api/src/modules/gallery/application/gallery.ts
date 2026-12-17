@@ -20,15 +20,24 @@ export class Gallery {
     // Before working on a picture that would not be kept.
     const refused = await this.repository.refusal(userId);
     if (refused) return refused;
-    if (await this.library.isSame(bytes, ...(await this.repository.removedPrints(userId)))) {
-      return 'PHOTO_REMOVED';
-    }
+    let removed = await this.repository.removedPrints(userId);
+    if (await this.library.isSame(bytes, ...removed)) return 'PHOTO_REMOVED';
     const stored = await this.library.addToGallery(bytes);
     if (!stored) return 'NOT_AN_IMAGE';
     const { key: photoKey, width, height } = stored;
     const photo = { id: crypto.randomUUID(), photoKey, width, height, caption: null };
     try {
-      const late = await this.repository.add(userId, photo);
+      let late: UploadRefusal | 'LOOK_AGAIN' | null = await this.repository.add(
+        userId,
+        photo,
+        removed,
+      );
+      while (late === 'LOOK_AGAIN') {
+        removed = await this.repository.removedPrints(userId);
+        late = (await this.library.isSame(bytes, ...removed))
+          ? 'PHOTO_REMOVED'
+          : await this.repository.add(userId, photo, removed);
+      }
       if (!late) return photo;
       await this.library.discard(...galleryFiles(photoKey));
       return late;

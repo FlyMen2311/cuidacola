@@ -21,9 +21,15 @@ export abstract class ProfileRepository {
   abstract toChange(userId: string): Promise<ToChange | null>;
   /** The fingerprints of the photos the team removed and does not accept again (specs 018 and 019). */
   abstract removedPrints(userId: string): Promise<string[]>;
-  /** Swaps the photo and says which one it replaced. Null when there is no profile. */
+  /**
+   * Swaps the photo and says which one it replaced. Null when there is no profile. `LOOK_AGAIN` when the
+   * team removed some photo after `removed` was read: this could be it.
+   */
   abstract setPhoto(
     userId: string,
-    key: string | null,
-  ): Promise<{ previous: string | null } | null>;
+    key: string,
+    removed: readonly string[],
+  ): Promise<{ previous: string | null } | 'LOOK_AGAIN' | null>;
+  /** Leaves them without a photo, and says which one it was. Null when there is no profile. */
+  abstract clearPhoto(userId: string): Promise<{ previous: string | null } | null>;
 }

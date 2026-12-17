@@ -1,15 +1,17 @@
 # Handoff
 
 - Folder: `~/Projects/cuidacola` inside WSL. Do not work in `/mnt/c/Projects/cuidacola`: it is the old copy.
-- Branch: `feat/gallery-personal-data` (019 T009).
+- Branch: `fix/gallery-security-review` (019 T009b).
 - Spec: `specs/019-galeria-cuidador/spec.md`, approved by the owner on 2026-12-17; like its plan. What is left of
   011 and 012 waits for the owner's accounts and decisions.
-- Last task done: T009 of 019: the gallery goes into `GET /v1/me/export` (with why photos were removed, in `measure.gallery`), and its files
-  and those of its copies are erased with the account and 6 months after the decision. Whoever locks both takes `user` first, then
-  `profile` (decisions, erasing, uploading). **`main` must not be released until T009b is done.** Build the images with `docker compose build`
-  (no service name).
-- Next task: T009b, the security and privacy review of 019 with what `plan.md` says in «Pruebas»; whatever fails is corrected with its test.
-- `pnpm check`: passes on `feat/gallery-personal-data` (app 113 tests, API 614). The 69 browser journeys pass with the settings of CI.
+- Last task done: T009b of 019, the security and privacy review. Corrected: a photo that was being uploaded while the team removed it got in
+  again (gallery and profile), and large pictures took the API over 1.5 GB (now two at once and without the cache of sharp: about 760 MB with 40 at once).
+  Nothing in 019 keeps `main` from being released now. Build the images with `docker compose build`: with a service name the containers keep the
+  old code without saying so.
+- Open problem: when the file store refuses to delete, it is only logged and the file stays (all photos, since 005). It needs a job
+  that sweeps files nobody points at, with its own spec.
+- Next task: T010, review in the browser (360 px and desktop), accessibility and the two times of the spec, and whether 5 MB is short on phones.
+- `pnpm check`: passes on `fix/gallery-security-review` (app 113 tests, API 620). The 69 browser journeys pass with the settings of CI.
 - Open problems:
   - Where the code does not meet the constitution yet: money movements have no append-only ledger (II: `payment` is updated in place and goes
     with the booking), 13 specs have no plan (I), only 012 has a task for its security review, and `main` is not protected on GitHub.

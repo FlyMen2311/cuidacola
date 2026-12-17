@@ -2,7 +2,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import { and, asc, eq, sql } from 'drizzle-orm';
 import { DATABASE, type Database } from '../../../database/database.module.js';
 import { switchedOn } from '../../../database/profile-visibility.js';
-import { removedPrints } from '../../../database/removed-photos.js';
+import { removedPrints, removedSince } from '../../../database/removed-photos.js';
 import { galleryPhoto, profile, user } from '../../../database/schema.js';
 import {
   type AddRefusal,
@@ -55,7 +55,7 @@ export class DrizzleGalleryRepository extends GalleryRepository {
     return refusalOf(this.db, userId);
   }
 
-  async add(userId: string, photo: GalleryPhoto): Promise<AddRefusal | null> {
+  async add(userId: string, photo: GalleryPhoto, removed: readonly string[]) {
     return this.db.transaction(async (tx) => {
       // The account first, as whoever decides about the profile or erases the account does: the new row
       // needs it, and asking for it while holding the profile would leave the two waiting for each other.
@@ -63,6 +63,7 @@ export class DrizzleGalleryRepository extends GalleryRepository {
       await lock(tx, userId);
       const refused = await refusalOf(tx, userId);
       if (refused) return refused;
+      if (await removedSince(tx, userId, removed)) return 'LOOK_AGAIN';
       const last = sql<number>`(select coalesce(max(position), -1) + 1 from gallery_photo where user_id = ${userId})`;
       await tx.insert(galleryPhoto).values({ ...photo, userId, position: last });
       return null;

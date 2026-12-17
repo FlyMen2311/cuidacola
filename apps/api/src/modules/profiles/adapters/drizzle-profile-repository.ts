@@ -1,7 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { and, asc, eq, isNull, sql } from 'drizzle-orm';
 import { DATABASE, type Database } from '../../../database/database.module.js';
-import { removedPrints } from '../../../database/removed-photos.js';
+import { removedPrints, removedSince } from '../../../database/removed-photos.js';
 import { profile, profileMeasure, removedPhoto, sitterOffer } from '../../../database/schema.js';
 import { hiddenParts } from '../../profile-reports/domain/profile-report.js';
 import { ProfileRepository, type ToChange } from '../application/profile-repository.port.js';
@@ -87,7 +87,20 @@ export class DrizzleProfileRepository extends ProfileRepository {
     return removedPrints(this.db, userId);
   }
 
-  async setPhoto(userId: string, key: string | null): Promise<{ previous: string | null } | null> {
+  setPhoto(userId: string, key: string, removed: readonly string[]) {
+    return this.swapPhoto(userId, key, (tx) => removedSince(tx, userId, removed));
+  }
+
+  async clearPhoto(userId: string) {
+    const changed = await this.swapPhoto(userId, null, async () => false);
+    return changed === 'LOOK_AGAIN' ? null : changed;
+  }
+
+  private async swapPhoto(
+    userId: string,
+    key: string | null,
+    isOld: (tx: Pick<Database, 'select'>) => Promise<boolean>,
+  ): Promise<{ previous: string | null } | 'LOOK_AGAIN' | null> {
     return this.db.transaction(async (tx) => {
       // Locked so that two uploads at once cannot both miss the other's file.
       const [row] = await tx
@@ -96,6 +109,7 @@ export class DrizzleProfileRepository extends ProfileRepository {
         .where(eq(profile.userId, userId))
         .for('update');
       if (!row) return null;
+      if (await isOld(tx)) return 'LOOK_AGAIN';
       await tx
         .update(profile)
         .set({ photoKey: key, updatedAt: sql`now()` })
