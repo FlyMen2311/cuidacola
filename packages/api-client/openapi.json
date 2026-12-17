@@ -6749,6 +6749,9 @@
                           "photoRemoved": {
                             "type": "boolean"
                           },
+                          "galleryRemoved": {
+                            "type": "boolean"
+                          },
                           "suspended": {
                             "type": "boolean"
                           },
@@ -6766,6 +6769,7 @@
                           "photo",
                           "hidden",
                           "photoRemoved",
+                          "galleryRemoved",
                           "suspended",
                           "corrected",
                           "measuredAt"
@@ -6833,6 +6837,42 @@
                         "photo": {
                           "nullable": true,
                           "type": "string"
+                        },
+                        "gallery": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string"
+                              },
+                              "photo": {
+                                "type": "string"
+                              },
+                              "small": {
+                                "type": "string"
+                              },
+                              "width": {
+                                "type": "number"
+                              },
+                              "height": {
+                                "type": "number"
+                              },
+                              "caption": {
+                                "nullable": true,
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "photo",
+                              "small",
+                              "width",
+                              "height",
+                              "caption"
+                            ],
+                            "additionalProperties": false
+                          }
                         }
                       },
                       "required": [
@@ -6840,7 +6880,8 @@
                         "lastInitial",
                         "city",
                         "description",
-                        "photo"
+                        "photo",
+                        "gallery"
                       ],
                       "additionalProperties": false
                     },
@@ -6865,11 +6906,15 @@
                         },
                         "photoRemoved": {
                           "type": "boolean"
+                        },
+                        "galleryRemoved": {
+                          "type": "boolean"
                         }
                       },
                       "required": [
                         "hidden",
-                        "photoRemoved"
+                        "photoRemoved",
+                        "galleryRemoved"
                       ],
                       "additionalProperties": false
                     },
@@ -6914,6 +6959,26 @@
                           "hasPhoto": {
                             "type": "boolean"
                           },
+                          "gallery": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "position": {
+                                  "type": "number"
+                                },
+                                "caption": {
+                                  "nullable": true,
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "position",
+                                "caption"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
                           "createdAt": {
                             "type": "string"
                           }
@@ -6925,6 +6990,7 @@
                           "city",
                           "description",
                           "hasPhoto",
+                          "gallery",
                           "createdAt"
                         ],
                         "additionalProperties": false
@@ -7084,6 +7150,50 @@
         ]
       }
     },
+    "/v1/admin/profile-copies/{id}/gallery/{position}": {
+      "get": {
+        "operationId": "adminProfileGalleryPhoto",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "position",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "image/webp": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "tags": [
+          "AdminProfiles"
+        ]
+      }
+    },
     "/v1/admin/sitters/{id}/decision": {
       "put": {
         "operationId": "decideProfile",
@@ -7106,7 +7216,7 @@
                 "properties": {
                   "outcomes": {
                     "minItems": 1,
-                    "maxItems": 2,
+                    "maxItems": 3,
                     "type": "array",
                     "items": {
                       "type": "string",
@@ -7129,6 +7239,14 @@
                         "name",
                         "description"
                       ]
+                    }
+                  },
+                  "photos": {
+                    "maxItems": 8,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "maxLength": 100
                     }
                   },
                   "reason": {

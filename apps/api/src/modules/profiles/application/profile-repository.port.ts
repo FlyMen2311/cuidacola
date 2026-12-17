@@ -17,8 +17,8 @@ export abstract class ProfileRepository {
   abstract setSitter(userId: string, enabled: boolean): Promise<Profile | null>;
   /** What the team asks them to change now. Null when there is nothing left. */
   abstract toChange(userId: string): Promise<ToChange | null>;
-  /** The fingerprint of the photo the team removed and does not accept again (spec 018). */
-  abstract removedPhoto(userId: string): Promise<string | null>;
+  /** The fingerprints of the photos the team removed and does not accept again (specs 018 and 019). */
+  abstract removedPrints(userId: string): Promise<string[]>;
   /** Swaps the photo and says which one it replaced. Null when there is no profile. */
   abstract setPhoto(
     userId: string,

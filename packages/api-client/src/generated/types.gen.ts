@@ -1852,6 +1852,7 @@ export type AdminProfilesResponses = {
             photo: string | null;
             hidden: Array<'name' | 'description'>;
             photoRemoved: boolean;
+            galleryRemoved: boolean;
             suspended: boolean;
             corrected: boolean;
             measuredAt: string;
@@ -1878,12 +1879,21 @@ export type AdminProfileResponses = {
             city: string;
             description: string;
             photo: string | null;
+            gallery: Array<{
+                id: string;
+                photo: string;
+                small: string;
+                width: number;
+                height: number;
+                caption: string | null;
+            }>;
         };
         version: string;
         visible: boolean;
         measure: {
             hidden: Array<'name' | 'description'>;
             photoRemoved: boolean;
+            galleryRemoved: boolean;
         };
         suspension: {
             id: string;
@@ -1896,6 +1906,10 @@ export type AdminProfileResponses = {
             city: string;
             description: string;
             hasPhoto: boolean;
+            gallery: Array<{
+                position: number;
+                caption: string | null;
+            }>;
             createdAt: string;
         }>;
         reports: Array<{
@@ -1934,10 +1948,27 @@ export type AdminProfilePhotoResponses = {
 
 export type AdminProfilePhotoResponse = AdminProfilePhotoResponses[keyof AdminProfilePhotoResponses];
 
+export type AdminProfileGalleryPhotoData = {
+    body?: never;
+    path: {
+        id: string;
+        position: string;
+    };
+    query?: never;
+    url: '/v1/admin/profile-copies/{id}/gallery/{position}';
+};
+
+export type AdminProfileGalleryPhotoResponses = {
+    200: Blob | File;
+};
+
+export type AdminProfileGalleryPhotoResponse = AdminProfileGalleryPhotoResponses[keyof AdminProfileGalleryPhotoResponses];
+
 export type DecideProfileData = {
     body: {
         outcomes: Array<'kept' | 'photo_removed' | 'gallery_removed' | 'hidden' | 'suspended' | 'restored'>;
         hide?: Array<'name' | 'description'>;
+        photos?: Array<string>;
         reason: string;
         version: string;
         until?: string | null;

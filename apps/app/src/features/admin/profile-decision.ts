@@ -23,8 +23,10 @@ export const HIDES: Record<HideChoice, ProfilePart[]> = {
 };
 
 export const measureChoices = (options: ProfileOutcome[]): ProfileMeasure[] =>
-  (Object.keys(OUTCOMES) as ProfileMeasure[]).filter((one) =>
-    OUTCOMES[one].every((outcome) => options.includes(outcome)),
+  (Object.keys(OUTCOMES) as ProfileMeasure[]).filter(
+    (one) =>
+      // The panel cannot say which photos yet, and without them it is refused (spec 019, T008).
+      one !== 'gallery_removed' && OUTCOMES[one].every((outcome) => options.includes(outcome)),
   );
 
 /** What can still be hidden: not what is hidden already. */

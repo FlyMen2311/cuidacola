@@ -21,9 +21,12 @@ import { DATABASE, type Database } from '../../../database/database.module.js';
 import { seenAsSitter } from '../../../database/profile-visibility.js';
 import {
   booking,
+  galleryPhoto,
   profile,
   profileCopy,
+  profileCopyPhoto,
   profileMeasure,
+  removedPhoto,
   reportDecision,
   sitterOffer,
   suspension,
@@ -32,6 +35,7 @@ import {
   user,
 } from '../../../database/schema.js';
 import { suspendedNow, suspensionInForce } from '../../../database/suspension.js';
+import { galleryOf } from '../../gallery/adapters/drizzle-gallery-repository.js';
 import { reportedKey } from '../../media/domain/photo.js';
 import { suspend } from '../../moderation/adapters/suspend.js';
 import { initial, publicName } from '../../profiles/domain/profile.js';
@@ -60,6 +64,12 @@ const listed = {
   photoKey: profile.photoKey,
 };
 
+const measureOf = (state: ProfileState) => ({
+  hidden: state.hidden,
+  photoRemoved: state.photoBanned,
+  galleryRemoved: state.galleryBanned,
+});
+
 @Injectable()
 export class DrizzleProfileReportRepository extends ProfileReportRepository {
   constructor(@Inject(DATABASE) private readonly db: Database) {
@@ -81,7 +91,7 @@ export class DrizzleProfileReportRepository extends ProfileReportRepository {
       .innerJoin(sitterOffer, eq(sitterOffer.userId, profile.userId))
       .innerJoin(user, eq(user.id, profile.userId))
       .where(and(eq(profile.userId, sitterId), seenAsSitter));
-    return found ?? null;
+    return found ? { ...found, gallery: await galleryOf(this.db, sitterId) } : null;
   }
 
   async add(report: NewReport<ProfileReportReason>, profile: ShownProfile) {
@@ -125,9 +135,17 @@ export class DrizzleProfileReportRepository extends ProfileReportRepository {
       .where(and(eq(textDecision.target, 'profile'), suspensionInForce))
       .groupBy(suspension.userId)
       .as('suspended');
+    const cleared = this.db
+      .select({
+        userId: removedPhoto.userId,
+        since: max(removedPhoto.removedAt).as('cleared_since'),
+      })
+      .from(removedPhoto)
+      .groupBy(removedPhoto.userId)
+      .as('cleared');
     // `greatest` skips those that are empty.
     const measuredAt =
-      sql`greatest(${profileMeasure.hiddenAt}, ${profileMeasure.photoAt}, ${suspended.since})`.mapWith(
+      sql`greatest(${profileMeasure.hiddenAt}, ${profileMeasure.photoAt}, ${cleared.since}, ${suspended.since})`.mapWith(
         profileMeasure.hiddenAt,
       );
     const rows = await this.db
@@ -137,14 +155,22 @@ export class DrizzleProfileReportRepository extends ProfileReportRepository {
         hiddenName: profileMeasure.hiddenName,
         hiddenDescription: profileMeasure.hiddenDescription,
         photoRemoved: isNotNull(profileMeasure.photoHash).mapWith(Boolean),
+        galleryRemoved: isNotNull(cleared.userId).mapWith(Boolean),
         suspended: isNotNull(suspended.userId).mapWith(Boolean),
         measuredAt,
       })
       .from(profile)
       .leftJoin(profileMeasure, eq(profileMeasure.userId, profile.userId))
+      .leftJoin(cleared, eq(cleared.userId, profile.userId))
       .leftJoin(suspended, eq(suspended.userId, profile.userId))
       .leftJoin(sitterOffer, eq(sitterOffer.userId, profile.userId))
-      .where(or(isNotNull(profileMeasure.userId), isNotNull(suspended.userId)))
+      .where(
+        or(
+          isNotNull(profileMeasure.userId),
+          isNotNull(cleared.userId),
+          isNotNull(suspended.userId),
+        ),
+      )
       .orderBy(desc(measuredAt))
       .limit(limit);
     return rows.map(({ lastName, hiddenName, hiddenDescription, description, ...row }) => {
@@ -172,6 +198,16 @@ export class DrizzleProfileReportRepository extends ProfileReportRepository {
       .from(profileCopy)
       .where(eq(profileCopy.sitterId, sitterId))
       .orderBy(asc(profileCopy.createdAt));
+    const pictures = await this.db
+      .select({
+        copyId: profileCopyPhoto.copyId,
+        position: profileCopyPhoto.position,
+        caption: profileCopyPhoto.caption,
+      })
+      .from(profileCopyPhoto)
+      .innerJoin(profileCopy, eq(profileCopy.id, profileCopyPhoto.copyId))
+      .where(eq(profileCopy.sitterId, sitterId))
+      .orderBy(asc(profileCopyPhoto.position));
     const reports = await this.db
       .select({
         reason: textReport.reason,
@@ -190,22 +226,34 @@ export class DrizzleProfileReportRepository extends ProfileReportRepository {
       .where(and(eq(suspension.userId, sitterId), suspensionInForce))
       .orderBy(desc(suspension.createdAt))
       .limit(1);
-    const { firstName, lastName, city, description, photoKey } = shown;
+    const { firstName, lastName, city, description, photoKey, gallery } = shown;
     return {
       state,
       involved,
-      now: { firstName, lastInitial: initial(lastName), city, description, photoKey },
+      now: { firstName, lastInitial: initial(lastName), city, description, photoKey, gallery },
       version,
       visible,
-      measure: { hidden: state.hidden, photoRemoved: state.photoBanned },
+      measure: measureOf(state),
       suspension: inForce ?? null,
-      copies,
+      copies: copies.map((one) => ({
+        ...one,
+        gallery: pictures
+          .filter(({ copyId }) => copyId === one.id)
+          .map(({ position, caption }) => ({ position, caption })),
+      })),
       reports,
       decisions,
     };
   }
 
-  async copyPhoto(copyId: string) {
+  async copyPhoto(copyId: string, position?: number) {
+    if (position !== undefined) {
+      const [one] = await this.db
+        .select({ key: profileCopyPhoto.photoKey })
+        .from(profileCopyPhoto)
+        .where(and(eq(profileCopyPhoto.copyId, copyId), eq(profileCopyPhoto.position, position)));
+      return one?.key ?? null;
+    }
     const [found] = await this.db
       .select({ key: profileCopy.photoKey })
       .from(profileCopy)
@@ -221,11 +269,16 @@ export class DrizzleProfileReportRepository extends ProfileReportRepository {
     return found?.key ?? null;
   }
 
+  async galleryKeys(sitterId: string, ids: readonly string[]) {
+    const gallery = await galleryOf(this.db, sitterId);
+    return gallery.filter((one) => ids.includes(one.id)).map((one) => one.photoKey);
+  }
+
   async decide<Problem extends string>(
-    decision: ProfileDecision & { print: string | null; today: string },
+    decision: ProfileDecision & { print: string | null; galleryPrints: string[]; today: string },
     check: (state: ProfileState, involved: boolean) => Problem | null,
   ) {
-    const { sitterId, adminId, outcomes, hide, reason, print, until, today } = decision;
+    const { sitterId, adminId, outcomes, hide, photos, reason, print, until, today } = decision;
     return this.db.transaction(async (tx) => {
       // Holds the person, so that a new report waits, and what the profile shows, so that it stays as
       // it was looked at until this is done.
@@ -270,6 +323,7 @@ export class DrizzleProfileReportRepository extends ProfileReportRepository {
 
       if (outcomes.includes('restored')) {
         await tx.delete(profileMeasure).where(eq(profileMeasure.userId, sitterId));
+        await tx.delete(removedPhoto).where(eq(removedPhoto.userId, sitterId));
       }
       let toChange: ProfileDecided['toChange'] = null;
       if (outcomes.includes('hidden')) {
@@ -290,8 +344,33 @@ export class DrizzleProfileReportRepository extends ProfileReportRepository {
         });
       }
       const removed = outcomes.includes('photo_removed') ? shown.photoKey : null;
+      const cleared = outcomes.includes('gallery_removed')
+        ? shown.gallery.filter((one) => photos.includes(one.id))
+        : [];
+      // What is about to go, for whoever looks again if the sitter asks for it.
+      if (removed || cleared.length > 0) await this.copy(tx, shown);
+      if (cleared.length > 0) {
+        const removal = { reason, removedBy: adminId, removedAt: now, seenAt: null };
+        // The same picture can be twice in a gallery, or be what is left of one removed before.
+        const prints = [...new Set(decision.galleryPrints)];
+        await tx
+          .insert(removedPhoto)
+          .values(prints.map((photoHash) => ({ userId: sitterId, photoHash, ...removal })))
+          .onConflictDoUpdate({
+            target: [removedPhoto.userId, removedPhoto.photoHash],
+            set: removal,
+          });
+        await tx.delete(galleryPhoto).where(
+          and(
+            eq(galleryPhoto.userId, sitterId),
+            inArray(
+              galleryPhoto.id,
+              cleared.map((one) => one.id),
+            ),
+          ),
+        );
+      }
       if (removed) {
-        await this.copy(tx, shown);
         await this.measure(tx, sitterId, {
           photoHash: print,
           photoBy: adminId,
@@ -311,8 +390,9 @@ export class DrizzleProfileReportRepository extends ProfileReportRepository {
         sitterEmail: sitter.email,
         reporters,
         toChange,
-        before: { hidden: state.hidden, photoRemoved: state.photoBanned },
+        before: measureOf(state),
         removedPhoto: removed,
+        removedGallery: cleared.map((one) => one.photoKey),
         suspended: null,
       };
       if (!outcomes.includes('suspended')) return decided;
@@ -415,6 +495,11 @@ export class DrizzleProfileReportRepository extends ProfileReportRepository {
       description: now.description,
       photoKey: now.photoKey && reportedKey(now.photoKey),
     };
+    const gallery = now.gallery.map(({ photoKey, caption }, position) => ({
+      position,
+      photoKey: reportedKey(photoKey),
+      caption,
+    }));
     const [last] = await tx
       .select()
       .from(profileCopy)
@@ -424,9 +509,22 @@ export class DrizzleProfileReportRepository extends ProfileReportRepository {
       // Not one that is being erased.
       .for('key share');
     const parts = Object.keys(shown) as (keyof typeof shown)[];
-    if (last && parts.every((part) => last[part] === shown[part])) return last.id;
+    if (last && parts.every((part) => last[part] === shown[part])) {
+      const { copyId: _, ...picture } = getTableColumns(profileCopyPhoto);
+      const before = await tx
+        .select(picture)
+        .from(profileCopyPhoto)
+        .where(eq(profileCopyPhoto.copyId, last.id))
+        .orderBy(asc(profileCopyPhoto.position));
+      const same = ({ position, photoKey, caption }: (typeof before)[number]) =>
+        gallery[position]?.photoKey === photoKey && gallery[position].caption === caption;
+      if (before.length === gallery.length && before.every(same)) return last.id;
+    }
     const id = crypto.randomUUID();
     await tx.insert(profileCopy).values({ id, sitterId, ...shown });
+    if (gallery.length > 0) {
+      await tx.insert(profileCopyPhoto).values(gallery.map((one) => ({ ...one, copyId: id })));
+    }
     return id;
   }
 
@@ -457,6 +555,7 @@ export class DrizzleProfileReportRepository extends ProfileReportRepository {
     if (!row) return null;
     const { visible, suspended, hiddenName, hiddenDescription, hiddenReason, photoHash, ...shown } =
       row;
+    const gallery = await galleryOf(db, sitterId);
     const rows = await db
       .select({
         outcome: textDecision.outcome,
@@ -474,13 +573,12 @@ export class DrizzleProfileReportRepository extends ProfileReportRepository {
         { name: publicName(shown.firstName, shown.lastName), description: shown.description },
       ),
       photoBanned: photoHash !== null,
-      // Nobody has a gallery yet (spec 019, T007).
-      galleryBanned: false,
+      galleryBanned: (await db.$count(removedPhoto, eq(removedPhoto.userId, sitterId))) > 0,
     };
     const state: ProfileState = {
       ...measures,
       hasPhoto: shown.photoKey !== null,
-      gallery: [],
+      gallery: gallery.map((one) => one.id),
       suspended,
       measuresBy: measuresInForce(decisions, measures),
       openReports: await db.$count(
@@ -489,7 +587,7 @@ export class DrizzleProfileReportRepository extends ProfileReportRepository {
       ),
     };
     return {
-      shown: { ...shown, sitterId },
+      shown: { ...shown, sitterId, gallery },
       visible,
       hiddenReason,
       decisions,
@@ -503,6 +601,7 @@ export class DrizzleProfileReportRepository extends ProfileReportRepository {
             shown.city,
             shown.description,
             shown.photoKey,
+            gallery.map(({ photoKey, caption }) => [photoKey, caption]),
           ]),
         )
         .digest('hex'),

@@ -19,6 +19,7 @@ import { ApiCookieAuth, ApiNoContentResponse, ApiOkResponse, ApiProduces } from 
 import type { FastifyReply } from 'fastify';
 import type { z } from 'zod';
 import { AdminGuard } from '../../admin/adapters/admin.guard.js';
+import { shownPhoto } from '../../gallery/adapters/gallery.schemas.js';
 import {
   CurrentUser,
   SessionGuard,
@@ -40,6 +41,14 @@ const withPhoto = <T extends { photoKey: string | null }>({ photoKey, ...rest }:
   ...rest,
   photo: photoKey && photoPath(photoKey),
 });
+
+/** A picture only for the team, which no one else on the way may keep. */
+function privately(bytes: Uint8Array | null, reply: FastifyReply): StreamableFile {
+  if (!bytes) throw new NotFoundException('PHOTO_NOT_FOUND');
+  reply.header('cache-control', 'private, no-store');
+  reply.header('x-content-type-options', 'nosniff');
+  return new StreamableFile(bytes, { type: 'image/webp' });
+}
 
 /** What administrators do with the profiles people report (spec 018). */
 @Controller('admin')
@@ -71,7 +80,7 @@ export class AdminProfilesController {
     if (!file) throw new NotFoundException('NOT_FOUND');
     return {
       ...file,
-      now: withPhoto(file.now),
+      now: { ...withPhoto(file.now), gallery: file.now.gallery.map(shownPhoto) },
       suspension: file.suspension && {
         ...file.suspension,
         until: file.suspension.until?.toISOString() ?? null,
@@ -89,14 +98,25 @@ export class AdminProfilesController {
     @Param('id') id: string,
     @Res({ passthrough: true }) reply: FastifyReply,
   ): Promise<StreamableFile> {
-    const bytes = await this.reports.copyPhoto(id);
-    if (!bytes) throw new NotFoundException('PHOTO_NOT_FOUND');
-    reply.header('cache-control', 'private, no-store');
-    reply.header('x-content-type-options', 'nosniff');
-    return new StreamableFile(bytes, { type: 'image/webp' });
+    return privately(await this.reports.copyPhoto(id), reply);
   }
 
-  /** Keeps a profile, removes its photo, hides it, suspends the sitter or undoes a measure, with a reason kept for good. */
+  @Get('profile-copies/:id/gallery/:position')
+  @ApiProduces('image/webp')
+  @ApiOkResponse({ schema: { type: 'string', format: 'binary' } })
+  async adminProfileGalleryPhoto(
+    @Param('id') id: string,
+    @Param('position') position: string,
+    @Res({ passthrough: true }) reply: FastifyReply,
+  ): Promise<StreamableFile> {
+    // As it comes in the address: anything else is a photo that does not exist.
+    const found = /^\d{1,2}$/.test(position)
+      ? await this.reports.copyPhoto(id, Number(position))
+      : null;
+    return privately(found, reply);
+  }
+
+  /** Keeps a profile, removes its photo or some of its gallery, hides it, suspends the sitter or undoes a measure, with a reason kept for good. */
   @Put('sitters/:id/decision')
   @HttpCode(204)
   @ApiNoContentResponse()
@@ -109,8 +129,7 @@ export class AdminProfilesController {
     const refusal = await this.reports.decide({
       outcomes: [...new Set(body.outcomes)],
       hide: [...new Set(body.hide)],
-      // Nobody has a gallery yet (spec 019, T007).
-      photos: [],
+      photos: [...new Set(body.photos)],
       reason: body.reason,
       version: body.version,
       until: body.until ? new Date(body.until) : null,

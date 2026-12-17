@@ -1,4 +1,6 @@
 import { z } from 'zod';
+import { galleryPhotoResponse } from '../../gallery/adapters/gallery.schemas.js';
+import { MAX_GALLERY_PHOTOS } from '../../gallery/domain/gallery.js';
 import { reportedBy } from '../../reports/adapters/text-report.schemas.js';
 import {
   PROFILE_OUTCOMES,
@@ -25,6 +27,8 @@ const measure = {
   hidden: z.array(part),
   /** A photo was removed, and that same one is not accepted again. */
   photoRemoved: z.boolean(),
+  /** The same with one photo of the gallery, or more. */
+  galleryRemoved: z.boolean(),
 };
 
 export const profileQueueResponse = z.object({
@@ -58,7 +62,11 @@ const shown = {
 };
 
 export const profileFileResponse = z.object({
-  now: z.object({ ...shown, photo: z.string().nullable() }),
+  now: z.object({
+    ...shown,
+    photo: z.string().nullable(),
+    gallery: z.array(galleryPhotoResponse),
+  }),
   /** To send back with the decision: it is refused if the profile changed meanwhile. */
   version: z.string(),
   /** Whether anyone can see it now. */
@@ -68,7 +76,14 @@ export const profileFileResponse = z.object({
   suspension: z.object({ id: z.string(), until: z.string().nullable() }).nullable(),
   /** What it showed when it was reported. */
   copies: z.array(
-    z.object({ id: z.string(), ...shown, hasPhoto: z.boolean(), createdAt: z.string() }),
+    z.object({
+      id: z.string(),
+      ...shown,
+      hasPhoto: z.boolean(),
+      /** Each picture is asked for apart, with its position. */
+      gallery: z.array(z.object({ position: z.number(), caption: z.string().nullable() })),
+      createdAt: z.string(),
+    }),
   ),
   reports: z.array(
     z.object({
@@ -90,10 +105,12 @@ export const profileFileResponse = z.object({
 });
 
 export const profileDecisionBody = z.strictObject({
-  /** One, or removing the photo and hiding the profile at once. */
-  outcomes: z.array(outcome).min(1).max(2),
+  /** One, or any of removing the photo, removing photos of the gallery and hiding the profile at once. */
+  outcomes: z.array(outcome).min(1).max(3),
   /** Only to hide it: what is wrong with it. */
   hide: z.array(part).max(2).optional(),
+  /** Only to remove photos of the gallery: which ones. */
+  photos: z.array(z.string().max(100)).max(MAX_GALLERY_PHOTOS).optional(),
   reason: z.string().max(2000),
   version: z.string().max(100),
   /** Only to suspend; leave it out to suspend until it is lifted. */

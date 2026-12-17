@@ -12,8 +12,8 @@ export class Photos {
 
   async replace(userId: string, bytes: Uint8Array): Promise<{ key: string } | PhotoRefusal> {
     if (!(await this.profiles.find(userId))) return 'PROFILE_REQUIRED';
-    const removed = await this.profiles.removedPhoto(userId);
-    if (removed && (await this.library.isSame(bytes, removed))) return 'PHOTO_REMOVED';
+    const removed = await this.profiles.removedPrints(userId);
+    if (await this.library.isSame(bytes, ...removed)) return 'PHOTO_REMOVED';
     const key = await this.library.add(bytes);
     if (!key) return 'NOT_AN_IMAGE';
     const changed = await this.profiles.setPhoto(userId, key);
