@@ -78,7 +78,8 @@ no es suya.
 - Añadir cuatro fotos cuesta **menos de un minuto** con una conexión normal.
 - **La mitad de los cuidadores activos** tiene al menos 3 fotos a los dos meses del lanzamiento.
 - Con galería, la ficha enseña su nombre, precio y primera foto en **menos de 2,5 segundos** en un móvil medio con 4G.
-- Se compara cuántas visitas a la ficha acaban en solicitud con galería y sin ella, solo con totales, sin seguir a nadie.
+- Los cuidadores con galería reciben **más solicitudes por persona** que los que no la tienen, a los dos meses del lanzamiento. Se
+  mira con los datos que ya hay y solo con totales. No se cuentan visitas ni se sigue a nadie.
 
 ## Casos límite
 
@@ -97,6 +98,13 @@ no es suya.
 3. **Descripción opcional en cada foto.** Ayuda a quien no ve la foto y aclara qué es cada sitio.
 4. **Si se retira una foto de la galería, la ficha sigue viéndose.** El problema desaparece con la foto y el cuidador no pierde
    solicitudes.
+
+## Enmienda propuesta el 2026-12-17
+
+Sale de la revisión de coherencia. El último criterio de «Cómo se mide» comparaba **visitas** que acaban en solicitud, pero la app no
+cuenta visitas. Contarlas pide guardar un dato nuevo, y los robots de los buscadores lo falsearían. Se compara con las solicitudes, que
+ya existen. No prueba que la galería sea la causa (quien la llena suele cuidar más su ficha), pero enseña si va a mejor. Queda
+aprobada cuando el product owner lo diga.
 
 ## Fuera de alcance
 
