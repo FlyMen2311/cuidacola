@@ -225,6 +225,13 @@
       "when": 1797458078633,
       "tag": "0031_profile_reports",
       "breakpoints": true
+    },
+    {
+      "idx": 32,
+      "version": "7",
+      "when": 1797466310119,
+      "tag": "0032_gallery",
+      "breakpoints": true
     }
   ]
 }
