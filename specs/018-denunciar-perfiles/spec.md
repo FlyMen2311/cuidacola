@@ -4,6 +4,7 @@ Estado: **aprobada el 2026-12-16 por el product owner y hecha el 2026-12-17**, c
 corrección sobre retirar la foto (ver «Las medidas»). Plan aprobado el mismo día.
 Depende de la 004 (perfil de cuidador), la 011 (denuncias de personas y sanciones) y la 017 (denuncia de valoraciones), todas
 en uso.
+Ampliada por la 019 (2026-12-17): la copia incluye la galería y se pueden retirar fotos de la galería sin ocultar la ficha.
 
 ## Qué y para qué
 

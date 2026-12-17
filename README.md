@@ -5,7 +5,7 @@ Web, iOS y Android desde un solo código.
 
 - Principios: [constitución](.specify/memory/constitution.md)
 - [Arquitectura](docs/arquitectura.md) · [Diseño](docs/diseno.md) · [Roadmap](docs/roadmap.md)
-- [Competencia](docs/competencia.md)
+- [Competencia](docs/competencia.md) · [Medidas](docs/medidas.md)
 - [Instalación](docs/instalacion.md) · [Flujo de git](docs/git.md)
 
 ## Estructura

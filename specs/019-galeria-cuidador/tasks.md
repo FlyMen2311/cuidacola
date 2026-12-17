@@ -31,7 +31,7 @@ Orden de dependencia. Cada tarea termina con `pnpm check` en verde y sus pruebas
 - [x] T010b Reducir las fotos en el navegador antes de enviarlas (D13), con su recorrido, y medir otra vez la subida. (FR-003, FR-012)
       Medido igual que en la T010: cuatro fotos de 12 megapíxeles suben en 6 s con 4G normal (antes 28) y en 16 s con 4G lento (antes
       157); cuatro de 48 megapíxeles, que antes se rechazaban, en 10 y 19 s.
-- [ ] T011 Documentación: roadmap, `docs/competencia.md`, `docs/arquitectura.md`, `docs/produccion.md` y notas en la 004, la 005, la 015 y la 018. Además, las
+- [x] T011 Documentación: roadmap, `docs/competencia.md`, `docs/arquitectura.md`, `docs/produccion.md` y notas en la 004, la 005, la 015 y la 018. Además, las
       consultas de «Cómo se mide» (cuidadores con 3 fotos o más, y solicitudes con galería y sin ella), solo con totales.
 
 La T004 no se publica sin la T007, la T008, la T009 y la T009b: nadie debe poder enseñar fotos que el equipo no puede retirar, ni que se

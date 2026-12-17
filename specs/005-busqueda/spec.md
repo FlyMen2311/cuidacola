@@ -3,6 +3,7 @@
 Estado: historias 1 y 2 hechas y aprobadas por la autorización general del 2026-12-11. **Historias 3 y 4
 (mapa y fichas públicas en servidor): decisiones de alcance tomadas el 2026-12-12; pendientes de que el
 producto apruebe esta spec antes de implementar.**
+Ampliada por la 019 (2026-12-17): la ficha pública enseña la galería del cuidador; la búsqueda y el mapa no cambian.
 
 ## Qué y para qué
 
