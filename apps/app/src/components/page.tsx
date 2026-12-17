@@ -8,6 +8,7 @@ import { useDesktop } from '../hooks/use-desktop';
 import { useThemeColor } from '../hooks/use-theme-color';
 import { PressableScale, Rise } from './motion';
 import { MAIN_ID } from './skip-link';
+import { LightStatusIcons, useHeaderIcons } from './status-icons';
 import { SafeArea } from './ui/safe-area';
 import { Text } from './ui/text';
 
@@ -77,6 +78,7 @@ export function Page({
 }: Props) {
   const desktop = useDesktop();
   const insets = useSafeAreaInsets();
+  const icons = useHeaderIcons();
 
   const backButton = <BackButton back={back} />;
 
@@ -89,7 +91,9 @@ export function Page({
         className="flex-1"
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       >
+        {hero && icons.over ? <LightStatusIcons /> : null}
         <ScrollView
+          {...icons.scroll}
           keyboardShouldPersistTaps="handled"
           contentContainerClassName={`w-full max-w-md grow self-center pb-6 ${aside ? 'lg:max-w-5xl lg:flex-row lg:gap-8 lg:px-8 lg:pt-6' : `${wide ? 'sm:max-w-3xl ' : ''}${columns ? 'lg:max-w-4xl' : 'lg:max-w-xl'}`}`}
         >
@@ -101,6 +105,7 @@ export function Page({
           >
             {hero && !(heroOnPhone && desktop) ? (
               <View
+                onLayout={icons.measure}
                 style={{ paddingTop: insets.top }}
                 className={`overflow-hidden bg-forest ${aside ? 'lg:rounded-card' : ''} ${heroOnPhone ? 'lg:hidden' : ''}`}
               >

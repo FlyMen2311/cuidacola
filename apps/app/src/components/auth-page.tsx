@@ -10,6 +10,7 @@ import { PetBadge } from './illustrations/pet-badge';
 import { Float, Pop, Rise } from './motion';
 import { BackButton } from './page';
 import { MAIN_ID } from './skip-link';
+import { LightStatusIcons, useHeaderIcons } from './status-icons';
 import { SafeArea } from './ui/safe-area';
 import { Text } from './ui/text';
 
@@ -33,6 +34,7 @@ export function AuthPage({ title, subtitle, error, art, back, children }: Props)
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const sun = useThemeColor('sun');
+  const icons = useHeaderIcons();
 
   return (
     <SafeArea className="flex-1 bg-cream" edges={['bottom']}>
@@ -40,7 +42,12 @@ export function AuthPage({ title, subtitle, error, art, back, children }: Props)
         className="flex-1"
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       >
-        <ScrollView keyboardShouldPersistTaps="handled" contentContainerClassName="grow">
+        {icons.over ? <LightStatusIcons /> : null}
+        <ScrollView
+          {...icons.scroll}
+          keyboardShouldPersistTaps="handled"
+          contentContainerClassName="grow"
+        >
           <View
             nativeID={MAIN_ID}
             role="main"
@@ -48,6 +55,7 @@ export function AuthPage({ title, subtitle, error, art, back, children }: Props)
             className="w-full max-w-md grow self-center outline-none lg:max-w-none lg:flex-row lg:self-stretch"
           >
             <View
+              onLayout={icons.measure}
               style={{ paddingTop: insets.top }}
               className="overflow-hidden bg-forest lg:w-1/2 lg:rounded-r-[48px] lg:pt-0"
             >
