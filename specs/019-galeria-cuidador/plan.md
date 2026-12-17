@@ -75,7 +75,8 @@ manda el servidor y la ficha no cumplía los 2,5 segundos (T010), y `features/ga
 navegador. Cada uno tiene su pareja para el móvil.
 
 **D15. En la app instalada, también.** `lighten.ts` hace lo mismo que la D13 con `expo-image-manipulator`, el componente oficial de Expo
-(versión 58, la de la app): 1600 px de lado mayor, JPEG con calidad 0,9 y solo si pesa más de 1 MB. Es la única dependencia nueva y se
+(versión 58, la de la app): 1600 px de lado mayor, JPEG con calidad 0,9 y solo si pesa más de 1 MB. Las PNG y WebP salen en PNG, para no perder lo
+transparente: el componente no sabe poner fondo blanco en el móvil. La foto se abre ya reducida, así que una enorme no llena la memoria. Es la única dependencia nueva y se
 justifica porque nada de lo instalado sabe guardar una foto a otro tamaño (principio IX). Si falla, se envía la original y responde el
 servidor. El archivo temporal se borra al terminar. Al ser un componente nativo, hay que volver a compilar la app.
 
