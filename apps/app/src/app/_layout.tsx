@@ -34,6 +34,8 @@ export default function Layout() {
 
   return (
     <I18nextProvider i18n={i18n}>
+      {/* Before the screens: the last one mounted wins, and a screen with a dark top has its own. */}
+      <StatusBar style="dark" />
       <View className="flex-1">
         <SkipLink />
         <DesktopNav />
@@ -47,7 +49,6 @@ export default function Layout() {
           />
         </View>
       </View>
-      <StatusBar style="dark" />
     </I18nextProvider>
   );
 }

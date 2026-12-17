@@ -1,10 +1,11 @@
 import { type Href, useRouter } from 'expo-router';
 import Check from 'lucide-react-native/icons/check';
 import { useTranslation } from 'react-i18next';
-import { ScrollView, View } from 'react-native';
+import { ScrollView, useWindowDimensions, View } from 'react-native';
 import { AnimatedLogo } from '../components/brand/animated-mark';
 import { PetBadge } from '../components/illustrations/pet-badge';
 import { Float, Pop, Rise } from '../components/motion';
+import { LightStatusIcons } from '../components/status-icons';
 import { Button } from '../components/ui/button';
 import { SafeArea } from '../components/ui/safe-area';
 import { Text } from '../components/ui/text';
@@ -23,11 +24,14 @@ export default function Home() {
   const { t } = useTranslation();
   const router = useRouter();
   const { data } = authClient.useSession();
+  const { width } = useWindowDimensions();
   const forest = useThemeColor('forest');
   const start = (query = '') => router.push(`${data ? '/account' : '/sign-up'}${query}` as Href);
 
   return (
     <SafeArea className="flex-1 bg-forest md:bg-cream" edges={['top']} testID="screen">
+      {/* The top stays green while the page scrolls, except on a tablet (`md:`), where it is cream. */}
+      {width < 768 ? <LightStatusIcons /> : null}
       <ScrollView className="flex-1 bg-cream" contentContainerClassName="grow md:flex-row">
         <View className="grow items-center justify-center gap-5 overflow-hidden rounded-b-[40px] bg-forest px-6 py-8 md:flex-1 md:rounded-b-none md:rounded-r-[40px] lg:gap-12">
           <View className="absolute -top-24 -right-20 hidden h-96 w-96 rounded-full bg-forest-deep lg:flex" />

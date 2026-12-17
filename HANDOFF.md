@@ -1,16 +1,18 @@
 # Handoff
 
 - Folder: `~/Projects/cuidacola` inside WSL. Do not work in `/mnt/c/Projects/cuidacola`: it is the old copy.
-- Branch: `feat/gallery-lighter-photos-app` (T012 of 019, done). The amendment of 020 (FR-013, empty and wide screens) is approved and merged (#156).
-- Spec: `specs/019-galeria-cuidador/spec.md`, approved by the owner on 2026-12-17; like its plan. What is left of
+- Branch: `feat/simple-base` (T001 of 020, done). 019 is closed, with T012 merged in #157.
+- Spec: `specs/020-pantallas-simples/spec.md`, approved by the owner on 2026-12-17; like its plan. What is left of
   011 and 012 waits for the owner's accounts and decisions.
-- Last task done: T012 of 019: photos made smaller in the installed app too (D15, `expo-image-manipulator`). It is a native module:
-  the installed app has to be built again.
+- Last task done: T001 of 020: `menu.tsx`, `row.tsx` and light status bar icons (`status-icons.tsx`). The modal of the web gives the focus
+  back, so there is no `menu.web.tsx` (D13). Menu and row are not used by any screen yet: their browser journeys come with T005 and T009.
+  The dark veil over a photo (D12) comes with T005, the first screen with a photo on top.
   Build the images with `docker compose build`: with a service name the containers keep the old code without saying so.
 - Open problem: when the file store refuses to delete, it is only logged and the file stays (all photos, since 005). It needs a job
   that sweeps files nobody points at, with its own spec.
-- Next task: `/speckit-analyze` and T001 of 020, on a new branch from `main`.
-- `pnpm check`: passes on `feat/gallery-lighter-photos-app` (app 119 tests, API 620). The 71 browser journeys last passed in T010b.
+- Next task: T002 of 020, but first the owner has to approve the amendment that `/speckit-analyze` asked for (postal code out of the
+  address, a security review task, and T009 after T007).
+- `pnpm check`: passes on `feat/simple-base` (app 126 tests, API 620). T001 was looked at on the Android emulator and at 360 and 1280 px.
 - Open problems:
   - Where the code does not meet the constitution yet: money movements have no append-only ledger (II: `payment` is updated in place and goes
     with the booking), 13 specs have no plan (I), only 012 has a task for its security review, and `main` is not protected on GitHub.
