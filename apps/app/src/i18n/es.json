@@ -378,7 +378,17 @@
   },
   "bookings": {
     "title": "Mis reservas",
-    "pick": "Elige una reserva de la lista para verla aquí.",
+    "group": {
+      "mine": "Te toca a ti",
+      "ahead": "Próximas",
+      "over": "Anteriores"
+    },
+    "todo": {
+      "dispute": "Contestar a la disputa",
+      "pay": "Ver y pagar",
+      "answer": "Ver y responder"
+    },
+    "disputeToAnswer": "Disputa por contestar",
     "one": "Reserva",
     "empty": "Cuando pidas o recibas una, la verás aquí.",
     "waiting_one": "{{count}} solicitud por responder",

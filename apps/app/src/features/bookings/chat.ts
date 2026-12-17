@@ -10,6 +10,7 @@ import { AppState } from 'react-native';
 
 // Configures the client before any call goes out.
 import '../profile/api';
+import { bookingsChanged } from './api';
 
 export type Message = ListMessagesResponse['messages'][number];
 
@@ -54,6 +55,7 @@ export function useChat(id: string) {
                 last.current = newest.id;
                 if (data.messages.some((message) => !message.mine)) {
                   await markRead({ path: { id }, body: { upTo: newest.id } });
+                  bookingsChanged();
                 }
               }
             } else {

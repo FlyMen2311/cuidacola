@@ -9,10 +9,11 @@ import {
   substitutes,
 } from '@cuidacola/api-client';
 import { useFocusEffect } from 'expo-router';
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 
 // Configures the client before any call goes out.
 import '../profile/api';
+import { pending } from './groups';
 
 export type Booking = BookingResponse;
 
@@ -73,14 +74,52 @@ function useFresh<T>(read: () => Promise<Outcome<T>>) {
       reload();
     }, [reload]),
   );
-  return { state, reload };
+  return { state, reload, setState };
 }
 
 const readAll = () => send(() => listBookings());
-export const useBookings = () => useFresh(readAll);
+type Bookings = Awaited<ReturnType<typeof readAll>>;
 
-export function useBooking(id: string) {
-  return useFresh(useCallback(() => send(() => booking({ path: { id } })), [id]));
+/** The lists and the number on «Reservas» that are on screen: what one reads, all show. */
+const lists = new Set<(read: Bookings) => void>();
+async function readForAll() {
+  const read = await readAll();
+  if ('data' in read) for (const show of lists) show(read);
+  return read;
 }
+/** Something about a booking changed: what is on screen is read again, once. */
+export const bookingsChanged = () => {
+  if (lists.size > 0) readForAll();
+};
+
+export function useBookings() {
+  const { state, reload, setState } = useFresh(readForAll);
+  useEffect(() => {
+    lists.add(setState);
+    return () => {
+      lists.delete(setState);
+    };
+  }, [setState]);
+  return { state, reload };
+}
+
+/** `reload` is for after doing something with the booking: the lists beside it change too. */
+export function useBooking(id: string) {
+  const { state, reload } = useFresh(
+    useCallback(() => send(() => booking({ path: { id } })), [id]),
+  );
+  const reloadAll = useCallback(async () => {
+    bookingsChanged();
+    await reload();
+  }, [reload]);
+  return { state, reload: reloadAll };
+}
+
+/** The number on «Reservas». Only for someone signed in: it would be a 401 for a visitor. */
+export function usePending() {
+  const { state } = useBookings();
+  return state && 'data' in state ? pending(state.data.bookings) : 0;
+}
+
 /** Who can cover the stay of a booking its sitter cancelled (spec 016). */
 export const readSubstitutes = (id: string) => send(() => substitutes({ path: { id } }));

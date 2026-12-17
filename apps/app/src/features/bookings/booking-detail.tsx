@@ -186,7 +186,13 @@ export function BookingDetail({
       {may('cancelled') ? (
         <CancelSection booking={booking} onDone={reload} onFailure={setFailure} />
       ) : null}
-      <DisputeSection id={booking.id} onChanged={() => setMoneyVersion((now) => now + 1)} />
+      <DisputeSection
+        id={booking.id}
+        onChanged={() => {
+          setMoneyVersion((now) => now + 1);
+          reload();
+        }}
+      />
       <ReportSection id={booking.id} />
       <BlockSection bookingId={booking.id} name={booking.other.firstName} />
     </>

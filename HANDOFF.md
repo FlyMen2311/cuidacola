@@ -1,19 +1,21 @@
 # Handoff
 
 - Folder: `~/Projects/cuidacola` inside WSL. Do not work in `/mnt/c/Projects/cuidacola`: it is the old copy.
-- Branch: `feat/dispute-to-answer` (T006 of 020, done). T001 to T005 are merged (#158, #160, #161, #162, #163).
+- Branch: `feat/bookings-in-groups` (T007 of 020, done). T001 to T006 are merged (#158, #160, #161, #162, #163, #164).
 - Spec: `specs/020-pantallas-simples/spec.md`, approved by the owner on 2026-12-17; like its plan. What is left of
   011 and 012 waits for the owner's accounts and decisions.
-- Last task done: T006 of 020: `GET /v1/me/bookings` and `/:id` say `disputeToAnswer`, with the same rule that lets a person answer
-  (`mayRespond`). No screen uses it yet: T007 does.
+- Last task done: T007 of 020: my bookings in three groups (`groups.ts`; its `myTurn` is the start of the `next-step.ts` of T008), the number on
+  «Reservas» with what waits for me, and one column without bookings. After doing something with a booking call its `reload`: the lists
+  and the number read again. The button of the first card only opens the booking; T008 puts its action at the top there.
+  «Cuenta» still has the button about pending requests: T009 takes it out.
   In the app (not in a browser) the search loads the photos of all the cards of a page at once: still to do, see D2 and T012.
   `row.tsx` (T001) is not used by any screen yet: its browser journey comes with T009.
   Build the images with `docker compose build`: with a service name the containers keep the old code without saying so.
 - Open problem: when the file store refuses to delete, it is only logged and the file stays (all photos, since 005). It needs a job
   that sweeps files nobody points at, with its own spec.
-- Next task: T007 of 020 (the bookings in three groups, D6), on a new branch from `main`.
-- `pnpm check`: passes on `feat/dispute-to-answer` (app 133 tests, API 623). The 74 browser journeys were last run in T005; T006 changes
-  no screen.
+- Next task: T008 of 020 (the detail of a booking, D7 and D8), on a new branch from `main`.
+- `pnpm check`: passes on `feat/bookings-in-groups` (app 147 tests, API 623), and so do the 76 browser journeys. T007 was looked at in 360,
+  768, 1280, 1920 and 2560 px and on the Android emulator.
 - Open problems:
   - Where the code does not meet the constitution yet: money movements have no append-only ledger (II: `payment` is updated in place and goes
     with the booking), 13 specs have no plan (I), only 012 has a task for its security review, and `main` is not protected on GitHub.

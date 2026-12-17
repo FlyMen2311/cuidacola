@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Platform, View } from 'react-native';
 
 import { authClient } from '../features/auth/client';
-import { useBookings } from '../features/bookings/api';
+import { usePending } from '../features/bookings/api';
 import { Logo } from './brand/logo';
 import { PressableScale } from './motion';
 import { Text } from './ui/text';
@@ -61,7 +61,7 @@ function Bar() {
                 }`}
               >
                 <Text className="font-semibold text-cream">{t(`tabs.${link.name}`)}</Text>
-                {link.name === 'bookings' && signedIn ? <Unread /> : null}
+                {link.name === 'bookings' && signedIn ? <Pending /> : null}
               </PressableScale>
             );
           })}
@@ -71,17 +71,12 @@ function Bar() {
   );
 }
 
-/** Only asked for when there is someone to ask for: it would be a 401 for a visitor. */
-function Unread() {
-  const { state } = useBookings();
-  const unread =
-    state && 'data' in state
-      ? state.data.bookings.reduce((sum, one) => sum + (one.unread ?? 0), 0)
-      : 0;
-  if (!unread) return null;
+function Pending() {
+  const pending = usePending();
+  if (!pending) return null;
   return (
     <View className="min-w-5 items-center rounded-full bg-coral px-1.5">
-      <Text className="font-heading text-xs text-surface">{unread}</Text>
+      <Text className="font-heading text-xs text-ink">{pending}</Text>
     </View>
   );
 }
