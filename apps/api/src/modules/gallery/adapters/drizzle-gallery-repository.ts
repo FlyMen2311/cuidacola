@@ -28,6 +28,20 @@ export function galleryOf(db: Reader, userId: string): Promise<GalleryPhoto[]> {
     .orderBy(asc(galleryPhoto.position), asc(galleryPhoto.id));
 }
 
+/** The main photo of each person of a query, to join it `lateral`: one row at most, so it repeats nobody. */
+export const mainPhotoOf = (db: Reader, userId: typeof profile.userId) =>
+  db
+    .select({
+      photoKey: galleryPhoto.photoKey,
+      width: galleryPhoto.width,
+      height: galleryPhoto.height,
+    })
+    .from(galleryPhoto)
+    .where(eq(galleryPhoto.userId, userId))
+    .orderBy(asc(galleryPhoto.position), asc(galleryPhoto.id))
+    .limit(1)
+    .as('main_photo');
+
 async function refusalOf(db: Reader, userId: string): Promise<AddRefusal | null> {
   const [found] = await db
     .select({ enabled: switchedOn })

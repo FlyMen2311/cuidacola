@@ -90,6 +90,7 @@ export class Sitters {
         lastInitial: initial(one.lastName),
         city: one.city,
         photoKey: one.photoKey,
+        home: one.home,
         distanceKm: Math.round(one.meters / 1000),
         area: sitterArea(this.noise, one) satisfies Area,
         prices: one.prices,

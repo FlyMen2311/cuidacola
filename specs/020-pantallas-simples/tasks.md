@@ -12,7 +12,7 @@ axe y capturas a 360, 390, 1280, 1920 y 2560 px, con datos y sin ellos. Las pant
 
 - [x] T002 [H1] Portada con buscador en `app/index.tsx`, que pasa el código postal a `app/(tabs)/search.tsx` sin ponerlo en la dirección (D1),
       con el contenido centrado en monitores grandes y Explorar en una columna antes de buscar (D14). (FR-002, 008, 011, 013)
-- [ ] T003 [H2] API: `home` en la búsqueda, en `modules/sitters` (D2), con `pnpm api:generate`. (FR-005, 006)
+- [x] T003 [H2] API: `home` en la búsqueda, en `modules/sitters` (D2), con `pnpm api:generate`. (FR-005, 006)
 - [ ] T004 [H2] Tarjeta con la casa y precio con su unidad, en `features/search/result-card.tsx` (D2, D3). Se mide la búsqueda antes y después.
       (FR-005, 008)
 - [ ] T005 [H2] Ficha con la casa primero en `app/sitters/[id].tsx`, y «Denunciar» en el menú de la ficha, de cada valoración y de cada respuesta

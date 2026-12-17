@@ -370,15 +370,51 @@ describe('the gallery of a sitter', () => {
     }
   });
 
-  it('does not change who appears in the search, nor what is shown there', async () => {
-    const vera = await sitter();
-    const bea = await sitter();
-    await sql.query("update profile set photo_key = user_id || '.webp'");
-    const search = async () =>
+  describe('in the search (spec 020, D2)', () => {
+    const search = async (): Promise<{ id: string; home: object | null }[]> =>
       (await app.inject({ url: '/v1/sitters?postalCode=46006' })).json().sitters;
-    const before = await search();
-    await fill(bea.id, 8);
-    expect(await search()).toEqual(before);
-    expect(vera.id).not.toBe(bea.id);
+    const listed = () => sql.query("update profile set photo_key = user_id || '.webp'");
+    const homeOf = async (id: string) => (await search()).find((one) => one.id === id)?.home;
+
+    it('gives the first photo, small, and nothing when there are none', async () => {
+      const vera = await sitter();
+      await listed();
+      expect(await homeOf(vera.id)).toBeNull();
+
+      for (const red of [10, 120]) await vera.upload(await photograph(red));
+      const [one, two]: Shown[] = (await vera.mine()).photos;
+      if (!one || !two) throw new Error('two photos were uploaded');
+      const home = (photo: Shown) => ({ photo: photo.small, width: 1200, height: 800 });
+      expect(await homeOf(vera.id)).toEqual(home(one));
+
+      await vera.call('PUT', '/me/gallery', [
+        { id: two.id, caption: 'El patio' },
+        { id: one.id, caption: null },
+      ] as object);
+      expect(await homeOf(vera.id)).toEqual(home(two));
+
+      // Once it is gone, the next one; and once there are none, the face again.
+      await vera.call('DELETE', `/me/gallery/${two.id}`);
+      expect(await homeOf(vera.id)).toEqual(home(one));
+      await vera.call('DELETE', `/me/gallery/${one.id}`);
+      expect(await homeOf(vera.id)).toBeNull();
+    });
+
+    it('does not change who appears, nor in which order', async () => {
+      const vera = await sitter();
+      const bea = await sitter();
+      await listed();
+      const without = (all: { home: object | null }[]) => all.map(({ home: _home, ...one }) => one);
+      const before = await search();
+      expect(before).toHaveLength(2);
+      for (const { id } of [vera, bea]) {
+        await fill(id, 8);
+        const after = await search();
+        // Eight photos are still one sitter.
+        expect(without(after)).toEqual(without(before));
+        expect(after.filter((one) => one.home).map((one) => one.id)).toEqual([id]);
+        await sql.query('delete from gallery_photo');
+      }
+    });
   });
 });

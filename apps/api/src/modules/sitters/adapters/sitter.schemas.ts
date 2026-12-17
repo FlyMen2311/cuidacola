@@ -99,6 +99,15 @@ export const searchResponse = z.object({
         rating: true,
       })
       .extend({
+        /** The first photo of their home, small; null when there are none. The face goes instead. */
+        home: z
+          .object({
+            photo: z.string(),
+            /** Of the large one, which has the same proportions: to leave its place before it loads. */
+            width: z.number(),
+            height: z.number(),
+          })
+          .nullable(),
         distanceKm: z.number(),
         /** Where to draw them: a circle near, but not on, their postal code. */
         area: z.object({ lat: z.number(), lng: z.number(), radiusM: z.number() }),
