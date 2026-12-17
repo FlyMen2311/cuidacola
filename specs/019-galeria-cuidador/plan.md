@@ -68,7 +68,7 @@ de lado mayor, que es lo que guarda el servidor (D2), y lo envía en JPEG con ca
 con su límite y vuelve a limpiar lo que llega. Si el navegador no puede abrir el archivo, se envía tal cual y responde el servidor.
 Solo en la galería. La app instalada no cambia: el selector del móvil ya comprime.
 
-**D14. Código propio de la web (principio VII).** `components/ui/picture.web.tsx`, porque la imagen de React Native va vacía en lo que
+**D14. Código propio de la web (principio VIII).** `components/ui/picture.web.tsx`, porque la imagen de React Native va vacía en lo que
 manda el servidor y la ficha no cumplía los 2,5 segundos (T010), y `features/gallery/lighten.web.ts`, porque la D13 usa el lienzo del
 navegador. Cada uno tiene su pareja para el móvil.
 
