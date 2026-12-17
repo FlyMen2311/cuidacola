@@ -101,15 +101,37 @@ test('sign up, confirm the email, and sign in again', async ({ page, request }) 
 
   await page.getByRole('link', { name: 'Completar mi oferta' }).click();
   await page.getByRole('button', { name: 'Guardar mi oferta' }).click();
-  await expect(page.getByText('Pon precio al menos a un servicio')).toBeVisible();
+  await expect(page.getByText('Activa al menos un servicio')).toBeVisible();
   await page.getByLabel('Sobre ti').fill('Tengo un patio grande y paso las tardes en casa.');
-  await page.getByLabel('Alojamiento, por noche').fill('18');
-  await page.getByLabel('Paseo').fill('9,50');
+  // Only what is offered asks for a price, and switching it off and on keeps what was typed.
+  const boarding = page.getByRole('switch', { name: 'Alojamiento' });
+  await expect(page.getByLabel('Precio por noche')).toHaveCount(0);
+  await boarding.focus();
+  await page.keyboard.press('Space');
+  await expect(page.getByText('Activa al menos un servicio')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Guardar mi oferta' }).click();
+  await expect(page.getByText('Escribe un precio entre 1 y 500 €')).toBeVisible();
+  await page.getByLabel('Precio por noche').fill('18');
+  await boarding.click();
+  await expect(page.getByLabel('Precio por noche')).toHaveCount(0);
+  await boarding.click();
+  await expect(page.getByLabel('Precio por noche')).toHaveValue('18');
+  await boarding.click();
+  await page.getByRole('switch', { name: 'Paseos' }).click();
+  await page.getByLabel('Precio por paseo').fill('9,50');
+  await expect.poll(() => audit(page)).toEqual([]);
   await page.getByRole('checkbox', { name: 'Perros' }).click();
   await page.getByRole('checkbox', { name: 'Medianos' }).click();
-  await page.getByRole('checkbox', { name: 'Sábado' }).click();
+  await page.getByRole('checkbox', { name: 'Sábado' }).focus();
+  await page.keyboard.press('Space');
+  await expect(page.getByRole('checkbox', { name: 'Sábado' })).toBeChecked();
   await page.getByRole('button', { name: 'Guardar mi oferta' }).click();
   await expect(page.getByRole('link', { name: /^Editar mi oferta\s*Desde 9,50 €$/ })).toBeVisible();
+  await page.getByRole('link', { name: /^Editar mi oferta/ }).click();
+  // What was off is saved without a price.
+  await expect(page.getByRole('switch', { name: 'Paseos' })).toBeChecked();
+  await expect(boarding).not.toBeChecked();
+  await page.getByRole('button', { name: 'Volver' }).click();
   await page.getByRole('link', { name: /^Las fotos de tu casa\s*0 de 8$/ }).click();
   await expect(page.getByRole('button', { name: 'Elegir fotos' })).toBeVisible();
   await page.getByRole('button', { name: 'Volver' }).click();

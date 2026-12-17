@@ -106,7 +106,7 @@
     "photoRefused": "No se puede añadir esa foto ahora: ya tienes el máximo o la disputa se ha cerrado.",
     "descriptionShort": "Cuenta un poco más: al menos 40 letras",
     "price": "Escribe un precio entre 1 y 500 €",
-    "noService": "Pon precio al menos a un servicio",
+    "noService": "Activa al menos un servicio",
     "pets": "Elige al menos un animal",
     "dogSizes": "Elige qué tamaños aceptas",
     "maxPets": "Escribe un número del 1 al 10",
@@ -243,7 +243,13 @@
       "visits": "Visita a domicilio",
       "walks": "Paseo"
     },
-    "priceHint": "En euros, por animal. Déjalo vacío si no lo ofreces.",
+    "services": "Servicios que ofreces",
+    "servicesHint": "Activa solo los que ofreces. El precio va en euros y por animal.",
+    "priceOf": {
+      "boarding": "Precio por noche",
+      "visits": "Precio por visita",
+      "walks": "Precio por paseo"
+    },
     "pets": "Animales que cuidas",
     "pet": {
       "dog": "Perros",
