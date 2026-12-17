@@ -997,5 +997,57 @@
       "description": "Cambiar mi presentación"
     },
     "appeal": "¿Crees que es un error? Responde al correo que te enviamos y lo revisará otra persona del equipo."
+  },
+  "gallery": {
+    "title": "Las fotos de tu casa",
+    "subtitle": "Salen en tu ficha en cuanto las subes. Son opcionales y la primera es la que más se ve.",
+    "ideas": "Enseña dónde va a estar el animal: dónde duerme, el patio o el balcón y por dónde paseáis.",
+    "left_one": "Puedes añadir {{count}} foto más.",
+    "left_other": "Puedes añadir {{count}} fotos más.",
+    "full": "Ya tienes el máximo, {{max}} fotos. Quita una para poner otra.",
+    "count_one": "{{count}} foto de tu casa",
+    "count_other": "{{count}} fotos de tu casa",
+    "start": "Añadir fotos de mi casa",
+    "change": "Cambiar mis fotos",
+    "add": "Elegir fotos",
+    "privacy": {
+      "title": "Antes de subirlas",
+      "hide": "Que no se vean el portal, el número de la casa, una llave ni la cara de un menor.",
+      "pets": "Si sale el animal de un cliente, pídele permiso.",
+      "place": "Quitamos de la foto el lugar donde se hizo."
+    },
+    "photo": "Foto {{n}} de {{total}}",
+    "first": "La que más se ve",
+    "caption": "Qué se ve (opcional)",
+    "captionOf": "Qué se ve en la foto {{n}} (opcional)",
+    "saveCaption": "Guardar descripción",
+    "captionSaved": "Descripción guardada.",
+    "before": "Antes",
+    "beforeOf": "Antes: mover la foto {{n}}",
+    "after": "Después",
+    "afterOf": "Después: mover la foto {{n}}",
+    "remove": "Quitar",
+    "removeOf": "Quitar la foto {{n}}",
+    "confirmRemove": "Sí, quitar la foto",
+    "moved": "Ahora es la foto {{n}} de {{total}}.",
+    "removed": "Foto quitada.",
+    "upload": {
+      "waiting": "En espera",
+      "sending": "Subiendo…",
+      "unnamed": "Foto {{n}}",
+      "retry": "Reintentar",
+      "forget": "Ocultar esta lista"
+    },
+    "failed": {
+      "photoTooBig": "Pesa demasiado. El máximo son 5 MB.",
+      "photoUnreadable": "No podemos usar ese archivo. Elige una foto JPG, PNG o WebP.",
+      "photoRemoved": "El equipo la retiró y no se puede volver a subir.",
+      "galleryFull": "No cabe: ya tienes el máximo. Quita una y reinténtalo.",
+      "sitterOff": "Activa tu perfil de cuidador para añadir fotos.",
+      "tooFast": "Has subido muchas seguidas. Espera un minuto y reinténtalo.",
+      "offline": "No hay conexión. Inténtalo de nuevo.",
+      "unknown": "Algo ha fallado. Inténtalo de nuevo.",
+      "galleryChanged": "Tus fotos habían cambiado en otro sitio. Estas son las de ahora: repite el cambio."
+    }
   }
 }
