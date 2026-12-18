@@ -1,10 +1,12 @@
 # Handoff
 
 - Folder: `~/Projects/cuidacola` inside WSL. Do not work in `/mnt/c/Projects/cuidacola`: it is the old copy.
-- Branch: `docs/mail-providers` (T003 of 012). 020 is merged (#173, #175).
+- Branch: `docs/spec-021` (draft of spec 021, photos nobody uses). 020 and the mail comparison of 012 are merged.
 - Spec: `specs/020-pantallas-simples/spec.md`, approved by the owner on 2026-12-17; like its plan. What is left of
   011 and 012 waits for the owner's accounts and decisions.
-- Last task done: T003 of 012, my half: the comparison of outgoing mail providers in `specs/012-lanzamiento/correo.md`
+- Last task done: draft of `specs/021-fotos-huerfanas/spec.md`, for the owner to approve with its three questions. No plan
+  or code until then.
+- Before: T003 of 012, my half: the comparison of outgoing mail providers in `specs/012-lanzamiento/correo.md`
   (recommends Scaleway Transactional Email, Brevo as plan B; the mailbox that receives replies goes apart). The owner decides.
 - Before: T013 of 020, the documentation: rules of the simpler screens in `docs/diseno.md`, competition, roadmap (020 done,
   the test with five people left) and a note of the 020 in the specs 013, 014, 015 and 019.
@@ -33,7 +35,7 @@
   In the app (not in a browser) the search loads the photos of all the cards of a page at once: still to do, see D2 and T012.
   Build the images with `docker compose build`: with a service name the containers keep the old code without saying so.
 - Open problem: when the file store refuses to delete, it is only logged and the file stays (all photos, since 005). It needs a job
-  that sweeps files nobody points at, with its own spec.
+  that sweeps files nobody points at: drafted as spec 021.
 - Next task: 012 (launch) is the next spec, and all of it now waits for the owner: domain (T001), Hetzner and Scaleway accounts
   (T002), the mail provider and mailbox (T003). Everything I can do without them is done (see the "Hecho" notes in its tasks).
   T014 of 020 is also the owner's: five people who do not know the app find a sitter and send a request in under 3 minutes.
