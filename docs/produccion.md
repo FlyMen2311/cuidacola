@@ -53,6 +53,10 @@ Rotar es lo normal si una clave se ha visto donde no debía (por ejemplo, en una
 
 ## Delante de la API
 
+El registro de la API no guarda lo que va detrás de `?` en una dirección: ahí viajan el código postal de quien busca y los
+enlaces de un solo uso. **El proxy tampoco debe guardarlo.** Muchos apuntan la dirección entera si no se les dice otra cosa:
+antes de abrir, busca con un código postal y comprueba que no sale en los registros del gestor.
+
 Un solo proxy (el del gestor): `TRUST_PROXY=1`. Se comprueba una vez desplegado, antes de abrir: haz una
 petición a `https://<api>/v1/health` desde tu casa y mira el registro de la API. Debe mostrar **tu** dirección
 como la del cliente, no la del proxy; si ves la del proxy, `TRUST_PROXY` está vacío o mal puesto y todo el

@@ -8,6 +8,13 @@ test('find a sitter nearby without an account', async ({ page, playwright }) => 
   await sitter(theirs, name);
   await theirs.dispose();
 
+  // Who gets to know the postal code through an address: only our own search.
+  const told = new Set();
+  page.on('request', (request) => {
+    const { origin, pathname, href } = new URL(request.url());
+    const from = request.headers().referer ?? '';
+    if (href.includes('46006') || from.includes('46006')) told.add(origin + pathname);
+  });
   await page.goto('/');
   await page.getByRole('button', { name: 'Buscar cuidador' }).click();
   await expect(page.getByText('Escribe un código postal español, de 5 cifras')).toBeVisible();
@@ -19,6 +26,7 @@ test('find a sitter nearby without an account', async ({ page, playwright }) => 
   await expect(page.getByRole('button', { name: /^46006 · Paseos/ })).toBeVisible();
   // A postal code is personal: it stays out of the address, and so of the history and the logs.
   expect(page.url()).toMatch(/\/search\?service=walks$/);
+  expect([...told]).toEqual([`${API}/sitters`]);
   await page.getByRole('button', { name: `${name} S.` }).click();
   await expect(page.getByText('Vivo junto al parque')).toBeVisible();
   // With a single service the price shows once, next to the button to ask for a booking.
@@ -290,6 +298,10 @@ test('ask a sitter for a walk, and have it accepted', async ({ page, playwright 
   await page.goto(url);
   // Accepted, but only confirmed once it is paid.
   await expect(page.getByText('Pendiente de pago', { exact: true }).first()).toBeVisible();
+  // Before paying: how much, that the money is held and what is given back on cancelling.
+  await expect(
+    page.getByText(/^El dinero queda retenido .* Si cancelas, te devolvemos todo/),
+  ).toBeVisible();
   await page.getByRole('button', { name: 'Pagar 9,50 €' }).click();
   // Where the money is, in a line; the whole of it, on tapping it.
   await page.getByRole('button', { name: /^Total: 9,50 €\s*Retenido$/ }).click();

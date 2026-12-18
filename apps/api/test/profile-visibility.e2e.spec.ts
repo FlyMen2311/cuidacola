@@ -188,6 +188,38 @@ describe('a profile the team hid until it is corrected', () => {
     expect(await ways(cris)).toEqual(all(true));
   });
 
+  it('takes the photos of the home out of the search with the sitter (spec 020)', async () => {
+    const [vera, dora, cris, nora] = [
+      await sitterWith('Vera', boarding(2000)),
+      await sitterWith('Dora', boarding(2000)),
+      await sitterWith('Cris', boarding(2000)),
+      await sitterWith('Nora', boarding(2000)),
+    ];
+    for (const { id } of [vera, dora, cris, nora]) {
+      await sql.query(
+        `insert into gallery_photo (id, user_id, position, photo_key, width, height)
+         values ($1 || '-0', $1, 0, $1 || '-casa.webp', 1200, 800)`,
+        [id],
+      );
+    }
+    // The whole answer as text: nothing of who is out may be left in any corner of it.
+    const homes = async () => {
+      const { body } = await anyone('/sitters?postalCode=46006&radiusKm=10');
+      // Nor what is never public of who is in.
+      for (const secret of ['Secreto', '46006']) expect(body).not.toContain(secret);
+      return [vera, dora, cris, nora].map(({ id }) => body.includes(`${id}-casa`));
+    };
+    expect(await homes()).toEqual([true, true, true, true]);
+
+    await hide(vera, { description: DESCRIPTION });
+    await sql.query(
+      `insert into suspension (id, user_id, report_id, reason) values ('s', $1, 'r', 'Estafa')`,
+      [dora.id],
+    );
+    await cris.call('PUT', '/me/sitter', { enabled: false });
+    expect(await homes()).toEqual([false, false, false, true]);
+  });
+
   it('is back by itself, with its reviews, when what was wrong is corrected', async () => {
     const vera = await sitterWith('Vera', boarding(2000));
     await reviewed(vera);
