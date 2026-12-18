@@ -9,6 +9,8 @@
   slow 4G. Long names and cities wrap or are cut without hiding the price; Android at text size 2.0 overlaps nothing. Fixed: a space bar
   for every choice (`PressableScale`), photos of the search in the installed app wait until near (`picture.tsx`), the account on a
   desktop is a side card and one column, and the sitter sees again what they will get before the owner pays (lost in T008).
+  A second pass fixed the section the desktop bar marks (offer, gallery, blocked: account; asking for a booking: explore) and
+  widened the open booking so the desktop workspace has no empty strip on the right.
   Seen, not changed: without JavaScript the page of a sitter uses a system font (the brand fonts come with the app's JavaScript, since 015).
   Under heavy load `reply-reports.spec.js` once waited more than 5 s for «Gracias, hemos recibido tu denuncia»; alone it passes.
 - Before: T011c of 020: what changes is seen changing (D15, asked for by the owner). The pieces are in `components/motion.tsx`
@@ -29,7 +31,7 @@
 - Open problem: when the file store refuses to delete, it is only logged and the file stays (all photos, since 005). It needs a job
   that sweeps files nobody points at, with its own spec.
 - Next task: T013 of 020 (documentation), on a new branch from `main`. Then T014 is the owner's test with five people.
-- `pnpm check`: passes on `review/simple-screens`; 75 of the 76 browser journeys passed together and the other one alone, twice.
+- `pnpm check`: passes on `review/simple-screens`; all 76 browser journeys pass together.
 - The owner asked (2026-12-17) if the web still has empty gaps: the account and the forms leave a lot of empty background from 1920 px.
   Nothing is decided.
 - Open problems:

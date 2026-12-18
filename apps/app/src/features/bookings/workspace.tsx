@@ -57,7 +57,8 @@ export function Workspace({ selectedId }: { selectedId: string | null }) {
           </ScrollView>
           <ScrollView
             className="flex-1"
-            contentContainerClassName="max-w-2xl grow gap-4 py-6 pr-8 pl-2"
+            // As wide as leaves the same margin on both sides of the page: no strip left empty on the right.
+            contentContainerClassName="max-w-3xl grow gap-4 py-6 pr-8 pl-2"
           >
             {shown ? <Selected key={shown} id={shown} /> : null}
           </ScrollView>

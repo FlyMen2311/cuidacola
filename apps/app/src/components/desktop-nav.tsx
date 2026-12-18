@@ -9,9 +9,14 @@ import { PressableScale } from './motion';
 import { Text } from './ui/text';
 
 const links = [
-  { name: 'explore', href: '/search', match: ['/search', '/sitters'] },
-  { name: 'bookings', href: '/bookings', match: ['/bookings', '/book', '/chat'] },
-  { name: 'account', href: '/account', match: ['/account', '/profile', '/pets', '/pet', '/data'] },
+  // Asking for a booking still belongs to finding someone: it is reached from their page and goes back to it.
+  { name: 'explore', href: '/search', match: ['/search', '/sitters', '/book'] },
+  { name: 'bookings', href: '/bookings', match: ['/bookings', '/chat'] },
+  {
+    name: 'account',
+    href: '/account',
+    match: ['/account', '/profile', '/pets', '/pet', '/data', '/sitter', '/gallery', '/blocked'],
+  },
 ] as const;
 
 /** Where the welcome and sign-in screens, which have their own look, do not show the bar. */
