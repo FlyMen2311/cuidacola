@@ -1,6 +1,7 @@
 # Spec 022: Libro mayor del dinero
 
-Estado: **borrador**, pendiente de aprobación del product owner y de las preguntas del final.
+Estado: **aprobada el 2026-12-18** por el product owner, con las dos respuestas del final y las correcciones de la revisión
+de coherencia. Plan y tareas aprobados el mismo día.
 Depende de la 008 y la 008b (pagos retenidos con Stripe Connect), y la 010 (cancelaciones y disputas),
 todas en uso. Corrige el incumplimiento del principio II de la constitución anotado en `HANDOFF.md`.
 
@@ -55,7 +56,8 @@ una prueba y no una opinión.
 **Aceptación:**
 
 1. **Dado** un asiento, **cuando** cualquier proceso o persona con acceso a la base de datos intenta cambiarlo o borrarlo,
-   **entonces** la base de datos lo rechaza.
+   **entonces** la base de datos lo rechaza. Quitar esa protección es cambiar el esquema, y eso solo entra por una migración
+   revisada en una pull request.
 2. **Dado** un asiento equivocado, **entonces** se corrige con otro asiento que lo compensa y cita al primero; el primero sigue
    ahí.
 3. **Dado** que se borra la cuenta de una de las partes, **entonces** los asientos de sus reservas siguen ahí, sin datos
@@ -106,20 +108,20 @@ nadie.
 
 - **La pasarela mueve el dinero y la API se cae antes de escribir:** el estado del pago tampoco cambió, así que la próxima vuelta
   lo intenta otra vez; la pasarela no repite el movimiento (ya es idempotente) y entonces se escriben los asientos.
-- **Una devolución tardía de un pago que ya se cerró:** es otro asiento de devolución; la comprobación diaria lo marca si no
-  cuadra.
+- **Una devolución más de un cobro que ya se cerró:** hoy ningún camino la hace, y el libro no deja escribir dos devoluciones del
+  mismo cobro. Si algún día hace falta (por ejemplo, un gesto comercial), será otra spec con su propio tipo de movimiento.
 - **Céntimos de redondeo:** la comisión se redondea al céntimo y el cuidador recibe el resto (008, FR-002), así que siempre suma.
 - **Un pago cerrado con disputa abierta:** no puede pasar (el dinero en disputa no se mueve, 010); si pasara, la comprobación
   diaria no lo arregla, solo avisa.
 
-## Preguntas para el product owner
+## Decisiones del product owner (2026-12-18)
 
-1. **¿Quién ve los movimientos?** Propuesta: nadie nuevo. El libro es interno y el estado que ven el dueño, el cuidador y el
-   equipo sigue como hoy. Alternativas: (B) el equipo ve la lista de asientos en la ficha de una disputa; (C) también el dueño
-   y el cuidador ven la lista de movimientos de su reserva.
-2. **¿Cuánto tiempo se guardan?** Propuesta: siempre. No llevan datos personales y el Código de Comercio pide 6 años como
-   mínimo. Alternativa: borrarlos pasados 6 años con un proceso aparte, que habría que diseñar en otra spec, porque el libro no
-   deja borrar.
+1. **¿Quién ve los movimientos?** Nadie nuevo. El libro es interno y el estado que ven el dueño, el cuidador y el equipo sigue
+   como hoy. Descartadas: que el equipo vea los asientos en la ficha de una disputa, y que el dueño y el cuidador vean los
+   movimientos de su reserva; cada una sería otra spec.
+2. **¿Cuánto tiempo se guardan?** Siempre. No llevan datos personales y el Código de Comercio pide 6 años como mínimo, a
+   confirmar con el asesor legal como el resto de plazos. Borrarlos más adelante pediría otra spec, porque el libro no deja
+   borrar.
 
 ## Supuestos
 

@@ -13,7 +13,7 @@
 
 ## Requirement Completeness
 
-- [ ] No [NEEDS CLARIFICATION] markers remain
+- [x] No [NEEDS CLARIFICATION] markers remain
 - [x] Requirements are testable and unambiguous
 - [x] Success criteria are measurable
 - [x] Success criteria are technology-agnostic (no implementation details)
@@ -31,8 +31,8 @@
 
 ## Notes
 
-- The two open questions are in «Preguntas para el product owner» (who sees the entries, how long they are kept).
+- The two questions were answered by the owner on 2026-12-18 (internal ledger only; kept forever).
 - The spec names "la base de datos" in FR-006 because the constitution (principle II) requires that PostgreSQL itself refuses
   the change; that is a requirement, not a design choice.
-- No competitor comparison (principle XII): the ledger is internal and nobody outside sees it. If question 1 ends in C, the
-  plan has to review how other platforms show payment history.
+- No competitor comparison (principle XII): the ledger is internal and nobody outside sees it. Question 1 was answered A, so no
+  comparison is needed.

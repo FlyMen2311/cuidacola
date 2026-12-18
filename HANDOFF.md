@@ -5,9 +5,9 @@
   From Windows: `\\wsl.localhost\Ubuntu\home\litvi\Projects\cuidacola`; `code .` there opens VS Code.
 - Branch: `022-libro-mayor`, from `main`: spec 022, the append-only ledger of money (constitution II).
   PR #182 (`docs/photo-sweep-guide`, T004 of 021) is open and green, waiting for the owner; this file will conflict with it: keep this one.
-- Spec: `specs/022-libro-mayor/spec.md`, **draft**, waiting for the owner: two questions at its end (who sees the entries;
-  how long they are kept). No plan yet. What is left of 011, 012 and 021 waits for the owner's accounts and decisions.
-- Last task done: the draft of spec 022 and its checklist. Found while reading the code: refunds of paid-twice and paid-late
+- Spec: `specs/022-libro-mayor/spec.md`, approved by the owner on 2026-12-18 with its plan and tasks (internal ledger;
+  kept forever). `/speckit-analyze` done and its four findings fixed. What is left of 011, 012 and 021 waits for the owner.
+- Last task done: spec 022 with its plan and tasks, approved, and the PR that brings them to `main`. Found while reading the code: refunds of paid-twice and paid-late
   checkouts (`Payments.notified`) leave nothing in the database; `payment` goes with its booking (`onDelete: cascade`); disputes
   move money in `moveMoney` of `drizzle-dispute-repository.ts`, outside the payments module.
 - Before: T004 of 021, the documentation: `PHOTO_SWEEP` and the lifecycle rule of the bucket (old versions expire
@@ -51,9 +51,9 @@
   dispute, reasons, view toggle, team panel): for T012.
   In the app (not in a browser) the search loads the photos of all the cards of a page at once: still to do, see D2 and T012.
   Build the images with `docker compose build`: with a service name the containers keep the old code without saying so.
-- Next task: when the owner answers the two questions of 022, write the answers into the spec, mark it approved, then
-  `/speckit-plan` and `/speckit-tasks`, and open the PR with the three documents (CI wants plan and tasks). T005 of 021, all of
-  012 and T014 of 020 are the owner's.
+- Next task: T001 of 022 (the `ledger_entry` table, its triggers and opening entries, with the migration test), once PR #183 with
+  spec, plan and tasks is merged: the CI refuses code whose spec is not on `main`. T005 of 021, all of 012 and T014 of 020 are the
+  owner's.
 - `pnpm check`: passes on `docs/photo-sweep-guide` (2026-12-18); on `022-libro-mayor` only docs changed, `check-specs` passes.
 - The owner asked (2026-12-17) if the web still has empty gaps: the account and the forms leave a lot of empty background from 1920 px.
   Nothing is decided.
