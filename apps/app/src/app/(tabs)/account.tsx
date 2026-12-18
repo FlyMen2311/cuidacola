@@ -86,11 +86,13 @@ function MyAccount({ photo, email, profile, measure, reload }: Props) {
       {measure ? <MeasureNotice measure={measure} /> : null}
       {measure ? <GalleryNotice measure={measure} onClosed={reload} /> : null}
 
-      <View className="lg:col-span-2">
+      {/* On a desktop who I am stays on the left and the lines go in one column on the right: nothing
+          is left with a gap under it. */}
+      <View className="gap-4 lg:col-span-2 lg:flex-row lg:items-start lg:gap-8">
         <Rise>
-          <View className="flex-row items-center gap-4 py-2">
+          <View className="flex-row items-center gap-4 py-2 lg:sticky lg:top-6 lg:w-64 lg:flex-col lg:items-start lg:rounded-card lg:bg-surface lg:p-5 lg:shadow-card">
             <Avatar uri={photo && photoUrl(photo)} name={profile.firstName} />
-            <View className="flex-1">
+            <View className="flex-1 lg:flex-none">
               <Text variant="title">{`${profile.firstName} ${profile.lastName}`}</Text>
               <Text className="text-sm">{`${profile.postalCode} ${profile.city}`}</Text>
               {/* A long address wraps instead of being cut: it is the one thing they check here. */}
@@ -98,26 +100,22 @@ function MyAccount({ photo, email, profile, measure, reload }: Props) {
             </View>
           </View>
         </Rise>
-      </View>
-
-      {/* On a desktop what is about caring goes beside the rest, as tall as it needs. */}
-      <View className="gap-4 lg:col-span-2 lg:grid lg:grid-cols-2 lg:grid-rows-[auto_1fr] lg:items-start">
-        <Rows>
-          <Row icon={UserRoundPen} label={t('account.edit')} href="/profile" />
-          <Row icon={PawPrint} label={t('pets.mine')} href="/pets" />
-        </Rows>
-        <View className="lg:row-span-2">
+        <View className="gap-4 lg:flex-1">
+          <Rows>
+            <Row icon={UserRoundPen} label={t('account.edit')} href="/profile" />
+            <Row icon={PawPrint} label={t('pets.mine')} href="/pets" />
+          </Rows>
           {profile.sitterEnabled ? (
             <SitterRows hasPhoto={Boolean(photo)} busy={busy} onStop={() => care(false)} />
           ) : (
             <BecomeSitter onJoin={() => care(true)} />
           )}
+          <Rows>
+            <Row icon={FileText} label={t('account.data')} href="/data" />
+            <Row icon={Ban} label={t('account.blocked')} href="/blocked" />
+            <Row icon={LogOut} label={t('account.signOut')} onPress={leave} />
+          </Rows>
         </View>
-        <Rows>
-          <Row icon={FileText} label={t('account.data')} href="/data" />
-          <Row icon={Ban} label={t('account.blocked')} href="/blocked" />
-          <Row icon={LogOut} label={t('account.signOut')} onPress={leave} />
-        </Rows>
       </View>
     </Page>
   );

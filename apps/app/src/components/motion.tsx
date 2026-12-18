@@ -14,6 +14,7 @@ import Animated, {
   withTiming,
   ZoomIn,
 } from 'react-native-reanimated';
+import { onSpace } from './ui/space-key';
 
 // Every animation here follows the system "reduce motion" setting.
 
@@ -175,6 +176,9 @@ export function Float({ delay = 0, children }: { delay?: number; children: React
 const WEB_STATES =
   'cursor-pointer transition-colors duration-150 motion-reduce:transition-none outline-offset-2 focus-visible:outline-2 focus-visible:outline-forest';
 
+/** What is chosen rather than done: on the web the space bar works it too. */
+const CHOICES = new Set(['radio', 'checkbox', 'switch', 'tab']);
+
 /** Pressable that gives way under the finger, with a light tap you can feel on a phone. */
 export function PressableScale({
   children,
@@ -186,7 +190,14 @@ export function PressableScale({
   const style = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
 
   return (
-    <Animated.View style={style}>
+    <Animated.View
+      style={style}
+      onKeyDown={
+        CHOICES.has(String(props.accessibilityRole ?? props.role)) && !props.disabled
+          ? onSpace(() => props.onPress?.(undefined as never))
+          : undefined
+      }
+    >
       <Pressable
         {...props}
         className={Platform.OS === 'web' ? `${className ?? ''} ${WEB_STATES}` : className}

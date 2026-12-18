@@ -1,11 +1,17 @@
 # Handoff
 
 - Folder: `~/Projects/cuidacola` inside WSL. Do not work in `/mnt/c/Projects/cuidacola`: it is the old copy.
-- Branch: `feat/motion` (T011c of 020, done), on top of `test/simple-screens-privacy` (T011b, #170). T001 to T011 are merged (#158,
-  #160 to #169).
+- Branch: `review/simple-screens` (T012 of 020, done). T001 to T011c are merged (#158, #160 to #172).
 - Spec: `specs/020-pantallas-simples/spec.md`, approved by the owner on 2026-12-17; like its plan. What is left of
   011 and 012 waits for the owner's accounts and decisions.
-- Last task done: T011c of 020: what changes is seen changing (D15, asked for by the owner). The pieces are in `components/motion.tsx`
+- Last task done: T012 of 020, the full review. Measured at 390 × 844: the account fits without scrolling (last line at 619 px owner,
+  701 sitter, tab bar at 778); a finished booking is 685 px (was about 1700); the first photo of a sitter's page 0.82 s on 4G, 3.7 s on
+  slow 4G. Long names and cities wrap or are cut without hiding the price; Android at text size 2.0 overlaps nothing. Fixed: a space bar
+  for every choice (`PressableScale`), photos of the search in the installed app wait until near (`picture.tsx`), the account on a
+  desktop is a side card and one column, and the sitter sees again what they will get before the owner pays (lost in T008).
+  Seen, not changed: without JavaScript the page of a sitter uses a system font (the brand fonts come with the app's JavaScript, since 015).
+  Under heavy load `reply-reports.spec.js` once waited more than 5 s for «Gracias, hemos recibido tu denuncia»; alone it passes.
+- Before: T011c of 020: what changes is seen changing (D15, asked for by the owner). The pieces are in `components/motion.tsx`
   (`Unfold`, `SlideUp`, `Movable`, `useGradual`) and the shared components use them, so web and phone have the same.
   `SlideUp` is by hand because `entering` inside a modal blinks in a browser (measured frame by frame).
   `Unfold` keeps its content out of the flow: with a CSS `height` transition the price field never showed on Android. Anything that
@@ -22,11 +28,8 @@
   Build the images with `docker compose build`: with a service name the containers keep the old code without saying so.
 - Open problem: when the file store refuses to delete, it is only logged and the file stays (all photos, since 005). It needs a job
   that sweeps files nobody points at, with its own spec.
-- Next task: T012 of 020 (full review on the web and on Android), on a new branch from `main`.
-- `pnpm check`: passes on `feat/motion`, and so do the 76 browser journeys. T011 was looked at from 360 to 1920 px and on the Android
-  emulator with the keyboard open. Heights at 360 px for T012: gallery with 8 photos 2900 to 940 px; offer 1532 to 1426 with one
-  service; account 1120 to 623 (owner) and 1236 to 721 (sitter); «Editar perfil» 792 to 1096; a finished booking 837. The payout
-  box under the rows of the account needs Stripe and was not seen.
+- Next task: T013 of 020 (documentation), on a new branch from `main`. Then T014 is the owner's test with five people.
+- `pnpm check`: passes on `review/simple-screens`; 75 of the 76 browser journeys passed together and the other one alone, twice.
 - The owner asked (2026-12-17) if the web still has empty gaps: the account and the forms leave a lot of empty background from 1920 px.
   Nothing is decided.
 - Open problems:
