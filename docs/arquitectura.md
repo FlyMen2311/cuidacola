@@ -44,6 +44,12 @@ solicitada → aceptada → pagada (retenida) → en curso → terminada → [48
 
 - Se cobra cuando el cuidador acepta. El dinero queda en el saldo de la plataforma **en Stripe**.
 - Se transfiere al cuidador 48 h después de terminar, salvo disputa. La comisión se queda en la plataforma.
+- **Libro mayor del dinero (022).** `payment` es el estado actual que leen la app y el panel; `ledger_entry` es la historia: cada
+  movimiento (retenido, entregado, comisión, devuelto, corrección) con su causa, la referencia de Stripe y, si viene de una
+  disputa, su decisión. Se escribe en la misma transacción que el cambio del pago, una vez por cobro y tipo, y PostgreSQL rechaza
+  cambiarlo, borrarlo o vaciarlo. Los cobros que se devuelven sin tocar la reserva (pagó dos veces o tarde) también quedan. No
+  lleva datos personales y no cuelga de la reserva ni de la cuenta; una reserva con pago no se puede borrar. La regla de qué
+  asientos escribe cada camino está en `payments/domain/ledger.ts`; cada día a las cinco se comprueba que cada pago cuadra.
 - Valoraciones: doble ciego, se publican cuando ambos valoran o a los 14 días. La persona valorada puede responder una vez,
   en público, durante 14 días desde que se ve (tabla `review_reply`, separada de la valoración). El equipo puede ocultar
   una respuesta sin tocar la nota.

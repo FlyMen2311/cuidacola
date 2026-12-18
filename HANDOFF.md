@@ -3,11 +3,14 @@
 - Folder: `~/Projects/cuidacola` inside WSL, the only copy. The old one in `C:\Projects\cuidacola` is emptied (2026-12-18);
   Windows kept the empty folder locked, so the owner removes it by hand.
   From Windows: `\\wsl.localhost\Ubuntu\home\litvi\Projects\cuidacola`; `code .` there opens VS Code.
-- Branch: `feat/payment-keeps-booking` (T010 of 022). T001–T008 and the amendment are on `main` (#184–#192). PR #182
+- Branch: `docs/ledger-guide-2` (T009 of 022, the last). T001–T008, T010 and the amendment are on `main` (#184–#193). PR #182
   (`docs/photo-sweep-guide`, T004 of 021) is still open: when it merges, keep this file's version where they conflict.
-- Spec: `specs/022-libro-mayor/spec.md`, approved by the owner on 2026-12-18 with its plan and tasks (internal ledger;
-  kept forever). What is left of 011, 012 and 021 waits for the owner.
-- Last task done: T010 of 022: `drizzle/0034_payment_keeps_booking.sql` turns `payment.booking_id` into `ON DELETE RESTRICT`.
+- Spec: `specs/022-libro-mayor/`, done with T009: approved on 2026-12-18 with its amendment (FR-011). What is left of 011, 012
+  and 021 waits for the owner.
+- Last task done: T009 of 022: the ledger in `docs/arquitectura.md`, how to read and act on the daily warning in
+  `docs/produccion.md`, 022 done in the roadmap, and the principle II problem gone from this file. Reviewing it found the open
+  problem of an entry written too short (below).
+- Before: T010 of 022: `drizzle/0034_payment_keeps_booking.sql` turns `payment.booking_id` into `ON DELETE RESTRICT`.
   `ledger-migration.e2e.spec.ts` checks the refusal, that a booking without payment still goes, and that the ledger survives;
   `dispute.e2e.spec.ts` expects the refusal and that everything balances again.
 - Before: amendment of 022, approved by the owner on 2026-12-18 after T008: FR-011 (the database refuses to delete a
@@ -88,19 +91,23 @@
   dispute, reasons, view toggle, team panel): for T012.
   In the app (not in a browser) the search loads the photos of all the cards of a page at once: still to do, see D2 and T012.
   Build the images with `docker compose build`: with a service name the containers keep the old code without saying so.
-- Next task: T009 of 022 (docs), which closes the spec. T005 of 021, all of 012 and T014 of 020 are the owner's.
-- `pnpm check`: passes on `feat/payment-keeps-booking` (2026-12-18): 665 API tests, 172 app tests.
+- Next task: none of mine in 022. The owner: T005 of 021 (first dry run of the photo sweep), all of 012 (domain, accounts, mail;
+  T005 now includes the two database accounts) and T014 of 020. Mine without the owner: CI uploads Playwright traces on failure
+  (the flaky `reply-reports.spec.js`), if the owner agrees.
+- `pnpm check`: passes on `main` after #193 (2026-12-18): 665 API tests, 172 app tests. T009 changes only documents.
 - The owner asked (2026-12-17) if the web still has empty gaps: the account and the forms leave a lot of empty background from 1920 px.
   Nothing is decided.
 - Open problems:
+  - The ledger (022) cannot top up an entry written too short: a `correction` only subtracts and `(reference, kind)` is unique.
+    No path writes other figures than the payment's, so it should not happen; if it does, it needs a decision (another spec).
   - The API connects to PostgreSQL as the superuser that owns the tables: it could switch off the append-only triggers
     (`ledger_entry`, `dispute_decision`, `report_decision`, `text_decision`) without a migration. See T008 of 022.
   - `e2e/tests/reply-reports.spec.js` ("an answer is reported from the booking after the session ended") failed in CI on #185
     (2026-12-18): «Gracias, hemos recibido tu denuncia.» not seen in 5 s after «Enviar denuncia»; it passed on rerun. Second time
     (see the note of T012 of 020). Cause not found: CI keeps no Playwright traces. Either the click on the reason did not register
     (`ReportSection` then shows «elige un motivo») or the request took over 5 s. Proposed: upload `test-results/` on failure.
-  - Where the code does not meet the constitution yet: money movements have no append-only ledger (II: `payment` is updated in place and goes
-    with the booking), 13 specs have no plan (I), only 012 has a task for its security review, and `main` is not protected on GitHub.
+  - Where the code does not meet the constitution yet: 13 specs have no plan (I), only 012 and 022 have a task for their security
+    review, and `main` is not protected on GitHub. The ledger of principle II is done (022).
   - With Stripe keys in `.env`, 2 journeys of `search.spec.js` fail (accepting needs the payouts set up). Run them as CI does:
     `AUTH_RATE_LIMIT=false API_RATE_LIMIT=false PASSWORD_BREACH_CHECK=false STRIPE_SECRET_KEY= STRIPE_WEBHOOK_SECRET= docker
     compose up -d --wait`, then `pnpm --filter e2e e2e`. Afterwards, `docker compose up -d --wait` puts it back.

@@ -85,7 +85,7 @@ Prueba independiente: descuadrar un pago a propósito y ver el aviso.
       y `schema.ts`. Pruebas: la de migración comprueba que borrar a mano una reserva con pago se rechaza y que una sin pago se
       sigue borrando; `dispute.e2e.spec.ts` espera el rechazo y vuelve a exigir que todo cuadre; borrar una cuenta con reservas
       pagadas sigue funcionando. (FR-011; historia 2, aceptación 4)
-- [ ] T009 Documentación: el libro en `docs/arquitectura.md` (dinero), cómo leer el aviso de descuadre en `docs/produccion.md`,
+- [x] T009 Documentación: el libro en `docs/arquitectura.md` (dinero), cómo leer el aviso de descuadre en `docs/produccion.md`,
       la 022 en `docs/roadmap.md` y `HANDOFF.md` sin el incumplimiento del principio II.
 
 ## Dependencias y orden
