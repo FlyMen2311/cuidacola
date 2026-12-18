@@ -1,6 +1,7 @@
 # Handoff
 
-- Folder: `~/Projects/cuidacola` inside WSL. Do not work in `/mnt/c/Projects/cuidacola`: it is the old copy.
+- Folder: `~/Projects/cuidacola` inside WSL, the only copy (the old one in `C:\Projects` was removed on 2026-12-18).
+  From Windows: `\\wsl.localhost\Ubuntu\home\litvi\Projects\cuidacola`; `code .` there opens VS Code.
 - Branch: `docs/photo-sweep-guide` (T004 of 021, photos nobody uses). 020 and the mail comparison of 012 are merged.
 - Spec: `specs/021-fotos-huerfanas/spec.md`, approved by the owner on 2026-12-18 with its plan; all my tasks done. What is left of
   011 and 012 waits for the owner's accounts and decisions.
