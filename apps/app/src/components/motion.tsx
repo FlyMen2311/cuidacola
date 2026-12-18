@@ -1,8 +1,10 @@
 import * as Haptics from 'expo-haptics';
-import { type ReactNode, useEffect } from 'react';
+import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { Platform, Pressable, type PressableProps, View } from 'react-native';
 import Animated, {
+  Easing,
   FadeInDown,
+  LinearTransition,
   useAnimatedStyle,
   useReducedMotion,
   useSharedValue,
@@ -49,6 +51,112 @@ export function Pop({ order = 0, children }: { order?: number; children: ReactNo
   );
 }
 
+/** How long a change takes: enough to see what became of it, not enough to wait for it. */
+const CHANGE = 220;
+
+/** A style that goes from one value to the next instead of jumping. */
+export function useGradual(property: 'transform' | 'backgroundColor') {
+  const reduced = useReducedMotion();
+  return {
+    transitionProperty: property,
+    transitionDuration: reduced ? 0 : CHANGE,
+    transitionTimingFunction: 'ease-out',
+  } as const;
+}
+
+/**
+ * What a switch or a line opens grows into its place, and what is under it goes down with it. What
+ * is open from the start is simply there.
+ *
+ * The content is out of the flow, so that a phone measures its whole height while the box is closed.
+ */
+export function Unfold({ open, children }: { open: boolean; children: ReactNode }) {
+  const [was, setWas] = useState(open);
+  const [moving, setMoving] = useState(false);
+  // Until it is first used it is an ordinary box, which needs no measuring.
+  const [used, setUsed] = useState(false);
+  const height = useSharedValue(0);
+  const full = useRef(0);
+  if (open !== was) {
+    setWas(open);
+    setMoving(true);
+    setUsed(true);
+  }
+
+  useEffect(() => {
+    if (!moving) return;
+    height.value = withTiming(open ? full.current : 0, { duration: CHANGE });
+    const done = setTimeout(() => {
+      setMoving(false);
+      if (!open) full.current = 0;
+    }, CHANGE + 40);
+    return () => clearTimeout(done);
+  }, [moving, open, height]);
+
+  const box = useAnimatedStyle(() => ({ height: height.value }));
+  if (!open && !moving) return null;
+  return (
+    <Animated.View
+      // On its way out it is no longer there for anyone who cannot see it.
+      aria-hidden={!open}
+      pointerEvents={open ? 'auto' : 'none'}
+      // Once open nothing is cut: the ring of the focus goes a little outside.
+      style={used ? [box, { overflow: moving ? 'hidden' : 'visible' }] : undefined}
+    >
+      <View
+        className={used ? 'absolute inset-x-0 top-0' : ''}
+        onLayout={({ nativeEvent }) => {
+          full.current = nativeEvent.layout.height;
+          if (!open) return;
+          height.value = used ? withTiming(full.current, { duration: CHANGE }) : full.current;
+        }}
+      >
+        {children}
+      </View>
+    </Animated.View>
+  );
+}
+
+/** One of a list that can change its order: it goes to its new place in sight of everybody. */
+export function Movable({ className, children }: { className?: string; children: ReactNode }) {
+  const reduced = useReducedMotion();
+  return (
+    <Animated.View
+      layout={reduced ? undefined : LinearTransition.duration(CHANGE)}
+      className={className}
+    >
+      {children}
+    </Animated.View>
+  );
+}
+
+/**
+ * Comes up from below, as a drawer does. By hand: in a browser, `entering` shows it in its place for a
+ * moment before it starts, which is seen as a blink.
+ */
+export function SlideUp({
+  from,
+  className,
+  children,
+}: {
+  /** How far below it starts. */
+  from: number;
+  className?: string;
+  children: ReactNode;
+}) {
+  const reduced = useReducedMotion();
+  const below = useSharedValue(reduced ? 0 : from);
+  useEffect(() => {
+    below.value = withTiming(0, { duration: CHANGE + 40, easing: Easing.out(Easing.cubic) });
+  }, [below]);
+  const style = useAnimatedStyle(() => ({ transform: [{ translateY: below.value }] }));
+  return (
+    <Animated.View pointerEvents="box-none" style={style} className={className}>
+      {children}
+    </Animated.View>
+  );
+}
+
 /** A slow bob that keeps an illustration alive. */
 export function Float({ delay = 0, children }: { delay?: number; children: ReactNode }) {
   const reduced = useReducedMotion();
@@ -65,7 +173,7 @@ export function Float({ delay = 0, children }: { delay?: number; children: React
 
 /** What the mouse and the keyboard see (spec 014): a hand over it and a ring while it has focus. */
 const WEB_STATES =
-  'cursor-pointer outline-offset-2 focus-visible:outline-2 focus-visible:outline-forest';
+  'cursor-pointer transition-colors duration-150 motion-reduce:transition-none outline-offset-2 focus-visible:outline-2 focus-visible:outline-forest';
 
 /** Pressable that gives way under the finger, with a light tap you can feel on a phone. */
 export function PressableScale({

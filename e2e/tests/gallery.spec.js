@@ -62,8 +62,11 @@ test('a sitter shows their home: several photos, in order, described and removed
   await sheet.getByRole('button', { name: 'Antes' }).press('Enter');
   await expect(sheet.getByText('Foto 1 de 2')).toBeVisible();
   await expect.poll(() => captions(page, id)).toEqual(['El patio', 'El salón']);
+  // While a change is being kept, the buttons wait.
+  await expect(sheet.getByRole('button', { name: 'Después' })).toBeEnabled();
   await sheet.getByRole('button', { name: 'Después' }).press('Enter');
   await expect(sheet.getByText('Foto 2 de 2')).toBeVisible();
+  await expect(sheet.getByRole('button', { name: 'Poner la primera' })).toBeEnabled();
   await sheet.getByRole('button', { name: 'Poner la primera' }).press('Enter');
   await expect(sheet.getByText('La que más se ve')).toBeVisible();
   await expect.poll(() => captions(page, id)).toEqual(['El patio', 'El salón']);

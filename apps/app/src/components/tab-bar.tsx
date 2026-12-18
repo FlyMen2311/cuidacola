@@ -15,7 +15,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { authClient } from '../features/auth/client';
 import { usePending } from '../features/bookings/api';
 import { useThemeColor } from '../hooks/use-theme-color';
-import { PressableScale } from './motion';
+import { Pop, PressableScale } from './motion';
 import { Text } from './ui/text';
 
 type TabBarProps = Parameters<NonNullable<ComponentProps<typeof Tabs>['tabBar']>>[0];
@@ -97,8 +97,13 @@ function Pending() {
   const pending = usePending();
   if (!pending) return null;
   return (
-    <View className="absolute top-1 left-1/2 ml-1.5 min-w-4 items-center rounded-full bg-coral px-1">
-      <Text className="font-heading text-[10px] text-ink">{pending}</Text>
+    <View className="absolute top-1 left-1/2 ml-1.5">
+      {/* A new number jumps in: it is what asks to be looked at. */}
+      <Pop key={pending}>
+        <View className="min-w-4 items-center rounded-full bg-coral px-1">
+          <Text className="font-heading text-[10px] text-ink">{pending}</Text>
+        </View>
+      </Pop>
     </View>
   );
 }
