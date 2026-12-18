@@ -53,9 +53,34 @@ Prueba independiente: descuadrar un pago a propósito y ver el aviso.
 
 ## Cierre
 
-- [ ] T008 Revisión de seguridad (puerta de calidad para el dinero): buscar todo `update(payment)`, `delete(payment)` y llamada a la
+- [x] T008 Revisión de seguridad (puerta de calidad para el dinero): buscar todo `update(payment)`, `delete(payment)` y llamada a la
       pasarela del código y comprobar que cada movimiento escribe su asiento; que el registro no lleva datos personales; y que ningún
       usuario de la base de datos tiene permiso para saltarse los disparadores sin una migración. Resultado escrito en esta tarea.
+
+      **Resultado (2026-12-18).**
+
+      1. **Cada movimiento escribe su asiento.** Hay seis escrituras en `payment` y todas pasan por el libro o no mueven dinero:
+         `add` y `confirm` escriben `held`; `close` y `moveMoney` (disputas) escriben el reparto; `retarget` solo cambia la página
+         de pago de un pago pendiente; `abandon` solo borra pagos pendientes y, si es un pago tardío, escribe `late`. Las llamadas a
+         la pasarela que mueven dinero son ocho: las dos de `settle` y las cuatro de disputas (devolver y pagar, al decidir y al
+         cerrar) van seguidas del cierre que escribe; las dos de `notified` escriben `late` antes o `duplicate` después. `collect` no mueve dinero hasta que la pasarela avisa.
+      2. **Sin datos personales.** Los asientos llevan reserva, tipo, importe, divisa, referencia de la pasarela, causa y decisión
+         (lo prueba `ledger.e2e.spec.ts`). El aviso diario lleva la reserva, la referencia del cobro y los céntimos.
+      3. **Saltarse los disparadores: hoy se puede.** En `compose.yaml` la API entra en PostgreSQL con `POSTGRES_USER`, que en la
+         imagen oficial es superusuario y dueño de las tablas; en producción, igual si se usa la misma cuenta. Con esa cuenta, `ALTER TABLE ledger_entry DISABLE TRIGGER …` o
+         `SET session_replication_role = replica` quitan la protección sin migración. Afecta igual a las demás tablas de solo
+         inserción (`dispute_decision`, `report_decision`, `text_decision`). El código no lo hace y las consultas van con
+         parámetros, así que hace falta tomar la API o la contraseña. **Propuesta** para la 012 (antes de abrir): dos cuentas, una
+         dueña que solo usan las migraciones y otra para la API sin superusuario, sin ser dueña y sin `UPDATE`, `DELETE` ni
+         `TRUNCATE` en las tablas de solo inserción. Decide el product owner.
+      4. **Borrar una reserva con dinero retenido se lleva su pago** (`payment` cuelga de `booking` con `ON DELETE CASCADE`) y deja
+         el asiento `held` solo. Ningún camino de la API lo hace (al borrar una cuenta, esas reservas se conservan, 002) y la
+         comprobación diaria lo avisa. **Propuesta:** cambiar esa clave a `ON DELETE RESTRICT` en otra tarea; pide enmendar la
+         prueba de `dispute.e2e.spec.ts` que borra una reserva a mano.
+      5. **Fuera del libro**, ya previsto en la spec: devoluciones hechas a mano en el panel de Stripe y contracargos. No pasan por la
+         API, así que ni se escriben ni la comprobación diaria los ve; los cubrirá comparar con los informes de Stripe (008b).
+      6. **Ya escrito en el plan:** en un pago tardío el libro se adelanta a la devolución; si la pasarela fallara para siempre, el
+         libro diría devuelto algo que no lo está. Cada fallo queda en el registro de errores y Stripe reintenta el aviso días.
 - [ ] T009 Documentación: el libro en `docs/arquitectura.md` (dinero), cómo leer el aviso de descuadre en `docs/produccion.md`,
       la 022 en `docs/roadmap.md` y `HANDOFF.md` sin el incumplimiento del principio II.
 
