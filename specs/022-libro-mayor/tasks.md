@@ -69,8 +69,8 @@ Prueba independiente: descuadrar un pago a propósito y ver el aviso.
       3. **Saltarse los disparadores: hoy se puede.** En `compose.yaml` la API entra en PostgreSQL con `POSTGRES_USER`, que en la
          imagen oficial es superusuario y dueño de las tablas; en producción, igual si se usa la misma cuenta. Con esa cuenta, `ALTER TABLE ledger_entry DISABLE TRIGGER …` o
          `SET session_replication_role = replica` quitan la protección sin migración. Afecta igual a las demás tablas de solo
-         inserción (`dispute_decision`, `report_decision`, `text_decision`). El código no lo hace y las consultas van con
-         parámetros, así que hace falta tomar la API o la contraseña. **Propuesta** para la 012 (antes de abrir): dos cuentas, una
+         inserción (`dispute_decision`, `report_decision`, `appeal_decision`, `text_decision`). El código no lo hace y las
+         consultas van con parámetros, así que hace falta tomar la API o la contraseña. **Propuesta** para la 012 (antes de abrir): dos cuentas, una
          dueña que solo usan las migraciones y otra para la API sin superusuario, sin ser dueña y sin `UPDATE`, `DELETE` ni
          `TRUNCATE` en las tablas de solo inserción. Decide el product owner.
       4. **Borrar una reserva con dinero retenido se lleva su pago** (`payment` cuelga de `booking` con `ON DELETE CASCADE`) y deja
