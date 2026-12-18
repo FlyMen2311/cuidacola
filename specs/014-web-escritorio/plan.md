@@ -1,6 +1,7 @@
 # Plan de la spec 014: Web de escritorio
 
-Estado: **pendiente de aprobación** del product owner. Es un plan **retrospectivo**: la spec se aprobó el 2026-12-12 sin plan, y
+Estado: **aprobado el 2026-12-19** por el product owner, con lo que propone al final.
+Es un plan **retrospectivo**: la spec se aprobó el 2026-12-12 sin plan, y
 este documento describe, leído del código el 2026-12-19, cómo se construyó y dónde cumple o no la constitución. No cambia nada.
 
 ## Decisiones

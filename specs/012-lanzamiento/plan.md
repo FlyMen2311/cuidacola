@@ -1,6 +1,7 @@
 # Plan de la spec 012: Lanzamiento
 
-Estado: **pendiente de aprobación** del product owner. La spec se aprobó el 2026-12-13 sin plan. Este plan, escrito el 2026-12-19,
+Estado: **aprobado el 2026-12-19** por el product owner, con lo que propone al final.
+La spec se aprobó el 2026-12-13 sin plan. Este plan, escrito el 2026-12-19,
 recoge cómo se está haciendo: a diferencia de los demás planes retrospectivos, casi todo está por hacer y espera a las tareas del
 product owner (T001 a T003). No cambia nada.
 

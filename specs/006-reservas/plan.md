@@ -1,6 +1,7 @@
 # Plan de la spec 006: Reservas
 
-Estado: **pendiente de aprobación** del product owner. Es un plan **retrospectivo**: la spec se hizo sin plan el 2026-12-11 y
+Estado: **aprobado el 2026-12-19** por el product owner, con lo que propone al final.
+Es un plan **retrospectivo**: la spec se hizo sin plan el 2026-12-11 y
 este documento describe, leído del código el 2026-12-19, cómo se construyó y dónde cumple o no la constitución. No cambia nada.
 
 ## Decisiones

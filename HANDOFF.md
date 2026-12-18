@@ -5,7 +5,7 @@
   From Windows: `\\wsl.localhost\Ubuntu\home\litvi\Projects\cuidacola`; `code .` there opens VS Code.
 - Branch: `docs/plans-old-specs` (documents and `scripts/check-specs.mjs`). PR #182 (`docs/photo-sweep-guide`, T004 of
   021) is still open: when it merges, keep this file's version where they conflict.
-- Spec: none new. Retrospective plans for the 13 specs that had none (003, 005–015, 008b), each «pendiente de aprobación».
+- Spec: none new. Retrospective plans for the 13 specs that had none (003, 005–015, 008b), approved by the owner on 2026-12-19.
 - Last task done: a `plan.md` for 003, 005, 006, 007, 008, 008b, 009, 010, 011, 012, 013, 014 and 015, read from the code on
   2026-12-19: decisions, how each meets the constitution, and the gaps found. `WITHOUT_PLAN` is gone from
   `scripts/check-specs.mjs`: every spec has its three documents now. Also: `appeal_decision` was missing from the append-only
