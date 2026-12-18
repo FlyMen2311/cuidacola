@@ -1,6 +1,6 @@
 # Spec 021: Fotos que nadie usa
 
-Estado: **borrador**, pendiente de aprobar por el product owner, con las preguntas del final. Plan y tareas, también en borrador.
+Estado: **aprobada el 2026-12-18** por el product owner, con las tres respuestas del final. Plan y tareas aprobados el mismo día.
 Depende de la 005 (fotos), la 010 (pruebas de disputas), la 018 (copias de fotos denunciadas) y la 019 (galería), todas en uso.
 Recoge el problema abierto en `HANDOFF.md` desde la 005.
 
@@ -71,12 +71,12 @@ Como equipo, quiero que la limpieza nunca borre una foto que alguien está usand
 - **Restaurar una copia de la base de datos:** las fotos anotadas en la copia restaurada que ya no estén en el almacén no se
   pueden recuperar con esta spec. Eso lo cubre la caducidad de versiones (FR-007) y el procedimiento de `docs/copias.md`.
 
-## Preguntas para el product owner
+## Decisiones del product owner (2026-12-18)
 
-1. ¿Una vuelta al día, de madrugada? (Propuesta: sí.)
-2. ¿24 horas de margen antes de borrar un archivo sin anotar? (Propuesta: sí.)
-3. ¿30 días para las versiones antiguas del almacén, igual que las copias? (Propuesta: sí, a confirmar con el asesor legal como
-   el resto de plazos.)
+1. ¿Una vuelta al día, de madrugada? Sí.
+2. ¿24 horas de margen antes de borrar un archivo sin anotar? Sí.
+3. ¿30 días para las versiones antiguas del almacén, igual que las copias? Sí, a confirmar con el asesor legal como el resto de
+   plazos.
 
 ## Fuera de alcance
 
