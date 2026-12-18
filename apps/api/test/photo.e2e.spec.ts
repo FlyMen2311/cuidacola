@@ -10,6 +10,7 @@ import { configureApp } from '../src/configure-app.js';
 import { runMigrations } from '../src/database/migrate.js';
 import { type Mail, Mailer } from '../src/modules/identity/application/mailer.port.js';
 import { PhotoStorage } from '../src/modules/media/application/photo-storage.port.js';
+import { PhotoSweep } from '../src/modules/media/application/photo-sweep.js';
 
 const WEB = 'http://localhost:8080';
 const password = 'una-clave-larga-y-rara-42';
@@ -282,5 +283,23 @@ describe('profile photo', () => {
     for await (const file of store.list(folder)) listed.push(file);
     expect(listed.map(({ key }) => key).sort()).toEqual(keys);
     expect(listed.every(({ modifiedAt }) => modifiedAt.getTime() > before)).toBe(true);
+  });
+
+  it('sweeps the files nobody uses, and keeps those in use and the marks of erased accounts', async () => {
+    const cookie = await person('limpieza@example.com');
+    const { photo } = (await upload(cookie, await photograph())).json();
+    const store = app.get(PhotoStorage);
+    const forgotten = `${crypto.randomUUID()}.webp`;
+    const mark = `erasures/${crypto.randomUUID()}`;
+    await store.put(forgotten, new Uint8Array([1]));
+    await store.put(mark, new Uint8Array([1]));
+
+    const tomorrow = new Date(Date.now() + 25 * 3_600_000);
+    const result = await app.get(PhotoSweep).run('on', tomorrow);
+
+    expect(result).toMatchObject({ failed: 0, stopped: false });
+    expect(await store.get(forgotten)).toBeNull();
+    expect(await store.get(mark)).not.toBeNull();
+    expect((await app.inject({ url: photo })).statusCode).toBe(200);
   });
 });

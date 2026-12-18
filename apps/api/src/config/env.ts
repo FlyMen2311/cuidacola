@@ -33,6 +33,8 @@ const schema = z.object({
   // Keeps who was erased in the object store, so a restored copy of the database can erase them again.
   // Only machines with no object store turn it off (the tests); production refuses that.
   ERASURE_LEDGER: z.stringbool().default(true),
+  // The daily sweep of the files nobody uses (spec 021): counting only until someone has seen what it would delete.
+  PHOTO_SWEEP: z.enum(['off', 'dry-run', 'on']).default('dry-run'),
   // Any S3-compatible store keeps the photos.
   S3_ENDPOINT: z.url().default('http://localhost:3900'),
   S3_REGION: z.string().default('garage'),
