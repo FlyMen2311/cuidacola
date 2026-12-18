@@ -187,10 +187,10 @@ export class Payments {
         if (divided.payoutCents > 0) {
           if (!(await this.release(payment.reference, divided.payoutCents))) continue;
         }
-        if (await this.repository.close(payment.bookingId, status, divided)) done++;
+        if (await this.repository.close(payment.bookingId, status, 'cancellation', divided)) done++;
       } else if (due(booking, today())) {
         if (!(await this.release(payment.reference, payment.payoutCents))) continue;
-        if (await this.repository.close(payment.bookingId, 'released')) done++;
+        if (await this.repository.close(payment.bookingId, 'released', 'due')) done++;
       }
     }
     return done;

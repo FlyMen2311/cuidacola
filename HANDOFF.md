@@ -3,11 +3,14 @@
 - Folder: `~/Projects/cuidacola` inside WSL, the only copy. The old one in `C:\Projects\cuidacola` is emptied (2026-12-18);
   Windows kept the empty folder locked, so the owner removes it by hand.
   From Windows: `\\wsl.localhost\Ubuntu\home\litvi\Projects\cuidacola`; `code .` there opens VS Code.
-- Branch: `feat/ledger-rule` (T002 of 022). T001 is on `main` (#184). PR #182 (`docs/photo-sweep-guide`, T004 of 021) is
-  still open: when it merges, keep this file's version where they conflict.
+- Branch: `feat/ledger-payments` (T003 of 022). T001 and T002 are on `main` (#184, #185). PR #182 (`docs/photo-sweep-guide`,
+  T004 of 021) is still open: when it merges, keep this file's version where they conflict.
 - Spec: `specs/022-libro-mayor/spec.md`, approved by the owner on 2026-12-18 with its plan and tasks (internal ledger;
   kept forever). What is left of 011, 012 and 021 waits for the owner.
-- Last task done: T002 of 022: `payments/domain/ledger.ts` (`heldEntries`, `settledEntries`, `returnedEntries`; no entries of
+- Last task done: T003 of 022: `add` (when already held), `confirm` and `close` of `DrizzlePaymentRepository` write their
+  entries in the same transaction (`adapters/ledger-entries.ts`, `ON CONFLICT DO NOTHING`); `close` takes its cause (`due` or
+  `cancellation`) and writes the figures the payment kept. Ledger checks in `payment.e2e.spec.ts` and `payment-gateway.e2e.spec.ts`.
+- Before: T002 of 022: `payments/domain/ledger.ts` (`heldEntries`, `settledEntries`, `returnedEntries`; no entries of
   zero; a dispute names its decision) with `ledger.spec.ts`, written first: every split adds up to what was held.
 - Before: T001 of 022: `ledgerEntry` in `schema.ts` and `drizzle/0033_ledger.sql` (checks on amount, currency, kind,
   cause and corrections; one entry per `(reference, kind)`; append-only triggers like 0016; opening entries from `payment`).
@@ -57,12 +60,16 @@
   dispute, reasons, view toggle, team panel): for T012.
   In the app (not in a browser) the search loads the photos of all the cards of a page at once: still to do, see D2 and T012.
   Build the images with `docker compose build`: with a service name the containers keep the old code without saying so.
-- Next task: T003 of 022: `add`, `confirm` and `close` of `DrizzlePaymentRepository` write their entries in the same
-  transaction, with `ON CONFLICT DO NOTHING`. T005 of 021, all of 012 and T014 of 020 are the owner's.
-- `pnpm check`: passes on `feat/ledger-rule` (2026-12-18): 653 API tests, 172 app tests.
+- Next task: T004 of 022 (`moveMoney` of disputes writes its entries with `decision_id`; `finish` looks up the decision of
+  round 1; reuse `writeEntries`), then T005. T005 of 021, all of 012 and T014 of 020 are the owner's.
+- `pnpm check`: passes on `feat/ledger-payments` (2026-12-18): 654 API tests, 172 app tests.
 - The owner asked (2026-12-17) if the web still has empty gaps: the account and the forms leave a lot of empty background from 1920 px.
   Nothing is decided.
 - Open problems:
+  - `e2e/tests/reply-reports.spec.js` ("an answer is reported from the booking after the session ended") failed in CI on #185
+    (2026-12-18): «Gracias, hemos recibido tu denuncia.» not seen in 5 s after «Enviar denuncia»; it passed on rerun. Second time
+    (see the note of T012 of 020). Cause not found: CI keeps no Playwright traces. Either the click on the reason did not register
+    (`ReportSection` then shows «elige un motivo») or the request took over 5 s. Proposed: upload `test-results/` on failure.
   - Where the code does not meet the constitution yet: money movements have no append-only ledger (II: `payment` is updated in place and goes
     with the booking), 13 specs have no plan (I), only 012 has a task for its security review, and `main` is not protected on GitHub.
   - With Stripe keys in `.env`, 2 journeys of `search.spec.js` fail (accepting needs the payouts set up). Run them as CI does:

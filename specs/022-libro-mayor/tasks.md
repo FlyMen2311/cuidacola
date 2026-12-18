@@ -17,7 +17,7 @@ Las decisiones (D1–D8) están en `plan.md`. Rutas relativas a `apps/api/`.
 
 Prueba independiente: recorrer cada camino del dinero contra Postgres real y contar sus asientos.
 
-- [ ] T003 [US1] `PaymentRepository` (`src/modules/payments/application/payment-repository.port.ts`) y
+- [x] T003 [US1] `PaymentRepository` (`src/modules/payments/application/payment-repository.port.ts`) y
       `DrizzlePaymentRepository` (`src/modules/payments/adapters/drizzle-payment-repository.ts`): `add` con `held`, `confirm` y
       `close` escriben sus asientos en la misma transacción (D5), con `ON CONFLICT DO NOTHING` (D4). Pruebas en
       `test/payment.e2e.spec.ts`: pagar, entregar al terminar el plazo y cancelar con cada política; repetir el barrido no duplica.

@@ -182,6 +182,16 @@ describe('payments with a real gateway', () => {
       addDays(today(), daysFromToday),
     ]);
 
+  /** The movements of the money of a booking, as the ledger has them (spec 022). */
+  const ledger = async (id: string) =>
+    (
+      await sql.query(
+        `select kind, amount_cents as "amountCents", reference, cause from ledger_entry
+         where booking_id = $1 order by kind`,
+        [id],
+      )
+    ).rows;
+
   const notify = (notice: GatewayNotice, signature = 'signed-by-the-gateway') =>
     app.inject({
       method: 'POST',
@@ -205,6 +215,8 @@ describe('payments with a real gateway', () => {
     expect(url).toMatch(/^https:\/\/pay\.example\/cs_/);
     // Nothing is held, and the owner may try again: the same page comes back, not a second one.
     expect(await state(owner, id)).toMatchObject({ status: 'pending', canPay: true });
+    // A payment page that is open moves no money: the ledger has nothing yet.
+    expect(await ledger(id)).toEqual([]);
     const checkouts = gateway.checkouts;
     expect((await pay(owner, id)).json().url).toBe(url);
     expect(gateway.checkouts).toBe(checkouts);
@@ -213,6 +225,9 @@ describe('payments with a real gateway', () => {
     expect((await pay(owner, id)).statusCode).toBe(409);
     const { rows } = await sql.query('select reference from payment where booking_id = $1', [id]);
     expect(rows[0].reference).toBe('pi_1');
+    expect(await ledger(id)).toEqual([
+      { kind: 'held', amountCents: 950, reference: 'pi_1', cause: 'checkout' },
+    ]);
   });
 
   it('believes only notices that the gateway signed, and the same notice twice changes nothing', async () => {
@@ -228,6 +243,9 @@ describe('payments with a real gateway', () => {
     await notify(paidNotice(id, 'pi_2'));
     expect((await state(owner, id)).status).toBe('held');
     expect(gateway.refunds).toEqual([]);
+    expect(await ledger(id)).toEqual([
+      { kind: 'held', amountCents: 950, reference: 'pi_2', cause: 'checkout' },
+    ]);
   });
 
   it('lets the owner start again when they never paid, and gives back a second payment', async () => {
@@ -330,11 +348,18 @@ describe('payments with a real gateway', () => {
     const payments = app.get(Payments);
     expect(await payments.settle(id)).toBe(0);
     expect(await state(sitter, id)).toMatchObject({ status: 'held', payoutBlocked: true });
+    // While the sitter cannot be paid nothing moved, so the ledger has only what was held.
+    expect(await ledger(id)).toHaveLength(1);
     expect((await state(owner, id)).payoutBlocked).toBe(false);
     gateway.sitterReady = true;
     expect(await payments.settle(id)).toBe(1);
     expect(await payments.settle(id)).toBe(0);
     expect(gateway.releases).toEqual([['pi_c', 807]]);
     expect(await state(sitter, id)).toMatchObject({ status: 'released', payoutBlocked: false });
+    expect(await ledger(id)).toEqual([
+      { kind: 'fee', amountCents: 143, reference: 'pi_c', cause: 'due' },
+      { kind: 'held', amountCents: 950, reference: 'pi_c', cause: 'checkout' },
+      { kind: 'payout', amountCents: 807, reference: 'pi_c', cause: 'due' },
+    ]);
   });
 });
