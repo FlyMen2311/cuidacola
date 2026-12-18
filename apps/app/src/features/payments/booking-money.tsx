@@ -133,9 +133,22 @@ export function MoneyLine({
   const { t } = useTranslation();
   const { state } = money;
   const total = t('bookings.total', { amount: euros(totalCents) });
-  // Nothing to say before it is paid. While the owner is on the payment page, they read it over the button.
-  if (!state || state.status === 'unpaid' || state.status === 'pending') {
+  const unpaid = !state || state.status === 'unpaid' || state.status === 'pending';
+  // The owner reads what is left to pay over the button; the sitter, what they will get once it is paid.
+  if (unpaid && (role === 'owner' || !state)) {
     return <Text className="font-semibold text-ink">{total}</Text>;
+  }
+  if (unpaid) {
+    return (
+      <Fold bare label={total} value={t('payments.short.unpaid')}>
+        <Text className="text-ink">
+          {t(`payments.sitter.${state.status === 'pending' ? 'pending' : 'unpaid'}`, {
+            amount: euros(state.payoutCents),
+          })}
+        </Text>
+        {state.simulated ? <Simulated /> : null}
+      </Fold>
+    );
   }
   const key =
     state.frozen && state.status === 'held'

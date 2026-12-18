@@ -31,6 +31,8 @@ async function linkSentTo(request, email, subject) {
 }
 
 test('sign up, confirm the email, and sign in again', async ({ page, request }) => {
+  // The whole life of an account in one go: it takes close to the usual 30 seconds on its own.
+  test.slow();
   const email = `e2e-${unique()}@example.com`;
   const password = `clave-de-prueba-${unique()}`;
 

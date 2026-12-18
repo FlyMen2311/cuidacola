@@ -3,7 +3,6 @@ import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
 import { PressableScale } from '../motion';
-import { SpaceKey } from './space-key';
 import { Text } from './text';
 
 type Props<T extends FieldValues> = {
@@ -52,11 +51,7 @@ export function ChipGroup<T extends FieldValues>({
               {options.map((option) => {
                 const on = chosen.includes(option.value);
                 return (
-                  <SpaceKey
-                    key={option.value}
-                    onSpace={() => toggle(option.value)}
-                    className={oneLine ? 'flex-1' : ''}
-                  >
+                  <View key={option.value} className={oneLine ? 'flex-1' : ''}>
                     <PressableScale
                       accessibilityRole={single ? 'radio' : 'checkbox'}
                       accessibilityLabel={option.name ?? option.label}
@@ -73,7 +68,7 @@ export function ChipGroup<T extends FieldValues>({
                         {option.label}
                       </Text>
                     </PressableScale>
-                  </SpaceKey>
+                  </View>
                 );
               })}
             </View>

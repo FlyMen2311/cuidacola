@@ -58,6 +58,11 @@ test('my bookings say first what waits for me, and the number goes when it is do
   if (!desktop) await go.click();
   await theirs.getByRole('button', { name: 'Aceptar', exact: true }).click();
   await expect(theirs.getByRole('button', { name: 'Aceptar', exact: true })).toHaveCount(0);
+  // Before the owner pays, the sitter already knows what they will get.
+  await theirs.getByRole('button', { name: /^Total: .*Sin pagar$/ }).click();
+  await expect(
+    theirs.getByText(/^Cuando el dueño pague, recibirás .* ya sin la comisión\.$/),
+  ).toBeVisible();
   if (!desktop) await theirs.getByRole('button', { name: 'Volver' }).click();
   await expect(group(theirs, 'Próximas')).toBeVisible();
   await expect(group(theirs, 'Te toca a ti')).toHaveCount(0);
@@ -113,7 +118,10 @@ test('my bookings say first what waits for me, and the number goes when it is do
   await page.getByRole('button', { name: 'Enviar mi versión' }).click();
   await expect(page.getByText('Cuidado terminado, con una disputa abierta.')).toBeVisible();
   await rate.click();
-  await page.getByRole('radio', { name: '4 estrellas' }).click();
+  // Like any choice, also with the space bar.
+  await page.getByRole('radio', { name: '4 estrellas' }).focus();
+  await page.keyboard.press('Space');
+  await expect(page.getByRole('radio', { name: '4 estrellas' })).toBeChecked();
   await expect.poll(() => audit(page)).toEqual([]);
   await page.getByRole('button', { name: 'Enviar valoración' }).click();
   await expect(rate).toHaveCount(0);

@@ -609,6 +609,8 @@
       "pending": "Esperando a que se confirme el pago de {{amount}}. Si cerraste la página de pago, puedes volver a abrirla."
     },
     "sitter": {
+      "unpaid": "Cuando el dueño pague, recibirás {{amount}}, ya sin la comisión.",
+      "pending": "El dueño está pagando. Después recibirás {{amount}}, ya sin la comisión.",
       "held": "El dueño ha pagado: recibirás {{amount}} 2 días después de terminar el cuidado.",
       "released": "Entregados: {{amount}}, ya son tuyos.",
       "refunded": "Reserva cancelada: se ha devuelto el pago al dueño.",
@@ -617,6 +619,7 @@
       "frozen": "Hay una disputa abierta: el dinero sigue retenido hasta que se decida."
     },
     "short": {
+      "unpaid": "Sin pagar",
       "held": "Retenido",
       "frozen": "Retenido por la disputa",
       "released": "Entregado",
