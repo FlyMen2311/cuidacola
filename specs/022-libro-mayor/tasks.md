@@ -10,7 +10,7 @@ Las decisiones (D1–D8) están en `plan.md`. Rutas relativas a `apps/api/`.
       `test/ledger-migration.e2e.spec.ts` (como `gallery-migration.e2e.spec.ts`): pagos en cada estado antes de migrar; después, la
       tabla `payment` sigue igual, cada pago no pendiente tiene sus asientos `opening` y suman lo que dice, y los pendientes no tienen
       ninguno. (FR-001, FR-002, FR-006, FR-007, FR-008)
-- [ ] T002 [P] La regla de los asientos en `src/modules/payments/domain/ledger.ts`, con `ledger.spec.ts` antes: qué asientos da cada
+- [x] T002 [P] La regla de los asientos en `src/modules/payments/domain/ledger.ts`, con `ledger.spec.ts` antes: qué asientos da cada
       camino de la tabla de D5, sin los de cero, y que siempre suman lo retenido (incluida la comisión redondeada). (FR-001, FR-002)
 
 ## Historia 1: Cada movimiento queda escrito (P1)
