@@ -16,6 +16,7 @@ Quién: **yo** lo hago sin más; **tú** es de tu cuenta, tarjeta o firma; **amb
 - [ ] T004 Servidor, gestor (Coolify o Dokploy), HTTPS y DNS. **Ambos:** tú entregas el acceso, yo configuro.
 - [ ] T005 Postgres gestionado en Scaleway con PostGIS, usuario propio de la API y conexión cifrada. **Ambos.**
 - [ ] T006 Almacenamiento de objetos para las fotos, con versiones activadas. **Ambos.**
+      Con la regla que caduca las versiones antiguas a los 30 días (`docs/produccion.md`, spec 021).
 - [ ] T007 Correo saliente: SPF, DKIM y DMARC del dominio, y un envío de prueba que no caiga en spam. **Ambos.**
 - [ ] T008 Secretos de producción generados y guardados solo en el gestor; guía de rotación. **Yo.**
       Hecho: la guía (`docs/produccion.md`) y el guardián que impide arrancar la API en producción con secretos

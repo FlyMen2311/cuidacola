@@ -61,3 +61,52 @@ Un solo proxy (el del gestor): `TRUST_PROXY=1`. Se comprueba una vez desplegado,
 petición a `https://<api>/v1/health` desde tu casa y mira el registro de la API. Debe mostrar **tu** dirección
 como la del cliente, no la del proxy; si ves la del proxy, `TRUST_PROXY` está vacío o mal puesto y todo el
 mundo compartiría el mismo límite de peticiones.
+
+## Fotos que nadie usa
+
+Spec 021. Cuando el almacén no deja borrar una foto, la API lo apunta en el registro y la foto se queda. Una vez al día, a las
+cuatro de la mañana de Madrid, la API lista el almacén y borra lo que ya nadie usa. Solo mira los nombres que crea ella (nunca
+`erasures/`), deja los archivos de menos de 24 horas y se frena sin borrar nada si más de la mitad (y más de 20) parecen
+olvidados: eso apunta a un fallo, no a basura.
+
+`PHOTO_SWEEP` dice qué hace:
+
+| Valor               | Qué hace                                                                      |
+| ------------------- | ----------------------------------------------------------------------------- |
+| `dry-run` (defecto) | Cuenta y lo escribe en el registro (`Photo sweep, dry run: …`); no borra nada |
+| `on`                | Borra (`Photo sweep: looked at …, deleted …, failed …`)                       |
+| `off`               | No pasa                                                                       |
+
+El registro solo lleva cuentas, nunca nombres de archivo. Un freno o un fallo al borrar sale como error, así que llega al aviso
+de errores. Al abrir se deja en `dry-run`; se pasa a `on` cuando el product owner ha visto el primer ensayo y las cifras tienen
+sentido (021, T005). El guardián de arranque no la exige.
+
+### Versiones antiguas del almacén
+
+El almacén guarda versiones (012, T006), así que una foto borrada sigue recuperable. Para que no lo sea para siempre, las
+versiones que ya no son las actuales **caducan a los 30 días**, como las copias de la base de datos (`docs/copias.md`). Es una
+regla de ciclo de vida del bucket, no código; se pone al crearlo:
+
+```json
+{
+  "Rules": [
+    {
+      "ID": "versiones-antiguas-30-dias",
+      "Status": "Enabled",
+      "Filter": { "Prefix": "" },
+      "NoncurrentVersionExpiration": { "NoncurrentDays": 30 },
+      "Expiration": { "ExpiredObjectDeleteMarker": true }
+    }
+  ]
+}
+```
+
+```bash
+aws s3api put-bucket-lifecycle-configuration --endpoint-url "$S3_ENDPOINT" \
+  --bucket <bucket> --lifecycle-configuration file://ciclo.json
+aws s3api get-bucket-lifecycle-configuration --endpoint-url "$S3_ENDPOINT" --bucket <bucket>
+```
+
+Comprueba con la segunda orden que la regla quedó puesta. Si el proveedor no admite `NoncurrentVersionExpiration`, no se abre
+sin resolverlo: un archivo borrado seguiría ahí sin plazo. Si el plazo de las copias cambia (lo confirma el asesor legal), este
+cambia con él.

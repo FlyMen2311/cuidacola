@@ -1,10 +1,14 @@
 # Handoff
 
 - Folder: `~/Projects/cuidacola` inside WSL. Do not work in `/mnt/c/Projects/cuidacola`: it is the old copy.
-- Branch: `feat/photo-sweep` (T003 of 021, photos nobody uses). 020 and the mail comparison of 012 are merged.
-- Spec: `specs/020-pantallas-simples/spec.md`, approved by the owner on 2026-12-17; like its plan. What is left of
+- Branch: `docs/photo-sweep-guide` (T004 of 021, photos nobody uses). 020 and the mail comparison of 012 are merged.
+- Spec: `specs/021-fotos-huerfanas/spec.md`, approved by the owner on 2026-12-18 with its plan; all my tasks done. What is left of
   011 and 012 waits for the owner's accounts and decisions.
-- Last task done: T003 of 021: `PhotoSweep` (`media/application/photo-sweep.ts`): lists the store, keeps names the API does not
+- Last task done: T004 of 021, the documentation: `PHOTO_SWEEP` and the lifecycle rule of the bucket (old versions expire
+  after 30 days, JSON and `aws s3api` commands) in `docs/produccion.md`, `.env.example`, the row of photos in `docs/copias.md`,
+  and a line in T006 of 012 so the rule is set with the bucket. Not checked: whether Scaleway accepts
+  `NoncurrentVersionExpiration`; the guide says not to open without it.
+- Before: T003 of 021: `PhotoSweep` (`media/application/photo-sweep.ts`): lists the store, keeps names the API does not
   make (so `erasures/`), files younger than 24 h and those in use; stops when more than half and more than 20 look forgotten; logs
   counts only. `MediaModule` runs it at four in Madrid, once a day, by `PHOTO_SWEEP` (`off`, `dry-run` by default, `on`).
 - Before: T002 of 021: `RecordedPhotos` and `DrizzleRecordedPhotos` (`PHOTO_COLUMNS`: profile, pet, gallery in its two
@@ -41,12 +45,10 @@
   dispute, reasons, view toggle, team panel): for T012.
   In the app (not in a browser) the search loads the photos of all the cards of a page at once: still to do, see D2 and T012.
   Build the images with `docker compose build`: with a service name the containers keep the old code without saying so.
-- Open problem: when the file store refuses to delete, it is only logged and the file stays (all photos, since 005). It needs a job
-  that sweeps files nobody points at: spec 021.
-- Next task: T004 of 021 (docs: version expiry of the bucket, `PHOTO_SWEEP` in the guide, the open problem closed). 012 (launch) all waits for the owner: domain (T001), Hetzner and Scaleway accounts
+- Next task: none of mine in 021: T005 is the owner's (see the first dry run in production, then `PHOTO_SWEEP=on`). 012 (launch) all waits for the owner: domain (T001), Hetzner and Scaleway accounts
   (T002), the mail provider and mailbox (T003). Everything I can do without them is done (see the "Hecho" notes in its tasks).
   T014 of 020 is also the owner's: five people who do not know the app find a sitter and send a request in under 3 minutes.
-- `pnpm check`: passes on `main` after #175; all 76 browser journeys pass together.
+- `pnpm check`: passes on `docs/photo-sweep-guide` (2026-12-18); all 76 browser journeys passed together after #175.
 - The owner asked (2026-12-17) if the web still has empty gaps: the account and the forms leave a lot of empty background from 1920 px.
   Nothing is decided.
 - Open problems:
