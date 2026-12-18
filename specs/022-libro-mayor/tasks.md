@@ -26,7 +26,7 @@ Prueba independiente: recorrer cada camino del dinero contra Postgres real y con
       `decision_id` en su transacción, para la primera decisión, la revisión y el cierre al pasar el plazo, que busca la decisión
       de la primera ronda (D5; la excepción del principio III del plan). Pruebas en `test/dispute.e2e.spec.ts` para cada
       decisión. (FR-003; historia 1, aceptación 4)
-- [ ] T005 [US1] Pagos devueltos sin cambiar la reserva (D5): `abandon` escribe los asientos `late` en su transacción, antes de
+- [x] T005 [US1] Pagos devueltos sin cambiar la reserva (D5): `abandon` escribe los asientos `late` en su transacción, antes de
       devolver; `returned(...)` en el puerto y el adaptador, y `Payments.notified`
       (`src/modules/payments/application/payments.ts`) lo llama tras devolver un pago duplicado. Pruebas en
       `test/payment-gateway.e2e.spec.ts`: pagar dos veces, pagar tarde con las fechas ocupadas (también si la devolución falla la

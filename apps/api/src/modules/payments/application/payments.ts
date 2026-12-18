@@ -162,7 +162,9 @@ export class Payments {
       // Paid just after the time ran out: it stands if the dates are still free, and goes back whole if not.
       const late = booking !== null && lapsed(booking, today());
       if (late && booking.status === 'accepted' && !(await this.bookings.fits(booking.id))) {
-        if (await this.repository.abandon(notice.bookingId, payment.reference)) {
+        // Written as late before it goes back: if the gateway fails, the notice comes again, finds nothing pending
+        // and gives it back as a duplicate, whose entries the late ones already stand for.
+        if (await this.repository.abandon(notice.bookingId, payment.reference, notice)) {
           await this.gateway.refund(notice.reference, notice.amountCents);
         }
         return;
@@ -173,6 +175,7 @@ export class Payments {
     if (payment?.reference === notice.reference) return;
     // Paid twice (two pages open), or for something that no longer exists: what came second goes back.
     await this.gateway.refund(notice.reference, notice.amountCents);
+    await this.repository.returned(notice.bookingId, notice.reference, notice.amountCents);
   }
 
   /** Hands over or returns what is due, once each, for one booking or all. */

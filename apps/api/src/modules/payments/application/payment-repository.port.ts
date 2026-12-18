@@ -15,8 +15,21 @@ export abstract class PaymentRepository {
    * was not pending.
    */
   abstract confirm(bookingId: string, reference: string): Promise<boolean>;
-  /** A pending payment is dropped (the owner did not pay), so they can start again. */
-  abstract abandon(bookingId: string, checkout: string): Promise<boolean>;
+  /**
+   * A pending payment is dropped (the owner did not pay), so they can start again. With `late`, the owner did pay
+   * but too late for dates that are no longer free: the charge is written in the ledger as held and given back, in
+   * the same transaction, before the gateway gives it back.
+   */
+  abstract abandon(
+    bookingId: string,
+    checkout: string,
+    late?: { reference: string; amountCents: number },
+  ): Promise<boolean>;
+  /**
+   * A charge that was given back whole without the booking changing (the owner paid twice), written in the ledger
+   * once it went back. Written already, it writes nothing.
+   */
+  abstract returned(bookingId: string, reference: string, amountCents: number): Promise<void>;
   /** A pending payment now waits on another checkout. */
   abstract retarget(bookingId: string, checkout: string): Promise<boolean>;
   /**
