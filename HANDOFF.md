@@ -1,11 +1,12 @@
 # Handoff
 
 - Folder: `~/Projects/cuidacola` inside WSL. Do not work in `/mnt/c/Projects/cuidacola`: it is the old copy.
-- Branch: `docs/simple-screens-docs` (T013 of 020), on top of `review/simple-screens` (#173, T012). Rebase on `main` once #173
-  is merged.
+- Branch: `docs/mail-providers` (T003 of 012). 020 is merged (#173, #175).
 - Spec: `specs/020-pantallas-simples/spec.md`, approved by the owner on 2026-12-17; like its plan. What is left of
   011 and 012 waits for the owner's accounts and decisions.
-- Last task done: T013 of 020, the documentation: rules of the simpler screens in `docs/diseno.md`, competition, roadmap (020 done,
+- Last task done: T003 of 012, my half: the comparison of outgoing mail providers in `specs/012-lanzamiento/correo.md`
+  (recommends Scaleway Transactional Email, Brevo as plan B; the mailbox that receives replies goes apart). The owner decides.
+- Before: T013 of 020, the documentation: rules of the simpler screens in `docs/diseno.md`, competition, roadmap (020 done,
   the test with five people left) and a note of the 020 in the specs 013, 014, 015 and 019.
 - Before: T012 of 020, the full review. Measured at 390 × 844: the account fits without scrolling (last line at 619 px owner,
   701 sitter, tab bar at 778); a finished booking is 685 px (was about 1700); the first photo of a sitter's page 0.82 s on 4G, 3.7 s on
@@ -33,9 +34,10 @@
   Build the images with `docker compose build`: with a service name the containers keep the old code without saying so.
 - Open problem: when the file store refuses to delete, it is only logged and the file stays (all photos, since 005). It needs a job
   that sweeps files nobody points at, with its own spec.
-- Next task: T014 of 020 is the owner's: five people who do not know the app find a sitter and send a request in under 3 minutes.
-  Then the next spec of `docs/roadmap.md`, once the owner chooses it.
-- `pnpm check`: passes on `review/simple-screens`; all 76 browser journeys pass together.
+- Next task: 012 (launch) is the next spec, and all of it now waits for the owner: domain (T001), Hetzner and Scaleway accounts
+  (T002), the mail provider and mailbox (T003). Everything I can do without them is done (see the "Hecho" notes in its tasks).
+  T014 of 020 is also the owner's: five people who do not know the app find a sitter and send a request in under 3 minutes.
+- `pnpm check`: passes on `main` after #175; all 76 browser journeys pass together.
 - The owner asked (2026-12-17) if the web still has empty gaps: the account and the forms leave a lot of empty background from 1920 px.
   Nothing is decided.
 - Open problems:

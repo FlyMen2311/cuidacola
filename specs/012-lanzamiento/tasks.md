@@ -9,6 +9,7 @@ Quién: **yo** lo hago sin más; **tú** es de tu cuenta, tarjeta o firma; **amb
 - [ ] T003 Elegir proveedor de correo saliente. **Ambos:** yo comparo, tú decides y creas la cuenta.
       Hace falta también un **buzón que alguien lea** en la dirección de envío (`MAIL_FROM`): quien recibe que su respuesta
       se ha ocultado pide la revisión contestando a ese correo (016, ampliación A).
+      Hecho: la comparación y la recomendación (Scaleway) en `correo.md`. Falta que decidas y crees la cuenta.
 
 ## Infraestructura
 
