@@ -239,6 +239,13 @@
       "when": 1797623028074,
       "tag": "0033_ledger",
       "breakpoints": true
+    },
+    {
+      "idx": 34,
+      "version": "7",
+      "when": 1797632199810,
+      "tag": "0034_payment_keeps_booking",
+      "breakpoints": true
     }
   ]
 }
