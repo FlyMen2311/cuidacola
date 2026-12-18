@@ -22,7 +22,8 @@ Dueño y cuidador se ponen de acuerdo dentro de la app, sin darse el teléfono.
 ## Reglas
 
 - FR-001 Solo las dos partes de la reserva leen y escriben.
-- FR-002 Mensajes de 1 a 2000 caracteres; como máximo 20 por minuto y persona.
+- FR-002 Mensajes de 1 a 2000 caracteres; como máximo 20 por minuto de cada persona en cada reserva (así nadie inunda a
+  otra persona; el límite general de la API frena el resto). Cambiado el 2026-12-19 para decir lo que hace el código.
 - FR-003 Se puede escribir mientras la reserva está pendiente o aceptada, y 14 días después de
   terminar. Rechazada, cancelada o caducada: solo lectura.
 - FR-004 El correo de aviso no lleva el contenido del mensaje.

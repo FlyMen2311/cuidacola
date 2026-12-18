@@ -3,7 +3,8 @@
 Estado: **dirección aprobada el 2026-12-11**. El producto delegó en la recomendación de esta spec
 («hazlo lo que me recomiendas… simple para el usuario y guapo a nivel de diseño») en lugar de dar
 referencias. Eso autoriza T001 y T002; **T002 termina con las pantallas de muestra para que el
-producto las apruebe antes de rehacer el resto**.
+producto las apruebe antes de rehacer el resto**. El resto se rehízo sin que constara esa aprobación; el
+product owner aceptó el 2026-12-19, al aprobar el plan, las pantallas tal como están.
 
 ## Qué y para qué
 
@@ -69,8 +70,8 @@ mascotas ilustradas, el bosque y el coral) y se sube el nivel de ejecución.
 - **Chat integrado con la reserva**, como hacen las apps de reservas (la reserva fija en la
   conversación) y los marketplaces (la confianza del otro lado en la cabecera). Se basa en
   pautas generales, no en una captura de Wallapop, que no he podido comprobar.
-- **Navegación inferior** con Explorar, Reservas, Chat y Perfil (la prevista en `docs/diseno.md`),
-  con insignia de mensajes sin leer.
+- **Navegación inferior** con Explorar, Reservas y Cuenta, con insignia de mensajes sin leer en Reservas:
+  cada conversación cuelga de una reserva, así que el chat no tiene pestaña propia (T004).
 - **Movimiento con intención.** Entradas escalonadas, transiciones compartidas entre la tarjeta
   del cuidador y su ficha, retroalimentación táctil al pulsar, esqueletos de carga en vez de
   pantallas en blanco y una celebración breve al confirmar una reserva o un pago.
@@ -114,8 +115,8 @@ búsqueda**, **ficha del cuidador** y **detalle de reserva con pago**.
 
 ### 3. Navegación como una app de primer nivel (P1)
 
-1. **Dado** una persona con sesión, **entonces** siempre tiene a mano Explorar, Reservas, Chat y
-   Perfil, y sabe dónde está.
+1. **Dado** una persona con sesión, **entonces** siempre tiene a mano Explorar, Reservas y Cuenta, y
+   sabe dónde está.
 2. **Dado** que tiene mensajes sin leer, **entonces** lo ve en la barra.
 
 ### 4. El chat, pensado para reservar (P1)
