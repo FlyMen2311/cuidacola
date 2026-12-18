@@ -45,7 +45,7 @@ Prueba independiente: intentar cambiar, borrar y vaciar el libro con el usuario 
 
 Prueba independiente: descuadrar un pago a propósito y ver el aviso.
 
-- [ ] T007 [US3] La comprobación diaria (D6): la consulta en el adaptador de pagos, el caso de uso en
+- [x] T007 [US3] La comprobación diaria (D6): la consulta en el adaptador de pagos, el caso de uso en
       `src/modules/payments/application/ledger-check.ts` con su prueba unitaria antes, y la vuelta diaria a las cinco en Madrid en
       `src/modules/payments/payments.module.ts`, como la de `MediaModule`. Prueba de integración: todos los caminos de T003–T005
       dan cero avisos; un asiento de corrección que descuadra da uno, con la reserva y la diferencia y sin datos personales.

@@ -7,6 +7,8 @@ import { AppModule } from '../src/app.module.js';
 import { configureApp } from '../src/configure-app.js';
 import { runMigrations } from '../src/database/migrate.js';
 import { addDays, today } from '../src/modules/bookings/domain/dates.js';
+import { LedgerBalances } from '../src/modules/payments/application/ledger-balances.port.js';
+import { difference } from '../src/modules/payments/application/ledger-check.js';
 import {
   type Collection,
   type GatewayNotice,
@@ -392,5 +394,10 @@ describe('payments with a real gateway', () => {
       { kind: 'held', amountCents: 950, reference: 'pi_c', cause: 'checkout' },
       { kind: 'payout', amountCents: 807, reference: 'pi_c', cause: 'due' },
     ]);
+  });
+
+  it('leaves every payment balanced with its entries in the ledger (spec 022)', async () => {
+    const off = (await app.get(LedgerBalances).all()).filter((one) => difference(one) !== 0);
+    expect(off).toEqual([]);
   });
 });

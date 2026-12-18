@@ -9,12 +9,16 @@ import { runMigrations } from '../src/database/migrate.js';
 import { addDays, today } from '../src/modules/bookings/domain/dates.js';
 import { Disputes } from '../src/modules/disputes/application/disputes.js';
 import { type Mail, Mailer } from '../src/modules/identity/application/mailer.port.js';
+import { LedgerBalances } from '../src/modules/payments/application/ledger-balances.port.js';
+import { difference } from '../src/modules/payments/application/ledger-check.js';
 import { Payments } from '../src/modules/payments/application/payments.js';
 
 const WEB = 'http://localhost:8080';
 const password = 'una-clave-muy-larga-1';
 
 describe('disputes', () => {
+  /** Bookings a test deletes straight in the database, around the API. */
+  const erasedByHand: string[] = [];
   let database: StartedPostgreSqlContainer;
   let app: NestFastifyApplication;
   let sql: pg.Client;
@@ -717,11 +721,26 @@ describe('disputes', () => {
       await expect(sql.query('truncate dispute_decision')).rejects.toThrow(/append-only/);
       // Not even by deleting the booking it is about.
       await expect(sql.query('delete from booking where id = $1', [id])).resolves.toBeDefined();
+      erasedByHand.push(id);
       const { rows } = await sql.query(
         'select reason from dispute_decision where booking_id = $1',
         [id],
       );
       expect(rows).toHaveLength(1);
     });
+  });
+
+  it('leaves every payment balanced with its entries in the ledger (spec 022)', async () => {
+    const off = (await app.get(LedgerBalances).all()).filter((one) => difference(one) !== 0);
+    // Only the booking deleted by hand above: its payment went with it, and the money it held is still written.
+    // That is what the daily check is for.
+    expect(erasedByHand).toHaveLength(1);
+    expect(off).toEqual([
+      expect.objectContaining({
+        bookingId: erasedByHand[0],
+        expected: null,
+        written: { held: 950, payout: 0, fee: 0, refund: 0 },
+      }),
+    ]);
   });
 });

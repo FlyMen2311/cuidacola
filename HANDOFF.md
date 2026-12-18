@@ -3,11 +3,17 @@
 - Folder: `~/Projects/cuidacola` inside WSL, the only copy. The old one in `C:\Projects\cuidacola` is emptied (2026-12-18);
   Windows kept the empty folder locked, so the owner removes it by hand.
   From Windows: `\\wsl.localhost\Ubuntu\home\litvi\Projects\cuidacola`; `code .` there opens VS Code.
-- Branch: `test/ledger-append-only` (T006 of 022). T001–T005 are on `main` (#184–#188). PR #182 (`docs/photo-sweep-guide`,
+- Branch: `feat/ledger-check` (T007 of 022). T001–T006 are on `main` (#184–#189). PR #182 (`docs/photo-sweep-guide`,
   T004 of 021) is still open: when it merges, keep this file's version where they conflict.
 - Spec: `specs/022-libro-mayor/spec.md`, approved by the owner on 2026-12-18 with its plan and tasks (internal ledger;
   kept forever). What is left of 011, 012 and 021 waits for the owner.
-- Last task done: T006 of 022: `test/ledger.e2e.spec.ts`, through the API: update, delete and truncate of real entries are
+- Last task done: T007 of 022, the daily check: `LedgerBalances` (port) and `DrizzleLedgerBalances` (each charge once:
+  the payment's figures beside what the ledger wrote, corrections taken off the kind they correct), `application/ledger-check.ts`
+  (`difference`, `LedgerCheck`, `shouldCheckAt`) with its unit test first, and a run at five in Madrid in `PaymentsModule`
+  (`madridHour` in `bookings/domain/dates.ts`). Every money test file ends checking that all charges balance.
+  Found with it: deleting a booking with held money straight in the database takes its `payment` away (cascade) and leaves
+  the `held` entry alone; the check reports it (`dispute.e2e.spec.ts` expects exactly that). No path of the API does it: for T008.
+- Before: T006 of 022: `test/ledger.e2e.spec.ts`, through the API: update, delete and truncate of real entries are
   refused; a correction names the entry and leaves it; deleting both accounts leaves the entries the same, and the table has no
   column that could name a person. Only tests: the code was already there.
 - Before: T005 of 022: charges given back without the booking changing are in the ledger. `abandon(…, late)` writes
@@ -70,10 +76,9 @@
   dispute, reasons, view toggle, team panel): for T012.
   In the app (not in a browser) the search loads the photos of all the cards of a page at once: still to do, see D2 and T012.
   Build the images with `docker compose build`: with a service name the containers keep the old code without saying so.
-- Next task: T007 of 022 (the daily check: query in the payments adapter, `application/ledger-check.ts` with its unit test
-  first, the daily run at five in Madrid in `payments.module.ts` like `MediaModule`). T005 of 021, all of 012 and T014 of 020 are
-  the owner's.
-- `pnpm check`: passes on `test/ledger-append-only` (2026-12-18).
+- Next task: T008 of 022 (security review, written into the task), then T009 (docs, and remove the principle II problem below).
+  T005 of 021, all of 012 and T014 of 020 are the owner's.
+- `pnpm check`: passes on `feat/ledger-check` (2026-12-18): 665 API tests, 172 app tests.
 - The owner asked (2026-12-17) if the web still has empty gaps: the account and the forms leave a lot of empty background from 1920 px.
   Nothing is decided.
 - Open problems:
