@@ -40,5 +40,14 @@ jobs:
       - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
       - run: pnpm install --frozen-lockfile --filter e2e...
       - run: pnpm --filter e2e e2e
+      # What a failed journey saw (trace, screenshot, page): without it a failure that does not come back on a rerun
+      # cannot be traced to its cause (constitution XI). Only test accounts, and kept two weeks.
+      - if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: playwright-results
+          path: e2e/test-results/
+          retention-days: 14
+          if-no-files-found: ignore
       - if: failure()
         run: docker compose logs

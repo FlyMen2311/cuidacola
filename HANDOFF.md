@@ -3,11 +3,14 @@
 - Folder: `~/Projects/cuidacola` inside WSL, the only copy. The old one in `C:\Projects\cuidacola` is emptied (2026-12-18);
   Windows kept the empty folder locked, so the owner removes it by hand.
   From Windows: `\\wsl.localhost\Ubuntu\home\litvi\Projects\cuidacola`; `code .` there opens VS Code.
-- Branch: `docs/ledger-guide-2` (T009 of 022, the last). T001–T008, T010 and the amendment are on `main` (#184–#193). PR #182
+- Branch: `chore/ci-playwright-traces` (CI only). Spec 022 is done and on `main` (#184–#194). PR #182
   (`docs/photo-sweep-guide`, T004 of 021) is still open: when it merges, keep this file's version where they conflict.
 - Spec: `specs/022-libro-mayor/`, done with T009: approved on 2026-12-18 with its amendment (FR-011). What is left of 011, 012
   and 021 waits for the owner.
-- Last task done: T009 of 022: the ledger in `docs/arquitectura.md`, how to read and act on the daily warning in
+- Last task done: CI uploads `e2e/test-results/` as `playwright-results` when a browser journey fails (`actions/upload-artifact`
+  v7.0.2 pinned by hash). Checked with a journey that failed on purpose (removed before merging): the artifact held each
+  failure's `trace.zip` and `error-context.md`.
+- Before: T009 of 022: the ledger in `docs/arquitectura.md`, how to read and act on the daily warning in
   `docs/produccion.md`, 022 done in the roadmap, and the principle II problem gone from this file. Reviewing it found the open
   problem of an entry written too short (below).
 - Before: T010 of 022: `drizzle/0034_payment_keeps_booking.sql` turns `payment.booking_id` into `ON DELETE RESTRICT`.
@@ -91,9 +94,8 @@
   dispute, reasons, view toggle, team panel): for T012.
   In the app (not in a browser) the search loads the photos of all the cards of a page at once: still to do, see D2 and T012.
   Build the images with `docker compose build`: with a service name the containers keep the old code without saying so.
-- Next task: none of mine in 022. The owner: T005 of 021 (first dry run of the photo sweep), all of 012 (domain, accounts, mail;
-  T005 now includes the two database accounts) and T014 of 020. Mine without the owner: CI uploads Playwright traces on failure
-  (the flaky `reply-reports.spec.js`), if the owner agrees.
+- Next task: none of mine without the owner. The owner: T005 of 021 (first dry run of the photo sweep) and PR #182, all of 012
+  (domain, accounts, mail; T005 includes the two database accounts) and T014 of 020.
 - `pnpm check`: passes on `main` after #193 (2026-12-18): 665 API tests, 172 app tests. T009 changes only documents.
 - The owner asked (2026-12-17) if the web still has empty gaps: the account and the forms leave a lot of empty background from 1920 px.
   Nothing is decided.
@@ -104,8 +106,9 @@
     (`ledger_entry`, `dispute_decision`, `report_decision`, `text_decision`) without a migration. See T008 of 022.
   - `e2e/tests/reply-reports.spec.js` ("an answer is reported from the booking after the session ended") failed in CI on #185
     (2026-12-18): «Gracias, hemos recibido tu denuncia.» not seen in 5 s after «Enviar denuncia»; it passed on rerun. Second time
-    (see the note of T012 of 020). Cause not found: CI keeps no Playwright traces. Either the click on the reason did not register
-    (`ReportSection` then shows «elige un motivo») or the request took over 5 s. Proposed: upload `test-results/` on failure.
+    (see the note of T012 of 020). Cause not found yet: CI kept no Playwright traces then. Either the click on the reason did not register
+    (`ReportSection` then shows «elige un motivo») or the request took over 5 s. Since #195 a failed journey uploads
+    `playwright-results` (trace and error context, 14 days): next time, open its `trace.zip` with `npx playwright show-trace`.
   - Where the code does not meet the constitution yet: 13 specs have no plan (I), only 012 and 022 have a task for their security
     review, and `main` is not protected on GitHub. The ledger of principle II is done (022).
   - With Stripe keys in `.env`, 2 journeys of `search.spec.js` fail (accepting needs the payouts set up). Run them as CI does:
