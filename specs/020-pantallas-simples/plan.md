@@ -74,6 +74,11 @@ resultados:
 - **Portada:** el texto y el buscador quedan junto al dibujo, dentro del ancho de página, y el verde sigue hasta el borde.
 - Mientras carga no se enseña el estado vacío, para que la pantalla no salte.
 
+**D15. Animar los cambios (FR-014).** Las entradas, las pulsaciones y la celebración ya existían (013). Se añaden piezas a
+`components/motion.tsx` y las usan los componentes comunes, no cada pantalla: `Unfold` (lo que abre `Fold` o un interruptor de la oferta),
+`SlideUp` (la hoja), `Movable` (las fotos de la cuadrícula) y `useGradual` (el interruptor y la flecha). Duran 220 ms, 260 la hoja, y van
+con Reanimated, que ya está. No se anima la salida de las hojas ni las fotos al cargar: lo primero haría esperar y lo segundo, parpadear.
+
 ## Contratos (solo añaden)
 
 - `GET /v1/sitters`: cada cuidador lleva `home: { photo, width, height } | null`.
