@@ -3,11 +3,14 @@
 - Folder: `~/Projects/cuidacola` inside WSL, the only copy. The old one in `C:\Projects\cuidacola` is emptied (2026-12-18);
   Windows kept the empty folder locked, so the owner removes it by hand.
   From Windows: `\\wsl.localhost\Ubuntu\home\litvi\Projects\cuidacola`; `code .` there opens VS Code.
-- Branch: `feat/ledger-returned` (T005 of 022). T001–T004 are on `main` (#184–#187). PR #182 (`docs/photo-sweep-guide`,
+- Branch: `test/ledger-append-only` (T006 of 022). T001–T005 are on `main` (#184–#188). PR #182 (`docs/photo-sweep-guide`,
   T004 of 021) is still open: when it merges, keep this file's version where they conflict.
 - Spec: `specs/022-libro-mayor/spec.md`, approved by the owner on 2026-12-18 with its plan and tasks (internal ledger;
   kept forever). What is left of 011, 012 and 021 waits for the owner.
-- Last task done: T005 of 022: charges given back without the booking changing are in the ledger. `abandon(…, late)` writes
+- Last task done: T006 of 022: `test/ledger.e2e.spec.ts`, through the API: update, delete and truncate of real entries are
+  refused; a correction names the entry and leaves it; deleting both accounts leaves the entries the same, and the table has no
+  column that could name a person. Only tests: the code was already there.
+- Before: T005 of 022: charges given back without the booking changing are in the ledger. `abandon(…, late)` writes
   `held` and `refund` with cause `late` in its transaction, before the refund; `returned(…)` writes them as `duplicate` after the
   refund of a second payment. If the refund of a late one fails, the notice comes again and its `duplicate` entries are left out
   by the unique key. Tests in `payment-gateway.e2e.spec.ts` (the fake gateway can fail one refund). Story 1 of 022 is complete.
@@ -67,9 +70,10 @@
   dispute, reasons, view toggle, team panel): for T012.
   In the app (not in a browser) the search loads the photos of all the cards of a page at once: still to do, see D2 and T012.
   Build the images with `docker compose build`: with a service name the containers keep the old code without saying so.
-- Next task: T006 of 022 (`test/ledger.e2e.spec.ts`: update, delete and truncate refused; a correction; deleting an account
-  keeps the entries), then T007 (the daily check). T005 of 021, all of 012 and T014 of 020 are the owner's.
-- `pnpm check`: passes on `feat/ledger-returned` (2026-12-18): 654 API tests, 172 app tests.
+- Next task: T007 of 022 (the daily check: query in the payments adapter, `application/ledger-check.ts` with its unit test
+  first, the daily run at five in Madrid in `payments.module.ts` like `MediaModule`). T005 of 021, all of 012 and T014 of 020 are
+  the owner's.
+- `pnpm check`: passes on `test/ledger-append-only` (2026-12-18).
 - The owner asked (2026-12-17) if the web still has empty gaps: the account and the forms leave a lot of empty background from 1920 px.
   Nothing is decided.
 - Open problems:

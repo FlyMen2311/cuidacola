@@ -37,7 +37,7 @@ Prueba independiente: recorrer cada camino del dinero contra Postgres real y con
 
 Prueba independiente: intentar cambiar, borrar y vaciar el libro con el usuario de la API.
 
-- [ ] T006 [US2] `test/ledger.e2e.spec.ts`: `UPDATE`, `DELETE` y `TRUNCATE` sobre `ledger_entry` fallan con `append-only`; una
+- [x] T006 [US2] `test/ledger.e2e.spec.ts`: `UPDATE`, `DELETE` y `TRUNCATE` sobre `ledger_entry` fallan con `append-only`; una
       corrección que cita a otro asiento se escribe y el primero sigue; borrar una cuenta con reservas pagadas deja sus asientos
       intactos y sin datos personales. (FR-006, FR-007; historia 2, aceptación 1, 2 y 3)
 
