@@ -1,6 +1,7 @@
 # Plan de la spec 022: Libro mayor del dinero
 
 Estado: **aprobado el 2026-12-18** por el product owner, con las correcciones de la revisión de coherencia (`/speckit-analyze`).
+La enmienda de ese día (D9) también está aprobada.
 
 Sin dependencias nuevas, sin pantallas y sin cambios en la API pública (no hay que regenerar el cliente). Una tabla nueva,
 `ledger_entry`, con su migración y sus disparadores. Lo que se toca: el módulo `payments` y el adaptador de `disputes` que hoy mueve
@@ -81,6 +82,14 @@ fuera, y el libro empieza a contarlas desde la migración.
 **D8. Correcciones.** No hay pantalla ni caso de uso para escribirlas: la spec solo pide que se pueda corregir sin borrar. La tabla y
 la comprobación diaria las admiten. Si hiciera falta una, se escribiría con una migración revisada, que deja constancia en git de
 quién y por qué.
+
+**D9. Un pago sujeta su reserva** (FR-011, enmienda tras T008). La clave de `payment.booking_id` pasa de `ON DELETE CASCADE` a
+`ON DELETE RESTRICT`. Comprobado antes de proponerlo: el código no borra reservas; al borrar una cuenta,
+`keepWhatTheLawRequires` pasa a la cuenta anónima toda reserva con pago antes de borrar al usuario, así que la cascada de
+`user` → `booking` ya no llega a ninguna con pago; y `TRUNCATE … CASCADE` de las pruebas no mira la acción de la clave. Solo
+cambian dos pruebas que borran a mano una reserva con dinero (`dispute.e2e.spec.ts` y `ledger-migration.e2e.spec.ts`): ahora
+esperan el rechazo. Además cierra una carrera: un pago que llegase mientras se borra la cuenta haría fallar el borrado entero en
+vez de perderse sin aviso.
 
 ## Cómo cumple la constitución
 

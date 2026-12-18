@@ -3,11 +3,16 @@
 - Folder: `~/Projects/cuidacola` inside WSL, the only copy. The old one in `C:\Projects\cuidacola` is emptied (2026-12-18);
   Windows kept the empty folder locked, so the owner removes it by hand.
   From Windows: `\\wsl.localhost\Ubuntu\home\litvi\Projects\cuidacola`; `code .` there opens VS Code.
-- Branch: `docs/ledger-security-review` (T008 of 022). T001–T007 are on `main` (#184–#190). PR #182 (`docs/photo-sweep-guide`,
-  T004 of 021) is still open: when it merges, keep this file's version where they conflict.
+- Branch: `docs/spec-022-keep-payments` (amendment of 022 after T008). T001–T008 are on `main` (#184–#191). PR #182
+  (`docs/photo-sweep-guide`, T004 of 021) is still open: when it merges, keep this file's version where they conflict.
 - Spec: `specs/022-libro-mayor/spec.md`, approved by the owner on 2026-12-18 with its plan and tasks (internal ledger;
   kept forever). What is left of 011, 012 and 021 waits for the owner.
-- Last task done: T008 of 022, the security review, written in the task. Every write to `payment` and every gateway call that
+- Last task done: amendment of 022, approved by the owner on 2026-12-18 after T008: FR-011 (the database refuses to delete a
+  booking with a payment), D9 and T010 (`ON DELETE RESTRICT`); and T005 of 012 now says how the two database accounts work.
+  Both proposals were checked in a throwaway container with our image: the owner of a table, superuser or not, can disable its
+  triggers without a migration and a non-owner without those privileges cannot; deleting a user whose booking has a payment fails
+  whole with `RESTRICT`, and `TRUNCATE … CASCADE` still empties everything.
+- Before: T008 of 022, the security review, written in the task. Every write to `payment` and every gateway call that
   moves money has its entries; no personal data. Two proposals for the owner: (1) the API uses the superuser that owns the tables,
   so it could disable the append-only triggers of every such table without a migration: two database accounts before opening
   (012); (2) `payment` → `booking` `ON DELETE RESTRICT`.
@@ -80,9 +85,8 @@
   dispute, reasons, view toggle, team panel): for T012.
   In the app (not in a browser) the search loads the photos of all the cards of a page at once: still to do, see D2 and T012.
   Build the images with `docker compose build`: with a service name the containers keep the old code without saying so.
-- Next task: T009 of 022 (docs: ledger in `docs/arquitectura.md`, the mismatch warning in `docs/produccion.md`, roadmap,
-  and remove the principle II problem below). Then the owner decides on the two proposals of T008. T005 of 021, all of 012 and
-  T014 of 020 are the owner's.
+- Next task: T010 of 022 (migration to `ON DELETE RESTRICT`, tests), then T009 (docs). T005 of 021, all of 012 and T014 of 020
+  are the owner's.
 - `pnpm check`: passes on `main` after #190 (2026-12-18): 665 API tests, 172 app tests. T008 changes only documents.
 - The owner asked (2026-12-17) if the web still has empty gaps: the account and the forms leave a lot of empty background from 1920 px.
   Nothing is decided.
