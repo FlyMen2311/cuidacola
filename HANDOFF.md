@@ -1,10 +1,20 @@
 # Handoff
 
-- Folder: `~/Projects/cuidacola` inside WSL. Do not work in `/mnt/c/Projects/cuidacola`: it is the old copy.
-- Branch: `feat/photo-sweep` (T003 of 021, photos nobody uses). 020 and the mail comparison of 012 are merged.
-- Spec: `specs/020-pantallas-simples/spec.md`, approved by the owner on 2026-12-17; like its plan. What is left of
-  011 and 012 waits for the owner's accounts and decisions.
-- Last task done: T003 of 021: `PhotoSweep` (`media/application/photo-sweep.ts`): lists the store, keeps names the API does not
+- Folder: `~/Projects/cuidacola` inside WSL, the only copy. The old one in `C:\Projects\cuidacola` is emptied (2026-12-18);
+  Windows kept the empty folder locked, so the owner removes it by hand.
+  From Windows: `\\wsl.localhost\Ubuntu\home\litvi\Projects\cuidacola`; `code .` there opens VS Code.
+- Branch: `022-libro-mayor`, from `main`: spec 022, the append-only ledger of money (constitution II).
+  PR #182 (`docs/photo-sweep-guide`, T004 of 021) is open and green, waiting for the owner; this file will conflict with it: keep this one.
+- Spec: `specs/022-libro-mayor/spec.md`, **draft**, waiting for the owner: two questions at its end (who sees the entries;
+  how long they are kept). No plan yet. What is left of 011, 012 and 021 waits for the owner's accounts and decisions.
+- Last task done: the draft of spec 022 and its checklist. Found while reading the code: refunds of paid-twice and paid-late
+  checkouts (`Payments.notified`) leave nothing in the database; `payment` goes with its booking (`onDelete: cascade`); disputes
+  move money in `moveMoney` of `drizzle-dispute-repository.ts`, outside the payments module.
+- Before: T004 of 021, the documentation: `PHOTO_SWEEP` and the lifecycle rule of the bucket (old versions expire
+  after 30 days, JSON and `aws s3api` commands) in `docs/produccion.md`, `.env.example`, the row of photos in `docs/copias.md`,
+  and a line in T006 of 012 so the rule is set with the bucket. Not checked: whether Scaleway accepts
+  `NoncurrentVersionExpiration`; the guide says not to open without it.
+- Before: T003 of 021: `PhotoSweep` (`media/application/photo-sweep.ts`): lists the store, keeps names the API does not
   make (so `erasures/`), files younger than 24 h and those in use; stops when more than half and more than 20 look forgotten; logs
   counts only. `MediaModule` runs it at four in Madrid, once a day, by `PHOTO_SWEEP` (`off`, `dry-run` by default, `on`).
 - Before: T002 of 021: `RecordedPhotos` and `DrizzleRecordedPhotos` (`PHOTO_COLUMNS`: profile, pet, gallery in its two
@@ -41,12 +51,10 @@
   dispute, reasons, view toggle, team panel): for T012.
   In the app (not in a browser) the search loads the photos of all the cards of a page at once: still to do, see D2 and T012.
   Build the images with `docker compose build`: with a service name the containers keep the old code without saying so.
-- Open problem: when the file store refuses to delete, it is only logged and the file stays (all photos, since 005). It needs a job
-  that sweeps files nobody points at: spec 021.
-- Next task: T004 of 021 (docs: version expiry of the bucket, `PHOTO_SWEEP` in the guide, the open problem closed). 012 (launch) all waits for the owner: domain (T001), Hetzner and Scaleway accounts
-  (T002), the mail provider and mailbox (T003). Everything I can do without them is done (see the "Hecho" notes in its tasks).
-  T014 of 020 is also the owner's: five people who do not know the app find a sitter and send a request in under 3 minutes.
-- `pnpm check`: passes on `main` after #175; all 76 browser journeys pass together.
+- Next task: when the owner answers the two questions of 022, write the answers into the spec, mark it approved, then
+  `/speckit-plan` and `/speckit-tasks`, and open the PR with the three documents (CI wants plan and tasks). T005 of 021, all of
+  012 and T014 of 020 are the owner's.
+- `pnpm check`: passes on `docs/photo-sweep-guide` (2026-12-18); on `022-libro-mayor` only docs changed, `check-specs` passes.
 - The owner asked (2026-12-17) if the web still has empty gaps: the account and the forms leave a lot of empty background from 1920 px.
   Nothing is decided.
 - Open problems:
