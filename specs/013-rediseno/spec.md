@@ -212,3 +212,8 @@ confirmar, y comprobación en modo «reducir movimiento».
   `pnpm exec expo install`, y los esqueletos con Reanimated, que ya está instalado.
 - **Rendimiento en gama baja.** Las sombras, los degradados y las animaciones cuestan en móviles
   modestos. Habrá que medir en el emulador y decidir qué se simplifica.
+
+## Nota de la 020
+
+La 020 (pantallas más simples) mantiene este sistema y quita pasos: buscar desde la portada, una acción por pantalla y la cuenta
+como lista. Las piezas de movimiento nuevas están en `components/motion.tsx` y en `docs/diseno.md`.

@@ -117,3 +117,8 @@ por el product owner el mismo día.
 - Revisar las fotos de forma automática antes de publicarlas.
 - Galería del dueño o de sus mascotas.
 - Cambiar el sitio de las valoraciones en la ficha: sigue en la 015 (T004).
+
+## Nota de la 020
+
+La 020 pone la primera foto de la casa en la tarjeta de búsqueda y arriba en la ficha, y cambia la gestión de la galería por una
+cuadrícula: se toca una foto para describirla, moverla o quitarla. En la app, las fotos de la búsqueda se piden al acercarse.

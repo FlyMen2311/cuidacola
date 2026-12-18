@@ -20,7 +20,7 @@ probando las apps antes de usarlo en una decisión.
 | Cancelaciones de última hora                          | Penalización clara y sustituto propuesto (cuidadores libres con precio)                                                                                                      | Tasa de cancelación por cuidador                                 | 010, 016      |
 | Reseñas que no se pueden rebatir                      | Doble ciego, respuesta pública única (14 días) y revisión: cualquiera denuncia una valoración o una respuesta y el equipo explica por qué la oculta, la retira o la mantiene | Toda denuncia decidida en 48 h (el panel marca las que se pasan) | 009, 016, 017 |
 | Soporte lento y bloqueos sin explicación              | Motivo siempre comunicado y recurso; una ficha oculta dice qué corregir y vuelve sola                                                                                        | Primera respuesta en menos de 2 h en cuidados activos            | 010, 011, 018 |
-| App poco intuitiva tras la fusión de Gudog            | Reservar en 4 pasos                                                                                                                                                          | Prueba de usabilidad antes de lanzar                             | 006           |
+| App poco intuitiva tras la fusión de Gudog            | Buscar desde la portada y una sola acción por pantalla (020)                                                                                                                 | Prueba de usabilidad antes de lanzar                             | 006           |
 
 ## Donde hoy vamos por detrás
 

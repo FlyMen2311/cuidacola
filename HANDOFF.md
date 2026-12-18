@@ -1,10 +1,13 @@
 # Handoff
 
 - Folder: `~/Projects/cuidacola` inside WSL. Do not work in `/mnt/c/Projects/cuidacola`: it is the old copy.
-- Branch: `review/simple-screens` (T012 of 020, done). T001 to T011c are merged (#158, #160 to #172).
+- Branch: `docs/simple-screens-docs` (T013 of 020), on top of `review/simple-screens` (#173, T012). Rebase on `main` once #173
+  is merged.
 - Spec: `specs/020-pantallas-simples/spec.md`, approved by the owner on 2026-12-17; like its plan. What is left of
   011 and 012 waits for the owner's accounts and decisions.
-- Last task done: T012 of 020, the full review. Measured at 390 × 844: the account fits without scrolling (last line at 619 px owner,
+- Last task done: T013 of 020, the documentation: rules of the simpler screens in `docs/diseno.md`, competition, roadmap (020 done,
+  the test with five people left) and a note of the 020 in the specs 013, 014, 015 and 019.
+- Before: T012 of 020, the full review. Measured at 390 × 844: the account fits without scrolling (last line at 619 px owner,
   701 sitter, tab bar at 778); a finished booking is 685 px (was about 1700); the first photo of a sitter's page 0.82 s on 4G, 3.7 s on
   slow 4G. Long names and cities wrap or are cut without hiding the price; Android at text size 2.0 overlaps nothing. Fixed: a space bar
   for every choice (`PressableScale`), photos of the search in the installed app wait until near (`picture.tsx`), the account on a
@@ -30,7 +33,8 @@
   Build the images with `docker compose build`: with a service name the containers keep the old code without saying so.
 - Open problem: when the file store refuses to delete, it is only logged and the file stays (all photos, since 005). It needs a job
   that sweeps files nobody points at, with its own spec.
-- Next task: T013 of 020 (documentation), on a new branch from `main`. Then T014 is the owner's test with five people.
+- Next task: T014 of 020 is the owner's: five people who do not know the app find a sitter and send a request in under 3 minutes.
+  Then the next spec of `docs/roadmap.md`, once the owner chooses it.
 - `pnpm check`: passes on `review/simple-screens`; all 76 browser journeys pass together.
 - The owner asked (2026-12-17) if the web still has empty gaps: the account and the forms leave a lot of empty background from 1920 px.
   Nothing is decided.
