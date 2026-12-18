@@ -50,3 +50,8 @@ Funcionalidad, rutas y textos. La marca (nombre, logotipo, colores) se mantiene.
 1. **Modo oscuro**: no está en la 013. ¿Lo añadimos? Mi recomendación: sí, después de cerrar el claro.
 2. **Fotografía real**: el producto gana mucho con fotos de cuidadores y mascotas de calidad. Mientras no
    haya, las ilustraciones hacen de marca.
+
+## Nota de la 020
+
+La 020 añade movimiento a lo que cambia (desplegar, hojas, mover fotos, colores), siempre con «reducir movimiento», y lo comprueba
+en la web y en Android.

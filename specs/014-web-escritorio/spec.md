@@ -155,3 +155,8 @@ valor y el buscador a la vista.
 - **Mapa fijo con scroll de lista**: gestos y desplazamiento en web (rueda del ratón sobre el mapa).
 - El trabajo de T002 puede obligar a tocar componentes compartidos usados por la app nativa; hay que
   proteger el móvil con las pruebas de captura.
+
+## Nota de la 020
+
+La 020 quita las columnas vacías: Reservas y Explorar solo pintan la segunda columna cuando hay algo que enseñar, la cuenta va
+en una tarjeta y una columna, y la barra de arriba marca la sección también en la oferta, la galería y al pedir una reserva.
