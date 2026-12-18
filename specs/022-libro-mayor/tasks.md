@@ -81,6 +81,10 @@ Prueba independiente: descuadrar un pago a propósito y ver el aviso.
          API, así que ni se escriben ni la comprobación diaria los ve; los cubrirá comparar con los informes de Stripe (008b).
       6. **Ya escrito en el plan:** en un pago tardío el libro se adelanta a la devolución; si la pasarela fallara para siempre, el
          libro diría devuelto algo que no lo está. Cada fallo queda en el registro de errores y Stripe reintenta el aviso días.
+- [ ] T010 Un pago sujeta su reserva (D9, enmienda): migración que cambia la clave de `payment.booking_id` a `ON DELETE RESTRICT`,
+      y `schema.ts`. Pruebas: la de migración comprueba que borrar a mano una reserva con pago se rechaza y que una sin pago se
+      sigue borrando; `dispute.e2e.spec.ts` espera el rechazo y vuelve a exigir que todo cuadre; borrar una cuenta con reservas
+      pagadas sigue funcionando. (FR-011; historia 2, aceptación 4)
 - [ ] T009 Documentación: el libro en `docs/arquitectura.md` (dinero), cómo leer el aviso de descuadre en `docs/produccion.md`,
       la 022 en `docs/roadmap.md` y `HANDOFF.md` sin el incumplimiento del principio II.
 
@@ -89,6 +93,6 @@ Prueba independiente: descuadrar un pago a propósito y ver el aviso.
 - T001 y T002 primero; T002 puede ir a la vez que T001.
 - Historia 1: T003 antes que T004 y T005 (comparten el adaptador y el puerto). T004 y T005 pueden ir a la vez.
 - Historia 2 (T006) solo necesita T001; Historia 3 (T007) necesita toda la historia 1 para que sus pruebas den cero.
-- T008 y T009 al final.
+- T008 y T009 al final. T010 nace de T008 y va antes que T009, que documenta todo.
 
 **Lo mínimo que ya sirve:** T001–T003. Con eso el libro existe, no se puede cambiar y recoge los caminos normales del dinero.

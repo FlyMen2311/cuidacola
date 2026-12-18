@@ -15,6 +15,12 @@ Quién: **yo** lo hago sin más; **tú** es de tu cuenta, tarjeta o firma; **amb
 
 - [ ] T004 Servidor, gestor (Coolify o Dokploy), HTTPS y DNS. **Ambos:** tú entregas el acceso, yo configuro.
 - [ ] T005 Postgres gestionado en Scaleway con PostGIS, usuario propio de la API y conexión cifrada. **Ambos.**
+      Ese usuario no es el dueño de las tablas ni superusuario: las migraciones (servicio `migrate`) usan la cuenta dueña y la API
+      otra, con nombre fijo, solo con `SELECT`, `INSERT`, `UPDATE` y `DELETE`, y sin `UPDATE`, `DELETE` ni `TRUNCATE` en las tablas
+      de solo inserción (`ledger_entry`, `dispute_decision`, `report_decision`, `text_decision`). Comprobado el 2026-12-18 con
+      nuestra imagen: el dueño, aunque no sea superusuario, puede desactivar sus disparadores sin migración, y la otra cuenta no
+      (revisión de seguridad de la 022, T008). Los permisos de las tablas nuevas, con `ALTER DEFAULT PRIVILEGES`; cada migración que
+      cree una tabla de solo inserción le quita esos tres a la API. `compose.yaml` hace lo mismo, para que las pruebas lo cubran.
 - [ ] T006 Almacenamiento de objetos para las fotos, con versiones activadas. **Ambos.**
 - [ ] T007 Correo saliente: SPF, DKIM y DMARC del dominio, y un envío de prueba que no caiga en spam. **Ambos.**
 - [ ] T008 Secretos de producción generados y guardados solo en el gestor; guía de rotación. **Yo.**

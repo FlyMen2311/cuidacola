@@ -1,7 +1,8 @@
 # Spec 022: Libro mayor del dinero
 
 Estado: **aprobada el 2026-12-18** por el product owner, con las dos respuestas del final y las correcciones de la revisión
-de coherencia. Plan y tareas aprobados el mismo día.
+de coherencia. Plan y tareas aprobados el mismo día. **Enmienda del 2026-12-18** (FR-011, historia 2 aceptación 4), aprobada
+por el product owner tras la revisión de seguridad (T008).
 Depende de la 008 y la 008b (pagos retenidos con Stripe Connect), y la 010 (cancelaciones y disputas),
 todas en uso. Corrige el incumplimiento del principio II de la constitución anotado en `HANDOFF.md`.
 
@@ -62,6 +63,8 @@ una prueba y no una opinión.
    ahí.
 3. **Dado** que se borra la cuenta de una de las partes, **entonces** los asientos de sus reservas siguen ahí, sin datos
    personales.
+4. **Dada** una reserva con un pago, **cuando** alguien intenta borrarla directamente en la base de datos, **entonces** la base de
+   datos lo rechaza: el pago y sus asientos no se separan.
 
 ### 3. Lo que debe cuadrar cuadra (P2)
 
@@ -94,6 +97,9 @@ nadie.
 - FR-009 Una vez al día se comprueba que cada pago cuadra con sus asientos (historia 3) y se avisa en el registro si no.
 - FR-010 Un pago «pendiente» (el dueño está en la página de la pasarela) no es un movimiento: no se escribe hasta que la
   pasarela confirma el cobro.
+- FR-011 La base de datos no deja borrar una reserva que tiene un pago. Hoy el pago se borraría con ella y dejaría sus asientos sin
+  el pago que explican; ningún camino de la API lo hace (al borrar una cuenta esas reservas se conservan, 002), pero nada lo
+  impedía.
 
 ## Cómo se mide
 
