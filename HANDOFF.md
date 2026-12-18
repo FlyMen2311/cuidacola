@@ -116,6 +116,13 @@
     (see the note of T012 of 020). Cause not found yet: CI kept no Playwright traces then. Either the click on the reason did not register
     (`ReportSection` then shows «elige un motivo») or the request took over 5 s. Since #195 a failed journey uploads
     `playwright-results` (trace and error context, 14 days): next time, open its `trace.zip` with `npx playwright show-trace`.
+  - `e2e/tests/blocks.spec.js` (mobile-web) failed the same way on #196 (2026-12-19), with a trace this time: «Sí, bloquear» was
+    clicked (visible, enabled, stable, no interception, at y 674) and **no request left the page**: no `POST /me/blocks`, so
+    «Has bloqueado a…» never came. Lead, not proven: both flaky journeys click inside the fold «Ayuda con esta reserva»
+    (`Fold`, `components/motion.tsx`), right after its content changed. The fold animates its height for 220 ms (`CHANGE`) with
+    `overflow: hidden` while it moves, and here the click came about 80 ms after the confirmation appeared. Next: reproduce with
+    `pnpm --filter e2e e2e blocks.spec.js reply-reports.spec.js --repeat-each=30` against the stack, then fix the cause (not a wait
+    in the test, constitution XI).
   - Where the code does not meet the constitution yet: the plans of 003–015 wait for approval and list their own gaps (I, IV),
     only 012 and 022 have a task for their security review, and `main` is not protected on GitHub (the owner waits on it).
   - With Stripe keys in `.env`, 2 journeys of `search.spec.js` fail (accepting needs the payouts set up). Run them as CI does:
