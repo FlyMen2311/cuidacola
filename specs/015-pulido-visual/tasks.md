@@ -2,17 +2,17 @@
 
 - [x] T001 Las fuentes de marca cargan en la web (el servidor sirve lo que cuelga de `.pnpm`) y hay una
       prueba de navegador que falla si no.
-- [~] T002 Entrada en escritorio: panel de marca con las mascotas y la promesa a la izquierda y el
-  formulario centrado a la derecha (acceso, registro, recuperar, despedida). Móvil sin cambios.
-  Hecho hasta ahora: pantallas de acceso a dos mitades en escritorio (marca a la izquierda, formulario a la derecha) y el móvil sin cambios; verificado en Chrome y en el emulador.
+- [x] T002 Entrada en escritorio: panel de marca con las mascotas y la promesa a la izquierda y el
+      formulario centrado a la derecha (acceso, registro, recuperar, despedida). Móvil sin cambios.
+      Hecho hasta ahora: pantallas de acceso a dos mitades en escritorio (marca a la izquierda, formulario a la derecha) y el móvil sin cambios; verificado en Chrome y en el emulador.
 - [~] T003 Búsqueda: el mapa llena el ancho que sobra hasta el borde, tarjetas más ricas (foto, nombre,
   valoración, servicios, precio) y aparición suave de la foto.
   Hecho hasta ahora: la lista ya no estira (basis fija) y el mapa llena el resto; las zonas solo se dibujan desde el nivel 15 o la del elegido, así que ya no se apilan en una mancha verde. Tarjetas con los servicios como etiquetas y «Nuevo» cuando aún no hay valoraciones. Pendiente: aparición suave de la foto. Defecto conocido: en móvil el precio del elegido puede solaparse con el número de un grupo.
 - [~] T004 Ficha del cuidador: composición ancha con galería, reseñas a la vista y reserva fija.
   Hecho hasta ahora: la reserva fija lista precios y la garantía de pago, y la cabecera es más grande. La galería la hizo la 019 (2026-12-17). Pendiente: revisar las reseñas a la vista.
-- [~] T005 Portada: aprovechar el ancho (héroe con más presencia, cómo funciona, confianza).
-  Hecho hasta ahora: la mitad de marca de la portada lleva círculos, mascotas y logo más grandes; la columna de acciones se centra. Pendiente: «cómo funciona».
-  Hecho: bloque «Cómo funciona» con tres líneas y marca de verificación, como los puntos de confianza (los círculos numerados no gustaron), solo desde escritorio.
+- [x] T005 Portada: aprovechar el ancho (héroe con más presencia, cómo funciona, confianza).
+      Hecho hasta ahora: la mitad de marca de la portada lleva círculos, mascotas y logo más grandes; la columna de acciones se centra. Pendiente: «cómo funciona».
+      Hecho: bloque «Cómo funciona» con tres líneas y marca de verificación, como los puntos de confianza (los círculos numerados no gustaron), solo desde escritorio.
 - [~] T006 Escala tipográfica, espaciado, radios y sombras como sistema; texto de lectura de 14 px o más.
   Hecho hasta ahora (sin revisar aún renderizado): etiquetas y notas a 14 px como mínimo; variante de botón `critical`
   (rojo discreto) para las salidas sin vuelta atrás (borrar cuenta o mascota, cancelar y rechazar reservas); aviso de

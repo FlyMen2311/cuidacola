@@ -78,3 +78,10 @@ Quién: **yo** lo hago sin más; **tú** es de tu cuenta, tarjeta o firma; **amb
 - [ ] T018 Ensayo completo en ensayo: registro, reserva con pago de prueba, disputa, borrado de cuenta,
       restauración de una copia y un fallo provocado que avise. **Yo.**
 - [ ] T019 Revisión final de seguridad y de privacidad con la constitución en la mano. **Yo.**
+
+## Lo que otras specs dejan para el lanzamiento (planes aprobados el 2026-12-19)
+
+- [ ] T020 Teselas del mapa propias (005, FR-009b): PMTiles de Protomaps en nuestro almacén, servidas por nosotros, en lugar de
+      OpenFreeMap, que no tiene SLA. **Yo**, cuando exista el almacén (T006).
+- [ ] T021 Un segundo administrador (010 FR-011, 011 FR-011): sin él, la revisión de una disputa o de una suspensión no se puede
+      decidir y, en una disputa, el dinero se queda retenido. **Tú** eliges a la persona; yo le doy el rol (`docs/instalacion.md`).

@@ -2,9 +2,9 @@
 
 - [x] T001 Auditoría (ver `auditoria.md`; chat, mascotas, cuenta y valoraciones quedan para T006): capturar todas las pantallas actuales (Android y web, 360 px), listar los
       problemas de cada una y los componentes que se repiten.
-- [~] T002 (hecha, **pendiente de aprobar por el producto**) Sistema visual y 4 pantallas de muestra (inicio, resultados, ficha, reserva con pago):
-  tokens nuevos en `theme.css`, escala tipográfica, sombras, componentes base, y las pantallas
-  renderizadas y revisadas. **Se detiene aquí para que el producto apruebe.**
+- [x] T002 (hecha; aceptada por el producto el 2026-12-19) Sistema visual y 4 pantallas de muestra (inicio, resultados, ficha, reserva con pago):
+      tokens nuevos en `theme.css`, escala tipográfica, sombras, componentes base, y las pantallas
+      renderizadas y revisadas. **Se detiene aquí para que el producto apruebe.**
 - [x] T003 Componentes compartidos (botones por jerarquía, avatar con foto y valoración ya existían desde T002; añadidos `Loading` con esqueletos, `EmptyState` y `ErrorState` en `components/states.tsx`, usados en todas las pantallas; la insignia de verificado queda para la spec 011, porque aún no existe la verificación real).
 - [x] T004 Navegación inferior con insignia de mensajes: Explorar, Reservas y Cuenta. El chat no tiene pestaña propia porque cada conversación cuelga de una reserva; el aviso de no leídos va en Reservas.
 - [x] T005 Recorrido principal (queda la pantalla de pago hasta fusionar la 008b): inicio, búsqueda, ficha, reservar, reserva y pago.

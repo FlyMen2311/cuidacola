@@ -74,3 +74,6 @@
       (WCAG 2 A y AA: sin fallos en ficha, formulario de reserva, reserva y cancelación). La política (todo con
       7 días o más, la mitad de 2 a 6, nada con menos de 2; si cancela el cuidador, todo) está escrita en la
       ficha y junto al botón de enviar la solicitud.
+- [ ] T009 Recorridos de navegador que faltaban (plan, «Huecos»), en móvil y escritorio: el dueño abre una disputa desde la
+      reserva con una foto de prueba; un administrador la decide en el panel (escritorio); quien no ganó pide revisión y otro
+      administrador la decide.

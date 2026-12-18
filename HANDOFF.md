@@ -3,10 +3,14 @@
 - Folder: `~/Projects/cuidacola` inside WSL, the only copy. The old one in `C:\Projects\cuidacola` is emptied (2026-12-18);
   Windows kept the empty folder locked, so the owner removes it by hand.
   From Windows: `\\wsl.localhost\Ubuntu\home\litvi\Projects\cuidacola`; `code .` there opens VS Code.
-- Branch: `docs/plans-old-specs` (documents and `scripts/check-specs.mjs`). PR #182 (`docs/photo-sweep-guide`, T004 of
-  021) is still open: when it merges, keep this file's version where they conflict.
+- Branch: `docs/plan-follow-ups` (documents only). PR #182 (`docs/photo-sweep-guide`, T004 of 021) is still open: when it
+  merges, keep this file's version where they conflict.
 - Spec: none new. Retrospective plans for the 13 specs that had none (003, 005–015, 008b), approved by the owner on 2026-12-19.
-- Last task done: a `plan.md` for 003, 005, 006, 007, 008, 008b, 009, 010, 011, 012, 013, 014 and 015, read from the code on
+- Last task done: what the approved plans proposed, in documents: 005 status and GeoNames, 007 FR-002, 008b story 2.4 and
+  FR-003, 011 stories 2–4 and FR-007–FR-012 (moderation, appeals, blocking as built), 013 status and navigation, 015 T002 and
+  T005 ticked. New tasks: 006 T006, 009 T004, 010 T009, 012 T020 (map tiles) and T021 (second administrator). Roadmap: 006, 009,
+  010 and 015 back to «En curso».
+- Before: a `plan.md` for 003, 005, 006, 007, 008, 008b, 009, 010, 011, 012, 013, 014 and 015, read from the code on
   2026-12-19: decisions, how each meets the constitution, and the gaps found. `WITHOUT_PLAN` is gone from
   `scripts/check-specs.mjs`: every spec has its three documents now. Also: `appeal_decision` was missing from the append-only
   tables listed in 012 T005, 022 T008 and this file.
@@ -97,11 +101,9 @@
   dispute, reasons, view toggle, team panel): for T012.
   In the app (not in a browser) the search loads the photos of all the cards of a page at once: still to do, see D2 and T012.
   Build the images with `docker compose build`: with a service name the containers keep the old code without saying so.
-- Next task: the owner approves the plans (each says «pendiente de aprobación»). Each plan ends with what it proposes; the
-  main ones: browser journeys missing for P1 stories (009 order of the search, 010 open a dispute and decide it in the panel, both
-  against principle IV); 011 built moderation, suspensions and blocking without the spec describing them (I); 013 rebuilt the
-  screens while its samples were «pendientes de aprobar»; 012 has no task for own map tiles (005 FR-009b) nor for a second
-  administrator (010, 011); wording of 005, 007, 008b and 013 that the code no longer matches. Nothing of it is code yet.
+- Next task: the flaky fold (open problem below): reproduce `blocks.spec.js` and `reply-reports.spec.js` with `--repeat-each`
+  and fix the cause. Then 006 T006, 009 T004 and 010 T009 (tests, one PR each). The owner: 012 T021 (who is the second
+  administrator), T005 of 021, and the rest of 012.
 - `pnpm check`: passes on `main` after #195 (2026-12-18): 665 API tests, 172 app tests. This branch changes documents and the
   spec checker, whose tests pass (`pnpm specs`).
 - The owner asked (2026-12-17) if the web still has empty gaps: the account and the forms leave a lot of empty background from 1920 px.
