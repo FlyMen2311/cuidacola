@@ -9,6 +9,7 @@ import { AppModule } from '../src/app.module.js';
 import { configureApp } from '../src/configure-app.js';
 import { runMigrations } from '../src/database/migrate.js';
 import { type Mail, Mailer } from '../src/modules/identity/application/mailer.port.js';
+import { PhotoStorage } from '../src/modules/media/application/photo-storage.port.js';
 
 const WEB = 'http://localhost:8080';
 const password = 'una-clave-larga-y-rara-42';
@@ -265,5 +266,21 @@ describe('profile photo', () => {
 
   it('does not serve anything that is not a photo key', async () => {
     expect((await app.inject({ url: '/v1/photos/..%2Fsecreto' })).statusCode).toBe(404);
+  });
+
+  it('lists what the store holds under a prefix, with when it was written, a page at a time', async () => {
+    const store = app.get(PhotoStorage);
+    const before = Date.now() - 60_000;
+    const folder = `listed-${crypto.randomUUID()}/`;
+    const keys = Array.from({ length: 1005 }, (_, n) => `${folder}${String(n).padStart(4, '0')}`);
+    for (let at = 0; at < keys.length; at += 50) {
+      await Promise.all(keys.slice(at, at + 50).map((key) => store.put(key, new Uint8Array([1]))));
+    }
+    await store.put(`other-${folder}0`, new Uint8Array([1]));
+
+    const listed = [];
+    for await (const file of store.list(folder)) listed.push(file);
+    expect(listed.map(({ key }) => key).sort()).toEqual(keys);
+    expect(listed.every(({ modifiedAt }) => modifiedAt.getTime() > before)).toBe(true);
   });
 });
