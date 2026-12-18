@@ -3,11 +3,14 @@
 - Folder: `~/Projects/cuidacola` inside WSL, the only copy. The old one in `C:\Projects\cuidacola` is emptied (2026-12-18);
   Windows kept the empty folder locked, so the owner removes it by hand.
   From Windows: `\\wsl.localhost\Ubuntu\home\litvi\Projects\cuidacola`; `code .` there opens VS Code.
-- Branch: `feat/ledger-payments` (T003 of 022). T001 and T002 are on `main` (#184, #185). PR #182 (`docs/photo-sweep-guide`,
+- Branch: `feat/ledger-disputes` (T004 of 022). T001–T003 are on `main` (#184–#186). PR #182 (`docs/photo-sweep-guide`,
   T004 of 021) is still open: when it merges, keep this file's version where they conflict.
 - Spec: `specs/022-libro-mayor/spec.md`, approved by the owner on 2026-12-18 with its plan and tasks (internal ledger;
   kept forever). What is left of 011, 012 and 021 waits for the owner.
-- Last task done: T003 of 022: `add` (when already held), `confirm` and `close` of `DrizzlePaymentRepository` write their
+- Last task done: T004 of 022: `moveMoney` of `drizzle-dispute-repository.ts` writes the entries of a dispute (cause
+  `dispute`) with `writeEntries` of payments, in the transaction of the decision; `review` names its own decision, `finish` the
+  one of round 1. Checks in `dispute.e2e.spec.ts`.
+- Before: T003 of 022: `add` (when already held), `confirm` and `close` of `DrizzlePaymentRepository` write their
   entries in the same transaction (`adapters/ledger-entries.ts`, `ON CONFLICT DO NOTHING`); `close` takes its cause (`due` or
   `cancellation`) and writes the figures the payment kept. Ledger checks in `payment.e2e.spec.ts` and `payment-gateway.e2e.spec.ts`.
 - Before: T002 of 022: `payments/domain/ledger.ts` (`heldEntries`, `settledEntries`, `returnedEntries`; no entries of
@@ -60,9 +63,9 @@
   dispute, reasons, view toggle, team panel): for T012.
   In the app (not in a browser) the search loads the photos of all the cards of a page at once: still to do, see D2 and T012.
   Build the images with `docker compose build`: with a service name the containers keep the old code without saying so.
-- Next task: T004 of 022 (`moveMoney` of disputes writes its entries with `decision_id`; `finish` looks up the decision of
-  round 1; reuse `writeEntries`), then T005. T005 of 021, all of 012 and T014 of 020 are the owner's.
-- `pnpm check`: passes on `feat/ledger-payments` (2026-12-18): 654 API tests, 172 app tests.
+- Next task: T005 of 022: `abandon` writes the `late` entries in its transaction before the refund; `returned(...)` for
+  paid twice; `Payments.notified`. Tests in `payment-gateway.e2e.spec.ts`. T005 of 021, all of 012 and T014 of 020 are the owner's.
+- `pnpm check`: passes on `feat/ledger-disputes` (2026-12-18): 654 API tests, 172 app tests.
 - The owner asked (2026-12-17) if the web still has empty gaps: the account and the forms leave a lot of empty background from 1920 px.
   Nothing is decided.
 - Open problems:

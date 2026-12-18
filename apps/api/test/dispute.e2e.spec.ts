@@ -326,6 +326,17 @@ describe('disputes', () => {
       who.call('PUT', `/admin/disputes/${id}/decision`, body);
     const moneyOf = async (id: string) =>
       (await sql.query('select * from payment where booking_id = $1', [id])).rows[0];
+    /** The movements of the money, with the round of the decision that moved each one (spec 022). */
+    const ledgerOf = async (id: string) =>
+      (
+        await sql.query(
+          `select e.kind, e.amount_cents as "amountCents", e.cause, d.round
+           from ledger_entry e left join dispute_decision d on d.id = e.decision_id
+           where e.booking_id = $1 order by e.kind`,
+          [id],
+        )
+      ).rows;
+    const heldEntry = { kind: 'held', amountCents: 950, cause: 'checkout', round: null };
     /** Time passes: the first decisions whose days to be reviewed are over get applied. */
     const afterTheReview = () =>
       app.get(Disputes).settle(new Date(Date.now() + 8 * 24 * 60 * 60_000));
@@ -383,6 +394,7 @@ describe('disputes', () => {
       // Nothing moves while somebody could still ask for a review.
       for (const one of [sitterWins, ownerWins, shared]) {
         expect(await moneyOf(one.id)).toMatchObject({ status: 'held' });
+        expect(await ledgerOf(one.id)).toEqual([heldEntry]);
       }
       await afterTheReview();
       expect(await moneyOf(sitterWins.id)).toMatchObject({
@@ -399,8 +411,28 @@ describe('disputes', () => {
       const money = await moneyOf(shared.id);
       expect(money).toMatchObject({ status: 'partly_refunded', refund_cents: 400 });
       expect(money.refund_cents + money.fee_cents + money.payout_cents).toBe(950);
+      // Each movement names the first decision, the one applied.
+      const decided = (kind: string, amountCents: number) => ({
+        kind,
+        amountCents,
+        cause: 'dispute',
+        round: 1,
+      });
+      expect(await ledgerOf(sitterWins.id)).toEqual([
+        decided('fee', 143),
+        heldEntry,
+        decided('payout', 807),
+      ]);
+      expect(await ledgerOf(ownerWins.id)).toEqual([heldEntry, decided('refund', 950)]);
+      expect(await ledgerOf(shared.id)).toEqual([
+        decided('fee', money.fee_cents),
+        heldEntry,
+        decided('payout', money.payout_cents),
+        decided('refund', 400),
+      ]);
       // Applying it again moves nothing: the money has only one way out.
       expect(await afterTheReview()).toBe(0);
+      expect(await ledgerOf(shared.id)).toHaveLength(4);
     });
 
     it('closes the dispute, tells both sides and shows them what was decided', async () => {
@@ -513,6 +545,11 @@ describe('disputes', () => {
       inbox.length = 0;
       expect((await decide(second, id, { outcome: 'refund', reason })).statusCode).toBe(204);
       expect(await moneyOf(id)).toMatchObject({ status: 'refunded', refund_cents: 950 });
+      // The review moved the money, so it is the decision its entry names.
+      expect(await ledgerOf(id)).toEqual([
+        heldEntry,
+        { kind: 'refund', amountCents: 950, cause: 'dispute', round: 2 },
+      ]);
       await vi.waitFor(() => expect(mailsTo(sitter).at(-1)?.text).toContain('definitiva'));
       const done = await seen(owner, id);
       expect(done.dispute.status).toBe('resolved');
@@ -525,6 +562,7 @@ describe('disputes', () => {
       expect((await decide(second, id, { outcome: 'release', reason })).statusCode).toBe(409);
       await afterTheReview();
       expect(await moneyOf(id)).toMatchObject({ status: 'refunded', refund_cents: 950 });
+      expect(await ledgerOf(id)).toHaveLength(2);
     });
 
     it('is asked for once even when both sides ask at the same time', async () => {
