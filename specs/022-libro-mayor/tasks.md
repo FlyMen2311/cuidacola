@@ -81,7 +81,7 @@ Prueba independiente: descuadrar un pago a propósito y ver el aviso.
          API, así que ni se escriben ni la comprobación diaria los ve; los cubrirá comparar con los informes de Stripe (008b).
       6. **Ya escrito en el plan:** en un pago tardío el libro se adelanta a la devolución; si la pasarela fallara para siempre, el
          libro diría devuelto algo que no lo está. Cada fallo queda en el registro de errores y Stripe reintenta el aviso días.
-- [ ] T010 Un pago sujeta su reserva (D9, enmienda): migración que cambia la clave de `payment.booking_id` a `ON DELETE RESTRICT`,
+- [x] T010 Un pago sujeta su reserva (D9, enmienda): migración que cambia la clave de `payment.booking_id` a `ON DELETE RESTRICT`,
       y `schema.ts`. Pruebas: la de migración comprueba que borrar a mano una reserva con pago se rechaza y que una sin pago se
       sigue borrando; `dispute.e2e.spec.ts` espera el rechazo y vuelve a exigir que todo cuadre; borrar una cuenta con reservas
       pagadas sigue funcionando. (FR-011; historia 2, aceptación 4)

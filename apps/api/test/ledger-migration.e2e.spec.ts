@@ -105,9 +105,18 @@ describe('opening the ledger of money', () => {
     expect(await entries('released')).toHaveLength(3);
   });
 
-  it('keeps the entries when the booking goes', async () => {
+  it('refuses to delete a booking with a payment, and keeps the entries if it goes anyway (FR-011)', async () => {
+    await expect(sql.query(`delete from booking where id = 'held'`)).rejects.toThrow(
+      /payment_booking_id_booking_id_fk/,
+    );
+    expect(await payments()).toHaveLength(5);
+    // A booking without a payment still goes.
+    await sql.query(`insert into booking (id, owner_id, sitter_id, status, service, from_date, to_date, pets, unit_cents, total_cents)
+      values ('free', 'ana', 'vera', 'declined', 'walks', '2026-12-01', '2026-12-01', '[]', 1001, 1001)`);
+    await sql.query(`delete from booking where id = 'free'`);
+    // Taking the payment away by hand first is the only way, and the ledger stays as it was.
+    await sql.query(`delete from payment where booking_id = 'held'`);
     await sql.query(`delete from booking where id = 'held'`);
-    expect(await payments()).toHaveLength(4);
     expect(await entries('held')).toEqual([opening('held', 1001, 'ch_held')]);
   });
 

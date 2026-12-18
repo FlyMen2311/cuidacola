@@ -639,9 +639,11 @@ export const block = pgTable(
 );
 
 export const payment = pgTable('payment', {
+  // A payment keeps its booking: deleting it is refused, so a payment and its entries in the ledger never come apart
+  // (spec 022, FR-011). Deleting an account hands such bookings to the anonymous account first.
   bookingId: text('booking_id')
     .primaryKey()
-    .references(() => booking.id, { onDelete: 'cascade' }),
+    .references(() => booking.id, { onDelete: 'restrict' }),
   // pending while the owner pays on the gateway's page, then held; then released to the sitter, refunded to the
   // owner, or split when a cancellation is partial.
   status: text('status').notNull(),
