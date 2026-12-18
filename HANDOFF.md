@@ -3,11 +3,14 @@
 - Folder: `~/Projects/cuidacola` inside WSL, the only copy. The old one in `C:\Projects\cuidacola` is emptied (2026-12-18);
   Windows kept the empty folder locked, so the owner removes it by hand.
   From Windows: `\\wsl.localhost\Ubuntu\home\litvi\Projects\cuidacola`; `code .` there opens VS Code.
-- Branch: `chore/ci-playwright-traces` (CI only). Spec 022 is done and on `main` (#184–#194). PR #182
-  (`docs/photo-sweep-guide`, T004 of 021) is still open: when it merges, keep this file's version where they conflict.
-- Spec: `specs/022-libro-mayor/`, done with T009: approved on 2026-12-18 with its amendment (FR-011). What is left of 011, 012
-  and 021 waits for the owner.
-- Last task done: CI uploads `e2e/test-results/` as `playwright-results` when a browser journey fails (`actions/upload-artifact`
+- Branch: `docs/plans-old-specs` (documents and `scripts/check-specs.mjs`). PR #182 (`docs/photo-sweep-guide`, T004 of
+  021) is still open: when it merges, keep this file's version where they conflict.
+- Spec: none new. Retrospective plans for the 13 specs that had none (003, 005–015, 008b), approved by the owner on 2026-12-19.
+- Last task done: a `plan.md` for 003, 005, 006, 007, 008, 008b, 009, 010, 011, 012, 013, 014 and 015, read from the code on
+  2026-12-19: decisions, how each meets the constitution, and the gaps found. `WITHOUT_PLAN` is gone from
+  `scripts/check-specs.mjs`: every spec has its three documents now. Also: `appeal_decision` was missing from the append-only
+  tables listed in 012 T005, 022 T008 and this file.
+- Before: CI uploads `e2e/test-results/` as `playwright-results` when a browser journey fails (`actions/upload-artifact`
   v7.0.2 pinned by hash). Checked with a journey that failed on purpose (removed before merging): the artifact held each
   failure's `trace.zip` and `error-context.md`.
 - Before: T009 of 022: the ledger in `docs/arquitectura.md`, how to read and act on the daily warning in
@@ -94,23 +97,34 @@
   dispute, reasons, view toggle, team panel): for T012.
   In the app (not in a browser) the search loads the photos of all the cards of a page at once: still to do, see D2 and T012.
   Build the images with `docker compose build`: with a service name the containers keep the old code without saying so.
-- Next task: none of mine without the owner. The owner: T005 of 021 (first dry run of the photo sweep) and PR #182, all of 012
-  (domain, accounts, mail; T005 includes the two database accounts) and T014 of 020.
-- `pnpm check`: passes on `main` after #193 (2026-12-18): 665 API tests, 172 app tests. T009 changes only documents.
+- Next task: the owner approves the plans (each says «pendiente de aprobación»). Each plan ends with what it proposes; the
+  main ones: browser journeys missing for P1 stories (009 order of the search, 010 open a dispute and decide it in the panel, both
+  against principle IV); 011 built moderation, suspensions and blocking without the spec describing them (I); 013 rebuilt the
+  screens while its samples were «pendientes de aprobar»; 012 has no task for own map tiles (005 FR-009b) nor for a second
+  administrator (010, 011); wording of 005, 007, 008b and 013 that the code no longer matches. Nothing of it is code yet.
+- `pnpm check`: passes on `main` after #195 (2026-12-18): 665 API tests, 172 app tests. This branch changes documents and the
+  spec checker, whose tests pass (`pnpm specs`).
 - The owner asked (2026-12-17) if the web still has empty gaps: the account and the forms leave a lot of empty background from 1920 px.
   Nothing is decided.
 - Open problems:
   - The ledger (022) cannot top up an entry written too short: a `correction` only subtracts and `(reference, kind)` is unique.
     No path writes other figures than the payment's, so it should not happen; if it does, it needs a decision (another spec).
   - The API connects to PostgreSQL as the superuser that owns the tables: it could switch off the append-only triggers
-    (`ledger_entry`, `dispute_decision`, `report_decision`, `text_decision`) without a migration. See T008 of 022.
+    (`ledger_entry`, `dispute_decision`, `report_decision`, `appeal_decision`, `text_decision`) without a migration. See T008 of 022.
   - `e2e/tests/reply-reports.spec.js` ("an answer is reported from the booking after the session ended") failed in CI on #185
     (2026-12-18): «Gracias, hemos recibido tu denuncia.» not seen in 5 s after «Enviar denuncia»; it passed on rerun. Second time
     (see the note of T012 of 020). Cause not found yet: CI kept no Playwright traces then. Either the click on the reason did not register
     (`ReportSection` then shows «elige un motivo») or the request took over 5 s. Since #195 a failed journey uploads
     `playwright-results` (trace and error context, 14 days): next time, open its `trace.zip` with `npx playwright show-trace`.
-  - Where the code does not meet the constitution yet: 13 specs have no plan (I), only 012 and 022 have a task for their security
-    review, and `main` is not protected on GitHub. The ledger of principle II is done (022).
+  - `e2e/tests/blocks.spec.js` (mobile-web) failed the same way on #196 (2026-12-19), with a trace this time: «Sí, bloquear» was
+    clicked (visible, enabled, stable, no interception, at y 674) and **no request left the page**: no `POST /me/blocks`, so
+    «Has bloqueado a…» never came. Lead, not proven: both flaky journeys click inside the fold «Ayuda con esta reserva»
+    (`Fold`, `components/motion.tsx`), right after its content changed. The fold animates its height for 220 ms (`CHANGE`) with
+    `overflow: hidden` while it moves, and here the click came about 80 ms after the confirmation appeared. Next: reproduce with
+    `pnpm --filter e2e e2e blocks.spec.js reply-reports.spec.js --repeat-each=30` against the stack, then fix the cause (not a wait
+    in the test, constitution XI).
+  - Where the code does not meet the constitution yet: the plans of 003–015 wait for approval and list their own gaps (I, IV),
+    only 012 and 022 have a task for their security review, and `main` is not protected on GitHub (the owner waits on it).
   - With Stripe keys in `.env`, 2 journeys of `search.spec.js` fail (accepting needs the payouts set up). Run them as CI does:
     `AUTH_RATE_LIMIT=false API_RATE_LIMIT=false PASSWORD_BREACH_CHECK=false STRIPE_SECRET_KEY= STRIPE_WEBHOOK_SECRET= docker
     compose up -d --wait`, then `pnpm --filter e2e e2e`. Afterwards, `docker compose up -d --wait` puts it back.
