@@ -1,6 +1,6 @@
 # Spec 021: Fotos que nadie usa
 
-Estado: **borrador**, pendiente de aprobar por el product owner, con las preguntas del final.
+Estado: **borrador**, pendiente de aprobar por el product owner, con las preguntas del final. Plan y tareas, también en borrador.
 Depende de la 005 (fotos), la 010 (pruebas de disputas), la 018 (copias de fotos denunciadas) y la 019 (galería), todas en uso.
 Recoge el problema abierto en `HANDOFF.md` desde la 005.
 
@@ -67,7 +67,7 @@ Como equipo, quiero que la limpieza nunca borre una foto que alguien está usand
   se borra cuando ya no.
 - **Una cuenta borrada:** sus fotos ya se borran al borrar la cuenta. Si alguna falló, la limpieza la recoge, porque ya no está
   anotada.
-- **Dos copias de la API a la vez:** solo una hace la limpieza en cada vuelta (cerrojo en la base de datos).
+- **Dos copias de la API a la vez:** las dos pueden pasar; borrar dos veces el mismo archivo no hace daño.
 - **Restaurar una copia de la base de datos:** las fotos anotadas en la copia restaurada que ya no estén en el almacén no se
   pueden recuperar con esta spec. Eso lo cubre la caducidad de versiones (FR-007) y el procedimiento de `docs/copias.md`.
 
