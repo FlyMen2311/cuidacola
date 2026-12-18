@@ -1,19 +1,13 @@
 import { describe, expect, it, vi } from 'vitest';
+import { MemoryPhotoStorage } from '../../../../test/support/memory-photo-storage.js';
 import { galleryFiles } from '../domain/photo.js';
 import { PhotoLibrary } from './photo-library.js';
 
 const bytes = (text: string) => new TextEncoder().encode(text);
 
 function library(refuse: (key: string) => boolean = () => false) {
-  const files = new Map<string, Uint8Array>();
-  const storage = {
-    put: async (key: string, body: Uint8Array) => {
-      if (refuse(key)) throw new Error('full');
-      files.set(key, body);
-    },
-    get: async (key: string) => files.get(key) ?? null,
-    delete: async (key: string) => void files.delete(key),
-  };
+  const storage = new MemoryPhotoStorage({ refuse });
+  const files = storage.files;
   // Says what each file was made into, instead of drawing it.
   const made = (kind: string) => (from: Uint8Array) =>
     Buffer.concat([bytes(`${kind}:`), Buffer.from(from)]);
