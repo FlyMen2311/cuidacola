@@ -27,6 +27,8 @@ class FakeGateway extends PaymentGateway {
   refunds: [string, number][] = [];
   releases: [string, number][] = [];
   sitterReady = true;
+  /** The next refund fails, as when the gateway cannot be reached. */
+  refundFails = false;
 
   async collect({ bookingId, previous }: Collection) {
     if (previous && this.open.has(previous)) {
@@ -47,6 +49,10 @@ class FakeGateway extends PaymentGateway {
   }
 
   async refund(reference: string, amountCents: number) {
+    if (this.refundFails) {
+      this.refundFails = false;
+      throw new Error('gateway unreachable');
+    }
     this.refunds.push([reference, amountCents]);
   }
 
@@ -255,6 +261,8 @@ describe('payments with a real gateway', () => {
     const checkout = first.split('/').pop() as string;
     await notify({ kind: 'abandoned', bookingId: id, checkout });
     expect((await state(owner, id)).status).toBe('unpaid');
+    // A page given up moved no money.
+    expect(await ledger(id)).toEqual([]);
     gateway.open.delete(checkout);
     const second = (await pay(owner, id)).json().url as string;
     expect(second).not.toBe(first);
@@ -264,6 +272,20 @@ describe('payments with a real gateway', () => {
     await notify(paidNotice(id, 'pi_b'));
     expect(gateway.refunds).toEqual([['pi_b', 950]]);
     expect((await state(owner, id)).status).toBe('held');
+    // The second charge came and went: the ledger says both, and why.
+    const both = [
+      { kind: 'held', amountCents: 950, reference: 'pi_a', cause: 'checkout' },
+      { kind: 'held', amountCents: 950, reference: 'pi_b', cause: 'duplicate' },
+      { kind: 'refund', amountCents: 950, reference: 'pi_b', cause: 'duplicate' },
+    ];
+    const sorted = async () =>
+      (await ledger(id)).sort((a, b) =>
+        `${a.kind}${a.reference}`.localeCompare(`${b.kind}${b.reference}`),
+      );
+    expect(await sorted()).toEqual(both);
+    // The same notice again: the gateway does not give it back twice, and nothing more is written.
+    await notify(paidNotice(id, 'pi_b'));
+    expect(await sorted()).toEqual(both);
   });
 
   const lapseNow = (id: string) =>
@@ -279,6 +301,9 @@ describe('payments with a real gateway', () => {
     expect(await state(owner, id)).toMatchObject({ status: 'held' });
     expect((await owner.call('GET', `/me/bookings/${id}`)).json().status).toBe('accepted');
     expect(gateway.refunds).toEqual([]);
+    expect(await ledger(id)).toEqual([
+      { kind: 'held', amountCents: 950, reference: 'pi_late', cause: 'checkout' },
+    ]);
   });
 
   it('gives a late payment back whole when someone else took the room meanwhile', async () => {
@@ -325,13 +350,19 @@ describe('payments with a real gateway', () => {
     // The room is free again, so the second one is accepted and pays.
     expect((await accept(sitter, second.id)).statusCode).toBe(204);
     gateway.refunds = [];
-    await notify({
-      kind: 'paid',
-      bookingId: first.id,
-      reference: 'pi_too_late',
-      amountCents: 9000,
-    });
+    const tooLate = () =>
+      notify({ kind: 'paid', bookingId: first.id, reference: 'pi_too_late', amountCents: 9000 });
+    // The gateway fails the first time: the notice is not taken, so it comes again.
+    gateway.refundFails = true;
+    expect((await tooLate()).statusCode).toBe(500);
+    expect(gateway.refunds).toEqual([]);
+    expect((await tooLate()).statusCode).toBe(204);
     expect(gateway.refunds).toEqual([['pi_too_late', 9000]]);
+    // Written once, and still as a late payment even though the second notice found nothing pending.
+    expect(await ledger(first.id)).toEqual([
+      { kind: 'held', amountCents: 9000, reference: 'pi_too_late', cause: 'late' },
+      { kind: 'refund', amountCents: 9000, reference: 'pi_too_late', cause: 'late' },
+    ]);
     expect((await first.owner.call('GET', `/me/bookings/${first.id}`)).json().status).toBe(
       'expired',
     );

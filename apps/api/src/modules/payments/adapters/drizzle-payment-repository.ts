@@ -4,7 +4,7 @@ import { DATABASE, type Database } from '../../../database/database.module.js';
 import { booking, dispute, payment } from '../../../database/schema.js';
 import { toBooking } from '../../bookings/adapters/booking-columns.js';
 import { type HeldPayment, PaymentRepository } from '../application/payment-repository.port.js';
-import { heldEntries, settledEntries } from '../domain/ledger.js';
+import { heldEntries, returnedEntries, settledEntries } from '../domain/ledger.js';
 import type { Payment, PaymentStatus } from '../domain/payment.js';
 import { writeEntries } from './ledger-entries.js';
 
@@ -50,18 +50,33 @@ export class DrizzlePaymentRepository extends PaymentRepository {
     });
   }
 
-  async abandon(bookingId: string, checkout: string) {
-    const gone = await this.db
-      .delete(payment)
-      .where(
-        and(
-          eq(payment.bookingId, bookingId),
-          eq(payment.status, 'pending'),
-          eq(payment.reference, checkout),
-        ),
-      )
-      .returning({ id: payment.bookingId });
-    return gone.length > 0;
+  async abandon(
+    bookingId: string,
+    checkout: string,
+    late?: { reference: string; amountCents: number },
+  ) {
+    return this.db.transaction(async (tx) => {
+      const gone = await tx
+        .delete(payment)
+        .where(
+          and(
+            eq(payment.bookingId, bookingId),
+            eq(payment.status, 'pending'),
+            eq(payment.reference, checkout),
+          ),
+        )
+        .returning({ id: payment.bookingId });
+      if (gone.length === 0) return false;
+      if (late) await writeEntries(tx, returnedEntries({ bookingId, ...late }, 'late'));
+      return true;
+    });
+  }
+
+  async returned(bookingId: string, reference: string, amountCents: number) {
+    await writeEntries(
+      this.db,
+      returnedEntries({ bookingId, reference, amountCents }, 'duplicate'),
+    );
   }
 
   async retarget(bookingId: string, checkout: string) {
