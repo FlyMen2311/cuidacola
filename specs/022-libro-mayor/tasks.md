@@ -22,7 +22,7 @@ Prueba independiente: recorrer cada camino del dinero contra Postgres real y con
       `close` escriben sus asientos en la misma transacción (D5), con `ON CONFLICT DO NOTHING` (D4). Pruebas en
       `test/payment.e2e.spec.ts`: pagar, entregar al terminar el plazo y cancelar con cada política; repetir el barrido no duplica.
       (FR-003, FR-005; historia 1, aceptación 1, 2, 3 y 6)
-- [ ] T004 [US1] Disputas: `moveMoney` en `src/modules/disputes/adapters/drizzle-dispute-repository.ts` escribe los asientos con
+- [x] T004 [US1] Disputas: `moveMoney` en `src/modules/disputes/adapters/drizzle-dispute-repository.ts` escribe los asientos con
       `decision_id` en su transacción, para la primera decisión, la revisión y el cierre al pasar el plazo, que busca la decisión
       de la primera ronda (D5; la excepción del principio III del plan). Pruebas en `test/dispute.e2e.spec.ts` para cada
       decisión. (FR-003; historia 1, aceptación 4)
