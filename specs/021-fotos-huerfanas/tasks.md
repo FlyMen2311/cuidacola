@@ -3,7 +3,7 @@
 Una PR por tarea, en este orden, con `pnpm check` en verde y las pruebas escritas antes.
 
 - [x] T001 `PhotoStorage.list` en el puerto, el adaptador de S3 y un almacén en memoria para las pruebas (D2). (FR-003)
-- [ ] T002 La consulta de lo anotado y la prueba que lee el esquema (D1, D5). (FR-001)
+- [x] T002 La consulta de lo anotado y la prueba que lee el esquema (D1, D5). (FR-001)
 - [ ] T003 La limpieza: margen, freno, modo de ensayo y registro, con sus pruebas unitarias y la de integración (D3, D4, D5).
       (FR-001, 002, 004, 005, 006)
 - [ ] T004 La caducidad de versiones antiguas en `docs/produccion.md`, `PHOTO_SWEEP` en `.env.example` y en la guía, y
