@@ -20,3 +20,13 @@ export const weekday = (date: string) => at(date).getUTCDay() || 7;
 /** The service is sold in Spain: "today" is the day it is in Madrid. */
 export const today = (now = new Date()) =>
   new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid' }).format(now);
+
+/** The hour it is in Madrid, 0 to 23. */
+export const madridHour = (now = new Date()) =>
+  Number(
+    new Intl.DateTimeFormat('en-GB', {
+      timeZone: 'Europe/Madrid',
+      hour: '2-digit',
+      hourCycle: 'h23',
+    }).format(now),
+  );

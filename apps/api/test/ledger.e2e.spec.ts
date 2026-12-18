@@ -7,6 +7,7 @@ import { AppModule } from '../src/app.module.js';
 import { configureApp } from '../src/configure-app.js';
 import { runMigrations } from '../src/database/migrate.js';
 import { addDays, today } from '../src/modules/bookings/domain/dates.js';
+import { LedgerCheck } from '../src/modules/payments/application/ledger-check.js';
 import { Payments } from '../src/modules/payments/application/payments.js';
 
 const WEB = 'http://localhost:8080';
@@ -159,6 +160,9 @@ describe('the ledger of money', () => {
     const after = await everything(id);
     expect(after.map((one) => one.kind)).toEqual(['correction', 'fee', 'held', 'payout']);
     expect(after.find((one) => one.kind === 'fee')).toEqual(fee);
+    // The payment still says the whole fee, so the daily check finds the 10 cents (FR-009).
+    const found = await app.get(LedgerCheck).run();
+    expect(found.mismatched).toBe(1);
   });
 
   it('keeps the entries whole when an account goes, with nothing that names the person', async () => {
