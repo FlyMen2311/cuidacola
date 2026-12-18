@@ -5,7 +5,7 @@ Las decisiones (D1–D8) están en `plan.md`. Rutas relativas a `apps/api/`.
 
 ## Base (bloquea todo lo demás)
 
-- [ ] T001 La tabla `ledger_entry` en `src/database/schema.ts` y su migración en `drizzle/` (D2): columnas, `CHECK` del importe y
+- [x] T001 La tabla `ledger_entry` en `src/database/schema.ts` y su migración en `drizzle/` (D2): columnas, `CHECK` del importe y
       la divisa, índices únicos de D4, disparadores de solo inserción como la 0016 (D3) y los asientos de apertura (D7). Con
       `test/ledger-migration.e2e.spec.ts` (como `gallery-migration.e2e.spec.ts`): pagos en cada estado antes de migrar; después, la
       tabla `payment` sigue igual, cada pago no pendiente tiene sus asientos `opening` y suman lo que dice, y los pendientes no tienen
