@@ -3,11 +3,13 @@
 - Folder: `~/Projects/cuidacola` inside WSL, the only copy. The old one in `C:\Projects\cuidacola` is emptied (2026-12-18);
   Windows kept the empty folder locked, so the owner removes it by hand.
   From Windows: `\\wsl.localhost\Ubuntu\home\litvi\Projects\cuidacola`; `code .` there opens VS Code.
-- Branch: `feat/ledger-table` (T001 of 022). Spec 022 with plan and tasks is on `main` (#183). PR #182 (`docs/photo-sweep-guide`,
-  T004 of 021) is still open: when it merges, keep this file's version where they conflict.
+- Branch: `feat/ledger-rule` (T002 of 022). T001 is on `main` (#184). PR #182 (`docs/photo-sweep-guide`, T004 of 021) is
+  still open: when it merges, keep this file's version where they conflict.
 - Spec: `specs/022-libro-mayor/spec.md`, approved by the owner on 2026-12-18 with its plan and tasks (internal ledger;
   kept forever). What is left of 011, 012 and 021 waits for the owner.
-- Last task done: T001 of 022: `ledgerEntry` in `schema.ts` and `drizzle/0033_ledger.sql` (checks on amount, currency, kind,
+- Last task done: T002 of 022: `payments/domain/ledger.ts` (`heldEntries`, `settledEntries`, `returnedEntries`; no entries of
+  zero; a dispute names its decision) with `ledger.spec.ts`, written first: every split adds up to what was held.
+- Before: T001 of 022: `ledgerEntry` in `schema.ts` and `drizzle/0033_ledger.sql` (checks on amount, currency, kind,
   cause and corrections; one entry per `(reference, kind)`; append-only triggers like 0016; opening entries from `payment`).
   `test/ledger-migration.e2e.spec.ts` checks that payments stay the same and every closed one balances. Nothing writes entries
   yet: that is T003–T005.
@@ -55,9 +57,9 @@
   dispute, reasons, view toggle, team panel): for T012.
   In the app (not in a browser) the search loads the photos of all the cards of a page at once: still to do, see D2 and T012.
   Build the images with `docker compose build`: with a service name the containers keep the old code without saying so.
-- Next task: T002 of 022 (`payments/domain/ledger.ts`, test first), then T003. T005 of 021, all of 012 and T014 of 020 are the
-  owner's.
-- `pnpm check`: passes on `feat/ledger-table` (2026-12-18): 647 API tests, 172 app tests.
+- Next task: T003 of 022: `add`, `confirm` and `close` of `DrizzlePaymentRepository` write their entries in the same
+  transaction, with `ON CONFLICT DO NOTHING`. T005 of 021, all of 012 and T014 of 020 are the owner's.
+- `pnpm check`: passes on `feat/ledger-rule` (2026-12-18): 653 API tests, 172 app tests.
 - The owner asked (2026-12-17) if the web still has empty gaps: the account and the forms leave a lot of empty background from 1920 px.
   Nothing is decided.
 - Open problems:
