@@ -35,6 +35,8 @@ services:
       S3_BUCKET: ${S3_BUCKET:?}
       S3_ACCESS_KEY: ${S3_ACCESS_KEY:?}
       S3_SECRET_KEY: ${S3_SECRET_KEY:?}
+      # dry-run until the first count has been read; then on (spec 021, T005).
+      PHOTO_SWEEP: ${PHOTO_SWEEP:-dry-run}
       # Optional, both or neither.
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
       GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
