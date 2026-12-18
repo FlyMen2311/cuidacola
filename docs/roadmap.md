@@ -23,6 +23,7 @@
 | 019 | Galería del cuidador     | Hasta 8 fotos de la casa y de cómo cuida en la ficha pública, que se pueden denunciar                                        | Hecha     |
 | 020 | Pantallas más simples    | Portada con buscador, tarjetas con la casa, reservas con una sola acción y cuenta como lista; falta la prueba con 5 personas | Hecha     |
 | 021 | Fotos que nadie usa      | Limpieza periódica de los archivos del almacén que ya no usa nadie, por privacidad y coste; spec aprobada                    | Pendiente |
+| 022 | Libro mayor del dinero   | Cada movimiento de dinero como asiento que nadie puede cambiar ni borrar, y comprobación diaria                              | Pendiente |
 
 Pendientes que dependen de cuentas o decisiones externas:
 
