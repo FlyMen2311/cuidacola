@@ -3,13 +3,17 @@
 - Folder: `~/Projects/cuidacola` inside WSL, the only copy. The old one in `C:\Projects\cuidacola` is emptied (2026-12-18);
   Windows kept the empty folder locked, so the owner removes it by hand.
   From Windows: `\\wsl.localhost\Ubuntu\home\litvi\Projects\cuidacola`; `code .` there opens VS Code.
-- Branch: `022-libro-mayor`, from `main`: spec 022, the append-only ledger of money (constitution II).
-  PR #182 (`docs/photo-sweep-guide`, T004 of 021) is open and green, waiting for the owner; this file will conflict with it: keep this one.
+- Branch: `feat/ledger-table` (T001 of 022). Spec 022 with plan and tasks is on `main` (#183). PR #182 (`docs/photo-sweep-guide`,
+  T004 of 021) is still open: when it merges, keep this file's version where they conflict.
 - Spec: `specs/022-libro-mayor/spec.md`, approved by the owner on 2026-12-18 with its plan and tasks (internal ledger;
-  kept forever). `/speckit-analyze` done and its four findings fixed. What is left of 011, 012 and 021 waits for the owner.
-- Last task done: spec 022 with its plan and tasks, approved, and the PR that brings them to `main`. Found while reading the code: refunds of paid-twice and paid-late
-  checkouts (`Payments.notified`) leave nothing in the database; `payment` goes with its booking (`onDelete: cascade`); disputes
-  move money in `moveMoney` of `drizzle-dispute-repository.ts`, outside the payments module.
+  kept forever). What is left of 011, 012 and 021 waits for the owner.
+- Last task done: T001 of 022: `ledgerEntry` in `schema.ts` and `drizzle/0033_ledger.sql` (checks on amount, currency, kind,
+  cause and corrections; one entry per `(reference, kind)`; append-only triggers like 0016; opening entries from `payment`).
+  `test/ledger-migration.e2e.spec.ts` checks that payments stay the same and every closed one balances. Nothing writes entries
+  yet: that is T003–T005.
+- Before: spec 022 with its plan and tasks, approved and merged (#183). Found while reading the code: refunds of paid-twice and
+  paid-late checkouts (`Payments.notified`) leave nothing in the database; `payment` goes with its booking (`onDelete: cascade`);
+  disputes move money in `moveMoney` of `drizzle-dispute-repository.ts`, outside the payments module.
 - Before: T004 of 021, the documentation: `PHOTO_SWEEP` and the lifecycle rule of the bucket (old versions expire
   after 30 days, JSON and `aws s3api` commands) in `docs/produccion.md`, `.env.example`, the row of photos in `docs/copias.md`,
   and a line in T006 of 012 so the rule is set with the bucket. Not checked: whether Scaleway accepts
@@ -51,10 +55,9 @@
   dispute, reasons, view toggle, team panel): for T012.
   In the app (not in a browser) the search loads the photos of all the cards of a page at once: still to do, see D2 and T012.
   Build the images with `docker compose build`: with a service name the containers keep the old code without saying so.
-- Next task: T001 of 022 (the `ledger_entry` table, its triggers and opening entries, with the migration test), once PR #183 with
-  spec, plan and tasks is merged: the CI refuses code whose spec is not on `main`. T005 of 021, all of 012 and T014 of 020 are the
+- Next task: T002 of 022 (`payments/domain/ledger.ts`, test first), then T003. T005 of 021, all of 012 and T014 of 020 are the
   owner's.
-- `pnpm check`: passes on `docs/photo-sweep-guide` (2026-12-18); on `022-libro-mayor` only docs changed, `check-specs` passes.
+- `pnpm check`: passes on `feat/ledger-table` (2026-12-18): 647 API tests, 172 app tests.
 - The owner asked (2026-12-17) if the web still has empty gaps: the account and the forms leave a lot of empty background from 1920 px.
   Nothing is decided.
 - Open problems:
