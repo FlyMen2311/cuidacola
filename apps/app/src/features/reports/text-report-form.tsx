@@ -161,7 +161,7 @@ function TextReportForm<Reason extends ReviewReason | ProfileReason>({
     <View
       ref={top}
       tabIndex={-1}
-      className="mt-2 gap-3 rounded-2xl bg-surface p-3 outline-none web:scroll-my-24"
+      className="mt-2 gap-3 rounded-field bg-surface p-3 outline-none web:scroll-my-24"
     >
       <Text variant="label">{t(`textReport.title.${about}`)}</Text>
       <ReasonPicker

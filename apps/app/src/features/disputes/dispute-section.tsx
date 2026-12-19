@@ -195,7 +195,7 @@ export function DisputeSection({
             accessibilityState={{ checked: one === reason }}
             aria-checked={one === reason}
             onPress={() => setReason(one)}
-            className={`min-h-12 justify-center rounded-2xl border px-4 py-2 ${
+            className={`min-h-12 justify-center rounded-field border px-4 py-2 ${
               one === reason ? 'border-forest bg-forest-soft' : 'border-line bg-surface'
             }`}
           >

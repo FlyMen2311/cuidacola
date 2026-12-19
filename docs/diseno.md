@@ -12,7 +12,12 @@
 | ink     | `#1F2A24` | texto                                       |
 | muted   | `#5C6B63` | texto secundario                            |
 
-- Espaciado en múltiplos de 4. Radios: 12 (controles), 24 (tarjetas), píldora (botones).
+- Espaciado en múltiplos de 4.
+- Esquinas (`rounded-*`): `control` 12 px (avisos y bloques dentro de una tarjeta, fotos pequeñas), `field` 16 px (cuadros de
+  texto y filas de opción), `card` 24 px (tarjetas, hojas y burbujas del chat) y `full` (botones, etiquetas, avatares). Fuera de
+  la escala solo la casilla (6 px), el borde de arriba de la hoja en el móvil (28 px) y el confeti.
+- Sombras (`shadow-*`): `card` para lo que descansa sobre el fondo, `lift` para lo que flota encima (menús, hojas, el enlace de
+  salto, y una tarjeta al pasar el ratón o al elegirla) y `bar` para la barra inferior. Nada más proyecta sombra.
 - Tipografía: Plus Jakarta Sans.
 - Iconos Lucide. Animaciones cortas y con muelle, solo para orientar.
 - Fuente de verdad: `packages/design-tokens/theme.css`.

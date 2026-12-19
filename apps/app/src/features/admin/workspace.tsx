@@ -318,7 +318,7 @@ function Decide({
               setOutcome(one);
               setConfirming(false);
             }}
-            className={`min-h-12 justify-center rounded-2xl border px-4 py-2 ${
+            className={`min-h-12 justify-center rounded-field border px-4 py-2 ${
               one === outcome ? 'border-forest bg-forest-soft' : 'border-line bg-surface'
             }`}
           >

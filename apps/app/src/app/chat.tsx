@@ -168,7 +168,7 @@ function Conversation({ id }: { id: string }) {
                     submit();
                   }
                 }}
-                className="max-h-32 min-h-13 flex-1 resize-none rounded-3xl bg-surface px-4 py-3 font-body text-base text-ink shadow-card"
+                className="max-h-32 min-h-13 flex-1 resize-none rounded-card bg-surface px-4 py-3 font-body text-base text-ink shadow-card"
               />
               <PressableScale
                 accessibilityRole="button"
@@ -210,7 +210,7 @@ function Bubble({ message }: { message: Message }) {
 
   return (
     <View
-      className={`max-w-[85%] rounded-3xl px-4 py-2 ${
+      className={`max-w-[85%] rounded-card px-4 py-2 ${
         message.mine
           ? 'self-end rounded-br-md bg-forest'
           : 'self-start rounded-bl-md bg-surface shadow-card'

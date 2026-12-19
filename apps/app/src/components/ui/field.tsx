@@ -11,7 +11,7 @@ export function Field({ box = 'line', ...input }: TextInputProps & { box?: keyof
     <TextInput
       {...input}
       textAlignVertical={input.multiline ? 'top' : undefined}
-      className={`${heights[box]} rounded-2xl border border-line bg-surface px-4 py-3 font-body text-base text-ink focus:border-forest`}
+      className={`${heights[box]} rounded-field border border-line bg-surface px-4 py-3 font-body text-base text-ink focus:border-forest`}
     />
   );
 }

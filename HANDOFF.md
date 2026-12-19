@@ -3,9 +3,13 @@
 - Folder: `~/Projects/cuidacola` inside WSL, the only copy. The old one in `C:\Projects\cuidacola` is emptied (2026-12-18);
   Windows kept the empty folder locked, so the owner removes it by hand.
   From Windows: `\\wsl.localhost\Ubuntu\home\litvi\Projects\cuidacola`; `code .` there opens VS Code.
-- Branch: `fix/fold-press` (no spec: a bug). PR #182 (T004 of 021, the guide of the photo sweep) is merged.
+- Branch: `docs/visual-scale` (015 T006, T003 closed).
 - Spec: none new. Retrospective plans for the 13 specs that had none (003, 005–015, 008b), approved by the owner on 2026-12-19.
-- Last task done: the flaky click of `blocks.spec.js` and `reply-reports.spec.js` is fixed. Caught by the draft PR #203 (closed),
+- Last task done: 015 T006. The corner scale has a `field` token (16 px, what `rounded-2xl` gave), `rounded-3xl` became
+  `rounded-card` (same 24 px), and `docs/diseno.md` writes down the corners and shadows. Measured on the rebuilt web: fields at
+  16 px. T003 closed (its photo fade came with T009). PR #182 merged; the Android app was rebuilt (a native module had been added
+  since) and runs on the emulator `cuidacola` with Metro.
+- Before: the flaky click of `blocks.spec.js` and `reply-reports.spec.js` is fixed. Caught by the draft PR #203 (closed),
   which logged the page's events: pressing a button of a fold while it opens gave it the focus, the browser scrolled the opening
   box (`overflow: hidden` can be scrolled) to show it, and the release landed on another element, so the click was lost. Real
   people could lose a press the same way. `Unfold` (`components/motion.tsx`) now clips with `overflow: clip` on the web, which
@@ -122,8 +126,8 @@
   dispute, reasons, view toggle, team panel): for T012.
   In the app (not in a browser) the search loads the photos of all the cards of a page at once: still to do, see D2 and T012.
   Build the images with `docker compose build`: with a service name the containers keep the old code without saying so.
-- Next task: nothing left that does not need the owner. The owner: 012 T021 (who is the second administrator), T005 of 021,
-  the rest of 012, and 020 T014.
+- Next task: 015 T004 (look at the reviews on the sitter page with real ones) and T008 (account, pets, chat and panel), with
+  screenshots taken on an idle machine. The owner: 012 T021, T005 of 021, the rest of 012, and 020 T014.
 - `pnpm check`: passes on `main` after #195 (2026-12-18): 665 API tests, 172 app tests. This branch changes documents and the
   spec checker, whose tests pass (`pnpm specs`).
 - The owner asked (2026-12-17) if the web still has empty gaps: the account and the forms leave a lot of empty background from 1920 px.
