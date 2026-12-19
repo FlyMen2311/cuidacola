@@ -5,7 +5,7 @@ Las decisiones (D1–D8) están en `plan.md`. Rutas relativas a `apps/app/src/`.
 
 ## Antes de programar
 
-- [ ] T001 Maqueta a 1920 px de la cuenta en el ordenador («Editar perfil» y «Mis mascotas» abiertos) y de pedir una reserva
+- [x] T001 Maqueta a 1920 px de la cuenta en el ordenador («Editar perfil» y «Mis mascotas» abiertos) y de pedir una reserva
       alineada con la barra; el product owner la aprueba, y con ella el plan y estas tareas (decisión 3).
 
 ## Historia 1: la cuenta en el ordenador (P1)

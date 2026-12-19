@@ -3,7 +3,7 @@
 - Folder: `~/Projects/cuidacola` inside WSL, the only copy. The old one in `C:\Projects\cuidacola` is emptied (2026-12-18);
   Windows kept the empty folder locked, so the owner removes it by hand.
   From Windows: `\\wsl.localhost\Ubuntu\home\litvi\Projects\cuidacola`; `code .` there opens VS Code.
-- Branch: `023-pantallas-grandes` (spec 023: the web on large screens; spec approved, plan and tasks wait for the mockup).
+- Branch: `023-pantallas-grandes` (spec 023: the web on large screens; spec, plan and mockup approved).
 - Spec: none new. Retrospective plans for the 13 specs that had none (003, 005–015, 008b), approved by the owner on 2026-12-19.
 - Last task done: 015 T004 and T008, looked at again with the machine idle, in 1440 and 390 px: the sitter page with a review and
   its reply, account, pets, chat, a finished booking and the panel. Nothing to correct. All tasks of 015 are done; roadmap says so.
@@ -129,7 +129,7 @@
   dispute, reasons, view toggle, team panel): for T012.
   In the app (not in a browser) the search loads the photos of all the cards of a page at once: still to do, see D2 and T012.
   Build the images with `docker compose build`: with a service name the containers keep the old code without saying so.
-- Next task: 023 T001, the owner approves the mockup (https://claude.ai/artifact/VgQCafCWW3tTa4mmzfszVD), and with it the plan
+- Next task: 023 T002 (mockup approved: https://claude.ai/artifact/VgQCafCWW3tTa4mmzfszVD). Plan
   and the tasks. Then T002. Besides: the owner's items (012 T021, 021 T005, the rest of 012, 020 T014, 002 T020).
 - `pnpm check`: passes on `main` after #195 (2026-12-18): 665 API tests, 172 app tests. This branch changes documents and the
   spec checker, whose tests pass (`pnpm specs`).

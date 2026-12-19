@@ -1,6 +1,6 @@
 # Plan de la spec 023: La web en pantallas grandes
 
-Estado: **pendiente**: el product owner aprueba primero la maqueta (decisión 3) y con ella este plan.
+Estado: **aprobado el 2026-12-19** por el product owner, con la maqueta (T001).
 Rutas relativas a `apps/app/src/`.
 
 ## Decisiones
