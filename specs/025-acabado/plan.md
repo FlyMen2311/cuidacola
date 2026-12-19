@@ -1,6 +1,6 @@
 # Plan 025: Acabado
 
-Estado: **pendiente de aprobación** del product owner, con la maqueta (T001).
+Estado: **pendiente de aprobación** del product owner, con la maqueta (T001): https://claude.ai/artifact/KR4rc6kc2firawdNMPkKfS
 
 ## Contexto técnico
 
