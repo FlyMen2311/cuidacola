@@ -40,6 +40,8 @@ jobs:
       - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
       - run: pnpm install --frozen-lockfile --filter e2e...
       - run: pnpm --filter e2e e2e
+      # Temporary, for the draft PR that looks for the flaky click: never to merge.
+      - run: pnpm --filter e2e e2e blocks.spec.js reply-reports.spec.js --repeat-each=15
       # What a failed journey saw (trace, screenshot, page): without it a failure that does not come back on a rerun
       # cannot be traced to its cause (constitution XI). Only test accounts, and kept two weeks.
       - if: failure()

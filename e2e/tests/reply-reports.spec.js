@@ -1,8 +1,11 @@
 import { expect, test } from '@playwright/test';
 
 import { audit, openReport } from './helpers.js';
+import { probe } from './probe.js';
 import { answered, decide, panel, subjects } from './reviews.js';
 import { unique } from './unique.js';
+
+probe();
 
 test('someone without an account reports an answer, and the team hides it', async ({
   page,
