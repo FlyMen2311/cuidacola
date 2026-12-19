@@ -114,7 +114,7 @@ export function Page({
         <ScrollView
           {...icons.scroll}
           keyboardShouldPersistTaps="handled"
-          contentContainerClassName={`w-full max-w-md grow self-center pb-6 ${aside ? 'lg:max-w-5xl lg:flex-row lg:gap-8 lg:px-8 lg:pt-6' : `${wide ? 'sm:max-w-3xl ' : ''}${columns ? 'lg:max-w-4xl' : 'lg:max-w-xl'}`}`}
+          contentContainerClassName={`w-full max-w-md grow self-center pb-6 ${aside ? 'lg:max-w-page lg:flex-row lg:gap-8 lg:px-8 lg:pt-6' : `${wide ? 'sm:max-w-3xl ' : ''}${columns ? 'lg:max-w-4xl' : 'lg:max-w-xl'}`}`}
         >
           <View
             nativeID={MAIN_ID}
@@ -139,7 +139,7 @@ export function Page({
               </View>
             ) : null}
             <View
-              className={`gap-4 px-5 ${hero ? `-mt-7 rounded-t-[28px] bg-cream pt-6 ${heroOnPhone ? 'lg:mt-0 lg:rounded-none lg:pt-3' : ''}` : 'pt-3'} ${columns ? 'lg:grid lg:grid-cols-2 lg:items-start lg:px-8' : ''}`}
+              className={`gap-4 px-5 ${aside ? 'lg:px-0' : ''} ${hero ? `-mt-7 rounded-t-[28px] bg-cream pt-6 ${heroOnPhone ? 'lg:mt-0 lg:rounded-none lg:pt-3' : ''}` : 'pt-3'} ${columns ? 'lg:grid lg:grid-cols-2 lg:items-start lg:px-8' : ''}`}
             >
               {hero && !(heroOnPhone && desktop) ? null : (
                 <View
@@ -192,7 +192,7 @@ export function Page({
           >
             <View
               pointerEvents="box-none"
-              className={`w-full max-w-md items-start px-5 ${aside ? 'lg:max-w-5xl lg:px-8' : 'lg:max-w-xl'}`}
+              className={`w-full max-w-md items-start px-5 ${aside ? 'lg:max-w-page lg:px-8' : 'lg:max-w-xl'}`}
             >
               {backButton}
             </View>
