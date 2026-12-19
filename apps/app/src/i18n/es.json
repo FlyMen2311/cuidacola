@@ -1086,6 +1086,7 @@
     "title": "Las fotos de tu casa",
     "subtitle": "Salen en tu ficha en cuanto las subes. Son opcionales y la primera es la que más se ve.",
     "ideas": "Enseña dónde va a estar el animal: dónde duerme, el patio o el balcón y por dónde paseáis.",
+    "ideasTitle": "Qué fotos ayudan",
     "left_one": "Puedes añadir {{count}} foto más.",
     "left_other": "Puedes añadir {{count}} fotos más.",
     "full": "Ya tienes el máximo, {{max}} fotos. Quita una para poner otra.",
