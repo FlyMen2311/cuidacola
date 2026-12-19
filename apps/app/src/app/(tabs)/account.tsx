@@ -13,17 +13,23 @@ import type { Me } from '../../features/profile/api';
 import { GalleryNotice, MeasureNotice } from '../../features/profile/measure-notice';
 import { SignedIn } from '../../features/profile/signed-in';
 import { noindex } from '../../features/seo/site';
+import { useDesktop } from '../../hooks/use-desktop';
 
 export const generateMetadata = () => noindex('Mi cuenta');
 
 export default function Account() {
   const { t } = useTranslation();
   const { intent } = useLocalSearchParams<{ intent?: string }>();
+  const desktop = useDesktop();
 
   return (
     <SignedIn back={null} title={t('account.title')}>
       {(me, reload) =>
-        me.profile ? (
+        // On a desktop the account opens its first part beside its menu (spec 023, D5), at its own
+        // address so that no part is shown under two; phones keep the list.
+        me.profile && desktop ? (
+          <Redirect href="/profile" />
+        ) : me.profile ? (
           <MyAccount
             photo={me.photo}
             email={me.account.email}

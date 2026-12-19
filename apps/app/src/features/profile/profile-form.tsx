@@ -44,6 +44,7 @@ export function ProfileForm({ me, reload }: { me: Me; reload: () => void }) {
 
   return (
     <Screen
+      account={!isNew}
       back={isNew ? '/' : '/account'}
       art={<PetBadge kind="dog" size={72} tone="sun" />}
       title={isNew ? t('profile.welcome', { name: me.account.name }) : t('profile.edit')}

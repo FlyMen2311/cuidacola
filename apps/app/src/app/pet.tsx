@@ -35,7 +35,12 @@ function Load() {
 
   if (!state || 'failure' in state) {
     return (
-      <Screen back="/pets" title={t('pets.title')} error={state && t(`errors.${state.failure}`)}>
+      <Screen
+        account
+        back="/pets"
+        title={t('pets.title')}
+        error={state && t(`errors.${state.failure}`)}
+      >
         {state ? null : <Loading />}
       </Screen>
     );
@@ -91,6 +96,7 @@ function PetForm({ pet, reload }: { pet?: Pet; reload: () => Promise<void> }) {
 
   return (
     <Screen
+      account
       back="/pets"
       title={pet ? pet.name : t('pets.add')}
       error={failure && t(`errors.${failure}`)}

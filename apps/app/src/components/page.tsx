@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { AccountNotices, AccountSide } from '../features/account/frame';
 import { useDesktop } from '../hooks/use-desktop';
 import { useThemeColor } from '../hooks/use-theme-color';
 import { PressableScale, Rise } from './motion';
@@ -39,6 +40,11 @@ type Props = {
   wide?: boolean;
   /** Two columns of cards on a desktop, for a screen that is a set of independent sections. */
   columns?: boolean;
+  /**
+   * A part of the account: on a desktop it goes beside the menu of the account, in a frame as wide as the
+   * top bar, and needs no back button (spec 023). Phones are unaffected.
+   */
+  account?: boolean;
   error?: string | null;
   children: ReactNode;
 };
@@ -76,6 +82,7 @@ export function Page({
   aside,
   wide,
   columns,
+  account,
   error,
   children,
 }: Props) {
@@ -84,6 +91,15 @@ export function Page({
   const icons = useHeaderIcons();
 
   const backButton = <BackButton back={back} />;
+
+  if (account && desktop) {
+    return (
+      <AccountPage title={title} intro={hero && heroOnPhone ? intro : undefined} error={error}>
+        {children}
+        {footer}
+      </AccountPage>
+    );
+  }
 
   return (
     <SafeArea
@@ -190,6 +206,57 @@ export function Page({
           </View>
         ) : null}
       </KeyboardAvoidingView>
+    </SafeArea>
+  );
+}
+
+/**
+ * A part of the account on a desktop (spec 023, D2 and D6): the menu on the left and the part on the right,
+ * both inside the width of the top bar so that they start where the logo starts. A form keeps the width it
+ * has everywhere else (R3).
+ */
+function AccountPage({
+  title,
+  intro,
+  error,
+  children,
+}: {
+  title?: string;
+  intro?: string;
+  error?: string | null;
+  children: ReactNode;
+}) {
+  return (
+    <SafeArea className="flex-1 bg-cream" edges={['top']}>
+      <ScrollView
+        keyboardShouldPersistTaps="handled"
+        contentContainerClassName="w-full max-w-page grow flex-row items-start gap-8 self-center px-8 py-6"
+      >
+        <View className="sticky top-6 w-[280px] shrink-0 xl:w-80">
+          <AccountSide />
+        </View>
+        <View nativeID={MAIN_ID} role="main" tabIndex={-1} className="flex-1 outline-none">
+          <View className="w-full max-w-xl gap-4">
+            {title ? (
+              <View className="min-h-12 justify-center">
+                <Text variant="title" accessibilityRole="header" numberOfLines={2}>
+                  {title}
+                </Text>
+              </View>
+            ) : null}
+            {intro ? <Text>{intro}</Text> : null}
+            {error ? (
+              <Rise>
+                <View accessibilityRole="alert" className="rounded-control bg-coral-soft p-4">
+                  <Text className="text-ink">{error}</Text>
+                </View>
+              </Rise>
+            ) : null}
+            <AccountNotices />
+            {children}
+          </View>
+        </View>
+      </ScrollView>
     </SafeArea>
   );
 }

@@ -27,6 +27,7 @@ function PetList() {
 
   return (
     <Screen
+      account
       back="/account"
       title={t('pets.title')}
       error={state && 'failure' in state ? t(`errors.${state.failure}`) : null}

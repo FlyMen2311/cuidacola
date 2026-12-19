@@ -45,7 +45,7 @@ function Editor() {
 
   if (!gallery) {
     return (
-      <Screen back={back} title={t('gallery.title')}>
+      <Screen account back={back} title={t('gallery.title')}>
         {unread ? <ErrorState message={t(`errors.${unread}`)} retry={reload} /> : <Loading />}
       </Screen>
     );
@@ -56,6 +56,7 @@ function Editor() {
 
   return (
     <Screen
+      account
       back={back}
       title={t('gallery.title')}
       subtitle={t('gallery.subtitle')}

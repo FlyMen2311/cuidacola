@@ -69,7 +69,8 @@ export function Row({
     );
   }
   return (
-    <Link href={href} asChild>
+    // The part already shown is not stacked a second time under the same address.
+    <Link href={href} replace={current} asChild>
       <PressableScale aria-current={current ? 'page' : undefined} className={look}>
         {content}
       </PressableScale>
