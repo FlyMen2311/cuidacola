@@ -3,8 +3,8 @@
 - Folder: `~/Projects/cuidacola` inside WSL, the only copy. The old one in `C:\Projects\cuidacola` is emptied (2026-12-18);
   Windows kept the empty folder locked, so the owner removes it by hand.
   From Windows: `\\wsl.localhost\Ubuntu\home\litvi\Projects\cuidacola`; `code .` there opens VS Code.
-- Branch: `chore/measure-rest` (the chat lined up with the top bar).
-- Spec: none new. Retrospective plans for the 13 specs that had none (003, 005–015, 008b), approved by the owner on 2026-12-19.
+- Branch: `024-cuenta-a-lo-ancho` (spec, plan and tasks of 024).
+- Spec: 024 «La cuenta a lo ancho», approved 2026-12-19 with its mockup (https://claude.ai/artifact/U1AuSPeCFENRACr27XHZAA) and one change (the «Añadir mascota» card). Plan pending the owner's approval.
 - Last task done: measured the desktop screens outside spec 023 (search, a booking, chat, sitter page, a pet, the gallery) at
   1280 and 1920 px. Only the chat was off: `lg:px-6` instead of the bar's `px-8`, 8 px past the bar on each side. Fixed, and
   `wide-screens.spec.js` now checks the chat at the four widths. The open booking ends 72 px before the bar on purpose (reading width).
@@ -148,7 +148,7 @@
   dispute, reasons, view toggle, team panel): for T012.
   In the app (not in a browser) the search loads the photos of all the cards of a page at once: still to do, see D2 and T012.
   Build the images with `docker compose build`: with a service name the containers keep the old code without saying so.
-- Next task: nothing left that does not need the owner. The owner: look at the result of 023; 012 T021 (who is the second administrator), 021 T005, the rest of 012, 020 T014, 002 T020.
+- Next task: 024 T001 once the plan is approved. Besides: the owner's items (012 T021, 021 T005, the rest of 012, 020 T014, 002 T020). Later: the sitter's offer and gallery have the same gap on the right (out of 024's scope).
 - `pnpm check`: passes on `main` after #195 (2026-12-18): 665 API tests, 172 app tests. This branch changes documents and the
   spec checker, whose tests pass (`pnpm specs`).
 - The owner's question of 2026-12-17 (empty gaps on large screens) became spec 023.
