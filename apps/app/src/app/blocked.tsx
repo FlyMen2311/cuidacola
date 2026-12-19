@@ -47,14 +47,25 @@ function List() {
   return (
     <Screen
       account
+      columns
       title={t('blocks.listTitle')}
       subtitle={t('blocks.listSubtitle')}
       back="/account"
     >
-      {failure ? <ErrorState message={t(`errors.${failure}`)} retry={load} /> : null}
-      {!people && !failure ? <Loading /> : null}
+      {failure ? (
+        <View className="lg:col-span-full">
+          <ErrorState message={t(`errors.${failure}`)} retry={load} />
+        </View>
+      ) : null}
+      {!people && !failure ? (
+        <View className="lg:col-span-full">
+          <Loading />
+        </View>
+      ) : null}
       {people?.length === 0 ? (
-        <EmptyState title={t('blocks.noneTitle')} text={t('blocks.none')} />
+        <View className="lg:col-span-full">
+          <EmptyState title={t('blocks.noneTitle')} text={t('blocks.none')} />
+        </View>
       ) : null}
       {people?.map((one) => (
         <View

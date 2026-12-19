@@ -28,13 +28,18 @@ function PetList() {
   return (
     <Screen
       account
+      columns
       back="/account"
       title={t('pets.title')}
       error={state && 'failure' in state ? t(`errors.${state.failure}`) : null}
     >
-      {state ? null : <Loading rows={3} />}
+      {state ? null : (
+        <View className="lg:col-span-full">
+          <Loading rows={3} />
+        </View>
+      )}
       {pets?.length === 0 ? (
-        <View className="lg:col-span-2">
+        <View className="lg:col-span-full">
           <EmptyState
             title={t('pets.emptyTitle')}
             text={t('pets.empty')}
@@ -48,7 +53,7 @@ function PetList() {
         </Rise>
       ))}
       {pets?.length ? (
-        <View className="lg:col-span-2">
+        <View className="lg:col-span-full">
           <Button label={t('pets.add')} onPress={() => router.push('/pet')} />
         </View>
       ) : null}

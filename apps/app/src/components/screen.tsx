@@ -16,8 +16,10 @@ type Props = {
   back?: Href | null;
   /** An entry screen: on a desktop the brand takes half the page and the form the other half. */
   split?: boolean;
-  /** Two columns of cards on a desktop, for a list of things. */
-  columns?: boolean;
+  /** Cards side by side on a desktop, for a list of things (see `Page`). */
+  columns?: boolean | 2;
+  /** In the account on a desktop, what goes beside the form (see `Page`). */
+  side?: ReactNode;
   /** A part of the account: beside its menu on a desktop (spec 023). */
   account?: boolean;
   children: ReactNode;
@@ -35,6 +37,7 @@ export function Screen({
   back = '/',
   split,
   columns,
+  side,
   account,
   children,
 }: Props) {
@@ -74,11 +77,16 @@ export function Screen({
   }
 
   return (
-    <Page back={back} title={title} error={error} columns={columns} account={account}>
-      {subtitle ? <Text>{subtitle}</Text> : null}
-      <Rise>
-        <View className="gap-4">{children}</View>
-      </Rise>
+    <Page back={back} title={title} error={error} columns={columns} side={side} account={account}>
+      {subtitle ? <Text className={columns ? 'col-span-full' : ''}>{subtitle}</Text> : null}
+      {/* A list's cards are the cells of the grid themselves; each one rises by itself. */}
+      {columns ? (
+        children
+      ) : (
+        <Rise>
+          <View className="gap-4">{children}</View>
+        </Rise>
+      )}
     </Page>
   );
 }

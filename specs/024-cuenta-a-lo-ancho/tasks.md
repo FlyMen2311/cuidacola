@@ -5,7 +5,7 @@ Una PR por tarea, en este orden, con `pnpm check` en verde y la prueba escrita a
 
 ## Base
 
-- [ ] T001 El marco (D1) y las opciones `columns` (D2) y `side` (D3) en `components/page.tsx` y `components/screen.tsx`. Primero,
+- [x] T001 El marco (D1) y las opciones `columns` (D2) y `side` (D3) en `components/page.tsx` y `components/screen.tsx`. Primero,
       en `e2e/tests/wide-screens.spec.js`, que mascotas, perfil, mis datos y bloqueadas acaben donde acaba la barra a 1280, 1440,
       1920 y 2560 px, y verlo fallar. Sin cambiar todavía ninguna pantalla más que su opción.
 

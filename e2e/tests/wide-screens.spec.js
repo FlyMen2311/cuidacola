@@ -125,3 +125,33 @@ test('the chat of a booking lines up with the top bar too', async ({
     expect(Math.round(box.x), `the box to write in at ${width} px`).toBe(expected.left);
   }
 });
+
+test('the lists of the account reach the end of the top bar', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'the top bar is for desktops');
+  test.slow();
+  await owner(page.request);
+  // Spec 024, T001: a list of the account is as wide as what is left of the bar beside the menu, not the
+  // width of a form (D1, D2). What holds the list (the last box of the main column; the first is its title) ends where the bar ends.
+  for (const width of WIDTHS) {
+    await page.setViewportSize({ width, height: 900 });
+    const expected = bar(width);
+    for (const [path, heading] of [
+      ['/pets', 'Tus mascotas'],
+      ['/data', 'Mis datos'],
+      ['/blocked', 'Personas bloqueadas'],
+    ]) {
+      await page.goto(path);
+      await expect(page.getByRole('heading', { name: heading, exact: true })).toBeVisible();
+      await expect
+        .poll(
+          () =>
+            page.evaluate(() => {
+              const main = document.querySelector('[role="main"]');
+              return Math.round(main.lastElementChild.getBoundingClientRect().right);
+            }),
+          { message: `${path} at ${width} px` },
+        )
+        .toBe(expected.right);
+    }
+  }
+});

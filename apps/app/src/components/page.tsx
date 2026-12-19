@@ -38,8 +38,16 @@ type Props = {
   aside?: ReactNode;
   /** Room for two columns of cards on a tablet (640 to 1023 px); a phone and a desktop are unaffected. */
   wide?: boolean;
-  /** Two columns of cards on a desktop, for a screen that is a set of independent sections. */
-  columns?: boolean;
+  /**
+   * Cards side by side on a desktop, for a list of things or a set of independent sections. In the account
+   * (spec 024, D2) they fill what is left of the bar: three columns from 1280 px, or always two with `2`.
+   */
+  columns?: boolean | 2;
+  /**
+   * In the account on a desktop (spec 024, D3): what goes beside a form, such as how others will see it. From
+   * 1280 px it is on the right and stays in view; below, it goes above the form. Phones do not show it here.
+   */
+  side?: ReactNode;
   /**
    * A part of the account: on a desktop it goes beside the menu of the account, in a frame as wide as the
    * top bar, and needs no back button (spec 023). Phones are unaffected.
@@ -82,6 +90,7 @@ export function Page({
   aside,
   wide,
   columns,
+  side,
   account,
   error,
   children,
@@ -94,7 +103,13 @@ export function Page({
 
   if (account && desktop) {
     return (
-      <AccountPage title={title} intro={hero && heroOnPhone ? intro : undefined} error={error}>
+      <AccountPage
+        title={title}
+        intro={hero && heroOnPhone ? intro : undefined}
+        error={error}
+        columns={columns}
+        side={side}
+      >
         {children}
         {footer}
       </AccountPage>
@@ -212,20 +227,38 @@ export function Page({
 
 /**
  * A part of the account on a desktop (spec 023, D2 and D6): the menu on the left and the part on the right,
- * both inside the width of the top bar so that they start where the logo starts. A form keeps the width it
- * has everywhere else (R3).
+ * both inside the width of the top bar so that they start where the logo starts. A list fills what is left
+ * of the bar; a form keeps the width it has everywhere else (R3) and may have something beside it (spec 024).
  */
 function AccountPage({
   title,
   intro,
   error,
+  columns,
+  side,
   children,
 }: {
   title?: string;
   intro?: string;
   error?: string | null;
+  columns?: boolean | 2;
+  side?: ReactNode;
   children: ReactNode;
 }) {
+  const body = side ? (
+    <View className="w-full gap-6 xl:flex-row xl:items-start xl:gap-8">
+      <View className="w-full gap-4 xl:sticky xl:top-6 xl:order-2 xl:w-auto xl:flex-1">{side}</View>
+      <View className="w-full max-w-xl gap-4 xl:order-1 xl:shrink-0">{children}</View>
+    </View>
+  ) : columns ? (
+    <View
+      className={`grid w-full grid-cols-2 items-start gap-4 ${columns === 2 ? '' : 'xl:grid-cols-3'}`}
+    >
+      {children}
+    </View>
+  ) : (
+    <View className="w-full max-w-xl gap-4">{children}</View>
+  );
   return (
     <SafeArea className="flex-1 bg-cream" edges={['top']}>
       <ScrollView
@@ -235,7 +268,7 @@ function AccountPage({
         <View className="sticky top-6 w-[280px] shrink-0 xl:w-80">
           <AccountSide />
         </View>
-        <View nativeID={MAIN_ID} role="main" tabIndex={-1} className="flex-1 outline-none">
+        <View nativeID={MAIN_ID} role="main" tabIndex={-1} className="flex-1 gap-4 outline-none">
           <View className="w-full max-w-xl gap-4">
             {title ? (
               <View className="min-h-12 justify-center">
@@ -253,8 +286,8 @@ function AccountPage({
               </Rise>
             ) : null}
             <AccountNotices />
-            {children}
           </View>
+          {body}
         </View>
       </ScrollView>
     </SafeArea>
