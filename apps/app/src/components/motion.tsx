@@ -71,6 +71,13 @@ export function useGradual(property: 'transform' | 'backgroundColor') {
  *
  * The content is out of the flow, so that a phone measures its whole height while the box is closed.
  */
+/**
+ * How the box cuts what does not fit yet. In a browser `hidden` can still be scrolled: pressing a button
+ * that the box hides gives it the focus, the browser scrolls the box to show it, and the release lands
+ * on something else, so the press is lost. `clip` cuts the same and cannot be scrolled.
+ */
+const CUT = (Platform.OS === 'web' ? 'clip' : 'hidden') as 'hidden';
+
 export function Unfold({ open, children }: { open: boolean; children: ReactNode }) {
   const [was, setWas] = useState(open);
   const [moving, setMoving] = useState(false);
@@ -102,7 +109,7 @@ export function Unfold({ open, children }: { open: boolean; children: ReactNode 
       aria-hidden={!open}
       pointerEvents={open ? 'auto' : 'none'}
       // Once open nothing is cut: the ring of the focus goes a little outside.
-      style={used ? [box, { overflow: moving ? 'hidden' : 'visible' }] : undefined}
+      style={used ? [box, { overflow: moving ? CUT : 'visible' }] : undefined}
     >
       <View
         className={used ? 'absolute inset-x-0 top-0' : ''}

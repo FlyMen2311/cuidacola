@@ -1,5 +1,6 @@
 import { sql } from 'drizzle-orm';
 import {
+  type AnyPgColumn,
   bigint,
   boolean,
   check,
@@ -638,9 +639,11 @@ export const block = pgTable(
 );
 
 export const payment = pgTable('payment', {
+  // A payment keeps its booking: deleting it is refused, so a payment and its entries in the ledger never come apart
+  // (spec 022, FR-011). Deleting an account hands such bookings to the anonymous account first.
   bookingId: text('booking_id')
     .primaryKey()
-    .references(() => booking.id, { onDelete: 'cascade' }),
+    .references(() => booking.id, { onDelete: 'restrict' }),
   // pending while the owner pays on the gateway's page, then held; then released to the sitter, refunded to the
   // owner, or split when a cancellation is partial.
   status: text('status').notNull(),
@@ -652,6 +655,52 @@ export const payment = pgTable('payment', {
   reference: text('reference').notNull(),
   ...stamps,
 });
+
+/**
+ * Every movement of the money of a booking, once (spec 022). Only inserted: a trigger refuses to change or erase
+ * it, and it points at no booking or account, so deleting them leaves it whole. It holds no personal data.
+ */
+export const ledgerEntry = pgTable(
+  'ledger_entry',
+  {
+    id: text('id').primaryKey(),
+    bookingId: text('booking_id').notNull(),
+    // held from the owner; payout to the sitter; fee of Cuidacola; refund to the owner; correction of another entry.
+    kind: text('kind').notNull(),
+    amountCents: integer('amount_cents').notNull(),
+    currency: text('currency').notNull().default('EUR'),
+    // The gateway's charge the movement belongs to.
+    reference: text('reference').notNull(),
+    // The rule or decision that moved it: checkout, due, cancellation, dispute, duplicate, late, opening, correction.
+    cause: text('cause').notNull(),
+    decisionId: text('decision_id'),
+    // In a correction, the entry it compensates.
+    corrects: text('corrects').references((): AnyPgColumn => ledgerEntry.id),
+    createdAt: time('created_at').notNull().defaultNow(),
+  },
+  (table) => [
+    index('ledger_entry_booking_idx').on(table.bookingId),
+    // Each charge is held, paid out, charged a fee and refunded at most once: a repeat writes nothing.
+    uniqueIndex('ledger_entry_once_idx')
+      .on(table.reference, table.kind)
+      .where(sql`${table.kind} <> 'correction'`),
+    uniqueIndex('ledger_entry_correction_idx').on(table.corrects),
+    check('ledger_entry_amount', sql`${table.amountCents} > 0`),
+    check('ledger_entry_currency', sql`${table.currency} in ('EUR')`),
+    check(
+      'ledger_entry_kind',
+      sql`${table.kind} in ('held', 'payout', 'fee', 'refund', 'correction')`,
+    ),
+    check(
+      'ledger_entry_cause',
+      sql`${table.cause} in ('checkout', 'due', 'cancellation', 'dispute', 'duplicate', 'late', 'opening', 'correction')`,
+    ),
+    check(
+      'ledger_entry_correction',
+      sql`(${table.kind} = 'correction') = (${table.corrects} is not null)`,
+    ),
+  ],
+);
 
 // The sitter's account at the payment provider: only its id, never bank or identity data.
 export const payoutAccount = pgTable('payout_account', {

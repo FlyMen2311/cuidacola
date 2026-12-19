@@ -7,6 +7,8 @@ import { AppModule } from '../src/app.module.js';
 import { configureApp } from '../src/configure-app.js';
 import { runMigrations } from '../src/database/migrate.js';
 import { addDays, today } from '../src/modules/bookings/domain/dates.js';
+import { LedgerBalances } from '../src/modules/payments/application/ledger-balances.port.js';
+import { difference } from '../src/modules/payments/application/ledger-check.js';
 import { Payments } from '../src/modules/payments/application/payments.js';
 
 const WEB = 'http://localhost:8080';
@@ -116,6 +118,15 @@ describe('payments', () => {
     (await who.call('GET', `/me/bookings/${id}/payment`)).json();
   const accept = async (sitter: Person, id: string) =>
     sitter.call('PUT', `/me/bookings/${id}/status`, { status: 'accepted' });
+  /** The movements of the money of a booking, as the ledger has them (spec 022). */
+  const ledger = async (id: string) =>
+    (
+      await sql.query(
+        `select kind, amount_cents as "amountCents", cause from ledger_entry
+         where booking_id = $1 order by kind`,
+        [id],
+      )
+    ).rows;
   const moveTo = (id: string, daysFromToday: number) =>
     sql.query('update booking set from_date = $2, to_date = $2 where id = $1', [
       id,
@@ -145,6 +156,7 @@ describe('payments', () => {
       payoutCents: 807,
     });
     expect((await pay(owner, id)).statusCode).toBe(409);
+    expect(await ledger(id)).toEqual([{ kind: 'held', amountCents: 950, cause: 'checkout' }]);
   });
 
   it('refuses strangers and never charges twice at once', async () => {
@@ -156,6 +168,7 @@ describe('payments', () => {
     expect(all.map((one) => one.statusCode).sort()).toEqual([200, 409, 409]);
     const { rows } = await sql.query('select count(*) from payment where booking_id = $1', [id]);
     expect(rows[0].count).toBe('1');
+    expect(await ledger(id)).toEqual([{ kind: 'held', amountCents: 950, cause: 'checkout' }]);
   });
 
   it('hands the money over once the care has taken place', async () => {
@@ -168,6 +181,11 @@ describe('payments', () => {
     await moveTo(id, -3);
     expect(await state(sitter, id)).toMatchObject({ status: 'released', payoutCents: 807 });
     expect((await state(owner, id)).status).toBe('released');
+    expect(await ledger(id)).toEqual([
+      { kind: 'fee', amountCents: 143, cause: 'due' },
+      { kind: 'held', amountCents: 950, cause: 'checkout' },
+      { kind: 'payout', amountCents: 807, cause: 'due' },
+    ]);
   });
 
   const cancel = (who: Person, id: string, expectedRefundCents?: number) =>
@@ -196,6 +214,10 @@ describe('payments', () => {
       payoutCents: 0,
     });
     expect((await pay(owner, id)).statusCode).toBe(409);
+    expect(await ledger(id)).toEqual([
+      { kind: 'held', amountCents: 950, cause: 'checkout' },
+      { kind: 'refund', amountCents: 950, cause: 'cancellation' },
+    ]);
   });
 
   it('gives back half, and pays the sitter the rest minus the commission, three days ahead', async () => {
@@ -214,6 +236,12 @@ describe('payments', () => {
     expect(await state(owner, id)).toMatchObject(seen);
     expect(await state(sitter, id)).toMatchObject(seen);
     expect(475 + 71 + 404).toBe(950);
+    expect(await ledger(id)).toEqual([
+      { kind: 'fee', amountCents: 71, cause: 'cancellation' },
+      { kind: 'held', amountCents: 950, cause: 'checkout' },
+      { kind: 'payout', amountCents: 404, cause: 'cancellation' },
+      { kind: 'refund', amountCents: 475, cause: 'cancellation' },
+    ]);
   });
 
   it('gives back nothing the day before, and the sitter is paid as if it had taken place', async () => {
@@ -228,6 +256,11 @@ describe('payments', () => {
       refundCents: 0,
       payoutCents: 807,
     });
+    expect(await ledger(id)).toEqual([
+      { kind: 'fee', amountCents: 143, cause: 'cancellation' },
+      { kind: 'held', amountCents: 950, cause: 'checkout' },
+      { kind: 'payout', amountCents: 807, cause: 'cancellation' },
+    ]);
   });
 
   it('always gives it all back when the sitter cancels, even the day before', async () => {
@@ -266,6 +299,7 @@ describe('payments', () => {
     });
     expect((await cancel(owner, id)).statusCode).toBe(204);
     expect(await state(owner, id)).toMatchObject({ status: 'unpaid', refundCents: 0 });
+    expect(await ledger(id)).toEqual([]);
   });
 
   it('keeps the share decided on the day it was cancelled', async () => {
@@ -295,5 +329,26 @@ describe('payments', () => {
     const payments = app.get(Payments);
     expect(await payments.settle()).toBe(1);
     expect(await payments.settle()).toBe(0);
+    expect(await ledger(id)).toHaveLength(3);
+  });
+
+  it('writes no entry twice when the same settlement runs again', async () => {
+    const { owner, sitter, id } = await booked();
+    await accept(sitter, id);
+    await pay(owner, id);
+    await moveTo(id, -3);
+    // Two copies of the API settle at once: one closes the payment, the other writes nothing.
+    const payments = app.get(Payments);
+    await Promise.all([payments.settle(id), payments.settle(id), state(owner, id)]);
+    expect(await ledger(id)).toEqual([
+      { kind: 'fee', amountCents: 143, cause: 'due' },
+      { kind: 'held', amountCents: 950, cause: 'checkout' },
+      { kind: 'payout', amountCents: 807, cause: 'due' },
+    ]);
+  });
+
+  it('leaves every payment balanced with its entries in the ledger (spec 022)', async () => {
+    const off = (await app.get(LedgerBalances).all()).filter((one) => difference(one) !== 0);
+    expect(off).toEqual([]);
   });
 });

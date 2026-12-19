@@ -14,6 +14,8 @@ import {
   report,
 } from '../../../database/schema.js';
 import type { Role } from '../../bookings/domain/booking.js';
+import { writeEntries } from '../../payments/adapters/ledger-entries.js';
+import { settledEntries } from '../../payments/domain/ledger.js';
 import {
   type AddPhoto,
   type DisputeFile,
@@ -272,8 +274,9 @@ export class DrizzleDisputeRepository extends DisputeRepository {
           .where(and(eq(dispute.bookingId, one.bookingId), eq(dispute.status, 'review')))
           .returning({ id: dispute.bookingId });
         if (closed.length === 0) return 'ALREADY_DECIDED' as const;
-        if (!(await moveMoney(tx, one.bookingId, money, one.decidedAt))) return tx.rollback();
-        await tx.insert(disputeDecision).values({ id: crypto.randomUUID(), ...one });
+        const id = crypto.randomUUID();
+        if (!(await moveMoney(tx, one.bookingId, money, one.decidedAt, id))) return tx.rollback();
+        await tx.insert(disputeDecision).values({ id, ...one });
         return 'DECIDED' as const;
       })
       .catch(notHeld);
@@ -312,7 +315,13 @@ export class DrizzleDisputeRepository extends DisputeRepository {
           .where(and(eq(dispute.bookingId, bookingId), eq(dispute.status, 'decided')))
           .returning({ id: dispute.bookingId });
         if (closed.length === 0) return false;
-        if (!(await moveMoney(tx, bookingId, money, now))) return tx.rollback();
+        // The first decision is the one applied: nobody asked to review it.
+        const [first] = await tx
+          .select({ id: disputeDecision.id })
+          .from(disputeDecision)
+          .where(and(eq(disputeDecision.bookingId, bookingId), eq(disputeDecision.round, 1)));
+        if (!first) return tx.rollback();
+        if (!(await moveMoney(tx, bookingId, money, now, first.id))) return tx.rollback();
         return true;
       })
       .catch((error: unknown) => {
@@ -324,9 +333,19 @@ export class DrizzleDisputeRepository extends DisputeRepository {
 
 type Transaction = Parameters<Parameters<Database['transaction']>[0]>[0];
 
-/** Moves the money held for a booking, once: false when it is not held any more. */
-async function moveMoney(tx: Transaction, bookingId: string, money: Money, now: Date) {
-  const moved = await tx
+/**
+ * Moves the money held for a booking, once, and writes in the ledger where it went with the decision that sent it
+ * there (spec 022): false when it is not held any more. The ledger belongs to payments; it is written here because
+ * it has to go in the same transaction as the decision (plan of 022, principle III).
+ */
+async function moveMoney(
+  tx: Transaction,
+  bookingId: string,
+  money: Money,
+  now: Date,
+  decisionId: string,
+) {
+  const [moved] = await tx
     .update(payment)
     .set({
       status: money.status,
@@ -336,8 +355,10 @@ async function moveMoney(tx: Transaction, bookingId: string, money: Money, now: 
       updatedAt: now,
     })
     .where(and(eq(payment.bookingId, bookingId), eq(payment.status, 'held')))
-    .returning({ id: payment.bookingId });
-  return moved.length > 0;
+    .returning();
+  if (!moved) return false;
+  await writeEntries(tx, settledEntries(moved, moved, 'dispute', decisionId));
+  return true;
 }
 
 /** `rollback()` throws: the money was no longer held, and nothing was written. */

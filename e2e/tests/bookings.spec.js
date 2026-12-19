@@ -81,7 +81,7 @@ test('my bookings say first what waits for me, and the number goes when it is do
   await query('update booking set from_date = $2, to_date = $2 where id = $1', [id, day(-1)]);
   await query(
     `insert into payment (booking_id, status, amount_cents, fee_cents, payout_cents, reference)
-     values ($1, 'held', 950, 143, 807, 'sim_e2e')`,
+     values ($1, 'held', 950, 143, 807, 'sim_' || $1)`,
     [id],
   );
   await page.reload();

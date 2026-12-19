@@ -1,8 +1,8 @@
 # Spec 005: Búsqueda de cuidadores
 
-Estado: historias 1 y 2 hechas y aprobadas por la autorización general del 2026-12-11. **Historias 3 y 4
-(mapa y fichas públicas en servidor): decisiones de alcance tomadas el 2026-12-12; pendientes de que el
-producto apruebe esta spec antes de implementar.**
+Estado: historias 1 y 2 hechas y aprobadas por la autorización general del 2026-12-11. Historias 3 y 4
+(mapa y fichas públicas en servidor): decisiones de alcance tomadas el 2026-12-12 y hechas (T004 a T008). El
+product owner dejó constancia el 2026-12-19, al aprobar el plan, de que se aceptan tal como están.
 Ampliada por la 019 (2026-12-17): la ficha pública enseña la galería del cuidador; la búsqueda y el mapa no cambian.
 
 ## Qué y para qué
@@ -120,4 +120,4 @@ requisitos de las siguientes:
 
 - Mapa sin conexión (zonas descargadas): lo permite OpenFreeMap con límites, no es imprescindible ahora.
 - Filtro por fechas, con el calendario de reservas (006).
-- Crédito a GeoNames visible dentro de la app, antes del lanzamiento (012); hoy está en el README.
+- ~~Crédito a GeoNames visible dentro de la app~~: hecho, al pie de la búsqueda (`search.credit`).

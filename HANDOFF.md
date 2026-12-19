@@ -1,11 +1,87 @@
 # Handoff
 
-- Folder: `~/Projects/cuidacola` inside WSL, the only copy (the old one in `C:\Projects` was removed on 2026-12-18).
+- Folder: `~/Projects/cuidacola` inside WSL, the only copy. The old one in `C:\Projects\cuidacola` is emptied (2026-12-18);
+  Windows kept the empty folder locked, so the owner removes it by hand.
   From Windows: `\\wsl.localhost\Ubuntu\home\litvi\Projects\cuidacola`; `code .` there opens VS Code.
-- Branch: `docs/photo-sweep-guide` (T004 of 021, photos nobody uses). 020 and the mail comparison of 012 are merged.
-- Spec: `specs/021-fotos-huerfanas/spec.md`, approved by the owner on 2026-12-18 with its plan; all my tasks done. What is left of
-  011 and 012 waits for the owner's accounts and decisions.
-- Last task done: T004 of 021, the documentation: `PHOTO_SWEEP` and the lifecycle rule of the bucket (old versions expire
+- Branch: `fix/fold-press` (no spec: a bug). PR #182 (T004 of 021, the guide of the photo sweep) is merged.
+- Spec: none new. Retrospective plans for the 13 specs that had none (003, 005–015, 008b), approved by the owner on 2026-12-19.
+- Last task done: the flaky click of `blocks.spec.js` and `reply-reports.spec.js` is fixed. Caught by the draft PR #203 (closed),
+  which logged the page's events: pressing a button of a fold while it opens gave it the focus, the browser scrolled the opening
+  box (`overflow: hidden` can be scrolled) to show it, and the release landed on another element, so the click was lost. Real
+  people could lose a press the same way. `Unfold` (`components/motion.tsx`) now clips with `overflow: clip` on the web, which
+  cannot be scrolled. New test in `blocks.spec.js`: focusing a button while the fold opens scrolls nothing (failed 6 of 10
+  before, 40 of 40 after).
+- Before: 010 T009. `e2e/tests/disputes.spec.js`: the owner opens a dispute with a photo from the booking (inside
+  «Ayuda con esta reserva»), one administrator decides it on the panel, the sitter asks for a review, the first one is told
+  somebody else must decide it, another administrator decides it, the money goes back and both see the final reason. 20 of 20 in
+  a row. It found a bug: the cards of the dispute list were named only «Dueño · Cuidador» while they show four lines (WCAG 2.5.3,
+  axe `label-content-name-mismatch`); now they are named by their text, like the other lists of the panel.
+- Before: 009 T004 (#200): browser journey of the search order; `visibleReview` uses `REVIEW_WINDOW_DAYS`.
+- Before: 009 T004. `search.spec.js` «the results come in the order chosen»: Recomendados, Mejor valorados and Más
+  cercanos each send their `sort` and the cards come in the order of the answer (how they are ordered is tested in the API);
+  20 of 20 in a row. `visibleReview` uses `REVIEW_WINDOW_DAYS` instead of a 14 written by hand.
+- Before: 006 T006, two tests in `test/booking.e2e.spec.ts`: twelve requests at once leave ten waiting and two
+  `TOO_MANY_PENDING` (and one answered makes room again); booking oneself is `SITTER_NOT_FOUND`. Both fail with the rule broken
+  (`MAX_PENDING = 11`, no self check) and pass with the code as it is.
+- Before: the browser journeys wrote every payment with the reference `sim_e2e`; now `'sim_' || booking_id`, as the
+  simulated gateway does. Found because migration 0033 failed on the local database: its opening entries hit
+  `ledger_entry_once_idx` on 391 test payments that shared references (fixed by hand there, local only). Real references never
+  repeat (Stripe ids, `sim_<booking>`), so production is safe; a staging database where the old journeys ran would not be.
+- Before: what the approved plans proposed, in documents: 005 status and GeoNames, 007 FR-002, 008b story 2.4 and
+  FR-003, 011 stories 2–4 and FR-007–FR-012 (moderation, appeals, blocking as built), 013 status and navigation, 015 T002 and
+  T005 ticked. New tasks: 006 T006, 009 T004, 010 T009, 012 T020 (map tiles) and T021 (second administrator). Roadmap: 006, 009,
+  010 and 015 back to «En curso».
+- Before: a `plan.md` for 003, 005, 006, 007, 008, 008b, 009, 010, 011, 012, 013, 014 and 015, read from the code on
+  2026-12-19: decisions, how each meets the constitution, and the gaps found. `WITHOUT_PLAN` is gone from
+  `scripts/check-specs.mjs`: every spec has its three documents now. Also: `appeal_decision` was missing from the append-only
+  tables listed in 012 T005, 022 T008 and this file.
+- Before: CI uploads `e2e/test-results/` as `playwright-results` when a browser journey fails (`actions/upload-artifact`
+  v7.0.2 pinned by hash). Checked with a journey that failed on purpose (removed before merging): the artifact held each
+  failure's `trace.zip` and `error-context.md`.
+- Before: T009 of 022: the ledger in `docs/arquitectura.md`, how to read and act on the daily warning in
+  `docs/produccion.md`, 022 done in the roadmap, and the principle II problem gone from this file. Reviewing it found the open
+  problem of an entry written too short (below).
+- Before: T010 of 022: `drizzle/0034_payment_keeps_booking.sql` turns `payment.booking_id` into `ON DELETE RESTRICT`.
+  `ledger-migration.e2e.spec.ts` checks the refusal, that a booking without payment still goes, and that the ledger survives;
+  `dispute.e2e.spec.ts` expects the refusal and that everything balances again.
+- Before: amendment of 022, approved by the owner on 2026-12-18 after T008: FR-011 (the database refuses to delete a
+  booking with a payment), D9 and T010 (`ON DELETE RESTRICT`); and T005 of 012 now says how the two database accounts work.
+  Both proposals were checked in a throwaway container with our image: the owner of a table, superuser or not, can disable its
+  triggers without a migration and a non-owner without those privileges cannot; deleting a user whose booking has a payment fails
+  whole with `RESTRICT`, and `TRUNCATE … CASCADE` still empties everything.
+- Before: T008 of 022, the security review, written in the task. Every write to `payment` and every gateway call that
+  moves money has its entries; no personal data. Two proposals for the owner: (1) the API uses the superuser that owns the tables,
+  so it could disable the append-only triggers of every such table without a migration: two database accounts before opening
+  (012); (2) `payment` → `booking` `ON DELETE RESTRICT`.
+- Before: T007 of 022, the daily check: `LedgerBalances` (port) and `DrizzleLedgerBalances` (each charge once:
+  the payment's figures beside what the ledger wrote, corrections taken off the kind they correct), `application/ledger-check.ts`
+  (`difference`, `LedgerCheck`, `shouldCheckAt`) with its unit test first, and a run at five in Madrid in `PaymentsModule`
+  (`madridHour` in `bookings/domain/dates.ts`). Every money test file ends checking that all charges balance.
+  Found with it: deleting a booking with held money straight in the database takes its `payment` away (cascade) and leaves
+  the `held` entry alone; the check reports it (`dispute.e2e.spec.ts` expects exactly that). No path of the API does it: for T008.
+- Before: T006 of 022: `test/ledger.e2e.spec.ts`, through the API: update, delete and truncate of real entries are
+  refused; a correction names the entry and leaves it; deleting both accounts leaves the entries the same, and the table has no
+  column that could name a person. Only tests: the code was already there.
+- Before: T005 of 022: charges given back without the booking changing are in the ledger. `abandon(…, late)` writes
+  `held` and `refund` with cause `late` in its transaction, before the refund; `returned(…)` writes them as `duplicate` after the
+  refund of a second payment. If the refund of a late one fails, the notice comes again and its `duplicate` entries are left out
+  by the unique key. Tests in `payment-gateway.e2e.spec.ts` (the fake gateway can fail one refund). Story 1 of 022 is complete.
+- Before: T004 of 022: `moveMoney` of `drizzle-dispute-repository.ts` writes the entries of a dispute (cause
+  `dispute`) with `writeEntries` of payments, in the transaction of the decision; `review` names its own decision, `finish` the
+  one of round 1. Checks in `dispute.e2e.spec.ts`.
+- Before: T003 of 022: `add` (when already held), `confirm` and `close` of `DrizzlePaymentRepository` write their
+  entries in the same transaction (`adapters/ledger-entries.ts`, `ON CONFLICT DO NOTHING`); `close` takes its cause (`due` or
+  `cancellation`) and writes the figures the payment kept. Ledger checks in `payment.e2e.spec.ts` and `payment-gateway.e2e.spec.ts`.
+- Before: T002 of 022: `payments/domain/ledger.ts` (`heldEntries`, `settledEntries`, `returnedEntries`; no entries of
+  zero; a dispute names its decision) with `ledger.spec.ts`, written first: every split adds up to what was held.
+- Before: T001 of 022: `ledgerEntry` in `schema.ts` and `drizzle/0033_ledger.sql` (checks on amount, currency, kind,
+  cause and corrections; one entry per `(reference, kind)`; append-only triggers like 0016; opening entries from `payment`).
+  `test/ledger-migration.e2e.spec.ts` checks that payments stay the same and every closed one balances. Nothing writes entries
+  yet: that is T003–T005.
+- Before: spec 022 with its plan and tasks, approved and merged (#183). Found while reading the code: refunds of paid-twice and
+  paid-late checkouts (`Payments.notified`) leave nothing in the database; `payment` goes with its booking (`onDelete: cascade`);
+  disputes move money in `moveMoney` of `drizzle-dispute-repository.ts`, outside the payments module.
+- Before: T004 of 021, the documentation: `PHOTO_SWEEP` and the lifecycle rule of the bucket (old versions expire
   after 30 days, JSON and `aws s3api` commands) in `docs/produccion.md`, `.env.example`, the row of photos in `docs/copias.md`,
   and a line in T006 of 012 so the rule is set with the bucket. Not checked: whether Scaleway accepts
   `NoncurrentVersionExpiration`; the guide says not to open without it.
@@ -46,15 +122,19 @@
   dispute, reasons, view toggle, team panel): for T012.
   In the app (not in a browser) the search loads the photos of all the cards of a page at once: still to do, see D2 and T012.
   Build the images with `docker compose build`: with a service name the containers keep the old code without saying so.
-- Next task: none of mine in 021: T005 is the owner's (see the first dry run in production, then `PHOTO_SWEEP=on`). 012 (launch) all waits for the owner: domain (T001), Hetzner and Scaleway accounts
-  (T002), the mail provider and mailbox (T003). Everything I can do without them is done (see the "Hecho" notes in its tasks).
-  T014 of 020 is also the owner's: five people who do not know the app find a sitter and send a request in under 3 minutes.
-- `pnpm check`: passes on `docs/photo-sweep-guide` (2026-12-18); all 76 browser journeys passed together after #175.
+- Next task: nothing left that does not need the owner. The owner: 012 T021 (who is the second administrator), T005 of 021,
+  the rest of 012, and 020 T014.
+- `pnpm check`: passes on `main` after #195 (2026-12-18): 665 API tests, 172 app tests. This branch changes documents and the
+  spec checker, whose tests pass (`pnpm specs`).
 - The owner asked (2026-12-17) if the web still has empty gaps: the account and the forms leave a lot of empty background from 1920 px.
   Nothing is decided.
 - Open problems:
-  - Where the code does not meet the constitution yet: money movements have no append-only ledger (II: `payment` is updated in place and goes
-    with the booking), 13 specs have no plan (I), only 012 has a task for its security review, and `main` is not protected on GitHub.
+  - The ledger (022) cannot top up an entry written too short: a `correction` only subtracts and `(reference, kind)` is unique.
+    No path writes other figures than the payment's, so it should not happen; if it does, it needs a decision (another spec).
+  - The API connects to PostgreSQL as the superuser that owns the tables: it could switch off the append-only triggers
+    (`ledger_entry`, `dispute_decision`, `report_decision`, `appeal_decision`, `text_decision`) without a migration. See T008 of 022.
+  - Where the code does not meet the constitution yet: the plans of 003–015 wait for approval and list their own gaps (I, IV),
+    only 012 and 022 have a task for their security review, and `main` is not protected on GitHub (the owner waits on it).
   - With Stripe keys in `.env`, 2 journeys of `search.spec.js` fail (accepting needs the payouts set up). Run them as CI does:
     `AUTH_RATE_LIMIT=false API_RATE_LIMIT=false PASSWORD_BREACH_CHECK=false STRIPE_SECRET_KEY= STRIPE_WEBHOOK_SECRET= docker
     compose up -d --wait`, then `pnpm --filter e2e e2e`. Afterwards, `docker compose up -d --wait` puts it back.

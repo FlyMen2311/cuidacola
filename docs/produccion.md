@@ -110,3 +110,27 @@ aws s3api get-bucket-lifecycle-configuration --endpoint-url "$S3_ENDPOINT" --buc
 Comprueba con la segunda orden que la regla quedó puesta. Si el proveedor no admite `NoncurrentVersionExpiration`, no se abre
 sin resolverlo: un archivo borrado seguiría ahí sin plazo. Si el plazo de las copias cambia (lo confirma el asesor legal), este
 cambia con él.
+
+## Libro del dinero
+
+Cada movimiento de dinero queda como asiento en `ledger_entry` (spec 022), que nadie puede cambiar ni borrar. Cada día a las
+cinco de la mañana, hora de Madrid, la API comprueba que cada pago cuadra con sus asientos. En el registro (`LedgerCheck`):
+
+- Siempre una línea: `Ledger checked: N charges, M do not balance`.
+- Por cada cobro que no cuadra, un error: `The ledger does not balance for booking <reserva> (charge <cobro de Stripe>): <n> cents off`.
+  No lleva datos de personas.
+
+Qué hacer con un error:
+
+1. Busca el cobro en el panel de Stripe y la reserva con `select * from payment where booking_id = '<reserva>'` y
+   `select * from ledger_entry where booking_id = '<reserva>' order by created_at`.
+2. Si Stripe y `payment` dicen lo mismo, el fallo es del código: se arregla la causa (principio XI) y luego el libro, siempre
+   con una migración revisada y sin editar nada. Si **falta** un asiento, se escribe el que falta con la causa que le toca; si
+   **sobra** o es de más, se compensa con uno de tipo `correction` que lo cite (`corrects`), que resta. Si uno se quedó **corto**,
+   hoy no hay arreglo limpio: la corrección solo resta y no se admite un segundo asiento del mismo tipo para el mismo cobro. No
+   debería pasar, porque cada camino escribe las cifras del propio pago; si pasa, se decide con el product owner.
+3. Si Stripe dice otra cosa (una devolución hecha a mano en su panel, un contracargo), el libro no lo sabe: apúntalo y decide con
+   el product owner. Comparar con los informes de Stripe queda para cuando haya claves reales (008b).
+
+La protección contra cambios depende de que la API **no** entre con la cuenta dueña de las tablas: su dueño puede desactivarla
+sin migración. Cómo se separan las dos cuentas está en la tarea T005 de la 012.

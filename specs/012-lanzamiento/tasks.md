@@ -15,6 +15,13 @@ Quién: **yo** lo hago sin más; **tú** es de tu cuenta, tarjeta o firma; **amb
 
 - [ ] T004 Servidor, gestor (Coolify o Dokploy), HTTPS y DNS. **Ambos:** tú entregas el acceso, yo configuro.
 - [ ] T005 Postgres gestionado en Scaleway con PostGIS, usuario propio de la API y conexión cifrada. **Ambos.**
+      Ese usuario no es el dueño de las tablas ni superusuario: las migraciones (servicio `migrate`) usan la cuenta dueña y la API
+      otra, con nombre fijo, solo con `SELECT`, `INSERT`, `UPDATE` y `DELETE`, y sin `UPDATE`, `DELETE` ni `TRUNCATE` en las tablas
+      de solo inserción, las que llevan disparadores `*_no_change` (hoy `ledger_entry`, `dispute_decision`, `report_decision`,
+      `appeal_decision` y `text_decision`; la lista sale de las migraciones, no de memoria). Comprobado el 2026-12-18 con
+      nuestra imagen: el dueño, aunque no sea superusuario, puede desactivar sus disparadores sin migración, y la otra cuenta no
+      (revisión de seguridad de la 022, T008). Los permisos de las tablas nuevas, con `ALTER DEFAULT PRIVILEGES`; cada migración que
+      cree una tabla de solo inserción le quita esos tres a la API. `compose.yaml` hace lo mismo, para que las pruebas lo cubran.
 - [ ] T006 Almacenamiento de objetos para las fotos, con versiones activadas. **Ambos.**
       Con la regla que caduca las versiones antiguas a los 30 días (`docs/produccion.md`, spec 021).
 - [ ] T007 Correo saliente: SPF, DKIM y DMARC del dominio, y un envío de prueba que no caiga en spam. **Ambos.**
@@ -72,3 +79,10 @@ Quién: **yo** lo hago sin más; **tú** es de tu cuenta, tarjeta o firma; **amb
 - [ ] T018 Ensayo completo en ensayo: registro, reserva con pago de prueba, disputa, borrado de cuenta,
       restauración de una copia y un fallo provocado que avise. **Yo.**
 - [ ] T019 Revisión final de seguridad y de privacidad con la constitución en la mano. **Yo.**
+
+## Lo que otras specs dejan para el lanzamiento (planes aprobados el 2026-12-19)
+
+- [ ] T020 Teselas del mapa propias (005, FR-009b): PMTiles de Protomaps en nuestro almacén, servidas por nosotros, en lugar de
+      OpenFreeMap, que no tiene SLA. **Yo**, cuando exista el almacén (T006).
+- [ ] T021 Un segundo administrador (010 FR-011, 011 FR-011): sin él, la revisión de una disputa o de una suspensión no se puede
+      decidir y, en una disputa, el dinero se queda retenido. **Tú** eliges a la persona; yo le doy el rol (`docs/instalacion.md`).

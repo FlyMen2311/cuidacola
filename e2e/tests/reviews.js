@@ -33,7 +33,7 @@ export async function answered(ownerRequest, sitterRequest) {
   );
   await query(
     `insert into payment (booking_id, status, amount_cents, fee_cents, payout_cents, reference)
-     values ($1, 'released', 950, 143, 807, 'sim_e2e')`,
+     values ($1, 'released', 950, 143, 807, 'sim_' || $1)`,
     [id],
   );
   const comment = `Llegó tarde ${unique()}`;
