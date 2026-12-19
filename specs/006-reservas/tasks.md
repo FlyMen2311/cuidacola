@@ -5,5 +5,5 @@
 - [x] T003 Pedir desde la ficha, con calendario propio.
 - [x] T004 «Mis reservas» y detalle, aceptar, rechazar y cancelar.
 - [x] T005 Recorrido de navegador y prueba en Android.
-- [ ] T006 Pruebas de dos reglas de FR-007 que no tenían ninguna (plan, «Huecos»): la undécima solicitud pendiente se rechaza
+- [x] T006 Pruebas de dos reglas de FR-007 que no tenían ninguna (plan, «Huecos»): la undécima solicitud pendiente se rechaza
       (`TOO_MANY_PENDING`), también si llegan a la vez, y nadie puede reservarse a sí mismo. En `test/booking.e2e.spec.ts`.
