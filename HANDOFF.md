@@ -129,8 +129,7 @@
   dispute, reasons, view toggle, team panel): for T012.
   In the app (not in a browser) the search loads the photos of all the cards of a page at once: still to do, see D2 and T012.
   Build the images with `docker compose build`: with a service name the containers keep the old code without saying so.
-- Next task: 023 T002 (mockup approved: https://claude.ai/artifact/VgQCafCWW3tTa4mmzfszVD). Plan
-  and the tasks. Then T002. Besides: the owner's items (012 T021, 021 T005, the rest of 012, 020 T014, 002 T020).
+- Next task: 023 T002 (mockup, plan and tasks approved: https://claude.ai/artifact/VgQCafCWW3tTa4mmzfszVD). Besides: the owner's items (012 T021, 021 T005, the rest of 012, 020 T014, 002 T020).
 - `pnpm check`: passes on `main` after #195 (2026-12-18): 665 API tests, 172 app tests. This branch changes documents and the
   spec checker, whose tests pass (`pnpm specs`).
 - The owner's question of 2026-12-17 (empty gaps on large screens) became spec 023.
