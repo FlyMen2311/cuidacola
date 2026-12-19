@@ -27,6 +27,8 @@ export function Loading({ rows = 2 }: { rows?: number }) {
 
 type EmptyProps = {
   kind?: 'dog' | 'cat';
+  /** A drawing of its own instead of the pet, when the pet would say nothing. */
+  mark?: ReactNode;
   title: string;
   text?: string;
   /** The one thing to do about it. */
@@ -35,11 +37,11 @@ type EmptyProps = {
 };
 
 /** Nothing here yet: a friendly face, what it means and what to do next. */
-export function EmptyState({ kind = 'dog', title, text, action, children }: EmptyProps) {
+export function EmptyState({ kind = 'dog', mark, title, text, action, children }: EmptyProps) {
   return (
     <Rise>
       <View className="items-center gap-3 rounded-card bg-surface px-6 py-8 shadow-card">
-        <PetBadge kind={kind} size={96} tone="soft" />
+        {mark ?? <PetBadge kind={kind} size={96} tone="soft" />}
         <Text variant="title" accessibilityRole="header" className="text-center">
           {title}
         </Text>

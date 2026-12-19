@@ -26,7 +26,7 @@ Una PR por tarea, en este orden, con `pnpm check` en verde y la prueba escrita a
 
 ## Historia 3: Nada acaba a medias (P2)
 
-- [ ] T005 [US3] Mis datos (D8) y personas bloqueadas (D9, D12). Prueba: a 1440 px las dos tarjetas de mis datos en una fila;
+- [x] T005 [US3] Mis datos (D8) y personas bloqueadas (D9, D12). Prueba: a 1440 px las dos tarjetas de mis datos en una fila;
       bloqueadas con la fecha; vacía, el aviso a todo el ancho.
 
 ## Historia 4: La oferta y las fotos del cuidador (P2)

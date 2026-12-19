@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { API, origin, owner, sitter } from './helpers.js';
+import { API, audit, origin, owner, sitter } from './helpers.js';
 import { unique } from './unique.js';
 
 const day = (offset) => new Date(Date.now() + offset * 864e5).toISOString().slice(0, 10);
@@ -45,6 +45,12 @@ test('block someone from a booking and undo it from the account', async ({ page,
 
   await page.goto('/blocked');
   await expect(page.getByText(`${name} S.`)).toBeVisible();
+  // Since when, as the card says it (spec 024, D12).
+  const today = new Intl.DateTimeFormat('es-ES', { day: 'numeric', month: 'long' }).format(
+    new Date(),
+  );
+  await expect(page.getByText(`Desde el ${today}`)).toBeVisible();
+  await audit(page);
   await page.getByRole('button', { name: 'Desbloquear' }).click();
   await expect(page.getByRole('heading', { name: 'Nadie bloqueado' })).toBeVisible();
 });

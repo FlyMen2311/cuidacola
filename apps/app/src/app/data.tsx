@@ -1,6 +1,8 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useRouter } from 'expo-router';
-import { useState } from 'react';
+import Download from 'lucide-react-native/icons/download';
+import Trash2 from 'lucide-react-native/icons/trash-2';
+import { type ReactNode, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
@@ -16,6 +18,7 @@ import { eraseAccount, fetchMyData } from '../features/profile/api';
 import { download } from '../features/profile/download';
 import { SignedIn } from '../features/profile/signed-in';
 import { noindex } from '../features/seo/site';
+import { useThemeColor } from '../hooks/use-theme-color';
 
 export const generateMetadata = () => noindex('Mis datos');
 
@@ -30,6 +33,8 @@ function MyData({ email }: { email: string }) {
   const [failure, setFailure] = useState<string | null>(null);
   const [downloading, setDownloading] = useState(false);
   const [confirming, setConfirming] = useState(false);
+  const forest = useThemeColor('forest');
+  const danger = useThemeColor('danger');
   const { control, handleSubmit, formState, reset } = useForm({
     resolver: zodResolver(signInSchema.pick({ password: true })),
     defaultValues: { password: '' },
@@ -69,12 +74,29 @@ function MyData({ email }: { email: string }) {
       subtitle={t('data.subtitle')}
       error={failure && t(`errors.${failure}`)}
     >
-      <View className="gap-3 rounded-card bg-surface p-4 shadow-card">
-        <Text>{t('data.downloadHint')}</Text>
+      {/* On a desktop the two cards are as tall as each other; their buttons stay at their foot. */}
+      <View className="gap-3 rounded-card bg-surface p-4 shadow-card lg:justify-between lg:p-6">
+        <View className="gap-3">
+          <Mark tone="bg-forest-soft">
+            <Download size={22} color={forest} />
+          </Mark>
+          <Text>{t('data.downloadHint')}</Text>
+          {/* What is in it, from what the export holds: so the card says more than its button. */}
+          <View className="hidden flex-row flex-wrap gap-2 lg:flex">
+            {(['profile', 'pets', 'bookings', 'reviews'] as const).map((part) => (
+              <View key={part} className="rounded-full bg-cream px-3 py-1">
+                <Text className="text-ink text-sm">{t(`data.holds.${part}`)}</Text>
+              </View>
+            ))}
+          </View>
+        </View>
         <Button label={t('data.download')} onPress={save} loading={downloading} />
       </View>
 
-      <View className="gap-3 rounded-card bg-surface p-4 shadow-card">
+      <View className="gap-3 rounded-card bg-surface p-4 shadow-card lg:p-6">
+        <Mark tone="bg-coral-soft">
+          <Trash2 size={22} color={danger} />
+        </Mark>
         <Text>{t('data.deleteHint')}</Text>
         <Text className="text-sm">{t('data.kept')}</Text>
         {confirming ? (
@@ -105,9 +127,24 @@ function MyData({ email }: { email: string }) {
             />
           </>
         ) : (
-          <Button variant="critical" label={t('data.delete')} onPress={() => setConfirming(true)} />
+          <View className="lg:mt-auto">
+            <Button
+              variant="critical"
+              label={t('data.delete')}
+              onPress={() => setConfirming(true)}
+            />
+          </View>
         )}
       </View>
     </Screen>
+  );
+}
+
+/** What a card is about, drawn: on a desktop only, where the cards are tall enough to want it. */
+function Mark({ tone, children }: { tone: string; children: ReactNode }) {
+  return (
+    <View className={`hidden h-12 w-12 items-center justify-center rounded-full lg:flex ${tone}`}>
+      {children}
+    </View>
   );
 }
