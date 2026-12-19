@@ -88,6 +88,54 @@ test('the results show the home and say what the price is for', async ({ page, p
   await expect(card(home).locator('img')).toHaveCount(1);
 });
 
+test('the results come in the order chosen', async ({ page, playwright }) => {
+  for (const name of [`Orden${unique()}`, `Orden${unique()}`]) {
+    const theirs = await playwright.request.newContext();
+    await sitter(theirs, name);
+    await theirs.dispose();
+  }
+  await page.route('https://tiles.openfreemap.org/**', (route) => route.fulfill({ status: 404 }));
+  const searched = (sort) =>
+    page.waitForResponse(
+      (response) =>
+        /\/v1\/sitters\?/.test(response.url()) &&
+        new URL(response.url()).searchParams.get('sort') === sort,
+    );
+  // The cards show the first names in the order the search gave them. How they are ordered is tested in the API.
+  const inOrder = async (response) => {
+    const { sitters } = await response.json();
+    const names = sitters.slice(0, 3).map((one) => `${one.firstName} ${one.lastInitial}.`);
+    expect(names.length).toBeGreaterThan(1);
+    const tops = [];
+    for (const name of names) {
+      const card = page.getByRole('button', { name }).first();
+      await expect(card).toBeVisible();
+      tops.push((await card.boundingBox()).y);
+    }
+    expect(tops).toEqual([...tops].sort((a, b) => a - b));
+  };
+
+  await page.goto('/');
+  await page.getByLabel('Tu código postal').fill('46006');
+  await page.getByRole('radio', { name: 'Paseos' }).click();
+  const recommended = searched('best');
+  await page.getByRole('button', { name: 'Buscar cuidador' }).click();
+  await inOrder(await recommended);
+
+  for (const [choice, sort] of [
+    ['Mejor valorados', 'rating'],
+    ['Más cercanos', 'distance'],
+  ]) {
+    await page.getByRole('button', { name: /^46006 · Paseos/ }).click();
+    const more = page.getByRole('button', { name: 'Más filtros' });
+    if (await more.isVisible()) await more.click();
+    await page.getByRole('radio', { name: choice }).click();
+    const answer = searched(sort);
+    await page.getByRole('button', { name: 'Buscar', exact: true }).click();
+    await inOrder(await answer);
+  }
+});
+
 test('before searching there is one column, and the map comes with the results', async ({
   page,
   playwright,
