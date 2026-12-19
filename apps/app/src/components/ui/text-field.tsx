@@ -46,7 +46,7 @@ export function TextField<T extends FieldValues>({
               onChangeText={field.onChange}
               onBlur={field.onBlur}
               textAlignVertical={input.multiline ? 'top' : undefined}
-              className={`rounded-2xl border bg-surface px-4 font-body text-base text-ink ${
+              className={`rounded-field border bg-surface px-4 font-body text-base text-ink ${
                 input.multiline ? 'min-h-32 py-3' : 'min-h-13'
               } ${secret ? 'pr-12' : ''} ${
                 fieldState.error ? 'border-danger' : 'border-line focus:border-forest'

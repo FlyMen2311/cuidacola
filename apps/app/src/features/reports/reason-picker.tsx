@@ -24,7 +24,7 @@ export function ReasonPicker<Reason extends string>({
           accessibilityState={{ checked: one.value === value }}
           aria-checked={one.value === value}
           onPress={() => onChange(one.value)}
-          className={`min-h-12 justify-center rounded-2xl border px-4 py-2 ${
+          className={`min-h-12 justify-center rounded-field border px-4 py-2 ${
             one.value === value ? 'border-forest bg-forest-soft' : 'border-line bg-surface'
           }`}
         >
