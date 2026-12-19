@@ -3,10 +3,13 @@
 - Folder: `~/Projects/cuidacola` inside WSL, the only copy. The old one in `C:\Projects\cuidacola` is emptied (2026-12-18);
   Windows kept the empty folder locked, so the owner removes it by hand.
   From Windows: `\\wsl.localhost\Ubuntu\home\litvi\Projects\cuidacola`; `code .` there opens VS Code.
-- Branch: `test/real-payment-references`. PR #182 (`docs/photo-sweep-guide`, T004 of 021) is still open: when it merges,
+- Branch: `test/booking-limits` (006 T006). PR #182 (`docs/photo-sweep-guide`, T004 of 021) is still open: when it merges,
   keep this file's version where they conflict.
 - Spec: none new. Retrospective plans for the 13 specs that had none (003, 005–015, 008b), approved by the owner on 2026-12-19.
-- Last task done: the browser journeys wrote every payment with the reference `sim_e2e`; now `'sim_' || booking_id`, as the
+- Last task done: 006 T006, two tests in `test/booking.e2e.spec.ts`: twelve requests at once leave ten waiting and two
+  `TOO_MANY_PENDING` (and one answered makes room again); booking oneself is `SITTER_NOT_FOUND`. Both fail with the rule broken
+  (`MAX_PENDING = 11`, no self check) and pass with the code as it is.
+- Before: the browser journeys wrote every payment with the reference `sim_e2e`; now `'sim_' || booking_id`, as the
   simulated gateway does. Found because migration 0033 failed on the local database: its opening entries hit
   `ledger_entry_once_idx` on 391 test payments that shared references (fixed by hand there, local only). Real references never
   repeat (Stripe ids, `sim_<booking>`), so production is safe; a staging database where the old journeys ran would not be.
@@ -105,8 +108,8 @@
   dispute, reasons, view toggle, team panel): for T012.
   In the app (not in a browser) the search loads the photos of all the cards of a page at once: still to do, see D2 and T012.
   Build the images with `docker compose build`: with a service name the containers keep the old code without saying so.
-- Next task: 006 T006, 009 T004 and 010 T009 (tests, one PR each). The flaky fold stays open (below). The owner: 012 T021 (who
-  is the second administrator), T005 of 021, and the rest of 012.
+- Next task: 009 T004 (browser journey of the search order, and `visibleReview` with `REVIEW_WINDOW_DAYS`), then 010 T009. The
+  flaky fold stays open (below). The owner: 012 T021 (who is the second administrator), T005 of 021, and the rest of 012.
 - `pnpm check`: passes on `main` after #195 (2026-12-18): 665 API tests, 172 app tests. This branch changes documents and the
   spec checker, whose tests pass (`pnpm specs`).
 - The owner asked (2026-12-17) if the web still has empty gaps: the account and the forms leave a lot of empty background from 1920 px.
