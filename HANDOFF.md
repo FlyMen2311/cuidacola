@@ -3,10 +3,16 @@
 - Folder: `~/Projects/cuidacola` inside WSL, the only copy. The old one in `C:\Projects\cuidacola` is emptied (2026-12-18);
   Windows kept the empty folder locked, so the owner removes it by hand.
   From Windows: `\\wsl.localhost\Ubuntu\home\litvi\Projects\cuidacola`; `code .` there opens VS Code.
-- Branch: `test/search-order` (009 T004). PR #182 (`docs/photo-sweep-guide`, T004 of 021) is still open: when it merges,
+- Branch: `test/dispute-journey` (010 T009). PR #182 (`docs/photo-sweep-guide`, T004 of 021) is still open: when it merges,
   keep this file's version where they conflict.
 - Spec: none new. Retrospective plans for the 13 specs that had none (003, 005–015, 008b), approved by the owner on 2026-12-19.
-- Last task done: 009 T004. `search.spec.js` «the results come in the order chosen»: Recomendados, Mejor valorados and Más
+- Last task done: 010 T009. `e2e/tests/disputes.spec.js`: the owner opens a dispute with a photo from the booking (inside
+  «Ayuda con esta reserva»), one administrator decides it on the panel, the sitter asks for a review, the first one is told
+  somebody else must decide it, another administrator decides it, the money goes back and both see the final reason. 20 of 20 in
+  a row. It found a bug: the cards of the dispute list were named only «Dueño · Cuidador» while they show four lines (WCAG 2.5.3,
+  axe `label-content-name-mismatch`); now they are named by their text, like the other lists of the panel.
+- Before: 009 T004 (#200): browser journey of the search order; `visibleReview` uses `REVIEW_WINDOW_DAYS`.
+- Before: 009 T004. `search.spec.js` «the results come in the order chosen»: Recomendados, Mejor valorados and Más
   cercanos each send their `sort` and the cards come in the order of the answer (how they are ordered is tested in the API);
   20 of 20 in a row. `visibleReview` uses `REVIEW_WINDOW_DAYS` instead of a 14 written by hand.
 - Before: 006 T006, two tests in `test/booking.e2e.spec.ts`: twelve requests at once leave ten waiting and two
@@ -111,9 +117,8 @@
   dispute, reasons, view toggle, team panel): for T012.
   In the app (not in a browser) the search loads the photos of all the cards of a page at once: still to do, see D2 and T012.
   Build the images with `docker compose build`: with a service name the containers keep the old code without saying so.
-- Next task: 010 T009 (browser journeys: open a dispute with a photo, decide it in the panel, ask for a review and have
-  another administrator decide it). The flaky fold stays open (below). The owner: 012 T021 (who is the second administrator),
-  T005 of 021, and the rest of 012.
+- Next task: nothing left that does not need the owner. The flaky fold stays open (below). The owner: 012 T021 (who is the
+  second administrator), T005 of 021, the rest of 012, and 020 T014.
 - `pnpm check`: passes on `main` after #195 (2026-12-18): 665 API tests, 172 app tests. This branch changes documents and the
   spec checker, whose tests pass (`pnpm specs`).
 - The owner asked (2026-12-17) if the web still has empty gaps: the account and the forms leave a lot of empty background from 1920 px.
