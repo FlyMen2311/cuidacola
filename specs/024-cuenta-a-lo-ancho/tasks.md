@@ -33,7 +33,7 @@ Una PR por tarea, en este orden, con `pnpm check` en verde y la prueba escrita a
 
 - [ ] T006 [US4] La oferta con su vista previa (D10). Prueba: al cambiar el precio, la tarjeta de la búsqueda cambia; en el
       ordenador no está la tarjeta de la galería y en el móvil sí.
-- [ ] T007 [US4] Las fotos de la casa (D11). Prueba: sin fotos se ven 8 huecos; al subir una, ocupa el primero.
+- [x] T007 [US4] Las fotos de la casa (D11). Prueba: sin fotos se ven 8 huecos; al subir una, ocupa el primero.
 
 ## Historia 5: Las pantallas sueltas (P3)
 
