@@ -13,7 +13,7 @@ Las decisiones (D1–D8) están en `plan.md`. Rutas relativas a `apps/app/src/`.
 - [x] T002 El menú de la cuenta sale a `features/account/menu.tsx` (D3) y `Row` gana `current` (D4); la cuenta del móvil lo usa sin
       cambiar nada en pantalla. Los recorridos de `e2e/tests/account.spec.js` siguen pasando.
 - [x] T003 El formulario del perfil sale a `features/profile/profile-form.tsx` (D5), sin cambios de comportamiento.
-- [ ] T004 [US1] `AccountFrame` en `features/account/frame.tsx` y la opción `account` de `components/page.tsx` (D2, D6, D8); las
+- [x] T004 [US1] `AccountFrame` en `features/account/frame.tsx` y la opción `account` de `components/page.tsx` (D2, D6, D8); las
       secciones `/profile`, `/pets`, `/pet`, `/data`, `/blocked`, `/sitter` y `/gallery` la usan, y `/account` en el ordenador abre
       el perfil. Antes, `e2e/tests/account-desktop.spec.js` (solo escritorio): entrar en la cuenta, pasar por perfil, mascotas y mis
       datos desde el menú, ver `aria-current` en la actual, que la dirección cambia y que atrás del navegador vuelve; axe sin fallos.

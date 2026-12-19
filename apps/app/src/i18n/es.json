@@ -72,7 +72,8 @@
     "addMyPhoto": "Añadir mi foto",
     "changePhoto": "Cambiar foto",
     "removePhoto": "Quitar foto",
-    "blocked": "Personas bloqueadas"
+    "blocked": "Personas bloqueadas",
+    "menu": "Tu cuenta"
   },
   "common": {
     "skip": "Saltar al contenido",

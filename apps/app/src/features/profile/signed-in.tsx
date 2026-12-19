@@ -7,6 +7,7 @@ import { ErrorState, Loading } from '../../components/states';
 import { authClient } from '../auth/client';
 import { ConsentStep } from '../auth/consent-step';
 import { type Me, useMe } from './api';
+import { MeContext } from './me-context';
 
 /**
  * What every signed-in screen needs first: a session and my data. Handles loading, no
@@ -53,7 +54,11 @@ function WithMe({
   if ('failure' in state) return <Unavailable failure={state.failure} retry={reload} back={back} />;
   // An account made with Google has accepted nothing yet.
   if (!state.data.account.consented) return <ConsentStep onDone={reload} />;
-  return children(state.data, reload);
+  return (
+    <MeContext.Provider value={{ me: state.data, reload }}>
+      {children(state.data, reload)}
+    </MeContext.Provider>
+  );
 }
 
 function LoadingScreen({ back, title }: { back?: Href | null; title?: string }) {

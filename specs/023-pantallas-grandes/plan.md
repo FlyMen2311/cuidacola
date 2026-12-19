@@ -18,9 +18,11 @@ Rutas relativas a `apps/app/src/`.
 - **D4. La sección actual.** `Row` gana `current`: en la web pone `aria-current="page"` en el enlace y lo pinta con fondo
   `forest-soft` y texto `forest`, como la reserva abierta en Reservas. `/pet` (una mascota) marca «Mis mascotas»; `/sitter` y
   `/gallery`, sus líneas de cuidador.
-- **D5. `/account` en el ordenador abre «Editar perfil».** Como Reservas abre la primera reserva sin cambiar la dirección,
-  `/account` pinta el marco con el formulario del perfil. Para eso el formulario sale de `app/profile.tsx` a
-  `features/profile/profile-form.tsx`, sin cambiar su comportamiento. En el móvil `/account` sigue siendo la lista.
+- **D5. `/account` en el ordenador abre «Editar perfil».** En el ordenador `/account` lleva a `/profile`, con el menú a la
+  izquierda: cada parte tiene una sola dirección. La primera versión pintaba el perfil también en `/account`, y pulsar «Editar
+  perfil» apilaba una segunda copia idéntica, que con la máquina cargada dejaba la buena sin mostrar (corregido el 2026-12-19). Por
+  lo mismo, la línea de la parte que ya se ve reemplaza la pantalla en vez de apilar otra. El formulario sale de `app/profile.tsx`
+  a `features/profile/profile-form.tsx` (T003). En el móvil `/account` sigue siendo la lista.
 - **D6. Medidas.** El marco ocupa `max-w-page` (1280 px) con `px-8`, igual que la barra de arriba: su borde izquierdo es el del
   logo. Columna izquierda de 320 px fija; a la derecha, la sección con `max-w-xl` (576 px, R3), alineada a la izquierda. Entre 1024 y
   1280 px la izquierda se queda en 280 px.

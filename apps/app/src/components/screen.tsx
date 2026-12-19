@@ -18,6 +18,8 @@ type Props = {
   split?: boolean;
   /** Two columns of cards on a desktop, for a list of things. */
   columns?: boolean;
+  /** A part of the account: beside its menu on a desktop (spec 023). */
+  account?: boolean;
   children: ReactNode;
 };
 
@@ -33,6 +35,7 @@ export function Screen({
   back = '/',
   split,
   columns,
+  account,
   children,
 }: Props) {
   if (art && split) {
@@ -49,6 +52,7 @@ export function Screen({
         title={title}
         intro={subtitle}
         heroOnPhone
+        account={account}
         error={error}
         hero={
           <View className="w-full items-center gap-3 bg-forest px-6 pt-16 pb-14">
@@ -70,7 +74,7 @@ export function Screen({
   }
 
   return (
-    <Page back={back} title={title} error={error} columns={columns}>
+    <Page back={back} title={title} error={error} columns={columns} account={account}>
       {subtitle ? <Text>{subtitle}</Text> : null}
       <Rise>
         <View className="gap-4">{children}</View>

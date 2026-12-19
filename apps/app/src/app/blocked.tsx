@@ -45,7 +45,12 @@ function List() {
   };
 
   return (
-    <Screen title={t('blocks.listTitle')} subtitle={t('blocks.listSubtitle')} back="/account">
+    <Screen
+      account
+      title={t('blocks.listTitle')}
+      subtitle={t('blocks.listSubtitle')}
+      back="/account"
+    >
       {failure ? <ErrorState message={t(`errors.${failure}`)} retry={load} /> : null}
       {!people && !failure ? <Loading /> : null}
       {people?.length === 0 ? (

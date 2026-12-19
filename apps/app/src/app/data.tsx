@@ -62,6 +62,7 @@ function MyData({ email }: { email: string }) {
 
   return (
     <Screen
+      account
       back="/account"
       title={t('data.title')}
       subtitle={t('data.subtitle')}

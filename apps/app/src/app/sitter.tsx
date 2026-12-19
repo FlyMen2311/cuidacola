@@ -39,7 +39,12 @@ function Load() {
 
   if (state && 'data' in state) return <OfferForm offer={state.data.offer} />;
   return (
-    <Screen back="/account" title={t('offer.title')} error={state && t(`errors.${state.failure}`)}>
+    <Screen
+      account
+      back="/account"
+      title={t('offer.title')}
+      error={state && t(`errors.${state.failure}`)}
+    >
       {state ? null : <Loading />}
     </Screen>
   );
@@ -83,6 +88,7 @@ function OfferForm({ offer }: { offer: Offer | null }) {
 
   return (
     <Screen
+      account
       back="/account"
       title={t('offer.title')}
       subtitle={t('offer.subtitle')}
