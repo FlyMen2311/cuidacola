@@ -35,9 +35,21 @@ export function entrance<T>(animation: T): T | undefined {
 }
 
 /** Content rises into place; `order` staggers siblings. */
-export function Rise({ order = 0, children }: { order?: number; children: ReactNode }) {
+export function Rise({
+  order = 0,
+  className,
+  children,
+}: {
+  order?: number;
+  /** For the box that rises, such as `lg:flex-1` to fill a cell of a grid. */
+  className?: string;
+  children: ReactNode;
+}) {
   return (
-    <Animated.View entering={entrance(FadeInDown.delay(order * 80).springify())}>
+    <Animated.View
+      entering={entrance(FadeInDown.delay(order * 80).springify())}
+      className={className}
+    >
       {children}
     </Animated.View>
   );
@@ -190,8 +202,13 @@ const CHOICES = new Set(['radio', 'checkbox', 'switch', 'tab']);
 export function PressableScale({
   children,
   className,
+  wrapperClassName,
   ...props
-}: PressableProps & { className?: string }) {
+}: PressableProps & {
+  className?: string;
+  /** For the box that scales around it, such as `lg:flex-1` to fill a cell of a grid. */
+  wrapperClassName?: string;
+}) {
   const reduced = useReducedMotion();
   const scale = useSharedValue(1);
   const style = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
@@ -199,6 +216,7 @@ export function PressableScale({
   return (
     <Animated.View
       style={style}
+      className={wrapperClassName}
       onKeyDown={
         CHOICES.has(String(props.accessibilityRole ?? props.role)) && !props.disabled
           ? onSpace(() => props.onPress?.(undefined as never))

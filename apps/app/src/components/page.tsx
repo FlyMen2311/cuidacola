@@ -251,9 +251,7 @@ function AccountPage({
       <View className="w-full max-w-xl gap-4 xl:order-1 xl:shrink-0">{children}</View>
     </View>
   ) : columns ? (
-    <View
-      className={`grid w-full grid-cols-2 items-start gap-4 ${columns === 2 ? '' : 'xl:grid-cols-3'}`}
-    >
+    <View className={`grid w-full grid-cols-2 gap-4 ${columns === 2 ? '' : 'xl:grid-cols-3'}`}>
       {children}
     </View>
   ) : (
