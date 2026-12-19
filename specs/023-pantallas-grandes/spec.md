@@ -1,6 +1,6 @@
 # Spec 023: La web en pantallas grandes
 
-Estado: **borrador**, pendiente del product owner (preguntas al final).
+Estado: **aprobada el 2026-12-19** por el product owner, con las respuestas recomendadas (1A, 2A, 3A; ver el final).
 Depende de la 014 (web de escritorio), la 015 (pulido visual) y la 020 (pantallas más simples), todas en uso.
 Responde a la pregunta del product owner del 2026-12-17: «¿la web sigue dejando huecos vacíos?».
 
@@ -83,13 +83,10 @@ Como persona que usa Cuidacola en un ordenador, quiero que el contenido no salte
 
 ## Comparación (principio XII)
 
-Queda para el plan: mirar cómo resuelven la cuenta en el ordenador Rover y Gudog, y quedarnos con lo que lo haga más simple.
+En el plan.
 
-## Preguntas para el product owner
+## Decisiones del product owner (2026-12-19)
 
-1. **La cuenta en el ordenador.** A) Panel con el menú a la izquierda, como Reservas (recomendado). B) Dejarla como está y solo
-   ensanchar las columnas. C) Otra idea.
-2. **La portada.** A) Se queda como está: su diseño de marca no tiene que alinearse con la barra (recomendado). B) También se
-   alinea al borde del logo.
-3. **Muestras.** A) Antes de programar, te enseño capturas de una maqueta para que las apruebes (recomendado, como pedía el plan
-   de la 013). B) Se programa directamente y apruebas el resultado.
+1. **La cuenta en el ordenador:** panel con el menú a la izquierda, como Reservas (historia 1).
+2. **La portada:** se queda como está; no se alinea con la barra.
+3. **Muestras:** antes de programar, el product owner aprueba capturas de una maqueta.
