@@ -124,7 +124,7 @@ function Conversation({ id }: { id: string }) {
           <ScrollView
             ref={list}
             className="flex-1"
-            contentContainerClassName="grow justify-end gap-2 p-5"
+            contentContainerClassName="grow justify-end gap-2 p-5 lg:px-0"
             keyboardShouldPersistTaps="handled"
             // The newest message stays in sight.
             onContentSizeChange={() => list.current?.scrollToEnd({ animated: false })}
@@ -147,12 +147,12 @@ function Conversation({ id }: { id: string }) {
           </ScrollView>
 
           {failure ? (
-            <Text accessibilityRole="alert" className="px-5 text-sm text-danger">
+            <Text accessibilityRole="alert" className="px-5 text-sm text-danger lg:px-0">
               {t(`errors.${failure}`)}
             </Text>
           ) : null}
           {open ? (
-            <View className="flex-row items-end gap-2 p-4">
+            <View className="flex-row items-end gap-2 p-4 lg:px-0 lg:pb-6">
               <TextInput
                 accessibilityLabel={t('chat.write')}
                 placeholder={t('chat.write')}
