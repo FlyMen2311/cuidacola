@@ -5,12 +5,12 @@ de abrir al público y después de cada cambio importante en cómo se guardan lo
 
 ## Qué se copia
 
-| Dato                                                         | Dónde vive                     | Copia                                                                                  |
-| ------------------------------------------------------------ | ------------------------------ | -------------------------------------------------------------------------------------- |
-| Base de datos (cuentas, reservas, pagos, chat, valoraciones) | Postgres gestionado (Scaleway) | Copias automáticas del proveedor **y** un volcado propio diario fuera de ese proveedor |
-| Fotos y pruebas de disputas                                  | Almacén de objetos             | Versiones activadas, y copia periódica a otro proveedor o región                       |
-| Registro de borrados (`erasures/`)                           | Almacén de objetos             | Va con las fotos; es lo que permite no resucitar cuentas (abajo)                       |
-| Secretos                                                     | Gestor del servidor            | No van en las copias; se guardan aparte (`docs/produccion.md`)                         |
+| Dato                                                         | Dónde vive                     | Copia                                                                                                 |
+| ------------------------------------------------------------ | ------------------------------ | ----------------------------------------------------------------------------------------------------- |
+| Base de datos (cuentas, reservas, pagos, chat, valoraciones) | Postgres gestionado (Scaleway) | Copias automáticas del proveedor **y** un volcado propio diario fuera de ese proveedor                |
+| Fotos y pruebas de disputas                                  | Almacén de objetos             | Versiones activadas (las antiguas caducan a los 30 días), y copia periódica a otro proveedor o región |
+| Registro de borrados (`erasures/`)                           | Almacén de objetos             | Va con las fotos; es lo que permite no resucitar cuentas (abajo)                                      |
+| Secretos                                                     | Gestor del servidor            | No van en las copias; se guardan aparte (`docs/produccion.md`)                                        |
 
 Frecuencia y plazo propuestos, por confirmar con el asesor legal (002 T017): volcado diario, 30 días. El
 plazo importa para la política de privacidad: lo que una persona borra sigue en las copias hasta que caduquen.

@@ -3,8 +3,7 @@
 - Folder: `~/Projects/cuidacola` inside WSL, the only copy. The old one in `C:\Projects\cuidacola` is emptied (2026-12-18);
   Windows kept the empty folder locked, so the owner removes it by hand.
   From Windows: `\\wsl.localhost\Ubuntu\home\litvi\Projects\cuidacola`; `code .` there opens VS Code.
-- Branch: `fix/fold-press` (no spec: a bug). PR #182 (`docs/photo-sweep-guide`, T004 of 021) is still open: when it merges,
-  keep this file's version where they conflict.
+- Branch: `fix/fold-press` (no spec: a bug). PR #182 (T004 of 021, the guide of the photo sweep) is merged.
 - Spec: none new. Retrospective plans for the 13 specs that had none (003, 005–015, 008b), approved by the owner on 2026-12-19.
 - Last task done: the flaky click of `blocks.spec.js` and `reply-reports.spec.js` is fixed. Caught by the draft PR #203 (closed),
   which logged the page's events: pressing a button of a fold while it opens gave it the focus, the browser scrolled the opening
