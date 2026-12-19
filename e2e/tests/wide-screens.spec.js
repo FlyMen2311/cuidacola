@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 import { API, owner, sitter } from './helpers.js';
+import { answered } from './reviews.js';
 import { unique } from './unique.js';
 
 // Spec 023, story 2: on a desktop the content starts where the logo of the top bar starts, and what
@@ -97,5 +98,27 @@ test('the content lines up with the top bar at every width', async ({
           scroll: width,
         });
     }
+  }
+});
+
+test('the chat of a booking lines up with the top bar too', async ({
+  page,
+  playwright,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'the top bar is for desktops');
+  test.slow();
+  const sitterSide = await playwright.request.newContext();
+  const { id } = await answered(page.request, sitterSide);
+  await sitterSide.dispose();
+
+  for (const width of WIDTHS) {
+    await page.setViewportSize({ width, height: 900 });
+    const expected = bar(width);
+    await page.goto(`/chat?booking=${id}`);
+    await expect(page.getByRole('textbox')).toBeVisible();
+    await expect
+      .poll(() => edges(page), { message: `the chat at ${width} px` })
+      .toMatchObject({ left: expected.left, right: expected.right, scroll: width });
   }
 });

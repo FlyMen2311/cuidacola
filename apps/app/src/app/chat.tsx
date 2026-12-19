@@ -65,7 +65,7 @@ function Conversation({ id }: { id: string }) {
   return (
     <SafeArea className="flex-1 bg-cream">
       {/* On a desktop the conversation has the whole booking beside it. */}
-      <View className="w-full flex-1 self-center lg:max-w-page lg:flex-row lg:gap-6 lg:px-6">
+      <View className="w-full flex-1 self-center lg:max-w-page lg:flex-row lg:gap-6 lg:px-8">
         <KeyboardAvoidingView
           className="w-full max-w-md flex-1 self-center lg:max-w-none lg:self-auto"
           behavior={Platform.OS === 'web' ? undefined : 'padding'}
