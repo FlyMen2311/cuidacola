@@ -296,6 +296,20 @@ test('download my data and delete the account', async ({ page, request }) => {
   await page.getByLabel('Contraseña', { exact: true }).fill(password);
   await page.getByRole('button', { name: 'Borrar definitivamente' }).click();
   await expect(page.getByRole('heading', { name: 'Cuenta borrada' })).toBeVisible();
+  // Nothing to go back to (spec 024, D13): the way on is the start or a new account.
+  // The arrow at the top also said «Volver al inicio»: only the button stays.
+  const home = { name: 'Volver al inicio', exact: true };
+  await expect
+    .poll(
+      async () =>
+        (await page.getByRole('button', home).count()) +
+        (await page.getByRole('link', home).count()),
+    )
+    .toBe(1);
+  await expect(page.getByRole('link', { name: 'Crear otra cuenta' })).toHaveAttribute(
+    'href',
+    '/sign-up',
+  );
 
   await page.goto('/account');
   await expect(page.getByRole('heading', { name: 'Hola de nuevo' })).toBeVisible();
