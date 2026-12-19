@@ -425,8 +425,21 @@ test('when the sitter cancels, the owner is told and can look for another', asyn
   }
   await theirs.dispose();
 
+  // The people who could take the days arrive a moment later. «Buscar otro cuidador» must not move when
+  // they do: a press while it jumps lands on a card or on nothing.
+  await page.route(/\/substitutes/, async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 1500));
+    await route.continue();
+  });
   await page.goto(`/bookings/${id}`);
   await expect(page.getByText('Cancelada por el cuidador')).toBeVisible();
+  const findAnother = page.getByRole('button', { name: 'Buscar otro cuidador' });
+  await expect(findAnother).toBeVisible();
+  const before = await findAnother.boundingBox();
+  await expect(page.getByRole('button', { name: /Pedir reserva$/ }).first()).toBeVisible();
+  await page.unroute(/\/substitutes/);
+  const after = await findAnother.boundingBox();
+  expect(Math.round(after.y)).toBe(Math.round(before.y));
   // The search runs by itself with their own postal code and what they were looking for, and the form
   // folds into a summary of it: the request shows that nothing was lost on the way.
   const lookedFor = page.waitForRequest(
