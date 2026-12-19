@@ -51,8 +51,10 @@ export function Row({
           {label}
         </Text>
         {hint ? <Text className="text-ink text-sm">{hint}</Text> : null}
+        {/* On a desktop the menu is a narrow column: the value goes under the label so the label keeps one line. */}
+        {value ? <Text className="hidden text-sm lg:flex">{value}</Text> : null}
       </View>
-      {value ? <Text className="max-w-[50%] text-right text-sm">{value}</Text> : null}
+      {value ? <Text className="max-w-[50%] text-right text-sm lg:hidden">{value}</Text> : null}
       {href ? (
         <View className="shrink-0">
           <ChevronRight size={20} color={muted} />
