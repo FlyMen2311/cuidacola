@@ -1,6 +1,7 @@
 # Spec 025: Acabado
 
-Estado: **pendiente de aprobación** del product owner, con su maqueta (por hacer).
+Estado: historias, orden y fotos de licencia libre **aprobados el 2026-12-19** por el product owner («si sigue» a las dos preguntas
+del final). La spec y su plan quedan **pendientes de aprobación** con la maqueta.
 Depende de la 013 (rediseño), la 015 (pulido visual), la 020 (pantallas más simples) y la 023 (pantallas grandes), todas en uso.
 Responde al product owner del 2026-12-19: «mejora todas las pantallas en diseño para que no se vean baratas, tanto en web como
 en móvil».
@@ -19,6 +20,7 @@ repiten en muchas pantallas:
 - En las tarjetas de búsqueda el precio pesa más que el nombre.
 - En la portada, «Cómo funciona» usa las mismas marcas que las garantías (los círculos numerados se descartaron en la 015).
 - En el ordenador, el título de una página casi no se distingue del de una tarjeta.
+- En la tarjeta de la cuenta, un correo largo se parte por la mitad de una palabra (visto al cerrar la 024).
 - Al pedir una reserva, la columna de la derecha no resume nada: ni con quién, ni qué días, ni cuánto.
 
 La cuenta queda fuera: la arregla la 024.
@@ -61,6 +63,7 @@ Como product owner, quiero revisar la app y sacar las capturas de las tiendas co
 3. **Búsqueda**: el nombre pesa más que el precio; «Nuevo» va como texto junto a la ciudad; la nota con estrellas cuando la hay.
 4. **Portada**: las garantías llevan cada una su icono (escudo, estrella, flecha de vuelta), para que no se confundan con los
    pasos de «Cómo funciona». Los pasos no se numeran con círculos: en la 015 ya se probaron y no gustaron.
+5. **Cuenta**: un correo largo cabe en una línea y, si no, se corta con puntos suspensivos; nunca se parte una palabra.
 
 ### 5. Un chat vacío invita a escribir (P3)
 
@@ -91,7 +94,7 @@ Como product owner, quiero revisar la app y sacar las capturas de las tiendas co
 
 ## Fuera de alcance
 
-- La cuenta (la 024).
+- La cuenta (la 024), salvo el correo de su tarjeta (historia 4).
 - El modo oscuro.
 - El mapa propio (la 012).
 
@@ -100,7 +103,7 @@ Como product owner, quiero revisar la app y sacar las capturas de las tiendas co
 Rover y Airbnb resumen la reserva al lado mientras eliges y ordenan la ficha alrededor de la foto de la persona. Se revisarán
 sus pantallas al hacer la maqueta.
 
-## Preguntas para el product owner
+## Respuestas del product owner (2026-12-19)
 
-1. ¿Te parecen bien las historias y el orden (1 a 5)?
-2. ¿Puedo usar fotos de un banco de imágenes de licencia libre (por ejemplo Unsplash o Pexels) para los datos de demostración?
+1. Las historias y su orden (1 a 5): sí.
+2. Fotos de un banco de imágenes de licencia libre para los datos de demostración: sí.
