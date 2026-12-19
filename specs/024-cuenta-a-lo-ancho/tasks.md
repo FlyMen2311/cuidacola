@@ -11,7 +11,7 @@ Una PR por tarea, en este orden, con `pnpm check` en verde y la prueba escrita a
 
 ## Historia 1: Mis mascotas (P1)
 
-- [ ] T002 [US1] La tarjeta (D4) en `features/pets/pet-card.tsx` y «Añadir mascota» (D7) en `features/pets/add-pet-card.tsx`;
+- [x] T002 [US1] La tarjeta (D4) en `features/pets/pet-card.tsx` y «Añadir mascota» (D7) en `features/pets/add-pet-card.tsx`;
       `app/pets.tsx` con `columns`. Prueba: con dos mascotas a 1440 px, las dos y «Añadir mascota» en la misma fila y con el mismo
       ancho (SC-2); la línea de cuidados en móvil y ordenador; «Añadir mascota» lleva a `/pet`.
 
