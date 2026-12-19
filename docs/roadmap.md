@@ -25,7 +25,7 @@
 | 021 | Fotos que nadie usa      | Limpieza periódica de los archivos del almacén que ya no usa nadie, por privacidad y coste; falta el ensayo en producción    | Hecha     |
 | 022 | Libro mayor del dinero   | Cada movimiento de dinero como asiento que nadie puede cambiar ni borrar, y comprobación diaria                              | Hecha     |
 | 023 | Pantallas grandes        | La cuenta en el ordenador con su menú a la vista, como Reservas, y el contenido alineado con la barra de arriba              | Hecha     |
-| 024 | La cuenta a lo ancho     | En el ordenador, las mascotas en cuadrícula, los formularios con su vista previa al lado, y nada acaba a medias              | En curso  |
+| 024 | La cuenta a lo ancho     | En el ordenador, las mascotas en cuadrícula, los formularios con su vista previa al lado, y nada acaba a medias              | Hecha     |
 
 Pendientes que dependen de cuentas o decisiones externas:
 

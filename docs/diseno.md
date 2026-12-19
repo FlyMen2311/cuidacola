@@ -64,5 +64,12 @@ Reglas que dejó la 020 y que siguen las pantallas nuevas:
   tarjeta y el menú a la izquierda (`features/account/frame.tsx`), sin flecha atrás, y la línea de la parte que se ve marcada
   (`Row` con `current`, que pone `aria-current`). El menú es el mismo de la lista del móvil (`features/account/menu.tsx`). `/account`
   lleva a `/profile`: cada parte tiene una sola dirección.
-- **Un formulario no se estira.** Dentro del marco, la parte de la derecha conserva su `max-w-xl` (576 px).
+- **Nada acaba a medias (024).** La parte de la derecha llega hasta el final de la barra:
+  - Las listas (mascotas, bloqueadas, mis datos) son una cuadrícula con `columns` (3 columnas desde 1280 px, o 2 con `columns={2}`);
+    las celdas de una fila miden lo mismo. «Añadir mascota» es una tarjeta más, al final.
+  - Un formulario no se estira (`max-w-xl`, 576 px) y lleva al lado, con `side`, lo que verán los demás: tu tarjeta en el perfil,
+    la mascota en su formulario y tu resultado de búsqueda en tu oferta. Cambia mientras escribes, está oculto a los lectores
+    de pantalla y se queda fijo al bajar. Por debajo de 1280 px va encima del formulario.
+  - Las fotos de tu casa enseñan sus 8 huecos desde el principio, el primero el doble de grande.
+  - Fuera de la cuenta, una página con una tarjeta al lado usa `aside` (pedir una revisión).
 - **El móvil no cambia**: una pantalla cada vez, con su flecha atrás.

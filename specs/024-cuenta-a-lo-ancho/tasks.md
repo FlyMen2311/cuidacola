@@ -42,5 +42,5 @@ Una PR por tarea, en este orden, con `pnpm check` en verde y la prueba escrita a
 
 ## Cierre
 
-- [ ] T009 Capturas a 1280, 1440 y 1920 px en la página de la maqueta, sección «Resultado»; recorrido completo de navegador en
+- [x] T009 Capturas a 1280, 1440 y 1920 px en la página de la maqueta, sección «Resultado»; recorrido completo de navegador en
       móvil y ordenador; axe sin fallos (SC-4); `docs/diseno.md`, roadmap y `HANDOFF.md`.
