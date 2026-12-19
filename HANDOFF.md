@@ -3,9 +3,12 @@
 - Folder: `~/Projects/cuidacola` inside WSL, the only copy. The old one in `C:\Projects\cuidacola` is emptied (2026-12-18);
   Windows kept the empty folder locked, so the owner removes it by hand.
   From Windows: `\\wsl.localhost\Ubuntu\home\litvi\Projects\cuidacola`; `code .` there opens VS Code.
-- Branch: `docs/close-023` (023 T006; spec 023 done).
+- Branch: `chore/measure-rest` (the chat lined up with the top bar).
 - Spec: none new. Retrospective plans for the 13 specs that had none (003, 005–015, 008b), approved by the owner on 2026-12-19.
-- Last task done: 023 T006, the close: screenshots for the owner at 1280, 1920 and 2560 px in the mockup page
+- Last task done: measured the desktop screens outside spec 023 (search, a booking, chat, sitter page, a pet, the gallery) at
+  1280 and 1920 px. Only the chat was off: `lg:px-6` instead of the bar's `px-8`, 8 px past the bar on each side. Fixed, and
+  `wide-screens.spec.js` now checks the chat at the four widths. The open booking ends 72 px before the bar on purpose (reading width).
+- Before: 023 T006, the close: screenshots for the owner at 1280, 1920 and 2560 px in the mockup page
   (https://claude.ai/artifact/VgQCafCWW3tTa4mmzfszVD), «Pantallas grandes» in `docs/diseno.md`, roadmap «Hecha». Spec 023 is done.
 - Before: 023 T005. Pages with a side column (asking for a booking, a sitter's page) are as wide as the top bar
   (`max-w-page`, no phone padding beside the column), and Reservas without bookings starts its one column at the logo.
