@@ -3,10 +3,14 @@
 - Folder: `~/Projects/cuidacola` inside WSL, the only copy. The old one in `C:\Projects\cuidacola` is emptied (2026-12-18);
   Windows kept the empty folder locked, so the owner removes it by hand.
   From Windows: `\\wsl.localhost\Ubuntu\home\litvi\Projects\cuidacola`; `code .` there opens VS Code.
-- Branch: `docs/plan-follow-ups` (documents only). PR #182 (`docs/photo-sweep-guide`, T004 of 021) is still open: when it
-  merges, keep this file's version where they conflict.
+- Branch: `test/real-payment-references`. PR #182 (`docs/photo-sweep-guide`, T004 of 021) is still open: when it merges,
+  keep this file's version where they conflict.
 - Spec: none new. Retrospective plans for the 13 specs that had none (003, 005–015, 008b), approved by the owner on 2026-12-19.
-- Last task done: what the approved plans proposed, in documents: 005 status and GeoNames, 007 FR-002, 008b story 2.4 and
+- Last task done: the browser journeys wrote every payment with the reference `sim_e2e`; now `'sim_' || booking_id`, as the
+  simulated gateway does. Found because migration 0033 failed on the local database: its opening entries hit
+  `ledger_entry_once_idx` on 391 test payments that shared references (fixed by hand there, local only). Real references never
+  repeat (Stripe ids, `sim_<booking>`), so production is safe; a staging database where the old journeys ran would not be.
+- Before: what the approved plans proposed, in documents: 005 status and GeoNames, 007 FR-002, 008b story 2.4 and
   FR-003, 011 stories 2–4 and FR-007–FR-012 (moderation, appeals, blocking as built), 013 status and navigation, 015 T002 and
   T005 ticked. New tasks: 006 T006, 009 T004, 010 T009, 012 T020 (map tiles) and T021 (second administrator). Roadmap: 006, 009,
   010 and 015 back to «En curso».
@@ -101,9 +105,8 @@
   dispute, reasons, view toggle, team panel): for T012.
   In the app (not in a browser) the search loads the photos of all the cards of a page at once: still to do, see D2 and T012.
   Build the images with `docker compose build`: with a service name the containers keep the old code without saying so.
-- Next task: the flaky fold (open problem below): reproduce `blocks.spec.js` and `reply-reports.spec.js` with `--repeat-each`
-  and fix the cause. Then 006 T006, 009 T004 and 010 T009 (tests, one PR each). The owner: 012 T021 (who is the second
-  administrator), T005 of 021, and the rest of 012.
+- Next task: 006 T006, 009 T004 and 010 T009 (tests, one PR each). The flaky fold stays open (below). The owner: 012 T021 (who
+  is the second administrator), T005 of 021, and the rest of 012.
 - `pnpm check`: passes on `main` after #195 (2026-12-18): 665 API tests, 172 app tests. This branch changes documents and the
   spec checker, whose tests pass (`pnpm specs`).
 - The owner asked (2026-12-17) if the web still has empty gaps: the account and the forms leave a lot of empty background from 1920 px.
@@ -124,7 +127,9 @@
     (`Fold`, `components/motion.tsx`), right after its content changed. The fold animates its height for 220 ms (`CHANGE`) with
     `overflow: hidden` while it moves, and here the click came about 80 ms after the confirmation appeared. Next: reproduce with
     `pnpm --filter e2e e2e blocks.spec.js reply-reports.spec.js --repeat-each=30` against the stack, then fix the cause (not a wait
-    in the test, constitution XI).
+    in the test, constitution XI). Tried on 2026-12-19: 120 of 120 passed with the usual workers; with `--workers=16`, 22 of 180
+    failed, but only from the load (21 times axe took over 5 s in `expect.poll(audit)`, once a 30 s timeout). The click that does
+    nothing never showed: the lead is still unproven. Next try: slow the CPU of the page (CDP `Emulation.setCPUThrottlingRate`).
   - Where the code does not meet the constitution yet: the plans of 003–015 wait for approval and list their own gaps (I, IV),
     only 012 and 022 have a task for their security review, and `main` is not protected on GitHub (the owner waits on it).
   - With Stripe keys in `.env`, 2 journeys of `search.spec.js` fail (accepting needs the payouts set up). Run them as CI does:
