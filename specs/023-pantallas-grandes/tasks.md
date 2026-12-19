@@ -20,7 +20,7 @@ Las decisiones (D1–D8) están en `plan.md`. Rutas relativas a `apps/app/src/`.
 
 ## Historia 2: todo empieza donde empieza el logo (P2)
 
-- [ ] T005 [US2] `Page` con `aside` a `lg:max-w-page` y el relleno de la barra (D7). Antes, una prueba en
+- [x] T005 [US2] `Page` con `aside` a `lg:max-w-page` y el relleno de la barra (D7). Antes, una prueba en
       `e2e/tests/wide-screens.spec.js` que mide los bordes del contenido frente a los de la barra en cuenta, reservas, pedir una
       reserva y la ficha de un cuidador, a 1280, 1440, 1920 y 2560 px, y que no hay desplazamiento lateral (R4).
 

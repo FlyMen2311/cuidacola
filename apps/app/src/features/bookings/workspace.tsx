@@ -35,9 +35,12 @@ export function Workspace({ selectedId }: { selectedId: string | null }) {
   return (
     <View nativeID={MAIN_ID} role="main" tabIndex={-1} className="flex-1 bg-cream outline-none">
       {none ? (
-        <ScrollView contentContainerClassName="w-full max-w-xl gap-4 self-center px-8 py-10">
-          {title}
-          <NoBookings />
+        // One column, but starting where the logo starts, like every other screen (spec 023).
+        <ScrollView contentContainerClassName="w-full max-w-page self-center px-8 py-10">
+          <View className="w-full max-w-xl gap-4">
+            {title}
+            <NoBookings />
+          </View>
         </ScrollView>
       ) : (
         <View className="w-full max-w-page flex-1 flex-row self-center">

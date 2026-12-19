@@ -1,0 +1,101 @@
+import { expect, test } from '@playwright/test';
+
+import { API, owner, sitter } from './helpers.js';
+import { unique } from './unique.js';
+
+// Spec 023, story 2: on a desktop the content starts where the logo of the top bar starts, and what
+// has a column beside it ends where the bar ends, at every width, so that nothing jumps from one
+// screen to the next. The bar is as wide as `max-w-page` (1280 px) with 32 px on each side.
+const WIDTHS = [1280, 1440, 1920, 2560];
+const PAGE = 1280;
+const PADDING = 32;
+
+/** Where the inside of the top bar starts and ends at this width. */
+const bar = (width) => {
+  const left = (width - Math.min(width, PAGE)) / 2 + PADDING;
+  return { left, right: left + Math.min(width, PAGE) - 2 * PADDING };
+};
+
+/**
+ * The leftmost and rightmost edges of what is drawn under the bar: boxes with a background,
+ * pictures and headings, but not the page itself, which is as wide as the window.
+ */
+const edges = (page) =>
+  page.evaluate(() => {
+    const width = window.innerWidth;
+    let left = Number.POSITIVE_INFINITY;
+    let right = 0;
+    for (const element of document.querySelectorAll('body *')) {
+      const box = element.getBoundingClientRect();
+      if (box.top < 72 || box.width === 0 || box.height === 0 || box.width > width * 0.9) continue;
+      const style = getComputedStyle(element);
+      if (style.visibility === 'hidden' || Number(style.opacity) === 0) continue;
+      const drawn =
+        style.backgroundColor !== 'rgba(0, 0, 0, 0)' ||
+        element.tagName === 'IMG' ||
+        element.getAttribute('role') === 'heading';
+      if (!drawn || element.closest('[aria-hidden="true"]')) continue;
+      // What sticks out of a box that clips it is not seen: the circles of a green header.
+      let from = box.left;
+      let to = box.right;
+      for (let up = element.parentElement; up; up = up.parentElement) {
+        if (getComputedStyle(up).overflowX === 'visible') continue;
+        const clip = up.getBoundingClientRect();
+        from = Math.max(from, clip.left);
+        to = Math.min(to, clip.right);
+      }
+      if (to <= from) continue;
+      left = Math.min(left, from);
+      right = Math.max(right, to);
+    }
+    return {
+      left: Math.round(left),
+      right: Math.round(right),
+      scroll: document.documentElement.scrollWidth,
+    };
+  });
+
+test('the content lines up with the top bar at every width', async ({
+  page,
+  playwright,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'the top bar is for desktops');
+  test.slow();
+  const name = `Vera${unique()}`;
+  const theirs = await playwright.request.newContext();
+  await sitter(theirs, name);
+  await theirs.dispose();
+  await owner(page.request);
+  const found = await (
+    await page.request.get(`${API}/sitters`, { params: { postalCode: '46006', radiusKm: 50 } })
+  ).json();
+  const sitterId = found.sitters.find((one) => one.firstName === name).id;
+
+  // What has a column beside it fills the bar; a part of the account keeps the width of its form (R3).
+  const screens = [
+    { path: '/profile', heading: 'Editar perfil', full: false },
+    { path: '/bookings', heading: 'Mis reservas', full: false },
+    { path: `/book?sitter=${sitterId}`, heading: `Reservar con ${name}`, full: true },
+    { path: `/sitters/${sitterId}`, heading: `${name} S.`, full: true },
+  ];
+
+  for (const width of WIDTHS) {
+    await page.setViewportSize({ width, height: 900 });
+    const expected = bar(width);
+    for (const screen of screens) {
+      await page.goto(screen.path);
+      await expect(page.getByRole('heading', { name: screen.heading, exact: true })).toBeVisible();
+      const logo = await page.getByRole('link', { name: 'Cuidacola' }).boundingBox();
+      expect(Math.round(logo.x), 'the logo starts the bar').toBe(expected.left);
+      await expect
+        .poll(() => edges(page), { message: `${screen.path} at ${width} px` })
+        .toMatchObject({
+          left: expected.left,
+          ...(screen.full ? { right: expected.right } : {}),
+          // R4: nothing scrolls sideways.
+          scroll: width,
+        });
+    }
+  }
+});
