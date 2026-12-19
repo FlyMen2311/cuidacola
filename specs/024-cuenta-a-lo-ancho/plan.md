@@ -41,6 +41,16 @@ Solo cambia la app (`apps/app`); la API no cambia. Rutas relativas a `apps/app/s
   el móvil cambiarían una pantalla que la spec deja igual (R1), y cada tarjeta ya se entiende por su texto y su botón.
 - **D9. Personas bloqueadas** usa `columns`; vacía, el aviso ocupa toda la fila (`col-span-full`).
 
+- **D10. La oferta** (`app/sitter.tsx`) usa `side` con `features/sitter/offer-preview.tsx`: la tarjeta de la búsqueda (la misma
+  pieza que pinta los resultados) y la cabecera de la ficha, desde los valores del formulario. Las partes van en tarjetas. En el
+  ordenador sale la tarjeta de la galería; en el móvil se queda, porque allí no hay menú al lado.
+- **D11. Las fotos de la casa** (`app/gallery.tsx`): una cuadrícula de 4 columnas con 8 huecos, el primero de 2 × 2 con «Elegir
+  fotos»; las normas en `side`. Los huecos ocupados enseñan la foto con «Quitar», como hoy.
+- **D12. Bloqueadas** (D9) lleva tarjeta con `Avatar` sin foto (la inicial), nombre y «Desde el …» con `blockedAt`, que la API ya
+  devuelve; el vacío usa el icono del escudo.
+- **D13. Pedir una revisión** (`app/appeal.tsx`) pasa al marco de página de la 023 (borde del logo) con `side` para los tres
+  pasos. **Cuenta borrada** (`app/goodbye.tsx`) quita `back`, añade la marca y «Crear otra cuenta» (a `/sign-up`).
+
 ## Cómo cumple la constitución
 
 - **I (spec antes que código):** spec aprobada con la maqueta; este plan, aprobado antes de programar.

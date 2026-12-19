@@ -1,7 +1,7 @@
 # Tareas de la spec 024: La cuenta a lo ancho
 
 Una PR por tarea, en este orden, con `pnpm check` en verde y la prueba escrita antes del código (principio IV). Las decisiones
-(D1–D9) están en `plan.md`. Rutas relativas a `apps/app/src/`.
+(D1–D13) están en `plan.md`. Rutas relativas a `apps/app/src/`.
 
 ## Base
 
@@ -26,10 +26,21 @@ Una PR por tarea, en este orden, con `pnpm check` en verde y la prueba escrita a
 
 ## Historia 3: Nada acaba a medias (P2)
 
-- [ ] T005 [US3] Mis datos (D8) y personas bloqueadas (D9). Prueba: a 1440 px las dos tarjetas de mis datos en una fila; bloqueadas
-      vacía, el aviso a todo el ancho.
+- [ ] T005 [US3] Mis datos (D8) y personas bloqueadas (D9, D12). Prueba: a 1440 px las dos tarjetas de mis datos en una fila;
+      bloqueadas con la fecha; vacía, el aviso a todo el ancho.
+
+## Historia 4: La oferta y las fotos del cuidador (P2)
+
+- [ ] T006 [US4] La oferta con su vista previa (D10). Prueba: al cambiar el precio, la tarjeta de la búsqueda cambia; en el
+      ordenador no está la tarjeta de la galería y en el móvil sí.
+- [ ] T007 [US4] Las fotos de la casa (D11). Prueba: sin fotos se ven 8 huecos; al subir una, ocupa el primero.
+
+## Historia 5: Las pantallas sueltas (P3)
+
+- [ ] T008 [US5] Pedir una revisión y cuenta borrada (D13). Prueba: la revisión empieza en el borde del logo a 1280–2560 px; la
+      cuenta borrada no tiene botón de volver y «Crear otra cuenta» lleva al registro.
 
 ## Cierre
 
-- [ ] T006 Capturas a 1280, 1440 y 1920 px en la página de la maqueta, sección «Resultado»; recorrido completo de navegador en
+- [ ] T009 Capturas a 1280, 1440 y 1920 px en la página de la maqueta, sección «Resultado»; recorrido completo de navegador en
       móvil y ordenador; axe sin fallos (SC-4); `docs/diseno.md`, roadmap y `HANDOFF.md`.

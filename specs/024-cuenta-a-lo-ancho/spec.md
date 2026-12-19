@@ -52,8 +52,31 @@ Como persona que rellena su perfil o el de una mascota en un ordenador, quiero v
 **Aceptación:**
 
 1. **Mis datos**: «Descargar» y «Borrar» son dos tarjetas lado a lado que llegan hasta el final de la barra.
-2. **Personas bloqueadas**: la lista es una cuadrícula como la de las mascotas; vacía, el aviso ocupa todo el ancho.
+2. **Personas bloqueadas**: la lista es una cuadrícula como la de las mascotas; cada tarjeta lleva la inicial, el nombre, desde
+   cuándo y «Desbloquear» como botón secundario. Vacía, el aviso ocupa todo el ancho, con un escudo en vez del perro.
 3. **Ninguna parte de la cuenta** acaba más de 32 px antes del final de la barra en un ordenador de 1280 px o más.
+
+### 4. La oferta y las fotos del cuidador (P2)
+
+Como cuidador en un ordenador, quiero ver cómo me verán mientras escribo mi oferta, y dónde irán las fotos de mi casa.
+
+**Aceptación:**
+
+1. **Tu oferta**: el formulario va por partes («Sobre ti», «Servicios y precios», «Cuándo puedes»), cada una en su tarjeta, y a
+   la derecha está mi tarjeta de la búsqueda y la cabecera de mi ficha, que cambian mientras escribo. La tarjeta «Las fotos de
+   tu casa» sale de la oferta en el ordenador (ya está en el menú); queda un enlace en la vista previa.
+2. **Las fotos de tu casa**: se ven los ocho huecos desde el principio, el primero grande; las normas van al lado. Con fotos,
+   cada hueco enseña la suya.
+3. Los botones de guardar y de elegir fotos tienen el ancho de su texto.
+
+### 5. Las pantallas sueltas de la cuenta (P3)
+
+**Aceptación:**
+
+1. **Pedir una revisión** empieza donde el logo, con el motivo y el formulario a la izquierda y, a la derecha, qué pasa después
+   en tres pasos.
+2. **Cuenta borrada** no tiene flecha de volver (ya no hay cuenta a la que volver); lleva una marca de hecho, «Volver al inicio»
+   y «Crear otra cuenta».
 
 ## Reglas
 
@@ -64,7 +87,8 @@ Como persona que rellena su perfil o el de una mascota en un ordenador, quiero v
 
 ## Cómo se mide
 
-- **SC-1**: a 1280, 1440, 1920 y 2560 px, mascotas, perfil, añadir mascota, mis datos y bloqueadas acaban donde acaba la barra
+- **SC-1**: a 1280, 1440, 1920 y 2560 px, mascotas, perfil, añadir mascota, mis datos, bloqueadas, la oferta, las fotos de la
+  casa y pedir una revisión acaban donde acaba la barra
   (lo comprueba `e2e/tests/wide-screens.spec.js`).
 - **SC-2**: con dos mascotas, a 1440 px las dos están en la misma fila.
 - **SC-3**: la vista previa de una mascota cambia al escribir su nombre.
@@ -78,7 +102,6 @@ Como persona que rellena su perfil o el de una mascota en un ordenador, quiero v
 
 ## Fuera de alcance
 
-- La oferta del cuidador y su galería (se revisan aparte con un cuidador de prueba).
 - Poner fotos de mascotas desde la lista (ya se hace al editarla).
 - El móvil, salvo la línea de cuidados.
 
@@ -95,3 +118,6 @@ hace Gudog sin cuenta.
 2. **La línea de cuidados en el móvil:** sí. Respondió «sí» sin separar las dos preguntas; lo tomo como sí a las dos (era la
    recomendada).
 3. Pidió hacerlo «lo mejor posible, con varias vueltas».
+4. **Ampliación (mismo día):** a la pregunta «¿has revisado todas las pantallas?» respondió «sí, revisa todas las pantallas y
+   mejóralas». Entran la oferta y las fotos del cuidador, las tarjetas de bloqueadas, pedir una revisión y la cuenta borrada
+   (historias 3.2, 4 y 5), con su maqueta (secciones 5 a 9).
