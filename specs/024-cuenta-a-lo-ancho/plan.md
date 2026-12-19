@@ -20,10 +20,19 @@ Solo cambia la app (`apps/app`); la API no cambia. Rutas relativas a `apps/app/s
 - **D4. La tarjeta de una mascota es una sola pieza** (`features/pets/pet-card.tsx`): foto o dibujo, nombre, especie · tamaño ·
   edad y, si tiene cuidados, la primera línea en un recuadro (`numberOfLines={1}`). La usan la lista (pulsable, lleva a editar)
   y la vista previa (D5). La edad se calcula como hoy.
-- **D5. La vista previa de una mascota** sale de los valores del formulario (`useWatch`), con «Lo que verá el cuidador» encima.
-  Es solo para mirar (R4): no se pulsa y está oculta a los lectores de pantalla (`aria-hidden`), que ya leen el formulario. Al
-  editar, la foto y sus botones («Cambiar foto», «Quitar») van con la vista previa, porque son parte de la tarjeta. Solo en el
-  ordenador; en el móvil el formulario no cambia.
+- **D5. Añadir o editar una mascota, rediseñada** tras la revisión del product owner («que no parezca algo barato»; maqueta,
+  sección 2). En el ordenador:
+  - El formulario va en una tarjeta con dos partes: «Quién es» (nombre, qué es, tamaño, año) y «Lo que tiene que saber el
+    cuidador» (cuidados, con la pista «Comida, medicinas, manías, miedos… Cuanto más cuentes, mejor la cuidarán»).
+  - «Qué es» se elige con el dibujo de cada especie (`PetBadge`), en tres casillas; «Otro», con un «+».
+  - El tamaño es un selector de tres partes con la elegida en blanco.
+  - Junto al año sale la edad al momento («4 años»); vacío o imposible, nada.
+  - Abajo, a la derecha, «Cancelar» (vuelve a «Mis mascotas») y «Guardar mascota» del ancho de su texto.
+  - La vista previa sale de los valores del formulario (`useWatch`), con «Lo que verá el cuidador» y un ojo encima: la banda
+    verde con sus círculos, la foto o el dibujo grande montado sobre ella, el nombre, las etiquetas (especie, tamaño, edad) y
+    los cuidados con su icono. Es solo para mirar (R4): no se pulsa y está oculta a los lectores de pantalla (`aria-hidden`),
+    que ya leen el formulario. Al editar, la foto y sus botones («Cambiar foto», «Quitar») van con ella.
+    En el móvil el formulario no cambia (R1); las casillas con dibujo y el selector de tamaño quedan para la 025 si se aprueba.
 - **D6. «Así te ven los demás»** (`MyPhoto`) pasa a ser el `side` del perfil. En el móvil queda donde está.
 - **D7. «Añadir mascota» en el ordenador es la última celda de la cuadrícula** (`features/pets/add-pet-card.tsx`): borde
   discontinuo `line`, el «+» en un círculo `forest-soft` y el texto al lado, en una línea, centrados; ocupa el alto de su fila.
