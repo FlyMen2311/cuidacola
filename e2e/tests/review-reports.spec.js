@@ -37,6 +37,10 @@ test('someone without an account reports a review, and the team hides its commen
   await expect(page.getByText(comment)).toBeVisible();
 
   const team = await panel(browser);
+  // Until one is chosen, the right column says what to do, in the words of this tab.
+  await expect(
+    team.getByText('Elige una valoración o una respuesta de la lista para verla aquí.'),
+  ).toBeVisible();
   await decide(team, comment, 'Ocultar el comentario', 'Insulta a quien cuidó del animal.');
   await expect(team.getByText('Si hay que volver a mostrarla completa')).toBeVisible();
   await expect.poll(() => audit(team)).toEqual([]);

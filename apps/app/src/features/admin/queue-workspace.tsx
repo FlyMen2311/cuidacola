@@ -19,6 +19,7 @@ export function QueueWorkspace({
   tab,
   title,
   none,
+  pick,
   state,
   reload,
   open = [],
@@ -29,6 +30,8 @@ export function QueueWorkspace({
   tab: Parameters<typeof AdminTabs>[0]['current'];
   title: string;
   none: string;
+  /** What the right column says until one is chosen, in the words of the tab. */
+  pick: string;
   state: { data: unknown } | { failure: string } | null;
   reload: () => void;
   open?: ReactElement[];
@@ -77,7 +80,7 @@ export function QueueWorkspace({
               <Float>
                 <Pet kind="dog" size={120} />
               </Float>
-              <Text className="text-center text-base">{t('admin.texts.pick')}</Text>
+              <Text className="text-center text-base">{pick}</Text>
             </View>
           )}
         </FilePane>

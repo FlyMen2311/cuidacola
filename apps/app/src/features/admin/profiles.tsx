@@ -51,6 +51,7 @@ export function ProfilesWorkspace({ selected }: { selected: string | null }) {
       tab="profiles"
       title={t('admin.profiles.title')}
       none={t('admin.profiles.none')}
+      pick={t('admin.profiles.pick')}
       state={state}
       reload={reload}
       open={queue?.open.map((one) => (
