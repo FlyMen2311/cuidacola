@@ -1,6 +1,8 @@
 import type { Href } from 'expo-router';
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
+
+import { useDesktop } from '../hooks/use-desktop';
 import { AuthPage } from './auth-page';
 import { Rise } from './motion';
 import { Page } from './page';
@@ -41,6 +43,7 @@ export function Screen({
   account,
   children,
 }: Props) {
+  const desktop = useDesktop();
   if (art && split) {
     return (
       <AuthPage title={title} subtitle={subtitle} error={error} art={art} back={back}>
@@ -78,8 +81,18 @@ export function Screen({
   }
 
   return (
-    <Page back={back} title={title} error={error} columns={columns} side={side} account={account}>
-      {subtitle ? <Text className={columns ? 'col-span-full' : ''}>{subtitle}</Text> : null}
+    <Page
+      back={back}
+      title={title}
+      error={error}
+      columns={columns}
+      side={side}
+      account={account}
+      intro={side && account && desktop ? subtitle : undefined}
+    >
+      {subtitle && !(side && account && desktop) ? (
+        <Text className={columns ? 'col-span-full' : ''}>{subtitle}</Text>
+      ) : null}
       {/* A list's cards are the cells of the grid themselves; each one rises by itself. */}
       {columns ? (
         children

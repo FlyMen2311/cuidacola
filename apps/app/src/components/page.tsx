@@ -105,7 +105,8 @@ export function Page({
     return (
       <AccountPage
         title={title}
-        intro={hero && heroOnPhone ? intro : undefined}
+        // With something beside it, the words under the title stay with the title, above both.
+        intro={(hero && heroOnPhone) || side ? intro : undefined}
         error={error}
         columns={columns}
         side={side}
