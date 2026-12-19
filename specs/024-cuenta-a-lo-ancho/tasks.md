@@ -19,7 +19,7 @@ Una PR por tarea, en este orden, con `pnpm check` en verde y la prueba escrita a
 
 - [x] T003 [US2] El perfil con «Así te ven los demás» como `side` (D6). Prueba: a 1440 px la tarjeta está a la derecha del
       formulario y sigue a la vista al bajar; a 1100 px, encima; en el móvil, donde estaba.
-- [ ] T004 [US2] Añadir o editar una mascota rediseñada (D5) en `app/pet.tsx`, con la vista previa en
+- [x] T004 [US2] Añadir o editar una mascota rediseñada (D5) en `app/pet.tsx`, con la vista previa en
       `features/pets/pet-preview.tsx`. Prueba: al escribir el nombre, la vista previa cambia (SC-3); al escribir el año, sale la
       edad; se elige la especie con su casilla y el teclado; la vista previa está oculta a los lectores de pantalla; al editar, la
       foto y sus botones están con ella; «Cancelar» vuelve a «Mis mascotas».
