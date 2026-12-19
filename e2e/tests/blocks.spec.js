@@ -1,6 +1,9 @@
 import { expect, test } from '@playwright/test';
 import { API, origin, owner, sitter } from './helpers.js';
+import { probe } from './probe.js';
 import { unique } from './unique.js';
+
+probe();
 
 const day = (offset) => new Date(Date.now() + offset * 864e5).toISOString().slice(0, 10);
 
