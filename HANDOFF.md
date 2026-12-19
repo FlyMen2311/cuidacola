@@ -3,10 +3,16 @@
 - Folder: `~/Projects/cuidacola` inside WSL, the only copy. The old one in `C:\Projects\cuidacola` is emptied (2026-12-18);
   Windows kept the empty folder locked, so the owner removes it by hand.
   From Windows: `\\wsl.localhost\Ubuntu\home\litvi\Projects\cuidacola`; `code .` there opens VS Code.
-- Branch: `test/dispute-journey` (010 T009). PR #182 (`docs/photo-sweep-guide`, T004 of 021) is still open: when it merges,
+- Branch: `fix/fold-press` (no spec: a bug). PR #182 (`docs/photo-sweep-guide`, T004 of 021) is still open: when it merges,
   keep this file's version where they conflict.
 - Spec: none new. Retrospective plans for the 13 specs that had none (003, 005–015, 008b), approved by the owner on 2026-12-19.
-- Last task done: 010 T009. `e2e/tests/disputes.spec.js`: the owner opens a dispute with a photo from the booking (inside
+- Last task done: the flaky click of `blocks.spec.js` and `reply-reports.spec.js` is fixed. Caught by the draft PR #203 (closed),
+  which logged the page's events: pressing a button of a fold while it opens gave it the focus, the browser scrolled the opening
+  box (`overflow: hidden` can be scrolled) to show it, and the release landed on another element, so the click was lost. Real
+  people could lose a press the same way. `Unfold` (`components/motion.tsx`) now clips with `overflow: clip` on the web, which
+  cannot be scrolled. New test in `blocks.spec.js`: focusing a button while the fold opens scrolls nothing (failed 6 of 10
+  before, 40 of 40 after).
+- Before: 010 T009. `e2e/tests/disputes.spec.js`: the owner opens a dispute with a photo from the booking (inside
   «Ayuda con esta reserva»), one administrator decides it on the panel, the sitter asks for a review, the first one is told
   somebody else must decide it, another administrator decides it, the money goes back and both see the final reason. 20 of 20 in
   a row. It found a bug: the cards of the dispute list were named only «Dueño · Cuidador» while they show four lines (WCAG 2.5.3,
@@ -117,8 +123,8 @@
   dispute, reasons, view toggle, team panel): for T012.
   In the app (not in a browser) the search loads the photos of all the cards of a page at once: still to do, see D2 and T012.
   Build the images with `docker compose build`: with a service name the containers keep the old code without saying so.
-- Next task: nothing left that does not need the owner. The flaky fold stays open (below). The owner: 012 T021 (who is the
-  second administrator), T005 of 021, the rest of 012, and 020 T014.
+- Next task: nothing left that does not need the owner. The owner: 012 T021 (who is the second administrator), T005 of 021,
+  the rest of 012, and 020 T014.
 - `pnpm check`: passes on `main` after #195 (2026-12-18): 665 API tests, 172 app tests. This branch changes documents and the
   spec checker, whose tests pass (`pnpm specs`).
 - The owner asked (2026-12-17) if the web still has empty gaps: the account and the forms leave a lot of empty background from 1920 px.
@@ -128,27 +134,6 @@
     No path writes other figures than the payment's, so it should not happen; if it does, it needs a decision (another spec).
   - The API connects to PostgreSQL as the superuser that owns the tables: it could switch off the append-only triggers
     (`ledger_entry`, `dispute_decision`, `report_decision`, `appeal_decision`, `text_decision`) without a migration. See T008 of 022.
-  - `e2e/tests/reply-reports.spec.js` ("an answer is reported from the booking after the session ended") failed in CI on #185
-    (2026-12-18): «Gracias, hemos recibido tu denuncia.» not seen in 5 s after «Enviar denuncia»; it passed on rerun. Second time
-    (see the note of T012 of 020). Cause not found yet: CI kept no Playwright traces then. Either the click on the reason did not register
-    (`ReportSection` then shows «elige un motivo») or the request took over 5 s. Since #195 a failed journey uploads
-    `playwright-results` (trace and error context, 14 days): next time, open its `trace.zip` with `npx playwright show-trace`.
-  - `e2e/tests/blocks.spec.js` (mobile-web) failed the same way on #196 (2026-12-19), with a trace this time: «Sí, bloquear» was
-    clicked (visible, enabled, stable, no interception, at y 674) and **no request left the page**: no `POST /me/blocks`, so
-    «Has bloqueado a…» never came. Lead, not proven: both flaky journeys click inside the fold «Ayuda con esta reserva»
-    (`Fold`, `components/motion.tsx`), right after its content changed. The fold animates its height for 220 ms (`CHANGE`) with
-    `overflow: hidden` while it moves, and here the click came about 80 ms after the confirmation appeared. Next: reproduce with
-    `pnpm --filter e2e e2e blocks.spec.js reply-reports.spec.js --repeat-each=30` against the stack, then fix the cause (not a wait
-    in the test, constitution XI). Tried on 2026-12-19: 120 of 120 passed with the usual workers; with `--workers=16`, 22 of 180
-    failed, but only from the load (21 times axe took over 5 s in `expect.poll(audit)`, once a 30 s timeout). The click that does
-    nothing never showed: the lead is still unproven. Also tried: the page's CPU 6 times slower (89 of 90 passed; the one failure
-    was a text slow to show, not the click) and 20 times slower (48 of 48). Read again in the trace of #196: after the click the
-    button never showed its loading state and the confirmation stayed until the end, so `onPress` never ran and nothing
-    remounted the section; `block()` sends the request at once. In react-native-web 0.21 (`usePressEvents/PressResponder.js`) a
-    click that reaches a `Pressable` only skips `onPress` if it is disabled, after a long press, or if a text selection ended
-    the press (`_selectionTerminated`); or the click went to another element because the button's node was replaced between
-    mousedown and mouseup. Next: in a draft PR, log `pointerdown`, `mousedown`, `mouseup`, `click` and `selectionchange` with
-    their targets in both journeys, and run CI until it fails once.
   - Where the code does not meet the constitution yet: the plans of 003–015 wait for approval and list their own gaps (I, IV),
     only 012 and 022 have a task for their security review, and `main` is not protected on GitHub (the owner waits on it).
   - With Stripe keys in `.env`, 2 journeys of `search.spec.js` fail (accepting needs the payouts set up). Run them as CI does:
