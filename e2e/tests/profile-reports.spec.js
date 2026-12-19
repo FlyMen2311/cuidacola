@@ -146,6 +146,7 @@ test('somebody else of the team undoes a measure', async ({ page, browser }) => 
 test('a sitter suspended for their profile asks for a review, and the team lifts it', async ({
   page,
   browser,
+  isMobile,
 }) => {
   const sitterEmail = await sitter(page.request, 'Vera', EVERY_DAY);
   const [{ id }] = await query('select id from "user" where email = $1', [sitterEmail]);
@@ -170,6 +171,14 @@ test('a sitter suspended for their profile asks for a review, and the team lifts
     .toContain('Tu cuenta de Cuidacola está suspendida');
   await page.goto(await confirmationFor(page.request, sitterEmail));
   await expect(page.getByText(reason)).toBeVisible();
+  // On a desktop what happens next is said beside the form (spec 024, D13).
+  if (!isMobile) {
+    const next = page.getByRole('heading', { name: 'Qué pasa después' });
+    const field = page.getByLabel('Cuéntanos tu versión');
+    await expect(next).toBeVisible();
+    const box = await field.boundingBox();
+    expect((await next.boundingBox()).x).toBeGreaterThan(box.x + box.width);
+  }
   await expect.poll(() => audit(page)).toEqual([]);
   await page.getByLabel('Cuéntanos tu versión').fill('Nunca he pedido dinero por fuera.');
   await page.getByRole('button', { name: 'Pedir la revisión' }).click();

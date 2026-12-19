@@ -222,7 +222,8 @@
   "goodbye": {
     "title": "Cuenta borrada",
     "subtitle": "Hemos borrado tus datos y te hemos enviado un correo para confirmarlo.",
-    "home": "Volver al inicio"
+    "home": "Volver al inicio",
+    "again": "Crear otra cuenta"
   },
   "sitter": {
     "body": "Cuida mascotas cerca de ti y cobra por ello.",
@@ -1054,7 +1055,13 @@
     "waiting": "Otra persona del equipo lo está revisando. Te responderemos por correo.",
     "decided": "Ya está revisado. Te lo hemos enviado por correo.",
     "closed": "Ya no se puede pedir una revisión de esta suspensión.",
-    "home": "Ir al inicio"
+    "home": "Ir al inicio",
+    "next": {
+      "title": "Qué pasa después",
+      "tell": "Cuentas tu versión. Solo se puede pedir una vez.",
+      "read": "La lee otra persona del equipo, distinta de la que decidió.",
+      "answer": "Te responde por correo, y su decisión es definitiva."
+    }
   },
   "payouts": {
     "title": "Cobros",

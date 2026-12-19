@@ -24,6 +24,8 @@ type Props = {
   side?: ReactNode;
   /** A part of the account: beside its menu on a desktop (spec 023). */
   account?: boolean;
+  /** Outside the account, a card beside the page on a desktop, from the logo's edge (see `Page`). */
+  aside?: ReactNode;
   children: ReactNode;
 };
 
@@ -41,6 +43,7 @@ export function Screen({
   columns,
   side,
   account,
+  aside,
   children,
 }: Props) {
   const desktop = useDesktop();
@@ -60,6 +63,7 @@ export function Screen({
         heroOnPhone
         account={account}
         side={side}
+        aside={aside}
         error={error}
         hero={
           <View className="w-full items-center gap-3 bg-forest px-6 pt-16 pb-14">

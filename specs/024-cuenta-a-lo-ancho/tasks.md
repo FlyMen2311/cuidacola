@@ -37,7 +37,7 @@ Una PR por tarea, en este orden, con `pnpm check` en verde y la prueba escrita a
 
 ## Historia 5: Las pantallas sueltas (P3)
 
-- [ ] T008 [US5] Pedir una revisión y cuenta borrada (D13). Prueba: la revisión empieza en el borde del logo a 1280–2560 px; la
+- [x] T008 [US5] Pedir una revisión y cuenta borrada (D13). Prueba: la revisión empieza en el borde del logo a 1280–2560 px; la
       cuenta borrada no tiene botón de volver y «Crear otra cuenta» lleva al registro.
 
 ## Cierre
