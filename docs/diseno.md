@@ -48,8 +48,21 @@ Reglas que dejó la 020 y que siguen las pantallas nuevas:
   (`Fold`) o va a una hoja (`Sheet`): el precio, las valoraciones, la ayuda.
 - **La portada busca.** Qué necesitas, código postal y «Buscar cuidador», sin pasar por otra pantalla.
 - **Las tarjetas enseñan la casa** cuando hay fotos; la foto se pide solo cuando la tarjeta está cerca, también en la app.
-- **La cuenta es una lista de filas** (`Rows`, `Row`): cabe sin desplazarse en un móvil de 390 × 844. En el ordenador, quién eres en
-  una tarjeta a la izquierda y las filas en una columna.
+- **La cuenta es una lista de filas** (`Rows`, `Row`): cabe sin desplazarse en un móvil de 390 × 844. En el ordenador la lista es el
+  menú de la izquierda de cada parte de la cuenta (ver «Pantallas grandes»).
 - **Se elige con el teclado**: lo que hace de radio, casilla, interruptor o pestaña responde a la barra espaciadora (`PressableScale`).
 - **Sin huecos en el ordenador**: si una segunda columna no tiene nada que enseñar, no se pinta; la barra de arriba marca siempre la
   sección en la que estás.
+
+## Pantallas grandes (023)
+
+- **Todo empieza donde empieza el logo.** En el ordenador el contenido va dentro del ancho de la barra de arriba (`max-w-page`, 1280
+  px, con `px-8`): empieza en el borde del logo y, si tiene columna al lado, acaba donde acaba la barra. Así nada salta de sitio al
+  cambiar de pantalla. Lo mide `e2e/tests/wide-screens.spec.js` a 1280, 1440, 1920 y 2560 px. La portada y las pantallas sin barra
+  (entrar, crear cuenta) son la excepción.
+- **La cuenta, como Reservas.** Cada parte de la cuenta usa `Page` (o `Screen`) con `account`: en el ordenador se pinta con tu
+  tarjeta y el menú a la izquierda (`features/account/frame.tsx`), sin flecha atrás, y la línea de la parte que se ve marcada
+  (`Row` con `current`, que pone `aria-current`). El menú es el mismo de la lista del móvil (`features/account/menu.tsx`). `/account`
+  lleva a `/profile`: cada parte tiene una sola dirección.
+- **Un formulario no se estira.** Dentro del marco, la parte de la derecha conserva su `max-w-xl` (576 px).
+- **El móvil no cambia**: una pantalla cada vez, con su flecha atrás.
