@@ -17,7 +17,7 @@ Una PR por tarea, en este orden, con `pnpm check` en verde y la prueba escrita a
 
 ## Historia 2: Un formulario enseña cómo quedará (P1)
 
-- [ ] T003 [US2] El perfil con «Así te ven los demás» como `side` (D6). Prueba: a 1440 px la tarjeta está a la derecha del
+- [x] T003 [US2] El perfil con «Así te ven los demás» como `side` (D6). Prueba: a 1440 px la tarjeta está a la derecha del
       formulario y sigue a la vista al bajar; a 1100 px, encima; en el móvil, donde estaba.
 - [ ] T004 [US2] Añadir o editar una mascota rediseñada (D5) en `app/pet.tsx`, con la vista previa en
       `features/pets/pet-preview.tsx`. Prueba: al escribir el nombre, la vista previa cambia (SC-3); al escribir el año, sale la

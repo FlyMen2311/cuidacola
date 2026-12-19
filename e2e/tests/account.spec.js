@@ -93,7 +93,13 @@ test('sign up, confirm the email, and sign in again', async ({ page, request, is
 
   // The photo is changed with the rest of the profile, where it says how the others see me.
   await page.getByRole('link', { name: 'Añadir mi foto' }).click();
-  await expect(page.getByRole('main').getByText('Ana G. · Valencia')).toBeVisible();
+  // On a desktop the card is beside the form, where the name and the town have a line each (spec 024, D6).
+  const main = page.getByRole('main');
+  if (isMobile) await expect(main.getByText('Ana G. · Valencia')).toBeVisible();
+  else {
+    await expect(main.getByText('Ana G.', { exact: true })).toBeVisible();
+    await expect(main.getByText('Valencia', { exact: true })).toBeVisible();
+  }
   await page.getByRole('textbox', { name: 'Municipio' }).fill('Torrent');
 
   const chooser = page.waitForEvent('filechooser');

@@ -9,12 +9,14 @@ import { Screen } from '../../components/screen';
 import { Button } from '../../components/ui/button';
 import { ChipGroup } from '../../components/ui/chip-group';
 import { TextField } from '../../components/ui/text-field';
+import { useDesktop } from '../../hooks/use-desktop';
 import { type Me, updateProfile, updateSitter } from './api';
 import { MyPhoto } from './my-photo';
 import { profileSchema } from './schema';
 
 /** Completes the profile of a new account, and edits it afterwards. */
 export function ProfileForm({ me, reload }: { me: Me; reload: () => void }) {
+  const desktop = useDesktop();
   const { t } = useTranslation();
   const router = useRouter();
   const { intent } = useLocalSearchParams<{ intent?: string }>();
@@ -42,9 +44,16 @@ export function ProfileForm({ me, reload }: { me: Me; reload: () => void }) {
     if (isNew && role === 'sitter') router.push('/sitter');
   });
 
+  // How others see you: beside the form on a desktop (spec 024, D6), above it on a phone.
+  const photo =
+    !isNew && me.preview ? (
+      <MyPhoto photo={me.photo} preview={me.preview} reload={reload} beside={desktop} />
+    ) : null;
+
   return (
     <Screen
       account={!isNew}
+      side={desktop ? photo : undefined}
       back={isNew ? '/' : '/account'}
       art={<PetBadge kind="dog" size={72} tone="sun" />}
       title={isNew ? t('profile.welcome', { name: me.account.name }) : t('profile.edit')}
@@ -62,9 +71,9 @@ export function ProfileForm({ me, reload }: { me: Me; reload: () => void }) {
             label: t(`profile.role.${value}`),
           }))}
         />
-      ) : me.preview ? (
-        <MyPhoto photo={me.photo} preview={me.preview} reload={reload} />
-      ) : null}
+      ) : desktop ? null : (
+        photo
+      )}
       <TextField
         control={control}
         name="firstName"
