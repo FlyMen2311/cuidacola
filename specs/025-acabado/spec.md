@@ -17,7 +17,7 @@ repiten en muchas pantallas:
 - En la ficha del cuidador la foto va centrada en la banda y el nombre a la izquierda, debajo.
 - Un chat sin mensajes es un hueco en blanco con dos frases grises.
 - En las tarjetas de búsqueda el precio pesa más que el nombre.
-- En la portada, «Cómo funciona» usa las mismas marcas que las garantías.
+- En la portada, «Cómo funciona» usa las mismas marcas que las garantías (los círculos numerados se descartaron en la 015).
 - En el ordenador, el título de una página casi no se distingue del de una tarjeta.
 - Al pedir una reserva, la columna de la derecha no resume nada: ni con quién, ni qué días, ni cuánto.
 
@@ -59,7 +59,8 @@ Como product owner, quiero revisar la app y sacar las capturas de las tiendas co
    lado. **En el móvil** sigue a todo lo ancho.
 2. **En el ordenador**, el título de una página mide 32 px; el de una tarjeta, entre 18 y 20.
 3. **Búsqueda**: el nombre pesa más que el precio; «Nuevo» va como texto junto a la ciudad; la nota con estrellas cuando la hay.
-4. **Portada**: los pasos de «Cómo funciona» van numerados y con su dibujo; las garantías, cada una con su icono.
+4. **Portada**: las garantías llevan cada una su icono (escudo, estrella, flecha de vuelta), para que no se confundan con los
+   pasos de «Cómo funciona». Los pasos no se numeran con círculos: en la 015 ya se probaron y no gustaron.
 
 ### 5. Un chat vacío invita a escribir (P3)
 
