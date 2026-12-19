@@ -103,7 +103,9 @@ export function SubstitutesSection({ booking }: { booking: Booking }) {
           })}
         </>
       ) : null}
-      {another}
+      {/* Only once the list is in: drawn earlier, it would jump down when the cards arrive, and a press
+          at that moment would land on a card or on nothing. */}
+      {found === null ? null : another}
     </View>
   );
 }
