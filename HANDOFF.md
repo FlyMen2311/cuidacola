@@ -3,9 +3,11 @@
 - Folder: `~/Projects/cuidacola` inside WSL, the only copy. The old one in `C:\Projects\cuidacola` is emptied (2026-12-18);
   Windows kept the empty folder locked, so the owner removes it by hand.
   From Windows: `\\wsl.localhost\Ubuntu\home\litvi\Projects\cuidacola`; `code .` there opens VS Code.
-- Branch: `feat/align-wide-pages` (023 T005).
+- Branch: `docs/close-023` (023 T006; spec 023 done).
 - Spec: none new. Retrospective plans for the 13 specs that had none (003, 005–015, 008b), approved by the owner on 2026-12-19.
-- Last task done: 023 T005. Pages with a side column (asking for a booking, a sitter's page) are as wide as the top bar
+- Last task done: 023 T006, the close: screenshots for the owner at 1280, 1920 and 2560 px in the mockup page
+  (https://claude.ai/artifact/VgQCafCWW3tTa4mmzfszVD), «Pantallas grandes» in `docs/diseno.md`, roadmap «Hecha». Spec 023 is done.
+- Before: 023 T005. Pages with a side column (asking for a booking, a sitter's page) are as wide as the top bar
   (`max-w-page`, no phone padding beside the column), and Reservas without bookings starts its one column at the logo.
   `e2e/tests/wide-screens.spec.js` measures, at 1280, 1440, 1920 and 2560 px, that account, bookings, asking for a booking and a
   sitter's page start at the logo, that the last two end where the bar ends, and that nothing scrolls sideways.
@@ -143,7 +145,7 @@
   dispute, reasons, view toggle, team panel): for T012.
   In the app (not in a browser) the search loads the photos of all the cards of a page at once: still to do, see D2 and T012.
   Build the images with `docker compose build`: with a service name the containers keep the old code without saying so.
-- Next task: 023 T006 (before and after screenshots for the owner, `docs/diseno.md`, roadmap). Besides: the owner's items (012 T021, 021 T005, the rest of 012, 020 T014, 002 T020).
+- Next task: nothing left that does not need the owner. The owner: look at the result of 023; 012 T021 (who is the second administrator), 021 T005, the rest of 012, 020 T014, 002 T020.
 - `pnpm check`: passes on `main` after #195 (2026-12-18): 665 API tests, 172 app tests. This branch changes documents and the
   spec checker, whose tests pass (`pnpm specs`).
 - The owner's question of 2026-12-17 (empty gaps on large screens) became spec 023.

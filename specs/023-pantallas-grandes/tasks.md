@@ -26,5 +26,8 @@ Las decisiones (D1–D8) están en `plan.md`. Rutas relativas a `apps/app/src/`.
 
 ## Cierre
 
-- [ ] T006 Capturas antes y después a 1280, 1920 y 2560 px para el product owner; recorrido completo de navegador en móvil y
+- [x] T006 Capturas antes y después a 1280, 1920 y 2560 px para el product owner; recorrido completo de navegador en móvil y
       escritorio; `docs/diseno.md` describe el marco de la cuenta; roadmap y `HANDOFF.md`.
+      Hecho el 2026-12-19: capturas de la web a 1280, 1920 y 2560 px en la página de la maqueta
+      (https://claude.ai/artifact/VgQCafCWW3tTa4mmzfszVD, sección «Resultado»); el «antes» es la parte «Hoy» de la maqueta. Recorrido
+      completo de navegador: 84 pasan.
