@@ -141,7 +141,14 @@
     `pnpm --filter e2e e2e blocks.spec.js reply-reports.spec.js --repeat-each=30` against the stack, then fix the cause (not a wait
     in the test, constitution XI). Tried on 2026-12-19: 120 of 120 passed with the usual workers; with `--workers=16`, 22 of 180
     failed, but only from the load (21 times axe took over 5 s in `expect.poll(audit)`, once a 30 s timeout). The click that does
-    nothing never showed: the lead is still unproven. Next try: slow the CPU of the page (CDP `Emulation.setCPUThrottlingRate`).
+    nothing never showed: the lead is still unproven. Also tried: the page's CPU 6 times slower (89 of 90 passed; the one failure
+    was a text slow to show, not the click) and 20 times slower (48 of 48). Read again in the trace of #196: after the click the
+    button never showed its loading state and the confirmation stayed until the end, so `onPress` never ran and nothing
+    remounted the section; `block()` sends the request at once. In react-native-web 0.21 (`usePressEvents/PressResponder.js`) a
+    click that reaches a `Pressable` only skips `onPress` if it is disabled, after a long press, or if a text selection ended
+    the press (`_selectionTerminated`); or the click went to another element because the button's node was replaced between
+    mousedown and mouseup. Next: in a draft PR, log `pointerdown`, `mousedown`, `mouseup`, `click` and `selectionchange` with
+    their targets in both journeys, and run CI until it fails once.
   - Where the code does not meet the constitution yet: the plans of 003–015 wait for approval and list their own gaps (I, IV),
     only 012 and 022 have a task for their security review, and `main` is not protected on GitHub (the owner waits on it).
   - With Stripe keys in `.env`, 2 journeys of `search.spec.js` fail (accepting needs the payouts set up). Run them as CI does:
