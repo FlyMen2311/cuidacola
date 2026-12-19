@@ -1,6 +1,7 @@
 # Spec 024: La cuenta a lo ancho
 
-Estado: **pendiente de aprobación** del product owner, con la maqueta: https://claude.ai/artifact/U1AuSPeCFENRACr27XHZAA
+Estado: **aprobada el 2026-12-19** por el product owner, con la maqueta (https://claude.ai/artifact/U1AuSPeCFENRACr27XHZAA) y un
+cambio: la tarjeta «Añadir mascota» (ver el final).
 Depende de la 023 (la cuenta con su menú en el ordenador), en uso.
 Responde a la pregunta del product owner del 2026-12-19, al ver «Mis mascotas» en el ordenador: «¿no te parecen estas
 pantallas incompletas?».
@@ -30,7 +31,8 @@ Como dueño, quiero ver a mis mascotas con lo que el cuidador sabrá de ellas, p
    llega hasta el final de la barra, con 2 tarjetas por fila a 1024 px y 3 a 1440 o más.
 2. **Dada** una mascota, **entonces** su tarjeta enseña la foto (o el dibujo de su especie), el nombre, especie, tamaño y edad, y
    la primera línea de sus cuidados si los tiene; también en el móvil.
-3. **Entonces** «Añadir mascota» es la última tarjeta de la cuadrícula, con borde discontinuo y un «+», no una barra.
+3. **Entonces** «Añadir mascota» es la última tarjeta de la cuadrícula, con borde discontinuo y un «+», no una barra. Tiene el
+   ancho de una columna y el alto de su fila, y el «+» y el texto van en una sola línea.
 4. **Dado** un móvil, **entonces** la lista y el botón siguen como hoy, salvo la línea de cuidados de la tarjeta.
 
 ### 2. Un formulario enseña cómo quedará (P1)
@@ -85,7 +87,11 @@ Como persona que rellena su perfil o el de una mascota en un ordenador, quiero v
 Rover enseña las mascotas del dueño como tarjetas con foto y datos básicos, y añadir una es un enlace aparte. No encontré cómo lo
 hace Gudog sin cuenta.
 
-## Preguntas para el product owner
+## Decisiones del product owner (2026-12-19)
 
-1. ¿Apruebas la maqueta tal como está?
-2. ¿La línea de cuidados también en el móvil (recomendado: sí, es la misma tarjeta)?
+1. **La maqueta:** aprobada, salvo la tarjeta «Añadir mascota». En la maqueta salía estrecha y con el texto partido en dos
+   líneas («esto está raro»): la línea de cuidados no se cortaba y ensanchaba las otras columnas. Las columnas tienen el mismo
+   ancho, y la tarjeta lleva el «+» y el texto en una línea (historia 1.3).
+2. **La línea de cuidados en el móvil:** sí. Respondió «sí» sin separar las dos preguntas; lo tomo como sí a las dos (era la
+   recomendada).
+3. Pidió hacerlo «lo mejor posible, con varias vueltas».
