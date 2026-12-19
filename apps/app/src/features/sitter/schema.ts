@@ -13,7 +13,7 @@ export const price = z
   });
 
 /** Cents, or null if it is not a price that can be asked for. */
-function inCents(typed: string) {
+export function inCents(typed: string) {
   if (!/^\d{1,3}([.,]\d{1,2})?$/.test(typed)) return null;
   const cents = Math.round(Number(typed.replace(',', '.')) * 100);
   return cents >= 100 && cents <= 50_000 ? cents : null;

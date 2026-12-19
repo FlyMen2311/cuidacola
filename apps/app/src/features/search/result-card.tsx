@@ -30,20 +30,7 @@ type Props = {
 
 /** The home with the face over it, to compare homes (spec 020, D2). Without photos, the face alone. */
 export function ResultCard({ sitter, service, compact, first, active = false, onHover }: Props) {
-  const { t } = useTranslation();
   const router = useRouter();
-  // The address that failed, and not just that one did: the next search may bring another photo.
-  const [broken, setBroken] = useState<string | null>(null);
-  const home = compact || broken === sitter.home?.photo ? null : sitter.home;
-  // Under a kilometre says nothing more than "next door", and rounding would show "0 km".
-  const distance =
-    sitter.distanceKm < 1
-      ? t('search.veryNear')
-      : t('search.distance', { count: sitter.distanceKm });
-  const price = shownPrice(sitter.prices, service);
-  const face = (size: 'md' | 'lg') => (
-    <Avatar size={size} uri={sitter.photo && photoUrl(sitter.photo)} name={sitter.firstName} />
-  );
 
   return (
     <PressableScale
@@ -61,6 +48,44 @@ export function ResultCard({ sitter, service, compact, first, active = false, on
         active ? 'lg:border-coral lg:shadow-lift' : 'lg:border-transparent'
       }`}
     >
+      <ResultBody sitter={sitter} service={service} compact={compact} first={first} />
+    </PressableScale>
+  );
+}
+
+/**
+ * What a result card holds, without being something to press: the offer's preview uses it too (spec 024, D10).
+ * `where` replaces the town and distance, which a sitter looking at their own card has no use for.
+ */
+export function ResultBody({
+  sitter,
+  service,
+  compact,
+  first,
+  where,
+  narrow = false,
+}: Pick<Props, 'service' | 'compact' | 'first'> & {
+  sitter: Omit<Result, 'area' | 'id' | 'pets'>;
+  where?: string;
+  /** In a column too narrow for the price beside the name: it goes under the rest. */
+  narrow?: boolean;
+}) {
+  const { t } = useTranslation();
+  // The address that failed, and not just that one did: the next search may bring another photo.
+  const [broken, setBroken] = useState<string | null>(null);
+  const home = compact || broken === sitter.home?.photo ? null : sitter.home;
+  // Under a kilometre says nothing more than "next door", and rounding would show "0 km".
+  const distance =
+    sitter.distanceKm < 1
+      ? t('search.veryNear')
+      : t('search.distance', { count: sitter.distanceKm });
+  const price = shownPrice(sitter.prices, service);
+  const face = (size: 'md' | 'lg') => (
+    <Avatar size={size} uri={sitter.photo && photoUrl(sitter.photo)} name={sitter.firstName} />
+  );
+
+  return (
+    <>
       {home ? (
         <View>
           <View className="h-40 overflow-hidden rounded-t-card bg-mist lg:rounded-t-[22px]">
@@ -77,13 +102,13 @@ export function ResultCard({ sitter, service, compact, first, active = false, on
         </View>
       ) : null}
       <View className={`flex-row items-center gap-3 p-4 ${home ? 'pt-7' : ''}`}>
-        {home ? null : face(compact ? 'md' : 'lg')}
+        {home ? null : face(compact || narrow ? 'md' : 'lg')}
         <View className="flex-1 gap-1">
           <Text variant="title" className="text-lg" numberOfLines={1}>
             {`${sitter.firstName} ${sitter.lastInitial}.`}
           </Text>
           <Text className="text-sm" numberOfLines={2}>
-            {`${sitter.city} · ${distance}`}
+            {where ?? `${sitter.city} · ${distance}`}
           </Text>
           <View className="flex-row flex-wrap items-center gap-1">
             {sitter.rating ? (
@@ -99,7 +124,7 @@ export function ResultCard({ sitter, service, compact, first, active = false, on
                 ))}
           </View>
         </View>
-        {price ? (
+        {price && !narrow ? (
           <View className="items-end">
             {price.from ? <Text className="text-sm">{t('sitter.from')}</Text> : null}
             <Text variant="title">{euros(price.cents)}</Text>
@@ -107,6 +132,13 @@ export function ResultCard({ sitter, service, compact, first, active = false, on
           </View>
         ) : null}
       </View>
-    </PressableScale>
+      {price && narrow ? (
+        <View className="flex-row items-baseline gap-1.5 border-mist border-t px-4 py-3">
+          {price.from ? <Text className="text-sm">{t('sitter.from')}</Text> : null}
+          <Text variant="title">{euros(price.cents)}</Text>
+          <Text className="text-sm">{t(`sitter.unit.${price.service}`)}</Text>
+        </View>
+      ) : null}
+    </>
   );
 }
