@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-import { audit, owner } from './helpers.js';
+import { audit, owner, sitter } from './helpers.js';
 
 // Spec 023, story 1: on a desktop the account works like the bookings, the menu on the left and the
 // part chosen on the right. Phones keep one screen at a time, which `account.spec.js` covers.
@@ -58,4 +58,28 @@ test('the account keeps its menu beside each part, and each part keeps its addre
   await expect(heading(page, 'Personas bloqueadas')).toBeVisible();
   await expect(line(page, 'Personas bloqueadas')).toHaveAttribute('aria-current', 'page');
   await expect(line(page, 'Editar perfil')).toBeVisible();
+});
+
+test("a sitter's lines in the menu keep their name on one line", async ({ page, isMobile }) => {
+  test.skip(isMobile, 'the narrow menu is for desktops');
+  await sitter(page.request, 'Vera');
+  for (const width of [1024, 1280, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/sitter');
+    await expect(heading(page, 'Tu oferta')).toBeVisible();
+    for (const name of ['Editar mi oferta', 'Las fotos de tu casa']) {
+      const label = page.getByRole('navigation').getByText(name, { exact: true });
+      // Measured once the brand's font is in (the browser's own font is wider and would wrap), and again if
+      // the menu draws the line anew when the profile arrives.
+      await page.evaluate(() => document.fonts.ready);
+      await expect
+        .poll(async () => (await label.boundingBox())?.height ?? Number.POSITIVE_INFINITY, {
+          message: `«${name}» at ${width} px`,
+        })
+        .toBeLessThan(30);
+    }
+    await expect(
+      page.getByRole('link', { name: /^Editar mi oferta\s*Desde 9,50 €$/ }),
+    ).toBeVisible();
+  }
 });
