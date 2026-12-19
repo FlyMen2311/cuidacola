@@ -211,7 +211,13 @@
     "confirm": "Para confirmarlo, escribe tu contraseña.",
     "confirmDelete": "Borrar definitivamente",
     "cancel": "Cancelar",
-    "kept": "De las reservas con pago o disputa solo guardamos lo que la ley obliga (fechas e importes), sin tu nombre, contacto ni mascotas. Para la otra persona, tu cuenta aparecerá como «Cuenta eliminada»."
+    "kept": "De las reservas con pago o disputa solo guardamos lo que la ley obliga (fechas e importes), sin tu nombre, contacto ni mascotas. Para la otra persona, tu cuenta aparecerá como «Cuenta eliminada».",
+    "holds": {
+      "profile": "Tu cuenta, perfil y oferta",
+      "pets": "Tus mascotas y fotos",
+      "bookings": "Tus reservas y mensajes",
+      "reviews": "Tus valoraciones y denuncias"
+    }
   },
   "goodbye": {
     "title": "Cuenta borrada",
@@ -1026,6 +1032,7 @@
     "listSubtitle": "No podéis pedir reservas el uno al otro.",
     "none": "Si bloqueas a alguien desde una reserva, aparecerá aquí y podrás deshacerlo.",
     "undo": "Desbloquear",
+    "since": "Desde el {{date}}",
     "noneTitle": "Nadie bloqueado"
   },
   "appeal": {

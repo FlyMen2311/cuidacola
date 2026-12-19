@@ -44,6 +44,11 @@ test('the account keeps its menu beside each part, and each part keeps its addre
   await line(page, 'Mis datos').click();
   await expect(page).toHaveURL(/\/data$/);
   await expect(heading(page, 'Mis datos')).toBeVisible();
+  // Its two cards side by side, their buttons on one line (spec 024, D8).
+  const keep = page.getByRole('button', { name: 'Descargar mis datos' });
+  const drop = page.getByRole('button', { name: 'Borrar mi cuenta' });
+  await expect(keep).toBeVisible();
+  expect(Math.abs((await keep.boundingBox()).y - (await drop.boundingBox()).y)).toBeLessThan(2);
   await expect(line(page, 'Mis datos')).toHaveAttribute('aria-current', 'page');
   await expect.poll(() => audit(page)).toEqual([]);
 
