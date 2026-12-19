@@ -121,3 +121,4 @@ hace Gudog sin cuenta.
 4. **Ampliación (mismo día):** a la pregunta «¿has revisado todas las pantallas?» respondió «sí, revisa todas las pantallas y
    mejóralas». Entran la oferta y las fotos del cuidador, las tarjetas de bloqueadas, pedir una revisión y la cuenta borrada
    (historias 3.2, 4 y 5), con su maqueta (secciones 5 a 9).
+5. **El plan y las secciones 5 a 9 de la maqueta:** «si sigue», en respuesta a la pregunta de si aprobaba el plan.

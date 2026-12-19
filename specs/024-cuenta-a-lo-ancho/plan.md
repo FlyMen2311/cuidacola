@@ -1,6 +1,7 @@
 # Plan de la spec 024: La cuenta a lo ancho
 
-Estado: **pendiente de aprobación** del product owner.
+Estado: **aprobado el 2026-12-19** por el product owner («si sigue», en respuesta a «apruebo el plan de la 024»), con la
+maqueta de las secciones 1 a 9.
 
 Solo cambia la app (`apps/app`); la API no cambia. Rutas relativas a `apps/app/src/`.
 
