@@ -76,7 +76,6 @@ function QueueCard({ one, active }: { one: QueuedDispute; active: boolean }) {
   return (
     <PressableScale
       accessibilityRole="button"
-      accessibilityLabel={`${one.ownerName} · ${one.sitterName}`}
       onPress={() =>
         router.navigate({ pathname: '/admin/disputes/[id]', params: { id: one.bookingId } })
       }
