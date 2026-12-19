@@ -75,7 +75,7 @@ test('the content lines up with the top bar at every width', async ({
 
   // What has a column beside it fills the bar; a part of the account keeps the width of its form (R3).
   const screens = [
-    { path: '/profile', heading: 'Editar perfil', full: false },
+    { path: '/profile', heading: 'Editar perfil', full: true },
     { path: '/bookings', heading: 'Mis reservas', full: false },
     { path: `/book?sitter=${sitterId}`, heading: `Reservar con ${name}`, full: true },
     { path: `/sitters/${sitterId}`, heading: `${name} S.`, full: true },

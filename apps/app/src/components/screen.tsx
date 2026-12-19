@@ -56,6 +56,7 @@ export function Screen({
         intro={subtitle}
         heroOnPhone
         account={account}
+        side={side}
         error={error}
         hero={
           <View className="w-full items-center gap-3 bg-forest px-6 pt-16 pb-14">

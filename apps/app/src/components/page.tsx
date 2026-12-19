@@ -247,7 +247,9 @@ function AccountPage({
 }) {
   const body = side ? (
     <View className="w-full gap-6 xl:flex-row xl:items-start xl:gap-8">
-      <View className="w-full gap-4 xl:sticky xl:top-6 xl:order-2 xl:w-auto xl:flex-1">{side}</View>
+      <View className="w-full max-w-xl gap-4 xl:sticky xl:top-6 xl:order-2 xl:w-auto xl:max-w-none xl:flex-1">
+        {side}
+      </View>
       <View className="w-full max-w-xl gap-4 xl:order-1 xl:shrink-0">{children}</View>
     </View>
   ) : columns ? (
