@@ -67,13 +67,14 @@ export function OfferPreview({ me, values }: { me: Me; values: OfferValues }) {
             {about || t('offer.previewEmpty')}
           </Text>
           {values.weekdays.length ? (
-            <View className="mt-1 flex-row flex-wrap gap-1">
+            <View className="mt-1 flex-row gap-1">
               {['1', '2', '3', '4', '5', '6', '7'].map((day) => {
                 const on = values.weekdays.includes(day);
                 return (
                   <View
                     key={day}
-                    className={`h-7 w-7 items-center justify-center rounded-full ${on ? 'bg-forest' : 'bg-mist'}`}
+                    testID="offer-day"
+                    className={`aspect-square max-w-8 flex-1 items-center justify-center rounded-full ${on ? 'bg-forest' : 'bg-mist'}`}
                   >
                     <Text className={`font-semibold text-xs ${on ? 'text-surface' : ''}`}>
                       {t(`offer.dayShort.${day}`)}

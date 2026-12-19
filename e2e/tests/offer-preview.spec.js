@@ -27,4 +27,14 @@ test('the offer shows beside it the card of the search, as it is written', async
   await expect(preview).toContainText('12');
   await expect(preview).not.toContainText('9,50');
   await audit(page);
+
+  // The seven days fit on one line, also when the column beside is at its narrowest.
+  for (const width of [1280, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    const days = preview.getByTestId('offer-day');
+    await expect(days).toHaveCount(7);
+    const tops = new Set();
+    for (const day of await days.all()) tops.add(Math.round((await day.boundingBox()).y));
+    expect(tops.size, `the days at ${width} px`).toBe(1);
+  }
 });

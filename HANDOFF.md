@@ -3,11 +3,9 @@
 - Folder: `~/Projects/cuidacola` inside WSL, the only copy. The old one in `C:\Projects\cuidacola` is emptied (2026-12-18);
   Windows kept the empty folder locked, so the owner removes it by hand.
   From Windows: `\\wsl.localhost\Ubuntu\home\litvi\Projects\cuidacola`; `code .` there opens VS Code.
-- Branch: `024-cuenta-a-lo-ancho` (spec, plan and tasks of 024).
-- Spec: 024 «La cuenta a lo ancho», approved 2026-12-19 with its mockup (https://claude.ai/artifact/U1AuSPeCFENRACr27XHZAA) and one change (the «Añadir mascota» card). Plan pending the owner's approval.
-- Last task done: measured the desktop screens outside spec 023 (search, a booking, chat, sitter page, a pet, the gallery) at
-  1280 and 1920 px. Only the chat was off: `lg:px-6` instead of the bar's `px-8`, 8 px past the bar on each side. Fixed, and
-  `wide-screens.spec.js` now checks the chat at the four widths. The open booking ends 72 px before the bar on purpose (reading width).
+- Branch: `docs/close-024` (closes spec 024).
+- Spec: 024 «La cuenta a lo ancho» is done (T001–T009 in `main`, PRs #219–#226 and this one). Result screenshots at 1280, 1440 and 1920 px in the «Resultado» section of https://claude.ai/artifact/U1AuSPeCFENRACr27XHZAA.
+- Last task done: 024 T009. All 95 browser journeys pass on `main`; `pnpm check` passes. The screenshots showed the seven days of the offer preview wrapping at 1440 px: they now share the width (`flex-1 aspect-square max-w-8`), with a test at 1280 and 1440.
 - Before: 023 T006, the close: screenshots for the owner at 1280, 1920 and 2560 px in the mockup page
   (https://claude.ai/artifact/VgQCafCWW3tTa4mmzfszVD), «Pantallas grandes» in `docs/diseno.md`, roadmap «Hecha». Spec 023 is done.
 - Before: 023 T005. Pages with a side column (asking for a booking, a sitter's page) are as wide as the top bar
@@ -148,7 +146,7 @@
   dispute, reasons, view toggle, team panel): for T012.
   In the app (not in a browser) the search loads the photos of all the cards of a page at once: still to do, see D2 and T012.
   Build the images with `docker compose build`: with a service name the containers keep the old code without saying so.
-- Next task: 024 T001 (plan approved 2026-12-19). Then T002–T009, one PR each. Spec 025 «Acabado» drafted on branch `025-acabado`; the owner said yes to its stories and to free-licence photos (Unsplash/Pexels) for demo data; its plan and mockup (phone and desktop) come next.
+- Next task: spec 025 «Acabado» on branch `025-acabado`: the owner said yes to its stories and to free-licence demo photos (Unsplash/Pexels). Record that in the spec, write its plan and tasks, make phone and desktop mockups with real photos and a Rover/Airbnb comparison, and get the plan approved before any code. Known item for it: the email breaks mid-word in the account card.
 - `pnpm check`: passes on `main` after #195 (2026-12-18): 665 API tests, 172 app tests. This branch changes documents and the
   spec checker, whose tests pass (`pnpm specs`).
 - The owner's question of 2026-12-17 (empty gaps on large screens) became spec 023.
