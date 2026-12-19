@@ -120,5 +120,8 @@ test('the chat of a booking lines up with the top bar too', async ({
     await expect
       .poll(() => edges(page), { message: `the chat at ${width} px` })
       .toMatchObject({ left: expected.left, right: expected.right, scroll: width });
+    // The box to write in starts where the card above it starts.
+    const box = await page.getByRole('textbox').boundingBox();
+    expect(Math.round(box.x), `the box to write in at ${width} px`).toBe(expected.left);
   }
 });
