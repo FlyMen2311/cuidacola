@@ -24,6 +24,7 @@
 | 020 | Pantallas más simples    | Portada con buscador, tarjetas con la casa, reservas con una sola acción y cuenta como lista; falta la prueba con 5 personas | Hecha     |
 | 021 | Fotos que nadie usa      | Limpieza periódica de los archivos del almacén que ya no usa nadie, por privacidad y coste; falta el ensayo en producción    | Hecha     |
 | 022 | Libro mayor del dinero   | Cada movimiento de dinero como asiento que nadie puede cambiar ni borrar, y comprobación diaria                              | Hecha     |
+| 023 | Pantallas grandes        | La cuenta en el ordenador con su menú a la vista, como Reservas, y el contenido alineado con la barra de arriba              | En curso  |
 
 Pendientes que dependen de cuentas o decisiones externas:
 
