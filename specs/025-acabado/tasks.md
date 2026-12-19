@@ -2,7 +2,7 @@
 
 Cada tarea es una PR. Primero su prueba, vista fallar; después el código.
 
-- [ ] T001 Maqueta en la página de la spec: reserva, pedir una reserva, ficha del cuidador, tarjeta de búsqueda, portada y chat
+- [x] T001 Maqueta en la página de la spec: reserva, pedir una reserva, ficha del cuidador, tarjeta de búsqueda, portada y chat
       vacío, a 390 y 1440 px, con fotos reales, y la comparación con Rover y Airbnb. Aprobación del product owner.
 
 ## Historia 1: Fotos de verdad (P1)

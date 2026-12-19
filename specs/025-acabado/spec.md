@@ -1,7 +1,8 @@
 # Spec 025: Acabado
 
 Estado: historias, orden y fotos de licencia libre **aprobados el 2026-12-19** por el product owner («si sigue» a las dos preguntas
-del final). La spec y su plan quedan **pendientes de aprobación** con la maqueta.
+del final). La spec, su plan y la maqueta (https://claude.ai/artifact/KR4rc6kc2firawdNMPkKfS) **aprobados el 2026-12-19**
+(«si empieza, si aun se puede hacer mejor hazlo»).
 Depende de la 013 (rediseño), la 015 (pulido visual), la 020 (pantallas más simples) y la 023 (pantallas grandes), todas en uso.
 Responde al product owner del 2026-12-19: «mejora todas las pantallas en diseño para que no se vean baratas, tanto en web como
 en móvil».
