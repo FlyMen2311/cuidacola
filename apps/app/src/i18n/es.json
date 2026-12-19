@@ -750,7 +750,7 @@
       "title": "Valoraciones y respuestas",
       "noneTitle": "Nada que revisar",
       "none": "No hay valoraciones ni respuestas denunciadas.",
-      "pick": "Elige una denuncia de la lista para verla aquí.",
+      "pick": "Elige una valoración o una respuesta de la lista para verla aquí.",
       "measured": "Ocultas o retiradas ahora",
       "overdue": "Más de 48 horas",
       "noComment": "Sin comentario.",
@@ -940,6 +940,7 @@
       "gallery_other": "Galería: {{count}} fotos",
       "openPhoto": "Ver la foto {{n}} de {{total}} en grande",
       "gone": "Ya no está",
+      "pick": "Elige una ficha de la lista para verla aquí.",
       "pickPhotos": "¿Qué fotos se retiran?",
       "pickPhotosToo": "¿Se retira también alguna foto de la galería? (opcional)"
     }
