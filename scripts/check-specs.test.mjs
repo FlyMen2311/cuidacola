@@ -33,6 +33,10 @@ test('the spec was there before the code, whole and approved', () => {
   assert.match(judge({}, [{ ...approved, files: ['spec.md', 'tasks.md'] }]), /plan\.md/);
   assert.match(judge({}, [{ ...approved, status: 'Estado: **borrador**' }]), /approved/);
   assert.match(judge({}, [{ ...approved, status: undefined }]), /approved/);
+  assert.equal(
+    judge({}, [{ ...approved, status: 'Estado: la spec y el plan **aprobados el 2026-12-19**' }]),
+    null,
+  );
   assert.match(
     judge({}, [{ ...approved, status: 'Estado: pendiente de ser aprobada' }]),
     /approved/,
