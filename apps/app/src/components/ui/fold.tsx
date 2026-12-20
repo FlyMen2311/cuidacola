@@ -10,7 +10,7 @@ import { Text } from './text';
 type Props = {
   label: string;
   /** What there is inside, so that nobody has to open it to know. */
-  value?: string;
+  value?: ReactNode;
   /** Inside another card it is only a line of it. */
   bare?: boolean;
   children: ReactNode;
@@ -31,7 +31,11 @@ export function Fold({ label, value, bare = false, children }: Props) {
         className={`flex-row items-center gap-3 ${bare ? 'min-h-11' : 'min-h-14'}`}
       >
         <Text className="flex-1 font-semibold text-ink">{label}</Text>
-        {value ? <Text className="max-w-[50%] text-right text-sm">{value}</Text> : null}
+        {typeof value === 'string' ? (
+          <Text className="max-w-[50%] text-right text-sm">{value}</Text>
+        ) : (
+          value
+        )}
         <Animated.View style={{ transform: [{ rotate: open ? '180deg' : '0deg' }], ...gradual }}>
           <ChevronDown size={20} color={muted} />
         </Animated.View>

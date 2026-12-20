@@ -59,7 +59,7 @@ test('my bookings say first what waits for me, and the number goes when it is do
   await theirs.getByRole('button', { name: 'Aceptar', exact: true }).click();
   await expect(theirs.getByRole('button', { name: 'Aceptar', exact: true })).toHaveCount(0);
   // Before the owner pays, the sitter already knows what they will get.
-  await theirs.getByRole('button', { name: /^Total: .*Sin pagar$/ }).click();
+  await theirs.getByRole('button', { name: /€\s*Sin pagar$/ }).click();
   await expect(
     theirs.getByText(/^Cuando el dueño pague, recibirás .* ya sin la comisión\.$/),
   ).toBeVisible();
