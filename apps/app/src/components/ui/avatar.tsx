@@ -10,6 +10,7 @@ const sizes = {
   md: { box: 'h-12 w-12', letter: 'text-lg' },
   lg: { box: 'h-20 w-20', letter: 'text-3xl' },
   xl: { box: 'h-28 w-28', letter: 'text-5xl' },
+  hero: { box: 'h-24 w-24 lg:h-32 lg:w-32', letter: 'text-4xl lg:text-5xl' },
   fill: { box: 'h-full w-full', letter: 'text-5xl' },
 } as const;
 

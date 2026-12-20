@@ -142,16 +142,14 @@ function Profile({ sitter }: { sitter: PublicSitter }) {
     <Page
       back="/search"
       photo={home}
+      flush
       hero={
         home ? (
           <HomePhotos photos={sitter.gallery} name={sitter.firstName} />
         ) : (
-          <View className="h-48 w-full items-center justify-center bg-forest pb-4">
+          <View className="h-28 w-full bg-forest lg:h-36">
             <View className="absolute -top-16 -right-10 h-56 w-56 rounded-full bg-forest-deep" />
             <View className="absolute -bottom-20 -left-12 h-60 w-60 rounded-full bg-forest-deep" />
-            <View className="h-32 w-32 overflow-hidden rounded-full border-4 border-sun-light">
-              <Avatar size="fill" uri={photo} name={sitter.firstName} />
-            </View>
           </View>
         )
       }
@@ -180,9 +178,11 @@ function Profile({ sitter }: { sitter: PublicSitter }) {
     >
       <Rise>
         <View>
-          <View className="flex-row items-center gap-3">
-            {home ? <Avatar size="md" uri={photo} name={sitter.firstName} /> : null}
-            <View className="flex-1 gap-1">
+          <View className="relative z-10 flex-row items-start gap-4">
+            <View className="-mt-12 shrink-0 lg:-mt-16">
+              <Avatar size="hero" uri={photo} name={sitter.firstName} />
+            </View>
+            <View className="flex-1 gap-1 pt-2 lg:pt-3">
               <Text variant="headline" accessibilityRole="header">
                 {`${sitter.firstName} ${sitter.lastInitial}.`}
               </Text>
@@ -195,7 +195,7 @@ function Profile({ sitter }: { sitter: PublicSitter }) {
                 <Text className="text-sm">{sitter.city}</Text>
               </View>
             </View>
-            {own ? null : report.menu}
+            {own ? null : <View className="pt-2 lg:pt-3">{report.menu}</View>}
           </View>
           {own ? null : report.form}
         </View>

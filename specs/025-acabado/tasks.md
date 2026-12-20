@@ -19,7 +19,7 @@ Cada tarea es una PR. Primero su prueba, vista fallar; después el código.
 
 ## Historia 3: La ficha del cuidador (P1)
 
-- [ ] T005 [US3] Cabecera de la ficha (D3). Prueba: la foto queda a la izquierda del nombre y monta sobre la banda, en móvil y
+- [x] T005 [US3] Cabecera de la ficha (D3). Prueba: la foto queda a la izquierda del nombre y monta sobre la banda, en móvil y
       ordenador.
 
 ## Historia 4: Orden (P2)
