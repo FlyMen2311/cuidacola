@@ -3,9 +3,14 @@
 - Folder: `~/Projects/cuidacola` inside WSL, the only copy. The old one in `C:\Projects\cuidacola` is emptied (2026-12-18);
   Windows kept the empty folder locked, so the owner removes it by hand.
   From Windows: `\\wsl.localhost\Ubuntu\home\litvi\Projects\cuidacola`; `code .` there opens VS Code.
-- Branch: `feat/booking-rows` (spec 025, T003; PR pending).
-- Spec: 025 «Acabado» in progress. Mockup and plan approved; T001, T002 and T003 done. Next: T004.
-- Last task done: 025 T003. Booking detail has labelled rows with icon (`features/bookings/detail-row.tsx`): service,
+- Branch: `feat/book-summary` (spec 025, T004; PR pending).
+- Spec: 025 «Acabado» in progress. Mockup and plan approved; T001–T004 done. Next: T005.
+- Last task done: 025 T004. On a desktop, asking for a booking shows a summary beside the form with the sitter (`Avatar`
+  and name), service, dates (or «Elige los días»), one row per selected pet and the total once it is ready. The button at
+  the bottom is disabled until dates and pets are chosen (`disabled` in `components/ui/button.tsx`, dimmed at 40 %).
+  The phone keeps its old footer total and enabled button (`Elige las fechas` on submit). New browser journey
+  `e2e/tests/book-summary.spec.js` (desktop and phone), `search.spec.js` updated; axe clean. `pnpm check` passes.
+- Before: 025 T003 (PR #231, merged). Booking detail has labelled rows with icon (`features/bookings/detail-row.tsx`): service,
   dates, one per pet and total. The money state is a coloured `Badge` (`features/bookings/money-tag.tsx`: `sun-soft`
   held, `forest-soft` handed over, `coral-soft` returned) with the texts from `payments.short` in `es.json`; `MoneyLine`
   puts the tag in `Fold`, which now accepts a node as its value. New browser journey `e2e/tests/booking-detail.spec.js`

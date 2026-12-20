@@ -36,12 +36,21 @@ type Props = VariantProps<typeof button> & {
   label: string;
   onPress: () => void;
   loading?: boolean;
+  disabled?: boolean;
   /** A mark before the label; it says nothing the label does not, so it is hidden from screen readers. */
   icon?: ReactNode;
 };
 
-export function Button({ label, onPress, loading = false, variant, icon }: Props) {
+export function Button({
+  label,
+  onPress,
+  loading = false,
+  disabled = false,
+  variant,
+  icon,
+}: Props) {
   const styles = button({ variant });
+  const off = loading || disabled;
   const spinner = useThemeColor(
     variant === 'ghost' || variant === 'secondary' || variant === 'soft'
       ? 'forest'
@@ -58,10 +67,10 @@ export function Button({ label, onPress, loading = false, variant, icon }: Props
     <PressableScale
       accessibilityRole="button"
       accessibilityLabel={label}
-      accessibilityState={{ busy: loading, disabled: loading }}
-      disabled={loading}
+      accessibilityState={{ busy: loading, disabled: off }}
+      disabled={off}
       onPress={onPress}
-      className={styles.base()}
+      className={`${styles.base()} ${disabled ? 'opacity-40' : ''}`}
     >
       {loading ? (
         <ActivityIndicator color={spinner} />

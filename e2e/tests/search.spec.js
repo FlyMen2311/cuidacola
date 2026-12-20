@@ -271,7 +271,11 @@ test('search and open a sitter with only the keyboard', async ({ page, playwrigh
   await expect(page.getByRole('button', { name: 'Pedir reserva' }).first()).toBeFocused();
 });
 
-test('ask a sitter for a walk, and have it accepted', async ({ page, playwright }, testInfo) => {
+test('ask a sitter for a walk, and have it accepted', async ({
+  page,
+  playwright,
+  isMobile,
+}, testInfo) => {
   const name = `Rosa${unique()}`;
   const theirs = await playwright.request.newContext();
   await sitter(theirs, name, [1, 2, 3, 4, 5, 6, 7]);
@@ -303,13 +307,19 @@ test('ask a sitter for a walk, and have it accepted', async ({ page, playwright 
   await page.goto('/search');
   await page.getByRole('button', { name: `${name} S.` }).click();
   await page.getByRole('button', { name: 'Pedir reserva' }).click();
-  await page.getByRole('button', { name: 'Enviar solicitud' }).click();
-  await expect(page.getByText('Elige las fechas')).toBeVisible();
+  const send = page.getByRole('button', { name: 'Enviar solicitud' });
+  if (isMobile) {
+    await send.click();
+    await expect(page.getByText('Elige las fechas')).toBeVisible();
+  } else {
+    await expect(page.getByText('Elige los días', { exact: true })).toBeVisible();
+    await expect(send).toBeDisabled();
+  }
   // Next month, so that the day is ahead whenever this runs.
   await page.getByRole('button', { name: 'Mes siguiente' }).click();
   await page.getByRole('button', { name: /, 10 de / }).click();
-  await expect(page.getByText('Total: 9,50 €').filter({ visible: true })).toBeVisible();
-  await page.getByRole('button', { name: 'Enviar solicitud' }).click();
+  await expect(page.getByText('9,50 €').filter({ visible: true })).toBeVisible();
+  await send.click();
   // On a desktop the list of bookings is beside it, with the same status.
   await expect(page.getByText('Pendiente', { exact: true }).first()).toBeVisible();
   const url = page.url();

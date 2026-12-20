@@ -423,6 +423,7 @@
     "noPets": "Para reservar necesitas una mascota que esta persona admita. Añádela o revisa su ficha.",
     "pickNights": "Entrada y salida",
     "pickDays": "Días (toca el primero y el último)",
+    "chooseDays": "Elige los días",
     "previousMonth": "Mes anterior",
     "nextMonth": "Mes siguiente",
     "forWhom": "Para quién",
