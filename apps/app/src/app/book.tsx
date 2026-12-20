@@ -1,5 +1,9 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
+import Briefcase from 'lucide-react-native/icons/briefcase';
+import CalendarDays from 'lucide-react-native/icons/calendar-days';
+import Euro from 'lucide-react-native/icons/euro';
+import PawPrint from 'lucide-react-native/icons/paw-print';
 import { useEffect, useRef, useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
@@ -8,6 +12,7 @@ import { z } from 'zod';
 
 import { Page } from '../components/page';
 import { Loading } from '../components/states';
+import { Avatar } from '../components/ui/avatar';
 import { Button } from '../components/ui/button';
 import { ChipGroup } from '../components/ui/chip-group';
 import { Text } from '../components/ui/text';
@@ -16,7 +21,9 @@ import { askFor } from '../features/bookings/api';
 import { chosen, countOf, period, type Range, today } from '../features/bookings/calendar';
 import { CancellationPolicy } from '../features/bookings/cancellation-policy';
 import { DatePicker } from '../features/bookings/date-picker';
+import { DetailRow } from '../features/bookings/detail-row';
 import { type Prefill, prefillFrom } from '../features/bookings/prefill';
+import { photoUrl } from '../features/media/photo';
 import { type Pet, usePets } from '../features/pets/api';
 import { SignedIn } from '../features/profile/signed-in';
 import { findSitter, type PublicSitter } from '../features/search/api';
@@ -135,7 +142,19 @@ function Form({ sitter, pets, prefill }: { sitter: PublicSitter; pets: Pet[]; pr
   });
 
   const ready = Boolean(stay) && petIds.length > 0;
-  // At the bottom of a phone, next to the form on a desktop.
+  const total = euros(unit * count * petIds.length);
+  const action = (disabled: boolean) => (
+    <>
+      <Button
+        label={t('bookings.send')}
+        onPress={send}
+        loading={formState.isSubmitting}
+        disabled={disabled}
+      />
+      <Text className="text-center text-sm">{t('bookings.noCharge')}</Text>
+    </>
+  );
+  // At the bottom of a phone, as before.
   const summary = (
     <View className="gap-3">
       {stay && ready ? (
@@ -144,14 +163,59 @@ function Form({ sitter, pets, prefill }: { sitter: PublicSitter; pets: Pet[]; pr
             <Text className="text-sm" numberOfLines={1}>
               {`${period(stay.from, stay.to)} · ${t(nights ? 'bookings.nights' : 'bookings.days', { count })} · ${t('bookings.animals', { count: petIds.length })}`}
             </Text>
-            <Text variant="headline">
-              {t('bookings.total', { amount: euros(unit * count * petIds.length) })}
-            </Text>
+            <Text variant="headline">{t('bookings.total', { amount: total })}</Text>
           </View>
         </View>
       ) : null}
-      <Button label={t('bookings.send')} onPress={send} loading={formState.isSubmitting} />
-      <Text className="text-center text-sm">{t('bookings.noCharge')}</Text>
+      {action(false)}
+    </View>
+  );
+  // Next to the form on a desktop.
+  const sideSummary = (
+    <View className="gap-3">
+      <View className="flex-row items-center gap-3">
+        <Avatar size="md" uri={sitter.photo && photoUrl(sitter.photo)} name={sitter.firstName} />
+        <View className="flex-1">
+          <Text variant="title" numberOfLines={1}>
+            {`${sitter.firstName} ${sitter.lastInitial}.`}
+          </Text>
+          <Text className="text-sm">{sitter.city}</Text>
+        </View>
+      </View>
+      <DetailRow
+        icon={Briefcase}
+        label={t('bookings.detail.service')}
+        value={service ? t(`sitter.${service}`) : undefined}
+      />
+      <DetailRow
+        icon={CalendarDays}
+        label={t('bookings.detail.dates')}
+        value={stay ? period(stay.from, stay.to) : t('bookings.chooseDays')}
+      >
+        {stay ? (
+          <Text className="text-sm">
+            {t(nights ? 'bookings.nights' : 'bookings.days', { count })}
+          </Text>
+        ) : null}
+      </DetailRow>
+      {pets
+        .filter((pet) => petIds.includes(pet.id))
+        .map((pet) => (
+          <DetailRow
+            key={pet.id}
+            icon={PawPrint}
+            label={t('bookings.detail.pet')}
+            value={pet.name}
+          />
+        ))}
+      {ready ? (
+        <View className="border-mist border-t pt-3">
+          <DetailRow icon={Euro} label={t('bookings.detail.total')}>
+            <Text variant="headline">{total}</Text>
+          </DetailRow>
+        </View>
+      ) : null}
+      {action(!ready)}
     </View>
   );
 
@@ -163,7 +227,7 @@ function Form({ sitter, pets, prefill }: { sitter: PublicSitter; pets: Pet[]; pr
       footer={summary}
       aside={
         <>
-          {summary}
+          {sideSummary}
           <CancellationPolicy />
         </>
       }

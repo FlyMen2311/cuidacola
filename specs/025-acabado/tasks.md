@@ -14,7 +14,7 @@ Cada tarea es una PR. Primero su prueba, vista fallar; después el código.
 
 - [x] T003 [US2] Filas con icono y etiqueta del estado del dinero en la reserva (D2). Prueba: servicio, fechas, mascota y total con
       su etiqueta; «Pago retenido» como etiqueta; una fila por mascota.
-- [ ] T004 [US2] Resumen al pedir una reserva en el ordenador (D2). Prueba: sin días dice «Elige los días» y el botón está
+- [x] T004 [US2] Resumen al pedir una reserva en el ordenador (D2). Prueba: sin días dice «Elige los días» y el botón está
       inactivo; al elegirlos sale el total; en el móvil el formulario sigue como hoy.
 
 ## Historia 3: La ficha del cuidador (P1)
