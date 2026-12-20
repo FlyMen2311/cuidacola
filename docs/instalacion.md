@@ -63,6 +63,7 @@ El identificador de paquete `com.cuidacola.app` es provisional hasta registrar e
 ```bash
 pnpm check                 # formato, tipos, arquitectura, tests y compilación (necesita Kiri)
 pnpm --filter e2e e2e      # navegador, contra la aplicación ya arrancada
+pnpm demo                  # seis cuidadores, mascotas, reservas y valoraciones con fotos reales (solo en local)
 ```
 Los correos que envía la aplicación en local se leen en http://localhost:8025.
 

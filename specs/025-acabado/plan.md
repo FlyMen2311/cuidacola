@@ -13,12 +13,13 @@ Estado: **aprobado el 2026-12-19** por el product owner, con la maqueta (T001): 
 
 ### D1. Datos de demostración con fotos reales (historia 1)
 
-- `pnpm demo` (`scripts/demo/seed.mjs`) crea, en el entorno local, seis cuidadores de Valencia con foto, fotos de su casa, oferta
+- `pnpm demo` (`e2e/demo/seed.mjs`) crea, en el entorno local, seis cuidadores de Valencia con foto, fotos de su casa, oferta
   y precios distintos; una dueña con dos mascotas con foto; una reserva terminada con valoración y respuesta, y una en curso con
   mensajes. Usa la API por HTTP (alta, confirmación por Mailpit, subida de fotos), así las fotos pasan por el mismo proceso que
-  las de verdad: se reducen y se les quita la ubicación.
-- Las fotos van en `scripts/demo/photos/` (JPEG de unos 1200 px, menos de 300 kB cada una), de Unsplash o Pexels, con su autor,
-  su página y su licencia en `scripts/demo/photos/CREDITS.md`. Ninguna cara de menores; ninguna marca reconocible.
+  las de verdad: se reducen y se les quita la ubicación. Vive en `e2e/` porque ese paquete ya tiene lo necesario para leer la
+  base local; si la API frena las altas seguidas, el script espera un minuto y sigue.
+- Las fotos van en `e2e/demo/photos/` (JPEG de unos 1200 px, menos de 300 kB cada una), de Unsplash o Pexels, con su autor,
+  su página y su licencia en `e2e/demo/photos/CREDITS.md`. Ninguna cara de menores; ninguna marca reconocible.
 - R4: el script se niega a correr si la API no está en `localhost`, y no hay migración ni código de la API que lo cargue: en
   producción no existe.
 - Las pruebas de navegador siguen con su imagen mínima (`PICTURE`); las capturas de la maqueta y de «Resultado» salen de
