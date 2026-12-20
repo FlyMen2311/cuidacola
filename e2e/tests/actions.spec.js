@@ -24,16 +24,25 @@ async function place(button) {
 
 async function expectMainAction(button) {
   await expect(button).toBeVisible();
-  const box = await place(button);
-  expect(box.width).toBeGreaterThanOrEqual(199.5);
-  expect(box.width).toBeLessThanOrEqual(360);
-  // At the right of its card, not stretched from edge to edge.
-  expect(box.left).toBeGreaterThan(box.right + 20);
+  // Hydration replaces the server markup once, so measure the current node until it settles.
+  await expect
+    .poll(async () => {
+      const box = await place(button);
+      return box.width >= 199.5 && box.width <= 360 && box.left > box.right + 20;
+    })
+    .toBe(true);
 }
 
-async function fontSize(heading) {
+async function expectTitleSize(heading) {
   await expect(heading).toBeVisible();
-  return heading.evaluate((element) => Number.parseFloat(getComputedStyle(element).fontSize));
+  await expect
+    .poll(() =>
+      heading.evaluate((element) => {
+        const size = getComputedStyle(element).fontSize;
+        return size ? Number.parseFloat(size) : 0;
+      }),
+    )
+    .toBe(32);
 }
 
 test('on a desktop the main actions keep their width and the page title grows', async ({
@@ -67,7 +76,7 @@ test('on a desktop the main actions keep their width and the page title grows', 
   await expectMainAction(page.getByRole('button', { name: 'Buscar cuidador' }));
 
   await page.goto('/search');
-  expect(await fontSize(page.getByRole('heading', { name: 'Busca cuidador' }))).toBe(32);
+  await expectTitleSize(page.getByRole('heading', { name: 'Busca cuidador' }));
   await expectMainAction(page.getByRole('button', { name: 'Buscar', exact: true }));
   const more = await page.getByRole('button', { name: 'Más filtros' }).boundingBox();
   const go = await page.getByRole('button', { name: 'Buscar', exact: true }).boundingBox();
@@ -75,15 +84,15 @@ test('on a desktop the main actions keep their width and the page title grows', 
   expect(Math.abs(more.y + more.height / 2 - (go.y + go.height / 2))).toBeLessThan(4);
 
   await page.goto(`/sitters/${sitterId}`);
-  expect(await fontSize(page.getByRole('heading', { name: 'Vera S.', exact: true }))).toBe(32);
+  await expectTitleSize(page.getByRole('heading', { name: 'Vera S.', exact: true }));
   await expectMainAction(page.getByRole('button', { name: 'Pedir reserva' }));
 
   await page.goto(`/book?sitter=${sitterId}`);
-  expect(await fontSize(page.getByRole('heading', { name: 'Reservar con Vera' }))).toBe(32);
+  await expectTitleSize(page.getByRole('heading', { name: 'Reservar con Vera' }));
   await expectMainAction(page.getByRole('button', { name: 'Enviar solicitud' }));
 
   await page.goto(`/bookings/${bookingId}`);
-  expect(await fontSize(page.getByRole('heading', { name: 'Mis reservas' }))).toBe(32);
+  await expectTitleSize(page.getByRole('heading', { name: 'Mis reservas' }));
   await expectMainAction(page.getByRole('button', { name: 'Escribir a Vera' }));
 });
 
