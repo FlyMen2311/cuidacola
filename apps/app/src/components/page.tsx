@@ -27,6 +27,11 @@ type Props = {
    * title), so that a form does not sit under a band that looks like a phone pasted on the page.
    */
   heroOnPhone?: boolean;
+  /**
+   * The content starts at the foot of the hero, with no rounded sheet over it (spec 025, D3), so
+   * that a header can cross the edge with its photo.
+   */
+  flush?: boolean;
   /** The line under the compact header of a desktop, when the hero (phones) carried it. */
   intro?: string;
   /** Fixed to the bottom, always in reach: the one thing to do on this page. */
@@ -85,6 +90,7 @@ export function Page({
   hero,
   photo,
   heroOnPhone,
+  flush,
   intro,
   footer,
   aside,
@@ -142,7 +148,7 @@ export function Page({
               <View
                 onLayout={icons.measure}
                 style={{ paddingTop: photo ? 0 : insets.top }}
-                className={`overflow-hidden ${photo ? 'bg-cream' : 'bg-forest'} ${aside ? 'lg:rounded-card' : ''} ${heroOnPhone ? 'lg:hidden' : ''}`}
+                className={`overflow-hidden ${photo ? 'bg-cream' : 'bg-forest'} ${aside ? (flush ? 'lg:rounded-t-card' : 'lg:rounded-card') : ''} ${heroOnPhone ? 'lg:hidden' : ''}`}
               >
                 {hero}
                 {photo && insets.top > 0 ? (
@@ -155,7 +161,7 @@ export function Page({
               </View>
             ) : null}
             <View
-              className={`gap-4 px-5 ${aside ? 'lg:px-0' : ''} ${hero ? `-mt-7 rounded-t-[28px] bg-cream pt-6 ${heroOnPhone ? 'lg:mt-0 lg:rounded-none lg:pt-3' : ''}` : 'pt-3'} ${columns ? 'lg:grid lg:grid-cols-2 lg:items-start lg:px-8' : ''}`}
+              className={`gap-4 px-5 ${aside ? 'lg:px-0' : ''} ${hero ? `bg-cream ${flush ? '' : '-mt-7 rounded-t-[28px] pt-6'} ${heroOnPhone ? 'lg:mt-0 lg:rounded-none lg:pt-3' : ''}` : 'pt-3'} ${columns ? 'lg:grid lg:grid-cols-2 lg:items-start lg:px-8' : ''}`}
             >
               {hero && !(heroOnPhone && desktop) ? null : (
                 <View
