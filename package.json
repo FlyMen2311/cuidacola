@@ -19,11 +19,11 @@
     "demo": "pnpm --filter e2e demo"
   },
   "devDependencies": {
-    "@biomejs/biome": "^2.6.10",
+    "@biomejs/biome": "^2.6.11",
     "@commitlint/cli": "^21.3.0",
     "@commitlint/config-conventional": "^21.3.0",
     "dependency-cruiser": "^18.9.1",
-    "lefthook": "^2.3.2",
+    "lefthook": "^2.3.3",
     "typescript": "~6.0.3"
   }
 }
