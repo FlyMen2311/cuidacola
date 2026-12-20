@@ -352,7 +352,7 @@ test('ask a sitter for a walk, and have it accepted', async ({ page, playwright 
   ).toBeVisible();
   await page.getByRole('button', { name: 'Pagar 9,50 €' }).click();
   // Where the money is, in a line; the whole of it, on tapping it.
-  await page.getByRole('button', { name: /^Total: 9,50 €\s*Retenido$/ }).click();
+  await page.getByRole('button', { name: /^9,50 €\s*Pago retenido$/ }).click();
   await expect(page.getByText('Pagado: 9,50 € retenidos')).toBeVisible();
   await expect(page.getByText('Confirmada', { exact: true }).first()).toBeVisible();
 

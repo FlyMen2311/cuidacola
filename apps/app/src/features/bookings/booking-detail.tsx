@@ -1,4 +1,8 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
+import Briefcase from 'lucide-react-native/icons/briefcase';
+import CalendarDays from 'lucide-react-native/icons/calendar-days';
+import Euro from 'lucide-react-native/icons/euro';
+import PawPrint from 'lucide-react-native/icons/paw-print';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
@@ -15,13 +19,13 @@ import { DisputeSection } from '../disputes/dispute-section';
 import { photoUrl } from '../media/photo';
 import { MoneyLine, PayNow, useMoney } from '../payments/booking-money';
 import { PayoutSetup } from '../payments/payout-setup';
-import { PetPicture } from '../pets/pet-picture';
 import { ReportSection } from '../reports/report-section';
 import { useBookingReview } from '../reviews/api';
 import { ReviewForm, ReviewsFold } from '../reviews/review-section';
 import { answer, type Booking } from './api';
 import { period, shownMoment, today } from './calendar';
 import { CancelSection } from './cancel-section';
+import { DetailRow } from './detail-row';
 import { nextStep } from './next-step';
 import { StatusTag } from './status';
 import { SubstitutesSection } from './substitutes-section';
@@ -173,36 +177,42 @@ export function BookingDetail({
               <Text className="text-sm">{other.city}</Text>
             </View>
           </View>
-          <View>
-            <Text className="font-semibold text-ink">{t(`sitter.${booking.service}`)}</Text>
-            <Text className="text-ink">{period(booking.from, booking.to)}</Text>
-          </View>
+          <DetailRow
+            icon={Briefcase}
+            label={t('bookings.detail.service')}
+            value={t(`sitter.${booking.service}`)}
+          />
+          <DetailRow
+            icon={CalendarDays}
+            label={t('bookings.detail.dates')}
+            value={period(booking.from, booking.to)}
+          />
           {booking.pets.map((pet, index) => (
-            <View
+            <DetailRow
               // biome-ignore lint/suspicious/noArrayIndexKey: a stored copy that never reorders.
               key={index}
-              className="flex-row items-center gap-3"
+              icon={PawPrint}
+              label={t('bookings.detail.pet')}
+              value={pet.name}
             >
-              <PetPicture size="md" pet={pet} />
-              <View className="flex-1">
-                <Text className="font-semibold text-ink">{pet.name}</Text>
-                <Text className="text-sm">
-                  {[t(`pets.species.${pet.species}`), pet.size && t(`pets.size.${pet.size}`)]
-                    .filter(Boolean)
-                    .join(' · ')}
-                </Text>
-                {pet.notes ? <Text className="text-ink text-sm">{pet.notes}</Text> : null}
-              </View>
-            </View>
+              <Text className="text-sm">
+                {[t(`pets.species.${pet.species}`), pet.size && t(`pets.size.${pet.size}`)]
+                  .filter(Boolean)
+                  .join(' · ')}
+              </Text>
+              {pet.notes ? <Text className="text-ink text-sm">{pet.notes}</Text> : null}
+            </DetailRow>
           ))}
           {booking.message ? <Text className="text-ink">{`“${booking.message}”`}</Text> : null}
-          <View className="border-mist border-t pt-2">
-            <MoneyLine
-              money={money}
-              role={role}
-              totalCents={booking.totalCents}
-              cancelled={cancelled}
-            />
+          <View className="border-mist border-t pt-3">
+            <DetailRow icon={Euro} label={t('bookings.detail.total')}>
+              <MoneyLine
+                money={money}
+                role={role}
+                totalCents={booking.totalCents}
+                cancelled={cancelled}
+              />
+            </DetailRow>
           </View>
         </View>
       </Rise>

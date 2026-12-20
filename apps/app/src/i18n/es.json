@@ -477,6 +477,12 @@
       "expired": "Caducada: no se confirmó a tiempo."
     },
     "help": "Ayuda con esta reserva",
+    "detail": {
+      "service": "Servicio",
+      "dates": "Fechas",
+      "pet": "Mascota",
+      "total": "Total"
+    },
     "disputeAbove": "Tu disputa está al principio de esta reserva.",
     "findAnother": "Buscar otro cuidador",
     "substitutesTitle": "Cuidadores libres esas fechas",
@@ -644,10 +650,11 @@
     },
     "short": {
       "unpaid": "Sin pagar",
-      "held": "Retenido",
+      "pending": "Pago pendiente",
+      "held": "Pago retenido",
       "frozen": "Retenido por la disputa",
-      "released": "Entregado",
-      "cancelledKept": "Entregado",
+      "released": "Entregado al cuidador",
+      "cancelledKept": "Entregado al cuidador",
       "refunded": "Devuelto",
       "partly_refunded": "Devuelto en parte"
     },

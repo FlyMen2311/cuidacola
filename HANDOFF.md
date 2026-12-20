@@ -3,9 +3,16 @@
 - Folder: `~/Projects/cuidacola` inside WSL, the only copy. The old one in `C:\Projects\cuidacola` is emptied (2026-12-18);
   Windows kept the empty folder locked, so the owner removes it by hand.
   From Windows: `\\wsl.localhost\Ubuntu\home\litvi\Projects\cuidacola`; `code .` there opens VS Code.
-- Branch: `feat/demo-data` (spec 025, T002; PR pending).
-- Spec: 025 «Acabado» in progress. Mockup and plan approved; T001 and T002 done. Next: T003.
-- Last task done: 025 T002. `pnpm demo` (root script -> `e2e/demo/seed.mjs`) creates, only against `localhost`, six sitters with
+- Branch: `feat/booking-rows` (spec 025, T003; PR pending).
+- Spec: 025 «Acabado» in progress. Mockup and plan approved; T001, T002 and T003 done. Next: T004.
+- Last task done: 025 T003. Booking detail has labelled rows with icon (`features/bookings/detail-row.tsx`): service,
+  dates, one per pet and total. The money state is a coloured `Badge` (`features/bookings/money-tag.tsx`: `sun-soft`
+  held, `forest-soft` handed over, `coral-soft` returned) with the texts from `payments.short` in `es.json`; `MoneyLine`
+  puts the tag in `Fold`, which now accepts a node as its value. New browser journey `e2e/tests/booking-detail.spec.js`
+  (mobile and desktop); `search.spec.js` and `bookings.spec.js` updated for the new tag text. `pnpm check` passes.
+  Local browser journeys need the API started with limits off and simulated payments (local `.env` has Stripe keys):
+  `AUTH_RATE_LIMIT=false API_RATE_LIMIT=false PASSWORD_BREACH_CHECK=false STRIPE_SECRET_KEY= STRIPE_WEBHOOK_SECRET= docker compose up -d api`.
+- Before: 025 T002 (PR #229, merged). `pnpm demo` (root script -> `e2e/demo/seed.mjs`) creates, only against `localhost`, six sitters with
   real face and home photos, Nora with two pets, a finished walk (paid, reviewed and answered, with its ledger entries) and a
   waiting request with messages. Photos are Pexels, under 300 kB, with authors in `e2e/demo/photos/CREDITS.md`. If the API
   rate limit is on, the script waits a minute between sign-ups; with `AUTH_RATE_LIMIT=false` it runs in seconds.

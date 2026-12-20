@@ -6,6 +6,7 @@ import { Button } from '../../components/ui/button';
 import { Fold } from '../../components/ui/fold';
 import { Text } from '../../components/ui/text';
 import { shownMoment } from '../bookings/calendar';
+import { type MoneyState, MoneyTag } from '../bookings/money-tag';
 import { euros } from '../sitter/money';
 import { goTo, sendPayment, useBookingPayment } from './api';
 
@@ -132,15 +133,22 @@ export function MoneyLine({
 }) {
   const { t } = useTranslation();
   const { state } = money;
-  const total = t('bookings.total', { amount: euros(totalCents) });
-  const unpaid = !state || state.status === 'unpaid' || state.status === 'pending';
+  const total = euros(totalCents);
+  if (!state) return <Text className="font-semibold text-ink">{total}</Text>;
+  const unpaid = state.status === 'unpaid' || state.status === 'pending';
+  const stateTag: MoneyState = state.status === 'pending' ? 'pending' : 'unpaid';
   // The owner reads what is left to pay over the button; the sitter, what they will get once it is paid.
-  if (unpaid && (role === 'owner' || !state)) {
-    return <Text className="font-semibold text-ink">{total}</Text>;
+  if (unpaid && role === 'owner') {
+    return (
+      <View className="flex-row items-center gap-2">
+        <Text className="font-semibold text-ink">{total}</Text>
+        <MoneyTag state={stateTag} />
+      </View>
+    );
   }
   if (unpaid) {
     return (
-      <Fold bare label={total} value={t('payments.short.unpaid')}>
+      <Fold bare label={total} value={<MoneyTag state={stateTag} />}>
         <Text className="text-ink">
           {t(`payments.sitter.${state.status === 'pending' ? 'pending' : 'unpaid'}`, {
             amount: euros(state.payoutCents),
@@ -150,14 +158,14 @@ export function MoneyLine({
       </Fold>
     );
   }
-  const key =
+  const key: MoneyState =
     state.frozen && state.status === 'held'
       ? 'frozen'
       : cancelled && state.status === 'released'
         ? 'cancelledKept'
         : state.status;
   return (
-    <Fold bare label={total} value={t(`payments.short.${key}`)}>
+    <Fold bare label={total} value={<MoneyTag state={key} />}>
       <Text className="text-ink">
         {t(`payments.${role}.${key}`, {
           amount: euros(role === 'sitter' ? state.payoutCents : state.amountCents),
