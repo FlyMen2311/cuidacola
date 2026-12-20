@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
+import { Actions } from '../../components/ui/actions';
 import { Button } from '../../components/ui/button';
 import { Text } from '../../components/ui/text';
 import { euros } from '../sitter/money';
@@ -65,11 +66,15 @@ export function CancelSection({
 
   if (!preview) {
     return (
-      <Button
-        variant="critical"
-        label={t('bookings.cancel')}
-        loading={busy === 'reading'}
-        onPress={read}
+      <Actions
+        primary={
+          <Button
+            variant="critical"
+            label={t('bookings.cancel')}
+            loading={busy === 'reading'}
+            onPress={read}
+          />
+        }
       />
     );
   }
@@ -103,22 +108,26 @@ export function CancelSection({
       {preview.paid && mine === 'owner' && preview.holdsUntil ? (
         <Text className="text-sm">{t('cancel.until', amounts)}</Text>
       ) : null}
-      <View className="gap-2">
-        <Button
-          variant="danger"
-          label={t('bookings.confirmCancel')}
-          loading={busy === 'cancelling'}
-          onPress={confirm}
-        />
-        <Button
-          variant="ghost"
-          label={t('bookings.keep')}
-          onPress={() => {
-            setPreview(null);
-            setChanged(false);
-          }}
-        />
-      </View>
+      <Actions
+        primary={
+          <Button
+            variant="danger"
+            label={t('bookings.confirmCancel')}
+            loading={busy === 'cancelling'}
+            onPress={confirm}
+          />
+        }
+        secondary={
+          <Button
+            variant="ghost"
+            label={t('bookings.keep')}
+            onPress={() => {
+              setPreview(null);
+              setChanged(false);
+            }}
+          />
+        }
+      />
     </View>
   );
 }

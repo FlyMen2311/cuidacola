@@ -9,6 +9,7 @@ import { PressableScale, Rise, Skeleton } from '../../components/motion';
 import { Page } from '../../components/page';
 import { MAIN_ID } from '../../components/skip-link';
 import { EmptyState } from '../../components/states';
+import { Actions } from '../../components/ui/actions';
 import { Button } from '../../components/ui/button';
 import { ChipGroup } from '../../components/ui/chip-group';
 import { Text } from '../../components/ui/text';
@@ -259,12 +260,16 @@ export default function Search() {
               ) : null}
             </>
           ) : null}
-          <Button
-            variant="ghost"
-            label={t(filtering ? 'search.fewer' : 'search.more')}
-            onPress={() => setFiltering(!filtering)}
+          <Actions
+            primary={<Button label={t('search.go')} onPress={() => search()} loading={loading} />}
+            secondary={
+              <Button
+                variant="ghost"
+                label={t(filtering ? 'search.fewer' : 'search.more')}
+                onPress={() => setFiltering(!filtering)}
+              />
+            }
           />
-          <Button label={t('search.go')} onPress={() => search()} loading={loading} />
         </View>
       ) : null}
       {loading && !found ? (
@@ -323,7 +328,7 @@ export default function Search() {
             contentContainerClassName="gap-4 px-8 py-6"
             keyboardShouldPersistTaps="handled"
           >
-            <Text variant="headline" accessibilityRole="header">
+            <Text variant="headline" accessibilityRole="header" className="lg:text-display">
               {t('search.title')}
             </Text>
             {failure ? (

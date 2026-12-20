@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
+import { Actions } from '../../components/ui/actions';
 import { Button } from '../../components/ui/button';
 import { Field } from '../../components/ui/field';
 import { Text } from '../../components/ui/text';
@@ -55,7 +56,7 @@ export function ReportSection({ id }: { id: string }) {
           {t(`errors.${failure}`)}
         </Text>
       ) : null}
-      <Button label={t('reports.send')} loading={busy} onPress={submit} />
+      <Actions primary={<Button label={t('reports.send')} loading={busy} onPress={submit} />} />
       <Text className="text-sm">{t('reports.private')}</Text>
     </View>
   );

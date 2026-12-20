@@ -9,6 +9,7 @@ import { View } from 'react-native';
 
 import { Celebration } from '../../components/celebration';
 import { Rise } from '../../components/motion';
+import { Actions } from '../../components/ui/actions';
 import { Avatar } from '../../components/ui/avatar';
 import { Button } from '../../components/ui/button';
 import { Fold } from '../../components/ui/fold';
@@ -84,16 +85,20 @@ export function BookingDetail({
   };
 
   const write = inChat ? null : (
-    <Button
-      variant={action === 'write' ? 'primary' : 'soft'}
-      label={
-        booking.unread
-          ? t('chat.openUnread', { count: booking.unread })
-          : action === null
-            ? t('chat.read')
-            : t('chat.open', { name })
+    <Actions
+      primary={
+        <Button
+          variant={action === 'write' ? 'primary' : 'soft'}
+          label={
+            booking.unread
+              ? t('chat.openUnread', { count: booking.unread })
+              : action === null
+                ? t('chat.read')
+                : t('chat.open', { name })
+          }
+          onPress={() => router.push({ pathname: '/chat', params: { booking: id } })}
+        />
       }
-      onPress={() => router.push({ pathname: '/chat', params: { booking: id } })}
     />
   );
   const disputeBlock = (
@@ -129,27 +134,38 @@ export function BookingDetail({
           ) : null}
           {action === 'pay' ? <PayNow money={money} payBy={booking.payBy} /> : null}
           {action === 'answer' ? (
-            <View className="gap-2">
-              <Button
-                label={t('bookings.accept')}
-                loading={busy === 'accepted'}
-                onPress={() => say('accepted')}
-              />
-              {booking.choices.includes('declined') ? (
+            <Actions
+              primary={
                 <Button
-                  variant="critical"
-                  label={t('bookings.decline')}
-                  loading={busy === 'declined'}
-                  onPress={() => say('declined')}
+                  label={t('bookings.accept')}
+                  loading={busy === 'accepted'}
+                  onPress={() => say('accepted')}
                 />
-              ) : null}
-            </View>
+              }
+              secondary={
+                booking.choices.includes('declined') ? (
+                  <Button
+                    variant="critical"
+                    label={t('bookings.decline')}
+                    loading={busy === 'declined'}
+                    onPress={() => say('declined')}
+                  />
+                ) : undefined
+              }
+            />
           ) : null}
           {action === 'review' ? (
             reviewOpen ? (
               <ReviewForm focused id={id} role={role} reviewing={reviewing} />
             ) : (
-              <Button label={t('reviews.write', { name })} onPress={() => setReviewOpen(true)} />
+              <Actions
+                primary={
+                  <Button
+                    label={t('reviews.write', { name })}
+                    onPress={() => setReviewOpen(true)}
+                  />
+                }
+              />
             )
           ) : null}
           {write}

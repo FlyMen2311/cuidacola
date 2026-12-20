@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
+import { Actions } from '../../components/ui/actions';
 import { Button } from '../../components/ui/button';
 import { Fold } from '../../components/ui/fold';
 import { Text } from '../../components/ui/text';
@@ -107,10 +108,14 @@ export function PayNow({ money, payBy }: { money: Money; payBy: string | null })
           {t(`errors.${failure}`)}
         </Text>
       ) : null}
-      <Button
-        label={t(pending ? 'payments.continuePay' : 'payments.pay', { amount })}
-        loading={busy}
-        onPress={pay}
+      <Actions
+        primary={
+          <Button
+            label={t(pending ? 'payments.continuePay' : 'payments.pay', { amount })}
+            loading={busy}
+            onPress={pay}
+          />
+        }
       />
       <Text className="text-sm">{t('payments.heldNote')}</Text>
       {state.simulated ? <Simulated /> : null}

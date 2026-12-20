@@ -24,7 +24,7 @@ Cada tarea es una PR. Primero su prueba, vista fallar; después el código.
 
 ## Historia 4: Orden (P2)
 
-- [ ] T006 [US4] `Actions`, `--text-display` y su uso (D4). Prueba: en el ordenador ningún botón principal de las pantallas de
+- [x] T006 [US4] `Actions`, `--text-display` y su uso (D4). Prueba: en el ordenador ningún botón principal de las pantallas de
       la spec mide más de 360 px (SC-2) y el título de página mide 32 px.
 - [ ] T007 [US4] Tarjeta de búsqueda, garantías de la portada y correo de la cuenta (D4). Prueba: el nombre es más grande que el
       precio; cada garantía tiene su icono; el correo ocupa una línea.

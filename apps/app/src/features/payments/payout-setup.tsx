@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
+import { Actions } from '../../components/ui/actions';
 import { Button } from '../../components/ui/button';
 import { Text } from '../../components/ui/text';
 import { startPayoutSetup, usePayoutAccount } from './api';
@@ -33,10 +34,14 @@ export function PayoutSetup({ waiting = false }: { waiting?: boolean }) {
         </Text>
       ) : null}
       {ready ? null : (
-        <Button
-          label={t(account.status === 'not_started' ? 'payouts.setUp' : 'payouts.continue')}
-          loading={busy}
-          onPress={go}
+        <Actions
+          primary={
+            <Button
+              label={t(account.status === 'not_started' ? 'payouts.setUp' : 'payouts.continue')}
+              loading={busy}
+              onPress={go}
+            />
+          }
         />
       )}
     </View>

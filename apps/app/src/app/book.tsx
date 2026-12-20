@@ -12,6 +12,7 @@ import { z } from 'zod';
 
 import { Page } from '../components/page';
 import { Loading } from '../components/states';
+import { Actions } from '../components/ui/actions';
 import { Avatar } from '../components/ui/avatar';
 import { Button } from '../components/ui/button';
 import { ChipGroup } from '../components/ui/chip-group';
@@ -70,7 +71,7 @@ function Load({ id, prefill }: { id: string; prefill: Prefill }) {
     return (
       <Page back={back} title={t('bookings.ask')}>
         <Text className="text-base">{t('bookings.noPets')}</Text>
-        <Button label={t('pets.mine')} onPress={() => router.push('/pets')} />
+        <Actions primary={<Button label={t('pets.mine')} onPress={() => router.push('/pets')} />} />
       </Page>
     );
   }
@@ -145,11 +146,15 @@ function Form({ sitter, pets, prefill }: { sitter: PublicSitter; pets: Pet[]; pr
   const total = euros(unit * count * petIds.length);
   const action = (disabled: boolean) => (
     <>
-      <Button
-        label={t('bookings.send')}
-        onPress={send}
-        loading={formState.isSubmitting}
-        disabled={disabled}
+      <Actions
+        primary={
+          <Button
+            label={t('bookings.send')}
+            onPress={send}
+            loading={formState.isSubmitting}
+            disabled={disabled}
+          />
+        }
       />
       <Text className="text-center text-sm">{t('bookings.noCharge')}</Text>
     </>

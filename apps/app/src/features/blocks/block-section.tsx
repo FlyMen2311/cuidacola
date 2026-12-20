@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
+import { Actions } from '../../components/ui/actions';
 import { Button } from '../../components/ui/button';
 import { Text } from '../../components/ui/text';
 import { block } from './api';
@@ -43,8 +44,14 @@ export function BlockSection({ bookingId, name }: { bookingId: string; name: str
           {t(`errors.${failure}`)}
         </Text>
       ) : null}
-      <Button variant="critical" label={t('blocks.confirm')} loading={busy} onPress={confirm} />
-      <Button variant="ghost" label={t('blocks.cancel')} onPress={() => setAsking(false)} />
+      <Actions
+        primary={
+          <Button variant="critical" label={t('blocks.confirm')} loading={busy} onPress={confirm} />
+        }
+        secondary={
+          <Button variant="ghost" label={t('blocks.cancel')} onPress={() => setAsking(false)} />
+        }
+      />
     </View>
   );
 }
