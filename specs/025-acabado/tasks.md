@@ -7,7 +7,7 @@ Cada tarea es una PR. Primero su prueba, vista fallar; después el código.
 
 ## Historia 1: Fotos de verdad (P1)
 
-- [ ] T002 [US1] `scripts/demo/seed.mjs` y `pnpm demo` (D1), con las fotos en `scripts/demo/photos/` y `CREDITS.md`. Prueba: con la
+- [x] T002 [US1] `e2e/demo/seed.mjs` y `pnpm demo` (D1), con las fotos en `e2e/demo/photos/` y `CREDITS.md`. Prueba: con la
       API en `localhost` crea los seis cuidadores con fotos; con otra dirección se niega sin tocar nada.
 
 ## Historia 2: La reserva de un vistazo (P1)

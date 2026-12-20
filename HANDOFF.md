@@ -3,9 +3,18 @@
 - Folder: `~/Projects/cuidacola` inside WSL, the only copy. The old one in `C:\Projects\cuidacola` is emptied (2026-12-18);
   Windows kept the empty folder locked, so the owner removes it by hand.
   From Windows: `\\wsl.localhost\Ubuntu\home\litvi\Projects\cuidacola`; `code .` there opens VS Code.
-- Branch: `docs/close-024` (closes spec 024).
-- Spec: 024 «La cuenta a lo ancho» is done (T001–T009 in `main`, PRs #219–#226 and this one). Result screenshots at 1280, 1440 and 1920 px in the «Resultado» section of https://claude.ai/artifact/U1AuSPeCFENRACr27XHZAA.
-- Last task done: 024 T009. All 95 browser journeys pass on `main`; `pnpm check` passes. The screenshots showed the seven days of the offer preview wrapping at 1440 px: they now share the width (`flex-1 aspect-square max-w-8`), with a test at 1280 and 1440.
+- Branch: `feat/demo-data` (spec 025, T002; PR pending).
+- Spec: 025 «Acabado» in progress. Mockup and plan approved; T001 and T002 done. Next: T003.
+- Last task done: 025 T002. `pnpm demo` (root script -> `e2e/demo/seed.mjs`) creates, only against `localhost`, six sitters with
+  real face and home photos, Nora with two pets, a finished walk (paid, reviewed and answered, with its ledger entries) and a
+  waiting request with messages. Photos are Pexels, under 300 kB, with authors in `e2e/demo/photos/CREDITS.md`. If the API
+  rate limit is on, the script waits a minute between sign-ups; with `AUTH_RATE_LIMIT=false` it runs in seconds.
+  Test: `DEMO_TEST=1 pnpm --filter e2e test` (3 of 3; another address is refused without touching anything). It lives in
+  `e2e/demo/` instead of `scripts/demo/` (plan updated): that package already has `pg` and its test runs with `pnpm test`.
+  `pnpm check` passes on the branch: 667 API tests, 176 app tests. `docs/instalacion.md` mentions `pnpm demo`.
+- Before: 024 is done (T001–T009 in `main`, PRs #219–#226 and #227). Result screenshots at 1280, 1440 and 1920 px in the
+  «Resultado» section of https://claude.ai/artifact/U1AuSPeCFENRACr27XHZAA.
+- Before: 024 T009. All 95 browser journeys pass on `main`; `pnpm check` passes. The screenshots showed the seven days of the offer preview wrapping at 1440 px: they now share the width (`flex-1 aspect-square max-w-8`), with a test at 1280 and 1440.
 - Before: 023 T006, the close: screenshots for the owner at 1280, 1920 and 2560 px in the mockup page
   (https://claude.ai/artifact/VgQCafCWW3tTa4mmzfszVD), «Pantallas grandes» in `docs/diseno.md`, roadmap «Hecha». Spec 023 is done.
 - Before: 023 T005. Pages with a side column (asking for a booking, a sitter's page) are as wide as the top bar
@@ -146,9 +155,13 @@
   dispute, reasons, view toggle, team panel): for T012.
   In the app (not in a browser) the search loads the photos of all the cards of a page at once: still to do, see D2 and T012.
   Build the images with `docker compose build`: with a service name the containers keep the old code without saying so.
-- Next task: spec 025 «Acabado» on branch `025-acabado`: the owner said yes to its stories and to free-licence demo photos (Unsplash/Pexels). Record that in the spec, write its plan and tasks, make phone and desktop mockups with real photos and a Rover/Airbnb comparison, and get the plan approved before any code. Known item for it: the email breaks mid-word in the account card.
-- `pnpm check`: passes on `main` after #195 (2026-12-18): 665 API tests, 172 app tests. This branch changes documents and the
-  spec checker, whose tests pass (`pnpm specs`).
+- Next task: T003 of spec 025 «Acabado» (a booking read at a glance: rows with icon and label, money tag), on a new branch
+  from `main` after T002 merges. Then T004 (summary while asking for a booking), T005 (sitter header around the photo),
+  T006–T007 (order: `Actions`, `--text-display`, search card, home guarantees, account email), T008 (empty chat), T009 (close:
+  screenshots before and after in the mockup, full browser pass, axe, `docs/diseno.md`, roadmap, this file).
+  Known item for T007: the email breaks mid-word in the account card.
+- `pnpm check`: passes on this branch after 025 T002 (667 API tests, 176 app tests). The demo test under `e2e` skips unless
+  `DEMO_TEST=1`; the spec checker (`pnpm specs`) passes.
 - The owner's question of 2026-12-17 (empty gaps on large screens) became spec 023.
 - Open problems:
   - The ledger (022) cannot top up an entry written too short: a `correction` only subtracts and `(reference, kind)` is unique.
