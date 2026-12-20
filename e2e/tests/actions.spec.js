@@ -56,6 +56,18 @@ test('on a desktop the main actions keep their width and the page title grows', 
   const email = await sitter(theirs, 'Vera', EVERY_DAY);
   await theirs.dispose();
   const [{ id: sitterId }] = await query('select id from "user" where email = $1', [email]);
+
+  await page.goto('/');
+  await expectMainAction(page.getByRole('button', { name: 'Buscar cuidador' }));
+
+  await page.goto('/search');
+  await expectTitleSize(page.getByRole('heading', { name: 'Busca cuidador' }));
+  await expectMainAction(page.getByRole('button', { name: 'Buscar', exact: true }));
+  const more = await page.getByRole('button', { name: 'Más filtros' }).boundingBox();
+  const go = await page.getByRole('button', { name: 'Buscar', exact: true }).boundingBox();
+  expect(more.x + more.width).toBeLessThanOrEqual(go.x);
+  expect(Math.abs(more.y + more.height / 2 - (go.y + go.height / 2))).toBeLessThan(4);
+
   await owner(page.request);
   const { pets } = await (await page.request.get(`${API}/me/pets`)).json();
   const asked = await page.request.post(`${API}/me/bookings`, {
@@ -71,17 +83,6 @@ test('on a desktop the main actions keep their width and the page title grows', 
   });
   expect(asked.ok()).toBe(true);
   const { id: bookingId } = await asked.json();
-
-  await page.goto('/');
-  await expectMainAction(page.getByRole('button', { name: 'Buscar cuidador' }));
-
-  await page.goto('/search');
-  await expectTitleSize(page.getByRole('heading', { name: 'Busca cuidador' }));
-  await expectMainAction(page.getByRole('button', { name: 'Buscar', exact: true }));
-  const more = await page.getByRole('button', { name: 'Más filtros' }).boundingBox();
-  const go = await page.getByRole('button', { name: 'Buscar', exact: true }).boundingBox();
-  expect(more.x + more.width).toBeLessThanOrEqual(go.x);
-  expect(Math.abs(more.y + more.height / 2 - (go.y + go.height / 2))).toBeLessThan(4);
 
   await page.goto(`/sitters/${sitterId}`);
   await expectTitleSize(page.getByRole('heading', { name: 'Vera S.', exact: true }));
