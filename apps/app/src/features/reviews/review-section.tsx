@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Platform, View, type ViewInstance } from 'react-native';
 
+import { Actions } from '../../components/ui/actions';
 import { Button } from '../../components/ui/button';
 import { Field } from '../../components/ui/field';
 import { Fold } from '../../components/ui/fold';
@@ -70,7 +71,7 @@ export function ReviewForm({
           {t(`errors.${failure}`)}
         </Text>
       ) : null}
-      <Button label={t('reviews.send')} loading={busy} onPress={submit} />
+      <Actions primary={<Button label={t('reviews.send')} loading={busy} onPress={submit} />} />
       <Text className="text-sm">{t('reviews.blind', { days: REVIEW_DAYS })}</Text>
     </View>
   );
@@ -175,7 +176,11 @@ export function ReviewsFold({
                   {t(`errors.${replyFailure}`)}
                 </Text>
               ) : null}
-              <Button label={t('reviews.replySend')} loading={replying} onPress={reply} />
+              <Actions
+                primary={
+                  <Button label={t('reviews.replySend')} loading={replying} onPress={reply} />
+                }
+              />
               <Text className="text-sm">{t('reviews.replyOnce')}</Text>
             </View>
           ) : null}

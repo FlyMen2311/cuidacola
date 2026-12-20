@@ -12,6 +12,7 @@ import { PetBadge } from '../components/illustrations/pet-badge';
 import { Float, Pop, PressableScale, Rise } from '../components/motion';
 import { MAIN_ID } from '../components/skip-link';
 import { LightStatusIcons } from '../components/status-icons';
+import { Actions } from '../components/ui/actions';
 import { Button } from '../components/ui/button';
 import { ChipGroup } from '../components/ui/chip-group';
 import { SafeArea } from '../components/ui/safe-area';
@@ -91,7 +92,7 @@ function HomeSearch({ signedIn }: { signedIn: boolean }) {
         returnKeyType="search"
         onSubmitEditing={() => search()}
       />
-      <Button label={t('home.go')} onPress={() => search()} />
+      <Actions primary={<Button label={t('home.go')} onPress={() => search()} />} />
     </View>
   );
 }

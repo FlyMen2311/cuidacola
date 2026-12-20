@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
 import { PressableScale } from '../../components/motion';
+import { Actions } from '../../components/ui/actions';
 import { Button } from '../../components/ui/button';
 import { Field } from '../../components/ui/field';
 import { Text } from '../../components/ui/text';
@@ -115,7 +116,9 @@ export function DisputeSection({
             </Text>
             {field(t('disputes.yourVersionLabel'))}
             {problem}
-            <Button label={t('disputes.respond')} loading={busy} onPress={answer} />
+            <Actions
+              primary={<Button label={t('disputes.respond')} loading={busy} onPress={answer} />}
+            />
           </>
         ) : !dispute.response && dispute.status === 'open' ? (
           <Text className="text-sm">
@@ -161,14 +164,18 @@ export function DisputeSection({
           <>
             <Text className="text-sm">{t('disputes.reviewHint')}</Text>
             {problem}
-            <Button
-              variant="secondary"
-              label={t('disputes.askReview')}
-              loading={busy}
-              onPress={async () => {
-                setBusy(true);
-                await done(await askReview(id));
-              }}
+            <Actions
+              primary={
+                <Button
+                  variant="secondary"
+                  label={t('disputes.askReview')}
+                  loading={busy}
+                  onPress={async () => {
+                    setBusy(true);
+                    await done(await askReview(id));
+                  }}
+                />
+              }
             />
           </>
         ) : null}
@@ -205,14 +212,18 @@ export function DisputeSection({
       </View>
       {field(t('disputes.description'))}
       {problem}
-      <Button label={t('disputes.send')} loading={busy} onPress={open} />
-      <Button
-        variant="ghost"
-        label={t('disputes.cancel')}
-        onPress={() => {
-          setAsking(false);
-          setFailure(null);
-        }}
+      <Actions
+        primary={<Button label={t('disputes.send')} loading={busy} onPress={open} />}
+        secondary={
+          <Button
+            variant="ghost"
+            label={t('disputes.cancel')}
+            onPress={() => {
+              setAsking(false);
+              setFailure(null);
+            }}
+          />
+        }
       />
     </View>
   );

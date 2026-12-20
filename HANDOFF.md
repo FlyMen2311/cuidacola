@@ -3,9 +3,16 @@
 - Folder: `~/Projects/cuidacola` inside WSL, the only copy. The old one in `C:\Projects\cuidacola` is emptied (2026-12-18);
   Windows kept the empty folder locked, so the owner removes it by hand.
   From Windows: `\\wsl.localhost\Ubuntu\home\litvi\Projects\cuidacola`; `code .` there opens VS Code.
-- Branch: `feat/sitter-header` (spec 025, T005; PR pending).
-- Spec: 025 «Acabado» in progress. Mockup and plan approved; T001–T005 done. Next: T006.
-- Last task done: 025 T005. The sitter page header always shows the avatar at `hero` size (96 px phone, 128 px desktop) to the
+- Branch: `feat/actions` (spec 025, T006; PR pending).
+- Spec: 025 «Acabado» in progress. Mockup and plan approved; T001–T006 done. Next: T007.
+- Last task done: 025 T006. `Actions` (`components/ui/actions.tsx`) puts the primary action at the right of a desktop, at
+  least 200 px wide, with the secondary beside it; on a phone they stack full width. `--text-display` is 32 px and page
+  titles use it from `lg`. Applied to the home, search, sitter page, asking for a booking, booking detail, cancellation,
+  substitutes, reviews, disputes, reports, blocks, payouts and dispute evidence. New browser journey
+  `e2e/tests/actions.spec.js` (desktop and phone); all 103 browser journeys pass (15 skipped), and `pnpm check` passes
+  (176 app tests, 667 API tests, build). Local web needs a rebuild (`docker compose up -d --build web --wait`) and the API
+  reset with limits off for the journeys.
+- Before: 025 T005. The sitter page header always shows the avatar at `hero` size (96 px phone, 128 px desktop) to the
   left of the name, crossing the foot of the green band or the gallery; `Page` gains `flush` so the cream sheet starts straight
   under the hero (`lg:rounded-t-card` on the hero when there is an aside). New browser journey
   `e2e/tests/sitter-header.spec.js` checks the size, position, band crossing, straight seam and axe; `pnpm check` passes.
@@ -171,12 +178,12 @@
   dispute, reasons, view toggle, team panel): for T012.
   In the app (not in a browser) the search loads the photos of all the cards of a page at once: still to do, see D2 and T012.
   Build the images with `docker compose build`: with a service name the containers keep the old code without saying so.
-- Next task: T006 of spec 025 «Acabado» (`Actions`, `--text-display` and their use, D4), on a new branch from `main` after
-  T005 merges. Test: on a desktop no primary button of the spec's screens is wider than 360 px (SC-2) and page titles are
-  32 px. Then T007 (search card, home guarantees, account email; known item: the email breaks mid-word), T008 (empty chat)
-  and T009 (close: screenshots before and after in the mockup, full browser pass, axe, `docs/diseno.md`, roadmap, this file).
-- `pnpm check`: passes on this branch after 025 T005 (667 API tests, 176 app tests). The demo test under `e2e` skips unless
-  `DEMO_TEST=1`; the spec checker (`pnpm specs`) passes.
+- Next task: T007 of spec 025 «Acabado» (search card, home guarantees, account email; D4), on a new branch from `main`
+  after T006 merges. Test: the name is bigger than the price; each guarantee has its icon; the email fits on one line.
+  Then T008 (empty chat) and T009 (close: screenshots before and after in the mockup, full browser pass, axe,
+  `docs/diseno.md`, roadmap, this file).
+- `pnpm check`: passes on this branch after 025 T006 (176 app tests, 667 API tests, build); all 103 browser journeys pass
+  (15 skipped). The demo test under `e2e` skips unless `DEMO_TEST=1`; the spec checker (`pnpm specs`) passes.
 - The owner's question of 2026-12-17 (empty gaps on large screens) became spec 023.
 - Open problems:
   - The ledger (022) cannot top up an entry written too short: a `correction` only subtracts and `(reference, kind)` is unique.

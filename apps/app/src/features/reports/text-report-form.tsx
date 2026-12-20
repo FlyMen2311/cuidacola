@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Platform, View, type ViewInstance } from 'react-native';
 
+import { Actions } from '../../components/ui/actions';
 import { Button } from '../../components/ui/button';
 import { Field } from '../../components/ui/field';
 import { Menu } from '../../components/ui/menu';
@@ -179,12 +180,17 @@ function TextReportForm<Reason extends ReviewReason | ProfileReason>({
             {t(`textReport.${reason}`, { days: REVIEW_DAYS })}
           </Text>
           {reason === 'behaviour' ? (
-            <Button
-              variant="soft"
-              label={t('textReport.toBookings')}
-              onPress={() => router.navigate('/bookings')}
+            <Actions
+              primary={
+                <Button
+                  variant="soft"
+                  label={t('textReport.toBookings')}
+                  onPress={() => router.navigate('/bookings')}
+                />
+              }
             />
           ) : null}
+          <Button variant="ghost" label={t('textReport.cancel')} onPress={onClose} />
         </>
       ) : (
         <>
@@ -230,10 +236,12 @@ function TextReportForm<Reason extends ReviewReason | ProfileReason>({
               {t(`errors.${failure}`)}
             </Text>
           ) : null}
-          <Button label={t('textReport.send')} loading={busy} onPress={submit} />
+          <Actions
+            primary={<Button label={t('textReport.send')} loading={busy} onPress={submit} />}
+            secondary={<Button variant="ghost" label={t('textReport.cancel')} onPress={onClose} />}
+          />
         </>
       )}
-      <Button variant="ghost" label={t('textReport.cancel')} onPress={onClose} />
       {isElsewhere(reason) ? null : (
         <Text className="text-sm">
           {t(about === 'profile' ? 'textReport.privateProfile' : 'textReport.private')}

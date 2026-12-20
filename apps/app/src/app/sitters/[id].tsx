@@ -8,6 +8,7 @@ import { Rise } from '../../components/motion';
 import { Page } from '../../components/page';
 import { Screen } from '../../components/screen';
 import { Loading } from '../../components/states';
+import { Actions } from '../../components/ui/actions';
 import { Avatar } from '../../components/ui/avatar';
 import { Badge } from '../../components/ui/badge';
 import { Button } from '../../components/ui/button';
@@ -81,7 +82,7 @@ export default function SitterPage() {
     >
       {state ? null : <Loading />}
       {state && state.failure !== 'notFound' ? (
-        <Button label={t('common.retry')} onPress={load} />
+        <Actions primary={<Button label={t('common.retry')} onPress={load} />} />
       ) : null}
     </Screen>
   );
@@ -109,14 +110,18 @@ function Profile({ sitter }: { sitter: PublicSitter }) {
   const home = sitter.gallery.length > 0;
   const photo = sitter.photo && photoUrl(sitter.photo);
   const ask = (
-    <Button
-      label={t('bookings.ask')}
-      onPress={() =>
-        router.push(
-          session.data
-            ? { pathname: '/book', params: { sitter: sitter.id } }
-            : { pathname: '/sign-in', params: { next: `/sitters/${sitter.id}` } },
-        )
+    <Actions
+      primary={
+        <Button
+          label={t('bookings.ask')}
+          onPress={() =>
+            router.push(
+              session.data
+                ? { pathname: '/book', params: { sitter: sitter.id } }
+                : { pathname: '/sign-in', params: { next: `/sitters/${sitter.id}` } },
+            )
+          }
+        />
       }
     />
   );
@@ -183,7 +188,7 @@ function Profile({ sitter }: { sitter: PublicSitter }) {
               <Avatar size="hero" uri={photo} name={sitter.firstName} />
             </View>
             <View className="flex-1 gap-1 pt-2 lg:pt-3">
-              <Text variant="headline" accessibilityRole="header">
+              <Text variant="headline" accessibilityRole="header" className="lg:text-display">
                 {`${sitter.firstName} ${sitter.lastInitial}.`}
               </Text>
               <View className="flex-row flex-wrap items-center gap-x-3 gap-y-1">

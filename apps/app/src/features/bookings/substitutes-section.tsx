@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 import { PressableScale } from '../../components/motion';
 import { Loading } from '../../components/states';
+import { Actions } from '../../components/ui/actions';
 import { Avatar } from '../../components/ui/avatar';
 import { Button } from '../../components/ui/button';
 import { Text } from '../../components/ui/text';
@@ -35,17 +36,21 @@ export function SubstitutesSection({ booking }: { booking: Booking }) {
     };
   }, [booking.id]);
   const another = (
-    <Button
-      variant="soft"
-      label={t('bookings.findAnother')}
-      onPress={() =>
-        router.push({
-          pathname: '/search',
-          params: {
-            service: booking.service,
-            ...(booking.pets[0] && { pet: booking.pets[0].species }),
-          },
-        })
+    <Actions
+      primary={
+        <Button
+          variant="soft"
+          label={t('bookings.findAnother')}
+          onPress={() =>
+            router.push({
+              pathname: '/search',
+              params: {
+                service: booking.service,
+                ...(booking.pets[0] && { pet: booking.pets[0].species }),
+              },
+            })
+          }
+        />
       }
     />
   );

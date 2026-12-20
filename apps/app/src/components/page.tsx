@@ -172,7 +172,7 @@ export function Page({
                     <Text
                       variant="title"
                       accessibilityRole="header"
-                      className="flex-1"
+                      className="flex-1 lg:text-display"
                       numberOfLines={2}
                     >
                       {title}
