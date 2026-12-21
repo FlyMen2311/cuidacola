@@ -78,6 +78,17 @@ test('on a desktop the main actions keep their width and the page title grows', 
   const go = await page.getByRole('button', { name: 'Buscar', exact: true }).boundingBox();
   expect(more.x + more.width).toBeLessThanOrEqual(go.x);
   expect(Math.abs(more.y + more.height / 2 - (go.y + go.height / 2))).toBeLessThan(4);
+  // The keyboard goes as the eye does: first the one on the left, then the main one.
+  const goHandle = await page.getByRole('button', { name: 'Buscar', exact: true }).elementHandle();
+  expect(
+    await page
+      .getByRole('button', { name: 'Más filtros' })
+      .evaluate(
+        (left, right) =>
+          Boolean(left.compareDocumentPosition(right) & Node.DOCUMENT_POSITION_FOLLOWING),
+        goHandle,
+      ),
+  ).toBe(true);
 
   await owner(page.request);
   const { pets } = await (await page.request.get(`${API}/me/pets`)).json();

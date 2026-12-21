@@ -106,28 +106,32 @@ function Conversation({ id }: { id: string }) {
             </View>
             {/* Named by what it shows (service, dates, total), which is what a voice command would say. */}
             {booking && !desktop ? (
-              <PressableScale
-                accessibilityRole="button"
-                onPress={() => router.dismissTo({ pathname: '/bookings/[id]', params: { id } })}
-                className="gap-2 rounded-card bg-mist p-3"
-              >
-                <View className="flex-row items-center justify-between gap-2">
-                  <Text className="font-semibold text-ink" numberOfLines={1}>
-                    {`${t(`sitter.${booking.service}`)} · ${period(booking.from, booking.to)}`}
-                  </Text>
-                  <Text className="font-heading text-ink">{euros(booking.totalCents)}</Text>
-                </View>
-                <Badge
-                  tone={booking.status === 'accepted' ? 'forest' : 'sun'}
-                  label={t(`bookings.status.${booking.status}`)}
-                />
+              // The summary opens the booking; «Pagar» goes beside it, not inside: a button in a button cannot be
+              // reached on its own.
+              <View className="gap-2 rounded-card bg-mist p-3">
+                <PressableScale
+                  accessibilityRole="button"
+                  onPress={() => router.dismissTo({ pathname: '/bookings/[id]', params: { id } })}
+                  className="gap-2"
+                >
+                  <View className="flex-row items-center justify-between gap-2">
+                    <Text className="font-semibold text-ink" numberOfLines={1}>
+                      {`${t(`sitter.${booking.service}`)} · ${period(booking.from, booking.to)}`}
+                    </Text>
+                    <Text className="font-heading text-ink">{euros(booking.totalCents)}</Text>
+                  </View>
+                  <Badge
+                    tone={booking.status === 'accepted' ? 'forest' : 'sun'}
+                    label={t(`bookings.status.${booking.status}`)}
+                  />
+                </PressableScale>
                 {booking.role === 'owner' && payment?.canPay ? (
                   <Button
                     label={t('chat.pay', { amount: euros(booking.totalCents) })}
                     onPress={() => router.dismissTo({ pathname: '/bookings/[id]', params: { id } })}
                   />
                 ) : null}
-              </PressableScale>
+              </View>
             ) : null}
           </View>
 
