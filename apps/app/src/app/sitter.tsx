@@ -120,7 +120,7 @@ function OfferForm({ me, offer }: { me: Me; offer: Offer | null }) {
     >
       {/* On a desktop the photos have their own line in the menu beside it (spec 024, D10). */}
       {desktop ? null : <GalleryCard />}
-      <Part card={desktop} title={t('offer.partAbout')}>
+      <Part title={t('offer.partAbout')}>
         <TextField
           control={control}
           name="description"
@@ -130,10 +130,10 @@ function OfferForm({ me, offer }: { me: Me; offer: Offer | null }) {
           maxLength={1000}
         />
       </Part>
-      <Part card={desktop} title={t('offer.partServices')}>
+      <Part title={t('offer.partServices')}>
         <ServicePrices control={control} error={formState.errors.services?.message} />
       </Part>
-      <Part card={desktop} title={t('offer.partPets')}>
+      <Part title={t('offer.partPets')}>
         <ChipGroup
           control={control}
           name="pets"
@@ -156,7 +156,7 @@ function OfferForm({ me, offer }: { me: Me; offer: Offer | null }) {
           maxLength={2}
         />
       </Part>
-      <Part card={desktop} title={t('offer.partDays')}>
+      <Part title={t('offer.partDays')}>
         <ChipGroup
           control={control}
           name="weekdays"
@@ -174,9 +174,8 @@ function OfferForm({ me, offer }: { me: Me; offer: Offer | null }) {
   );
 }
 
-/** One part of the offer: in its own card on a desktop (spec 024, D10); on a phone, as it was. */
-function Part({ card, title, children }: { card: boolean; title: string; children: ReactNode }) {
-  if (!card) return <>{children}</>;
+/** A part of the offer: a card with its title, on a phone and on a desktop (spec 026). */
+function Part({ title, children }: { title: string; children: ReactNode }) {
   return (
     <View className="gap-4 rounded-card bg-surface p-6 shadow-card">
       <Text variant="title" accessibilityRole="header">

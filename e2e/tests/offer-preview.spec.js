@@ -57,3 +57,23 @@ test('the preview shows the rating the sitter already has, not «Nuevo»', async
   await expect(preview).toContainText('3,0');
   await expect(preview).not.toContainText('Nuevo');
 });
+
+// Spec 026, D2: on a phone each part of the offer is a card with its title, as on a desktop.
+test('on a phone the parts of the offer are cards with their titles', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(!isMobile, 'a desktop has had them since spec 024');
+  await sitter(page.request, 'Vera');
+  await page.goto('/sitter');
+  for (const part of [
+    'Quién eres',
+    'Servicios y precios',
+    'Qué animales y cuántos',
+    'Cuándo puedes',
+  ]) {
+    await expect(page.getByRole('heading', { name: part, exact: true })).toBeVisible();
+  }
+  await expect(page.getByRole('textbox', { name: 'Sobre ti' })).toBeVisible();
+  await audit(page);
+});

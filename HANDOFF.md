@@ -3,10 +3,10 @@
 - Folder: `~/Projects/cuidacola` inside WSL, the only copy. The old one in `C:\Projects\cuidacola` is emptied (2026-12-18);
   Windows kept the empty folder locked, so the owner removes it by hand.
   From Windows: `\\wsl.localhost\Ubuntu\home\litvi\Projects\cuidacola`; `code .` there opens VS Code.
-- Branch: `feat/pet-card-phone` (026 T002).
+- Branch: `feat/offer-cards-phone` (026 T003).
 - Spec: 026 «Formularios del móvil», approved 2026-12-21 (mockup https://claude.ai/artifact/F8ZMDWepWNtEsoyhdJLBsV).
   025 is done.
-- Last task done: 026 T002, the pet form is the same card in two parts on a phone and a desktop.
+- Last task done: 026 T003, each part of «Tu oferta» is a card with its title on a phone too (T002, the pet card, is #246).
 - Before: 025 T005. The sitter page header always shows the avatar at `hero` size (96 px phone, 128 px desktop) to the
   left of the name, crossing the foot of the green band or the gallery; `Page` gains `flush` so the cream sheet starts straight
   under the hero (`lg:rounded-t-card` on the hero when there is an aside). New browser journey
@@ -173,7 +173,7 @@
   dispute, reasons, view toggle, team panel): for T012.
   In the app (not in a browser) the search loads the photos of all the cards of a page at once: still to do, see D2 and T012.
   Build the images with `docker compose build`: with a service name the containers keep the old code without saying so.
-- Next task: 026 T003, the parts of «Tu oferta» in cards on a phone (D2); its code is in `git stash` «026 code for the mockup» (`app/sitter.tsx`). Then T004 (profile, `features/profile/profile-form.tsx` and three texts in `es.json`).
+- Next task: 026 T004, «Editar perfil» in a card in three parts (D3); its code is in `git stash` «026 code for the mockup» (`features/profile/profile-form.tsx` and `profile.partWho/partWhere/partContact` in `es.json`). Then T005, the close.
 - `pnpm check`: passes on this branch (176 app tests, 667 API tests, build); all 111 browser journeys pass (15 skipped).
   `DEMO_TEST=1 pnpm --filter e2e test` passes its 4 demo tests. The local database holds several demo sets made before #237:
   the local search shows some sitters twice; that is only data on this machine.
