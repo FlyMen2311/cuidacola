@@ -7,7 +7,7 @@ Cada tarea es una PR. Primero su prueba, vista fallar; después el código.
 
 ## Historia 1: Mascota (P1)
 
-- [ ] T002 [US1] Una sola tarjeta de mascota para móvil y ordenador (D1). Prueba: en el móvil sale «Quién es», la especie se
+- [x] T002 [US1] Una sola tarjeta de mascota para móvil y ordenador (D1). Prueba: en el móvil sale «Quién es», la especie se
       elige por su dibujo y la edad sale al lado del año; axe sin fallos.
 
 ## Historia 2: Oferta (P1)
