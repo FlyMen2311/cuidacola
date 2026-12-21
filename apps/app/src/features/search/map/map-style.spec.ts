@@ -28,8 +28,10 @@ describe('prices on the pins', () => {
   });
 
   it('writes euros the Spanish way', () => {
-    expect(priceLabel(1200)).toBe('12 €');
-    expect(priceLabel(1250)).toBe('12,5 €');
+    // The same as every other price in the app: cents always in two digits.
+    expect(priceLabel(1200)).toBe('12\u00a0€');
+    expect(priceLabel(1250)).toBe('12,50\u00a0€');
+    expect(priceLabel(950)).toBe('9,50\u00a0€');
     expect(priceLabel(null)).toBe('');
   });
 });
@@ -38,7 +40,7 @@ describe('toPins', () => {
   it('puts longitude first, as GeoJSON wants, and keeps the sitter id', () => {
     const [pin] = toPins([sitter('ana', 40.4, -3.7)]).features;
     expect(pin?.geometry.coordinates).toEqual([-3.7, 40.4]);
-    expect(pin?.properties).toMatchObject({ sitterId: 'ana', price: '15 €', radiusM: 600 });
+    expect(pin?.properties).toMatchObject({ sitterId: 'ana', price: '15\u00a0€', radiusM: 600 });
   });
 
   it('gives every pin its own number', () => {
