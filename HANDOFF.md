@@ -3,20 +3,14 @@
 - Folder: `~/Projects/cuidacola` inside WSL, the only copy. The old one in `C:\Projects\cuidacola` is emptied (2026-12-18);
   Windows kept the empty folder locked, so the owner removes it by hand.
   From Windows: `\\wsl.localhost\Ubuntu\home\litvi\Projects\cuidacola`; `code .` there opens VS Code.
-- Branch: `docs/close-025` (spec 025, T009; PR pending).
-- Spec: 025 «Acabado» done once this PR merges (T001–T009). Result screenshots on 1440 and 390 px in the «Resultado» section
-  of the mockup page (https://claude.ai/artifact/KR4rc6kc2firawdNMPkKfS).
-- Last task done: 025 T009, the close: all 111 browser journeys pass on `main` with 025 (15 skipped), axe without findings,
-  `docs/diseno.md` «Acabado (025)», roadmap. Before it, in this session, from a review of what the other agent merged:
-  - #236: every row of a booking starts with a 40 px soft circle and the pet's row shows the pet's photo (the mockup's), and
-    `search.spec.js` checks the order of results by their place in the page (it compared heights of cards still rising).
-  - #237: map pins write prices with two decimals (`euros()`); `pnpm demo` makes one set only (`--again` for another).
-  - #238: pets are chosen by their photo (`ChipGroup` `picture`), the total says «3 días × 9,50 €», the one action of a narrow
-    side card fills it (`Actions` `wide`), and the sitter's face has a 4 px white ring.
-  - #239 (T007): search card with the name over a price at the foot and «Nuevo» as text; each guarantee and each step of
-    «Cómo funciona» has its own icon (no numbers); the account address on one line.
-  - #240 (T008): empty chat with the other person's face, «Saluda a …», three first messages by role that fill the box without
-    sending, and the in-app notice in its card. The phone booking summary of the chat is named by what it shows (axe).
+- Branch: `026-formularios-movil` (spec 026 draft, not pushed; the code of its mockup is in `git stash` «026 code for the mockup»).
+- Spec: 026 «Formularios del móvil», approved 2026-12-21 (mockup https://claude.ai/artifact/F8ZMDWepWNtEsoyhdJLBsV).
+  025 is done.
+- Last task done: fixes after reviewing every screen, all merged with CI green: #242 (our own 404 page, an open booking to the
+  edge of the bar, the iOS photo permission as used), #243 (the offer preview shows the real rating), #244 («Pagar» not inside
+  the chat summary button; `Actions` written in the order they are seen). Store and legal review given to the owner in chat:
+  blockers are the legal texts (002 T017) and Sign in with Apple (002 T016b). `pnpm check` passes (176 app, 667 API); all
+  browser journeys pass (115, 17 skipped).
 - Before: 025 T005. The sitter page header always shows the avatar at `hero` size (96 px phone, 128 px desktop) to the
   left of the name, crossing the foot of the green band or the gallery; `Page` gains `flush` so the cream sheet starts straight
   under the hero (`lg:rounded-t-card` on the hero when there is an aside). New browser journey
@@ -183,8 +177,9 @@
   dispute, reasons, view toggle, team panel): for T012.
   In the app (not in a browser) the search loads the photos of all the cards of a page at once: still to do, see D2 and T012.
   Build the images with `docker compose build`: with a service name the containers keep the old code without saying so.
-- Next task: none of 025 left. What only the owner can do: the five-person test (020 T014), a real phone (002 T020),
-  the second administrator (012 T021), the first photo sweep in production (021 T005) and the rest of 012.
+- Next task: when the owner approves 026, `git stash pop`, write plan and tasks, tests first (SC-2), PR. Owner-only items: the
+  five-person test (020 T014), a real phone (002 T020), the second admin (012 T021), the photo sweep (021 T005), legal texts
+  (002 T017), Apple sign-in (002 T016b), the rest of 012.
 - `pnpm check`: passes on this branch (176 app tests, 667 API tests, build); all 111 browser journeys pass (15 skipped).
   `DEMO_TEST=1 pnpm --filter e2e test` passes its 4 demo tests. The local database holds several demo sets made before #237:
   the local search shows some sitters twice; that is only data on this machine.
