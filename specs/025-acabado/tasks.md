@@ -33,7 +33,10 @@ Cada tarea es una PR. Primero su prueba, vista fallar; después el código.
 
 ## Historia 5: Chat vacío (P3)
 
-- [ ] T008 [US5] Chat vacío (D5). Prueba: tocar un primer mensaje lo pone en el cuadro sin enviarlo; el aviso va en su tarjeta.
+- [x] T008 [US5] Chat vacío (D5). Prueba: tocar un primer mensaje lo pone en el cuadro sin enviarlo; el aviso va en su tarjeta.
+      Hecho: con la cara de la otra persona y «Saluda a …», como en la maqueta; los primeros mensajes cambian según quien escribe
+      (dueño o cuidador). De paso: el resumen de la reserva arriba del chat en el móvil se llamaba «Reserva» y no decía lo que
+      enseña (axe, nombre y texto visible distintos); ahora se llama por lo que enseña.
 
 ## Cierre
 

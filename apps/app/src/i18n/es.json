@@ -506,7 +506,20 @@
     "openUnread_other": "Leer {{count}} mensajes nuevos",
     "unread_one": "{{count}} mensaje sin leer",
     "unread_other": "{{count}} mensajes sin leer",
-    "empty": "Saluda y poneos de acuerdo.",
+    "empty": "Acordad los detalles antes del cuidado.",
+    "hello": "Saluda a {{name}}",
+    "starters": {
+      "owner": {
+        "days": "¿Qué días te vienen bien?",
+        "pet": "Te cuento cómo es mi mascota",
+        "meet": "¿Podemos conocernos antes?"
+      },
+      "sitter": {
+        "thanks": "¡Hola! Gracias por pensar en mí",
+        "pet": "¿Cómo es tu mascota?",
+        "meet": "¿Nos conocemos antes del cuidado?"
+      }
+    },
     "write": "Escribe un mensaje…",
     "send": "Enviar",
     "closed": "Esta conversación ya está cerrada.",
