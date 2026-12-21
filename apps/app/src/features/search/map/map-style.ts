@@ -1,3 +1,4 @@
+import { euros } from '../../sitter/money';
 import type { Result } from '../api';
 
 // One description of the map for every platform: MapLibre on the web and on phones reads the same
@@ -47,8 +48,8 @@ export function cheapest(prices: Result['prices']): number | null {
   return all.length ? Math.min(...all) : null;
 }
 
-export const priceLabel = (cents: number | null) =>
-  cents === null ? '' : `${(cents / 100).toLocaleString('es-ES', { maximumFractionDigits: 2 })} €`;
+/** A pin says the price as every other price in the app does ("9,50 €"). */
+export const priceLabel = (cents: number | null) => (cents === null ? '' : euros(cents));
 
 export function toPins(sitters: Result[]): Pins {
   return {

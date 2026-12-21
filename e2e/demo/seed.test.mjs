@@ -36,7 +36,11 @@ test('creates the six sitters with their face and their home', {
   skip: (!asked && 'set DEMO_TEST=1 to run it') || (!up && 'the stack is not up'),
 }, async () => {
   const before = new Date();
-  const run = spawnSync(process.execPath, [seed], { encoding: 'utf8', timeout: 300_000 });
+  // `--again`: this machine may hold a set already, and a plain run would stop.
+  const run = spawnSync(process.execPath, [seed, '--again'], {
+    encoding: 'utf8',
+    timeout: 300_000,
+  });
   assert.equal(run.status, 0, run.stderr);
 
   process.loadEnvFile(new URL('../../.env', import.meta.url));
@@ -69,4 +73,34 @@ test('creates the six sitters with their face and their home', {
   } finally {
     await client.end();
   }
+});
+
+test('a second run adds nothing, and says how to make another set', {
+  skip: (!asked && 'set DEMO_TEST=1 to run it') || (!up && 'the stack is not up'),
+}, async () => {
+  process.loadEnvFile(new URL('../../.env', import.meta.url));
+  const count = async () => {
+    const client = new pg.Client({
+      host: '127.0.0.1',
+      user: process.env.POSTGRES_USER,
+      password: process.env.POSTGRES_PASSWORD,
+      database: process.env.POSTGRES_DB,
+    });
+    await client.connect();
+    try {
+      const { rows } = await client.query(
+        `select count(*)::int as n from "user" where email like 'demo-%@example.com'`,
+      );
+      return rows[0].n;
+    } finally {
+      await client.end();
+    }
+  };
+  const before = await count();
+  assert.ok(before > 0, 'the test before made a set');
+  const run = spawnSync(process.execPath, [seed], { encoding: 'utf8', timeout: 60_000 });
+  assert.equal(run.status, 0, run.stderr);
+  assert.match(run.stdout, /already/);
+  assert.match(run.stdout, /--again/);
+  assert.equal(await count(), before);
 });
