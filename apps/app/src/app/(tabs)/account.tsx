@@ -73,8 +73,10 @@ function MyAccount({ photo, email, profile, measure, reload }: Props) {
             <View className="flex-1 lg:flex-none">
               <Text variant="title">{`${profile.firstName} ${profile.lastName}`}</Text>
               <Text className="text-sm">{`${profile.postalCode} ${profile.city}`}</Text>
-              {/* A long address wraps instead of being cut: it is the one thing they check here. */}
-              <Text className="break-all text-sm">{email}</Text>
+              {/* One line, cut with an ellipsis; whole for a screen reader (spec 025, D4). */}
+              <Text className="text-sm" numberOfLines={1} accessibilityLabel={email}>
+                {email}
+              </Text>
             </View>
           </View>
         </Rise>

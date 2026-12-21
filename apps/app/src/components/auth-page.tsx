@@ -1,5 +1,7 @@
 import type { Href } from 'expo-router';
-import Check from 'lucide-react-native/icons/check';
+import ShieldCheck from 'lucide-react-native/icons/shield-check';
+import Star from 'lucide-react-native/icons/star';
+import Undo2 from 'lucide-react-native/icons/undo-2';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
@@ -101,11 +103,17 @@ export function AuthPage({ title, subtitle, error, art, back, children }: Props)
                   </Rise>
                 </View>
                 <View className="gap-3">
-                  {(['held', 'reviews', 'refund'] as const).map((key, index) => (
+                  {(
+                    [
+                      ['held', ShieldCheck],
+                      ['reviews', Star],
+                      ['refund', Undo2],
+                    ] as const
+                  ).map(([key, Icon], index) => (
                     <Rise key={key} order={3 + index}>
                       <View className="flex-row items-center gap-3">
                         <View className="h-7 w-7 items-center justify-center rounded-full bg-forest-deep">
-                          <Check size={16} color={sun} />
+                          <Icon size={16} color={sun} />
                         </View>
                         <Text className="flex-1 text-base text-cream">
                           {t(`home.trust.${key}`)}

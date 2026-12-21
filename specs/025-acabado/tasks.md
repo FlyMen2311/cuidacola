@@ -26,8 +26,10 @@ Cada tarea es una PR. Primero su prueba, vista fallar; después el código.
 
 - [x] T006 [US4] `Actions`, `--text-display` y su uso (D4). Prueba: en el ordenador ningún botón principal de las pantallas de
       la spec mide más de 360 px (SC-2) y el título de página mide 32 px.
-- [ ] T007 [US4] Tarjeta de búsqueda, garantías de la portada y correo de la cuenta (D4). Prueba: el nombre es más grande que el
-      precio; cada garantía tiene su icono; el correo ocupa una línea.
+- [x] T007 [US4] Tarjeta de búsqueda, garantías de la portada y correo de la cuenta (D4). Prueba: el nombre es más grande que el
+      precio; cada garantía tiene su icono; el correo ocupa una línea. Hecho: el precio va al pie de la tarjeta, como en la maqueta;
+      los pasos de «Cómo funciona» llevan cada uno su icono en un círculo cálido (la maqueta ponía una foto por paso, pero las fotos
+      reales son solo de los datos de demostración); la entrada usa los mismos iconos en sus garantías.
 
 ## Historia 5: Chat vacío (P3)
 
