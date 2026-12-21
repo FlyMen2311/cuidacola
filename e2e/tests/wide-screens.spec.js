@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-import { API, owner, sitter } from './helpers.js';
+import { API, origin, owner, sitter } from './helpers.js';
 import { answered } from './reviews.js';
 import { unique } from './unique.js';
 
@@ -65,18 +65,27 @@ test('the content lines up with the top bar at every width', async ({
   test.slow();
   const name = `Vera${unique()}`;
   const theirs = await playwright.request.newContext();
-  await sitter(theirs, name);
+  await sitter(theirs, name, [1, 2, 3, 4, 5, 6, 7]);
   await theirs.dispose();
   await owner(page.request);
   const found = await (
     await page.request.get(`${API}/sitters`, { params: { postalCode: '46006', radiusKm: 50 } })
   ).json();
   const sitterId = found.sitters.find((one) => one.firstName === name).id;
+  // An open booking has its list beside it, so it fills the bar too.
+  const { pets } = await (await page.request.get(`${API}/me/pets`)).json();
+  const day = new Date(Date.now() + 9 * 86_400_000).toISOString().slice(0, 10);
+  const asked = await page.request.post(`${API}/me/bookings`, {
+    headers: { origin },
+    data: { sitterId, service: 'walks', from: day, to: day, petIds: [pets[0].id], message: null },
+  });
+  expect(asked.ok()).toBe(true);
+  const { id: bookingId } = await asked.json();
 
   // What has a column beside it fills the bar; a part of the account keeps the width of its form (R3).
   const screens = [
     { path: '/profile', heading: 'Editar perfil', full: true },
-    { path: '/bookings', heading: 'Mis reservas', full: false },
+    { path: `/bookings/${bookingId}`, heading: 'Mis reservas', full: true },
     { path: `/book?sitter=${sitterId}`, heading: `Reservar con ${name}`, full: true },
     { path: `/sitters/${sitterId}`, heading: `${name} S.`, full: true },
   ];
