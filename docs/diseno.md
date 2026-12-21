@@ -73,3 +73,26 @@ Reglas que dejó la 020 y que siguen las pantallas nuevas:
   - Las fotos de tu casa enseñan sus 8 huecos desde el principio, el primero el doble de grande.
   - Fuera de la cuenta, una página con una tarjeta al lado usa `aside` (pedir una revisión).
 - **El móvil no cambia**: una pantalla cada vez, con su flecha atrás.
+
+## Acabado (025)
+
+- **Fotos de verdad en local.** `pnpm demo` crea seis cuidadores de Valencia con cara, fotos de su casa, oferta y una reserva
+  terminada, para ver la app como la verá la gente; solo en local, una vez (`--again` para otro juego). Las fotos son de Pexels y
+  su autor está en `e2e/demo/photos/CREDITS.md`. No van en la app publicada.
+- **Una fila, un dato.** En una reserva y en el resumen al pedirla, cada dato es una fila con su marca de 40 px en un círculo verde
+  suave, su etiqueta y su valor (`features/bookings/detail-row.tsx`). La mascota se ve con su foto, no con un icono. El estado del
+  dinero es una etiqueta de color (`MoneyTag`). El total dice cómo se calcula («3 días × 9,50 €»).
+- **Las mascotas se eligen por su cara**: los chips de `ChipGroup` aceptan `picture`.
+- **La cara del cuidador** va a la izquierda del nombre, montada sobre la banda o la foto de su casa, con un aro blanco de 4 px.
+- **Acciones.** En el ordenador, la acción principal va a la derecha, del ancho de su texto (mínimo 200 px, máximo 360) y la
+  secundaria a su lado (`components/ui/actions.tsx`); en una tarjeta estrecha al lado (`wide`), la acción la llena. En el móvil,
+  a todo lo ancho, una debajo de otra. El título de página mide 32 px (`--text-display`) desde `lg`.
+- **Lo que más importa pesa más.** En la tarjeta de búsqueda, el nombre (20 px) pesa más que el precio (16 px), que va al pie; un
+  cuidador sin reseñas dice «Nuevo» en texto junto a la distancia. El precio siempre con dos decimales cuando tiene céntimos,
+  también en el mapa (`euros()`).
+- **Cada cosa con su marca.** Las garantías llevan cada una su icono en un círculo verde; los pasos de «Cómo funciona», el suyo en
+  un círculo cálido y sin números. Nunca la misma marca para cosas distintas.
+- **Un chat vacío invita a escribir**: la cara de la otra persona, «Saluda a …» y tres primeros mensajes que se tocan y van al
+  cuadro sin enviarse. El aviso de pagar dentro de la app va en su tarjeta, con o sin mensajes.
+- **Una línea, entera para quien no ve.** Un dato largo que se corta (el correo en la cuenta) lleva `numberOfLines={1}` y el texto
+  entero en su nombre accesible.
