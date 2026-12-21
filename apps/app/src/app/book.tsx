@@ -147,6 +147,7 @@ function Form({ sitter, pets, prefill }: { sitter: PublicSitter; pets: Pet[]; pr
   const action = (disabled: boolean) => (
     <>
       <Actions
+        wide
         primary={
           <Button
             label={t('bookings.send')}
@@ -217,6 +218,15 @@ function Form({ sitter, pets, prefill }: { sitter: PublicSitter; pets: Pet[]; pr
         <View className="border-mist border-t pt-3">
           <DetailRow icon={Euro} label={t('bookings.detail.total')}>
             <Text variant="headline">{total}</Text>
+            {count * petIds.length > 1 ? (
+              <Text className="text-sm">
+                {[
+                  t(nights ? 'bookings.nights' : 'bookings.days', { count }),
+                  ...(petIds.length > 1 ? [t('bookings.animals', { count: petIds.length })] : []),
+                  euros(unit),
+                ].join(' × ')}
+              </Text>
+            ) : null}
           </DetailRow>
         </View>
       ) : null}
@@ -259,7 +269,11 @@ function Form({ sitter, pets, prefill }: { sitter: PublicSitter; pets: Pet[]; pr
         control={control}
         name="petIds"
         label={t('bookings.forWhom')}
-        options={pets.map((pet) => ({ value: pet.id, label: pet.name }))}
+        options={pets.map((pet) => ({
+          value: pet.id,
+          label: pet.name,
+          picture: <PetPicture size="sm" pet={pet} />,
+        }))}
       />
       <TextField
         control={control}

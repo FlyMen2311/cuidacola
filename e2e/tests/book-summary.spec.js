@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-import { audit, owner, query, sitter } from './helpers.js';
+import { API, audit, origin, owner, PICTURE, query, sitter } from './helpers.js';
 
 const EVERY_DAY = [1, 2, 3, 4, 5, 6, 7];
 
@@ -10,7 +10,17 @@ async function bookPage(page, playwright) {
   await theirs.dispose();
   const [{ id }] = await query('select id from "user" where email = $1', [email]);
   await owner(page.request);
+  // Kira has a photo: the pets are chosen by it (spec 025, mockup of «Pedir una reserva»).
+  const { pets } = await (await page.request.get(`${API}/me/pets`)).json();
+  const photo = await page.request.put(`${API}/me/pets/${pets[0].id}/photo`, {
+    headers: { origin, 'content-type': 'image/png' },
+    data: PICTURE,
+  });
+  expect(photo.ok()).toBe(true);
   await page.goto(`/book?sitter=${id}`);
+  const kira = page.getByRole('checkbox', { name: 'Kira' });
+  await expect(kira).toBeVisible();
+  await expect(kira.getByRole('img', { name: 'Kira' })).toBeVisible();
 }
 
 test('on a desktop the summary says what is missing and then shows the total', async ({
@@ -29,6 +39,10 @@ test('on a desktop the summary says what is missing and then shows the total', a
   await page.getByRole('button', { name: /, 10 de / }).click();
   await expect(page.getByText('9,50 €', { exact: true })).toBeVisible();
   await expect(send).toBeEnabled();
+  // Three days: the total says how it is made, as in the mockup.
+  await page.getByRole('button', { name: /, 12 de / }).click();
+  await expect(page.getByText('28,50 €', { exact: true })).toBeVisible();
+  await expect(page.getByText('3 días × 9,50 €', { exact: true })).toBeVisible();
   await expect.poll(() => audit(page)).toEqual([]);
 });
 

@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { type Control, Controller, type FieldPath, type FieldValues } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
@@ -10,7 +11,8 @@ type Props<T extends FieldValues> = {
   control: Control<T, unknown, FieldValues>;
   name: FieldPath<T>;
   label: string;
-  options: readonly { value: string; label: string; name?: string }[];
+  /** `picture` goes before the label, a 40 px round photo: a pet is chosen by its face. */
+  options: readonly { value: string; label: string; name?: string; picture?: ReactNode }[];
   /** One answer only: the value is a string instead of a list. */
   single?: boolean;
   /** All on one line, sharing its width: for many short ones, like the days. */
@@ -58,12 +60,13 @@ export function ChipGroup<T extends FieldValues>({
                       accessibilityState={{ checked: on }}
                       aria-checked={on}
                       onPress={() => toggle(option.value)}
-                      className={`min-h-12 items-center justify-center rounded-full border ${oneLine ? '' : 'min-w-12 px-4'} ${
+                      className={`min-h-12 items-center justify-center rounded-full border ${oneLine ? '' : option.picture ? 'flex-row gap-2.5 py-1 pr-4 pl-1' : 'min-w-12 px-4'} ${
                         on
                           ? 'border-forest bg-forest'
                           : 'border-line bg-surface hover:bg-forest-soft'
                       }`}
                     >
+                      {option.picture ?? null}
                       <Text className={`font-semibold ${on ? 'text-surface' : 'text-ink'}`}>
                         {option.label}
                       </Text>

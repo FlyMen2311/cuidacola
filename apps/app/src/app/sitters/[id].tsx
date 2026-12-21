@@ -111,6 +111,7 @@ function Profile({ sitter }: { sitter: PublicSitter }) {
   const photo = sitter.photo && photoUrl(sitter.photo);
   const ask = (
     <Actions
+      wide
       primary={
         <Button
           label={t('bookings.ask')}
@@ -184,7 +185,8 @@ function Profile({ sitter }: { sitter: PublicSitter }) {
       <Rise>
         <View>
           <View className="relative z-10 flex-row items-start gap-4">
-            <View className="-mt-12 shrink-0 lg:-mt-16">
+            {/* A white ring sets the face apart from the band or the photo of the home (mockup). */}
+            <View className="-mt-12 shrink-0 rounded-full border-4 border-surface lg:-mt-16">
               <Avatar size="hero" uri={photo} name={sitter.firstName} />
             </View>
             <View className="flex-1 gap-1 pt-2 lg:pt-3">

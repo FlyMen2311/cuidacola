@@ -33,6 +33,17 @@ async function expectMainAction(button) {
     .toBe(true);
 }
 
+/** In a narrow side card the one action fills it, as in the mockup: still no wider than 360 px. */
+async function expectCardAction(button) {
+  await expect(button).toBeVisible();
+  await expect
+    .poll(async () => {
+      const box = await place(button);
+      return box.width >= 240 && box.width <= 360 && Math.abs(box.left - box.right) < 2;
+    })
+    .toBe(true);
+}
+
 async function expectTitleSize(heading) {
   await expect(heading).toBeVisible();
   await expect
@@ -86,11 +97,11 @@ test('on a desktop the main actions keep their width and the page title grows', 
 
   await page.goto(`/sitters/${sitterId}`);
   await expectTitleSize(page.getByRole('heading', { name: 'Vera S.', exact: true }));
-  await expectMainAction(page.getByRole('button', { name: 'Pedir reserva' }));
+  await expectCardAction(page.getByRole('button', { name: 'Pedir reserva' }));
 
   await page.goto(`/book?sitter=${sitterId}`);
   await expectTitleSize(page.getByRole('heading', { name: 'Reservar con Vera' }));
-  await expectMainAction(page.getByRole('button', { name: 'Enviar solicitud' }));
+  await expectCardAction(page.getByRole('button', { name: 'Enviar solicitud' }));
 
   await page.goto(`/bookings/${bookingId}`);
   await expectTitleSize(page.getByRole('heading', { name: 'Mis reservas' }));
