@@ -40,5 +40,5 @@ Cada tarea es una PR. Primero su prueba, vista fallar; después el código.
 
 ## Cierre
 
-- [ ] T009 Capturas de antes y después (SC-1) en la página de la maqueta, recorrido completo de navegador, axe sin fallos (SC-3),
+- [x] T009 Capturas de antes y después (SC-1) en la página de la maqueta, recorrido completo de navegador, axe sin fallos (SC-3),
       `docs/diseno.md`, roadmap y `HANDOFF.md`.

@@ -3,15 +3,20 @@
 - Folder: `~/Projects/cuidacola` inside WSL, the only copy. The old one in `C:\Projects\cuidacola` is emptied (2026-12-18);
   Windows kept the empty folder locked, so the owner removes it by hand.
   From Windows: `\\wsl.localhost\Ubuntu\home\litvi\Projects\cuidacola`; `code .` there opens VS Code.
-- Branch: `feat/actions` (spec 025, T006; PR pending).
-- Spec: 025 «Acabado» in progress. Mockup and plan approved; T001–T006 done. Next: T007.
-- Last task done: 025 T006. `Actions` (`components/ui/actions.tsx`) puts the primary action at the right of a desktop, at
-  least 200 px wide, with the secondary beside it; on a phone they stack full width. `--text-display` is 32 px and page
-  titles use it from `lg`. Applied to the home, search, sitter page, asking for a booking, booking detail, cancellation,
-  substitutes, reviews, disputes, reports, blocks, payouts and dispute evidence. New browser journey
-  `e2e/tests/actions.spec.js` (desktop and phone); all 103 browser journeys pass (15 skipped), and `pnpm check` passes
-  (176 app tests, 667 API tests, build). Local web needs a rebuild (`docker compose up -d --build web --wait`) and the API
-  reset with limits off for the journeys.
+- Branch: `docs/close-025` (spec 025, T009; PR pending).
+- Spec: 025 «Acabado» done once this PR merges (T001–T009). Result screenshots on 1440 and 390 px in the «Resultado» section
+  of the mockup page (https://claude.ai/artifact/KR4rc6kc2firawdNMPkKfS).
+- Last task done: 025 T009, the close: all 111 browser journeys pass on `main` with 025 (15 skipped), axe without findings,
+  `docs/diseno.md` «Acabado (025)», roadmap. Before it, in this session, from a review of what the other agent merged:
+  - #236: every row of a booking starts with a 40 px soft circle and the pet's row shows the pet's photo (the mockup's), and
+    `search.spec.js` checks the order of results by their place in the page (it compared heights of cards still rising).
+  - #237: map pins write prices with two decimals (`euros()`); `pnpm demo` makes one set only (`--again` for another).
+  - #238: pets are chosen by their photo (`ChipGroup` `picture`), the total says «3 días × 9,50 €», the one action of a narrow
+    side card fills it (`Actions` `wide`), and the sitter's face has a 4 px white ring.
+  - #239 (T007): search card with the name over a price at the foot and «Nuevo» as text; each guarantee and each step of
+    «Cómo funciona» has its own icon (no numbers); the account address on one line.
+  - #240 (T008): empty chat with the other person's face, «Saluda a …», three first messages by role that fill the box without
+    sending, and the in-app notice in its card. The phone booking summary of the chat is named by what it shows (axe).
 - Before: 025 T005. The sitter page header always shows the avatar at `hero` size (96 px phone, 128 px desktop) to the
   left of the name, crossing the foot of the green band or the gallery; `Page` gains `flush` so the cream sheet starts straight
   under the hero (`lg:rounded-t-card` on the hero when there is an aside). New browser journey
@@ -178,26 +183,25 @@
   dispute, reasons, view toggle, team panel): for T012.
   In the app (not in a browser) the search loads the photos of all the cards of a page at once: still to do, see D2 and T012.
   Build the images with `docker compose build`: with a service name the containers keep the old code without saying so.
-- Next task: T007 of spec 025 «Acabado» (search card, home guarantees, account email; D4), on a new branch from `main`
-  after T006 merges. Test: the name is bigger than the price; each guarantee has its icon; the email fits on one line.
-  Then T008 (empty chat) and T009 (close: screenshots before and after in the mockup, full browser pass, axe,
-  `docs/diseno.md`, roadmap, this file).
-- `pnpm check`: passes on this branch after 025 T006 (176 app tests, 667 API tests, build); all 103 browser journeys pass
-  (15 skipped). The demo test under `e2e` skips unless `DEMO_TEST=1`; the spec checker (`pnpm specs`) passes.
+- Next task: none of 025 left. What only the owner can do: the five-person test (020 T014), a real phone (002 T020),
+  the second administrator (012 T021), the first photo sweep in production (021 T005) and the rest of 012.
+- `pnpm check`: passes on this branch (176 app tests, 667 API tests, build); all 111 browser journeys pass (15 skipped).
+  `DEMO_TEST=1 pnpm --filter e2e test` passes its 4 demo tests. The local database holds several demo sets made before #237:
+  the local search shows some sitters twice; that is only data on this machine.
 - The owner's question of 2026-12-17 (empty gaps on large screens) became spec 023.
 - Open problems:
   - The ledger (022) cannot top up an entry written too short: a `correction` only subtracts and `(reference, kind)` is unique.
     No path writes other figures than the payment's, so it should not happen; if it does, it needs a decision (another spec).
   - The API connects to PostgreSQL as the superuser that owns the tables: it could switch off the append-only triggers
     (`ledger_entry`, `dispute_decision`, `report_decision`, `appeal_decision`, `text_decision`) without a migration. See T008 of 022.
-  - Where the code does not meet the constitution yet: the plans of 003–015 wait for approval and list their own gaps (I, IV),
-    only 012 and 022 have a task for their security review, and `main` is not protected on GitHub (the owner waits on it).
+  - Where the code does not meet the constitution yet: the approved plans of 003–015 list their own gaps (I, IV), only 012 and
+    022 have a task for their security review, and `main` is not protected on GitHub (the owner waits on it).
   - With Stripe keys in `.env`, 2 journeys of `search.spec.js` fail (accepting needs the payouts set up). Run them as CI does:
     `AUTH_RATE_LIMIT=false API_RATE_LIMIT=false PASSWORD_BREACH_CHECK=false STRIPE_SECRET_KEY= STRIPE_WEBHOOK_SECRET= docker
     compose up -d --wait`, then `pnpm --filter e2e e2e`. Afterwards, `docker compose up -d --wait` puts it back.
   - A stale incremental build of `apps/api` can make `pnpm api:generate` pass locally and fail in CI; delete
     `apps/api/dist` and regenerate if CI says the client is stale.
-- To verify by the next agent: the coherence review of 019 (`/speckit-analyze`) changed its documents, and the owner approved
-  them. 13 older specs have no `plan.md`: 003, 005 to 015 and 008b.
+- To verify by the next agent: the result of 025 on a real phone; the mockup's photos per step of «Cómo funciona» were left as
+  icons (real photos live only in the demo data).
 - Rules: no subagents, never commit on `main`, `--no-verify` pushes only when the owner allows, Spec Kit for behavior
   changes. Commit your work and update this file before you stop.
