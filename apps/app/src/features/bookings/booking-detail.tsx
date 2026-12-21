@@ -2,7 +2,6 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import Briefcase from 'lucide-react-native/icons/briefcase';
 import CalendarDays from 'lucide-react-native/icons/calendar-days';
 import Euro from 'lucide-react-native/icons/euro';
-import PawPrint from 'lucide-react-native/icons/paw-print';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
@@ -20,6 +19,7 @@ import { DisputeSection } from '../disputes/dispute-section';
 import { photoUrl } from '../media/photo';
 import { MoneyLine, PayNow, useMoney } from '../payments/booking-money';
 import { PayoutSetup } from '../payments/payout-setup';
+import { PetPicture } from '../pets/pet-picture';
 import { ReportSection } from '../reports/report-section';
 import { useBookingReview } from '../reviews/api';
 import { ReviewForm, ReviewsFold } from '../reviews/review-section';
@@ -207,7 +207,7 @@ export function BookingDetail({
             <DetailRow
               // biome-ignore lint/suspicious/noArrayIndexKey: a stored copy that never reorders.
               key={index}
-              icon={PawPrint}
+              picture={<PetPicture size="sm" pet={pet} />}
               label={t('bookings.detail.pet')}
               value={pet.name}
             >

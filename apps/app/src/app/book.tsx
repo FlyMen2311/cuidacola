@@ -3,7 +3,6 @@ import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
 import Briefcase from 'lucide-react-native/icons/briefcase';
 import CalendarDays from 'lucide-react-native/icons/calendar-days';
 import Euro from 'lucide-react-native/icons/euro';
-import PawPrint from 'lucide-react-native/icons/paw-print';
 import { useEffect, useRef, useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
@@ -26,6 +25,7 @@ import { DetailRow } from '../features/bookings/detail-row';
 import { type Prefill, prefillFrom } from '../features/bookings/prefill';
 import { photoUrl } from '../features/media/photo';
 import { type Pet, usePets } from '../features/pets/api';
+import { PetPicture } from '../features/pets/pet-picture';
 import { SignedIn } from '../features/profile/signed-in';
 import { findSitter, type PublicSitter } from '../features/search/api';
 import { noindex } from '../features/seo/site';
@@ -208,7 +208,7 @@ function Form({ sitter, pets, prefill }: { sitter: PublicSitter; pets: Pet[]; pr
         .map((pet) => (
           <DetailRow
             key={pet.id}
-            icon={PawPrint}
+            picture={<PetPicture size="sm" pet={pet} />}
             label={t('bookings.detail.pet')}
             value={pet.name}
           />

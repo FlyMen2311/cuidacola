@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-import { API, audit, origin, owner, query, sitter } from './helpers.js';
+import { API, audit, origin, owner, PICTURE, query, sitter } from './helpers.js';
 
 const EVERY_DAY = [1, 2, 3, 4, 5, 6, 7];
 const day = (days) => new Date(Date.now() + days * 86_400_000).toISOString().slice(0, 10);
@@ -17,6 +17,13 @@ test('a booking shows each fact as a row and the money as a tag', async ({ page,
   });
   expect(added.ok()).toBe(true);
   const { pets } = await (await page.request.get(`${API}/me/pets`)).json();
+  // Kira has a photo and Toby does not: each row shows the pet as the mockup does (spec 025, D2).
+  const kira = pets.find((pet) => pet.name === 'Kira');
+  const photo = await page.request.put(`${API}/me/pets/${kira.id}/photo`, {
+    headers: { origin, 'content-type': 'image/png' },
+    data: PICTURE,
+  });
+  expect(photo.ok()).toBe(true);
 
   const asked = await page.request.post(`${API}/me/bookings`, {
     headers: { origin },
@@ -51,6 +58,18 @@ test('a booking shows each fact as a row and the money as a tag', async ({ page,
   for (const pet of pets) {
     await expect(page.getByText(pet.name, { exact: true })).toBeVisible();
   }
+  const rows = page.getByTestId('detail-row');
+  await expect(rows.filter({ hasText: 'Kira' }).getByRole('img', { name: 'Kira' })).toBeVisible();
+  // Every row starts with the same round mark, an icon or the pet, so the text lines up.
+  const marks = await page.getByTestId('detail-mark').evaluateAll((all) =>
+    all.map((one) => {
+      const box = one.getBoundingClientRect();
+      return { x: Math.round(box.x), width: Math.round(box.width) };
+    }),
+  );
+  expect(marks.length).toBeGreaterThanOrEqual(5);
+  expect(new Set(marks.map((mark) => mark.x)).size).toBe(1);
+  expect(new Set(marks.map((mark) => mark.width)).size).toBe(1);
   const tag = page.getByText('Pago retenido', { exact: true });
   await expect(tag).toBeVisible();
   await expect(tag.locator('..')).toHaveClass(/bg-sun-soft/);

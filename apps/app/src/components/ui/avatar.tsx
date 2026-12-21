@@ -7,6 +7,7 @@ import { Picture } from './picture';
 import { Text } from './text';
 
 const sizes = {
+  sm: { box: 'h-10 w-10', letter: 'text-base' },
   md: { box: 'h-12 w-12', letter: 'text-lg' },
   lg: { box: 'h-20 w-20', letter: 'text-3xl' },
   xl: { box: 'h-28 w-28', letter: 'text-5xl' },
