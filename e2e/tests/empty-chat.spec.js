@@ -56,3 +56,40 @@ test('an empty chat offers first messages, which go to the box without being sen
   await expect(page.getByText(first, { exact: true })).toBeVisible();
   await expect(notice).toBeVisible();
 });
+
+test('on a phone, «Pagar» in the summary of the booking is a button of its own', async ({
+  page,
+  playwright,
+  isMobile,
+}) => {
+  test.skip(!isMobile, 'the summary above the messages is for phones');
+  const theirs = await playwright.request.newContext();
+  const email = await sitter(theirs, 'Vera', EVERY_DAY);
+  await theirs.dispose();
+  const [{ id: sitterId }] = await query('select id from "user" where email = $1', [email]);
+  await owner(page.request);
+  const { pets } = await (await page.request.get(`${API}/me/pets`)).json();
+  const asked = await page.request.post(`${API}/me/bookings`, {
+    headers: { origin },
+    data: {
+      sitterId,
+      service: 'walks',
+      from: day(6),
+      to: day(6),
+      petIds: [pets[0].id],
+      message: null,
+    },
+  });
+  const { id } = await asked.json();
+  // The sitter accepted: the owner has to pay.
+  await query("update booking set status = 'awaiting_payment' where id = $1", [id]);
+  await page.goto(`/chat?booking=${id}`);
+
+  const pay = page.getByRole('button', { name: /^Pagar/ });
+  await expect(pay).toBeVisible();
+  // A button inside another one cannot be reached on its own by a screen reader.
+  expect(
+    await pay.evaluate((node) => Boolean(node.parentElement?.closest('[role="button"]'))),
+  ).toBe(false);
+  await expect.poll(() => audit(page)).toEqual([]);
+});
