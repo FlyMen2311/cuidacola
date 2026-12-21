@@ -12,7 +12,7 @@ Cada tarea es una PR. Primero su prueba, vista fallar; después el código.
 
 ## Historia 2: Oferta (P1)
 
-- [ ] T003 [US2] Las partes de la oferta en tarjetas también en el móvil (D2). Prueba: en el móvil «Quién eres» y «Servicios y
+- [x] T003 [US2] Las partes de la oferta en tarjetas también en el móvil (D2). Prueba: en el móvil «Quién eres» y «Servicios y
       precios» van cada una en su tarjeta; axe sin fallos.
 
 ## Historia 3: Perfil (P2)
