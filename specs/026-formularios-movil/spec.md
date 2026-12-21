@@ -1,6 +1,6 @@
 # Spec 026: Formularios del móvil
 
-Estado: **pendiente de aprobación** del product owner, con su maqueta de antes y después
+Estado: **aprobada el 2026-12-21** por el product owner («si»), con su maqueta de antes y después
 (https://claude.ai/artifact/F8ZMDWepWNtEsoyhdJLBsV).
 Depende de la 024 (la cuenta a lo ancho) y la 025 (acabado), en uso.
 Responde al product owner del 2026-12-21: «sigue con todo lo que queda pendiente, asegúrate de que ninguna pantalla se vea

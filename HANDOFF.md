@@ -4,7 +4,7 @@
   Windows kept the empty folder locked, so the owner removes it by hand.
   From Windows: `\\wsl.localhost\Ubuntu\home\litvi\Projects\cuidacola`; `code .` there opens VS Code.
 - Branch: `026-formularios-movil` (spec 026 draft, not pushed; the code of its mockup is in `git stash` «026 code for the mockup»).
-- Spec: 026 «Formularios del móvil», **pending the owner's approval** (mockup https://claude.ai/artifact/F8ZMDWepWNtEsoyhdJLBsV).
+- Spec: 026 «Formularios del móvil», approved 2026-12-21 (mockup https://claude.ai/artifact/F8ZMDWepWNtEsoyhdJLBsV).
   025 is done.
 - Last task done: fixes after reviewing every screen, all merged with CI green: #242 (our own 404 page, an open booking to the
   edge of the bar, the iOS photo permission as used), #243 (the offer preview shows the real rating), #244 («Pagar» not inside

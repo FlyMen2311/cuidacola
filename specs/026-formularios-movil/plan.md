@@ -1,6 +1,6 @@
 # Plan 026: Formularios del móvil
 
-Estado: **pendiente de aprobación** del product owner, junto con la spec.
+Estado: **aprobado el 2026-12-21** por el product owner («si»), junto con la spec.
 
 ## Contexto técnico
 
