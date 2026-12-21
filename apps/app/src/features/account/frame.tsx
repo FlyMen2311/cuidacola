@@ -31,8 +31,10 @@ export function AccountSide() {
         <View className="flex-1">
           <Text variant="title">{`${profile.firstName} ${profile.lastName}`}</Text>
           <Text className="text-sm">{`${profile.postalCode} ${profile.city}`}</Text>
-          {/* A long address wraps instead of being cut: it is the one thing they check here. */}
-          <Text className="break-all text-sm">{me.account.email}</Text>
+          {/* One line, cut with an ellipsis; the whole address is still there for a screen reader. */}
+          <Text className="text-sm" numberOfLines={1} accessibilityLabel={me.account.email}>
+            {me.account.email}
+          </Text>
         </View>
       </View>
       {failure ? (
