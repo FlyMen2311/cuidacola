@@ -60,11 +60,12 @@ export function useBookingReview(id: string) {
   return { state, reload };
 }
 
-/** The first page of what clients say about a sitter. */
+/** The first page of what clients say about a sitter; nothing while there is no id yet. */
 export function useSitterReviews(id: string) {
   const [state, setState] = useState<SitterReviews | null>(null);
   useFocusEffect(
     useCallback(() => {
+      if (!id) return;
       sitterReviews({ path: { id } })
         .then(({ data }) => data && setState(data))
         .catch(() => undefined);

@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 import { audit, sitter } from './helpers.js';
+import { answered } from './reviews.js';
 
 // Spec 024, D10: on a desktop the offer shows beside it how it will look in a search.
 test('the offer shows beside it the card of the search, as it is written', async ({
@@ -23,6 +24,8 @@ test('the offer shows beside it the card of the search, as it is written', async
   await expect(preview).toHaveAttribute('aria-hidden', 'true');
   await expect(preview).toContainText('Vera S.');
   await expect(preview).toContainText('9,50');
+  // Nobody has rated a new sitter yet.
+  await expect(preview).toContainText('Nuevo');
   await page.getByRole('textbox', { name: 'Precio por paseo' }).fill('12');
   await expect(preview).toContainText('12');
   await expect(preview).not.toContainText('9,50');
@@ -37,4 +40,20 @@ test('the offer shows beside it the card of the search, as it is written', async
     for (const day of await days.all()) tops.add(Math.round((await day.boundingBox()).y));
     expect(tops.size, `the days at ${width} px`).toBe(1);
   }
+});
+
+test('the preview shows the rating the sitter already has, not «Nuevo»', async ({
+  page,
+  playwright,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'the preview is for desktops');
+  const theirs = await playwright.request.newContext();
+  // The owner gave 3 stars.
+  await answered(theirs, page.request);
+  await theirs.dispose();
+  await page.goto('/sitter');
+  const preview = page.getByTestId('offer-preview');
+  await expect(preview).toContainText('3,0');
+  await expect(preview).not.toContainText('Nuevo');
 });

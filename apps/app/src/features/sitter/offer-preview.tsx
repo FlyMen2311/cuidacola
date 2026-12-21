@@ -6,6 +6,7 @@ import { Text } from '../../components/ui/text';
 import { useThemeColor } from '../../hooks/use-theme-color';
 import { useMyGallery } from '../gallery/use-gallery';
 import type { Me } from '../profile/api';
+import { useSitterReviews } from '../reviews/api';
 import { ResultBody } from '../search/result-card';
 import { inCents } from './schema';
 
@@ -31,6 +32,8 @@ export function OfferPreview({ me, values }: { me: Me; values: OfferValues }) {
   const { gallery } = useMyGallery();
   const first = gallery?.photos[0];
   const preview = me.preview;
+  // The rating they already have, as a search shows it: «Nuevo» only for whom nobody has rated.
+  const rating = useSitterReviews(preview?.id ?? '')?.rating ?? null;
   if (!preview) return null;
   const about = values.description.trim();
 
@@ -55,7 +58,7 @@ export function OfferPreview({ me, values }: { me: Me; values: OfferValues }) {
                 visits: cents(values.services.visits),
                 walks: cents(values.services.walks),
               },
-              rating: null,
+              rating,
               home: first ? { photo: first.photo, width: first.width, height: first.height } : null,
               distanceKm: 0,
             }}
