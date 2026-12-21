@@ -21,6 +21,16 @@ test('the photo sits left of the name and over the green band', async ({ page, p
     desktop ? [128, 128] : [96, 96],
   );
   expect(avatar.x + avatar.width).toBeLessThanOrEqual(heading.x);
+  // A white ring sets the face apart from the band or the photo of the home, as in the mockup.
+  const ring = await photo.evaluate((element) => {
+    let node = element;
+    for (let step = 0; node && step < 6; step += 1, node = node.parentElement) {
+      const style = getComputedStyle(node);
+      if (style.borderTopWidth === '4px') return style.borderTopColor;
+    }
+    return null;
+  });
+  expect(ring).toBe('rgb(255, 255, 255)');
 
   // The sheet below starts straight under the band, with no rounded corners over it.
   const band = await page.evaluate(() => {
