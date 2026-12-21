@@ -1,13 +1,15 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useState } from 'react';
+import { type ReactNode, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
+import { View } from 'react-native';
 
 import { PetBadge } from '../../components/illustrations/pet-badge';
 import { Screen } from '../../components/screen';
 import { Button } from '../../components/ui/button';
 import { ChipGroup } from '../../components/ui/chip-group';
+import { Text } from '../../components/ui/text';
 import { TextField } from '../../components/ui/text-field';
 import { useDesktop } from '../../hooks/use-desktop';
 import { type Me, updateProfile, updateSitter } from './api';
@@ -50,6 +52,49 @@ export function ProfileForm({ me, reload }: { me: Me; reload: () => void }) {
       <MyPhoto photo={me.photo} preview={me.preview} reload={reload} beside={desktop} />
     ) : null;
 
+  const fields = {
+    who: (
+      <>
+        <TextField
+          control={control}
+          name="firstName"
+          label={t('profile.firstName')}
+          autoComplete="given-name"
+        />
+        <TextField
+          control={control}
+          name="lastName"
+          label={t('profile.lastName')}
+          hint={t('profile.lastNameHint')}
+          autoComplete="family-name"
+        />
+      </>
+    ),
+    where: (
+      <>
+        <TextField
+          control={control}
+          name="postalCode"
+          label={t('profile.postalCode')}
+          keyboardType="number-pad"
+          autoComplete="postal-code"
+          maxLength={5}
+        />
+        <TextField control={control} name="city" label={t('profile.city')} />
+      </>
+    ),
+    contact: (
+      <TextField
+        control={control}
+        name="phone"
+        label={t('profile.phone')}
+        hint={t('profile.phoneHint')}
+        keyboardType="phone-pad"
+        autoComplete="tel"
+      />
+    ),
+  };
+
   return (
     <Screen
       account={!isNew}
@@ -74,37 +119,36 @@ export function ProfileForm({ me, reload }: { me: Me; reload: () => void }) {
       ) : desktop ? null : (
         photo
       )}
-      <TextField
-        control={control}
-        name="firstName"
-        label={t('profile.firstName')}
-        autoComplete="given-name"
-      />
-      <TextField
-        control={control}
-        name="lastName"
-        label={t('profile.lastName')}
-        hint={t('profile.lastNameHint')}
-        autoComplete="family-name"
-      />
-      <TextField
-        control={control}
-        name="postalCode"
-        label={t('profile.postalCode')}
-        keyboardType="number-pad"
-        autoComplete="postal-code"
-        maxLength={5}
-      />
-      <TextField control={control} name="city" label={t('profile.city')} />
-      <TextField
-        control={control}
-        name="phone"
-        label={t('profile.phone')}
-        hint={t('profile.phoneHint')}
-        keyboardType="phone-pad"
-        autoComplete="tel"
-      />
-      <Button label={t('profile.save')} onPress={send} loading={formState.isSubmitting} />
+      {isNew ? (
+        <>
+          {fields.who}
+          {fields.where}
+          {fields.contact}
+          <Button label={t('profile.save')} onPress={send} loading={formState.isSubmitting} />
+        </>
+      ) : (
+        // Editing: a card in parts, as the form of a pet (spec 026), on a phone and on a desktop.
+        <View className="gap-6 rounded-card bg-surface p-6 shadow-card">
+          <Part title={t('profile.partWho')}>{fields.who}</Part>
+          <View className="h-px bg-mist" />
+          <Part title={t('profile.partWhere')}>{fields.where}</Part>
+          <View className="h-px bg-mist" />
+          <Part title={t('profile.partContact')}>{fields.contact}</Part>
+          <View className="flex-row justify-end">
+            <Button label={t('profile.save')} onPress={send} loading={formState.isSubmitting} />
+          </View>
+        </View>
+      )}
     </Screen>
+  );
+}
+
+/** One part of the profile, with its title. */
+function Part({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <View className="gap-4">
+      <Text variant="title">{title}</Text>
+      {children}
+    </View>
   );
 }

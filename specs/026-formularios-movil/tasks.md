@@ -17,7 +17,7 @@ Cada tarea es una PR. Primero su prueba, vista fallar; después el código.
 
 ## Historia 3: Perfil (P2)
 
-- [ ] T004 [US3] Editar perfil en una tarjeta en tres partes (D3). Prueba: en móvil y ordenador salen las tres partes y
+- [x] T004 [US3] Editar perfil en una tarjeta en tres partes (D3). Prueba: en móvil y ordenador salen las tres partes y
       «Guardar» no ocupa todo el ancho; una cuenta nueva sigue como hoy.
 
 ## Cierre

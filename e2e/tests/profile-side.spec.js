@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-import { owner } from './helpers.js';
+import { audit, owner } from './helpers.js';
 
 // Spec 024, story 2: on a desktop the profile shows beside its form how others will see you.
 test('the profile shows beside its form how others see you', async ({ page, isMobile }) => {
@@ -22,4 +22,17 @@ test('the profile shows beside its form how others see you', async ({ page, isMo
   await expect
     .poll(async () => (await seen.boundingBox()).y)
     .toBeLessThan((await name.boundingBox()).y);
+});
+
+// Spec 026, D3: editing the profile is a card in three parts, with «Guardar» as wide as its text.
+test('editing the profile is a card in three parts', async ({ page }) => {
+  await owner(page.request);
+  await page.goto('/profile');
+  for (const part of ['Quién eres', 'Dónde estás', 'Contacto']) {
+    await expect(page.getByText(part, { exact: true })).toBeVisible();
+  }
+  const save = await page.getByRole('button', { name: 'Guardar', exact: true }).boundingBox();
+  const field = await page.getByRole('textbox', { name: 'Nombre' }).boundingBox();
+  expect(save.width).toBeLessThan(field.width / 2);
+  await audit(page);
 });
