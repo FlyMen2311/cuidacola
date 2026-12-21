@@ -65,6 +65,9 @@ pnpm check                 # formato, tipos, arquitectura, tests y compilación 
 pnpm --filter e2e e2e      # navegador, contra la aplicación ya arrancada
 pnpm demo                  # seis cuidadores, mascotas, reservas y valoraciones con fotos reales (solo en local)
 ```
+`pnpm demo` no hace nada si ya hay datos de demostración, para no ver a cada cuidador dos veces en la
+búsqueda. Para crear otro juego: `pnpm demo --again`.
+
 Los correos que envía la aplicación en local se leen en http://localhost:8025.
 
 ## Dar el rol de administrador
