@@ -418,3 +418,30 @@ test('the free sitters after a cancellation say it when they do not load, and ar
   await expect(page.getByText(/Pueden cubrir las mismas fechas|no hay nadie libre/)).toBeVisible();
   await expect.poll(() => audit(page)).toEqual([]);
 });
+
+test('asking a sitter who is no longer there says so, and leads to another one', async ({
+  page,
+  playwright,
+}) => {
+  const theirs = await playwright.request.newContext();
+  const { sitterId } = await answered(page.request, theirs);
+  await theirs.dispose();
+  await page.goto(`/sitters/${sitterId}`);
+  // The page is painted by the server: its buttons answer once the app has started.
+  await page.waitForLoadState('networkidle');
+  // They stop being a sitter while their page is being read.
+  await query('update profile set sitter_enabled = false where user_id = $1', [sitterId]);
+  await page.getByRole('button', { name: 'Pedir reserva' }).filter({ visible: true }).click();
+  await expect(page.getByText('Ese perfil ya no está disponible')).toBeVisible();
+  await expect(page.getByText(/errors\./)).toHaveCount(0);
+  await expect.poll(() => audit(page)).toEqual([]);
+  await page.getByRole('button', { name: 'Buscar otro cuidador' }).click();
+  await expect(page).toHaveURL(/\/search/);
+});
+
+test('a conversation that is not there does not look as if it were loading', async ({ page }) => {
+  await owner(page.request);
+  await page.goto('/chat?booking=nadie');
+  await expect(page.getByRole('alert').filter({ hasText: 'Algo ha fallado' })).toBeVisible();
+  await expect(page.getByRole('progressbar')).toHaveCount(0);
+});

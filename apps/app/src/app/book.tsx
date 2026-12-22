@@ -11,7 +11,7 @@ import { z } from 'zod';
 
 import { Arrive } from '../components/motion';
 import { Page } from '../components/page';
-import { ErrorState, Loading } from '../components/states';
+import { EmptyState, ErrorState, Loading } from '../components/states';
 import { Actions } from '../components/ui/actions';
 import { Avatar } from '../components/ui/avatar';
 import { Button } from '../components/ui/button';
@@ -80,6 +80,17 @@ function Load({ id, prefill }: { id: string; prefill: Prefill }) {
       <Page back={back} title={t('bookings.ask')}>
         <Text className="text-base">{t('bookings.noPets')}</Text>
         <Actions primary={<Button label={t('pets.mine')} onPress={() => router.push('/pets')} />} />
+      </Page>
+    );
+  }
+  // They were there a moment ago, or the link is old: trying again would not bring them back.
+  if (sitter && 'failure' in sitter && sitter.failure === 'notFound') {
+    return (
+      <Page back={back} title={t('bookings.ask')}>
+        <EmptyState
+          title={t('errors.bookingSitterGone')}
+          action={{ label: t('bookings.findAnother'), onPress: () => router.push('/search') }}
+        />
       </Page>
     );
   }
