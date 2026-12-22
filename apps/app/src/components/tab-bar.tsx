@@ -67,6 +67,7 @@ export function TabBar({ state, emitter, navigateToTab }: TabBarProps) {
               <PressableScale
                 accessibilityRole="tab"
                 accessibilityState={{ selected: focused }}
+                aria-selected={focused}
                 onPress={() => {
                   const event = emitter.emit({
                     type: 'tabPress',

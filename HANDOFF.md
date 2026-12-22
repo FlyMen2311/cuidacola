@@ -3,9 +3,9 @@
 - Folder: `~/Projects/cuidacola` inside WSL, the only copy. The old one in `C:\Projects\cuidacola` is emptied (2026-12-18);
   Windows kept the empty folder locked, so the owner removes it by hand.
   From Windows: `\\wsl.localhost\Ubuntu\home\litvi\Projects\cuidacola`; `code .` there opens VS Code.
-- Branch: `docs/031-calendar`.
-- Spec: 030 «Un panel que aprovecha la pantalla», done. 031 «Un calendario que se oye» is approved with its plan; next is T001.
-- Last task done: 030 T001 and T002: one frame for every tab of the panel (`admin-frame.tsx`), its tabs in one row and the case as wide as the bar; every screen of the panel passes axe (`panel.spec.js`); `keys.spec.ts` fails when a screen asks for a text that does not exist (a dispute showed «admin.reports»).
+- Branch: `feat/calendar-heard`.
+- Spec: 030 and 031 done. No spec is open: the next visible improvement needs one first.
+- Last task done: 031: on the web, the chosen days of the calendar are pressed buttons, the month is announced when it changes and the bottom bar says which tab is open (`book-summary.spec.js`). Before it, 030: the team panel with one frame (`admin-frame.tsx`), and `keys.spec.ts`, which fails when a screen asks for a text that does not exist.
 - Before: 025 T005. The sitter page header always shows the avatar at `hero` size (96 px phone, 128 px desktop) to the
   left of the name, crossing the foot of the green band or the gallery; `Page` gains `flush` so the cream sheet starts straight
   under the hero (`lg:rounded-t-card` on the hero when there is an aside). New browser journey
@@ -174,7 +174,7 @@
   Build the images with `docker compose build`: with a service name the containers keep the old code without saying so.
 - Next task: go on with the in-depth review, web and phone, ease of use first; write a spec for what is visible and wait for the owner to approve it. The rest waits for the owner: legal texts, Apple sign-in, the five-person test, a real phone and the launch tasks of 012.
 - Open: on 2026-12-22 the sign-up journey failed once on mobile web with `__d is not defined` (a script run before Metro's runtime); 10 repeats and the next full run passed. Cause unknown; if it shows again, read the trace CI keeps.
-- `pnpm check`: passes (180 app tests, 669 API tests, build); browser journeys: 184 passed, 24 skipped by device.
+- `pnpm check`: passes (181 app tests, 669 API tests, build); browser journeys: 189 passed, 27 skipped by device.
   `DEMO_TEST=1 pnpm --filter e2e test` passes its 4 demo tests. The local database holds several demo sets made before #237:
   the local search shows some sitters twice; that is only data on this machine.
 - The owner's question of 2026-12-17 (empty gaps on large screens) became spec 023.

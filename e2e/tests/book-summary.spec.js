@@ -63,3 +63,37 @@ test('on a phone the form goes on as before', async ({ page, playwright, isMobil
   await expect(send).toBeEnabled();
   await expect.poll(() => audit(page)).toEqual([]);
 });
+
+test('the calendar says aloud which days are chosen, and the month when it changes', async ({
+  page,
+  playwright,
+}) => {
+  await bookPage(page, playwright);
+  const chosen = page.getByRole('button', { name: /, \d+ de /, pressed: true });
+  await expect(chosen).toHaveCount(0);
+  await page.getByRole('button', { name: 'Mes siguiente' }).click();
+  const next = new Date();
+  next.setDate(1);
+  next.setMonth(next.getMonth() + 1);
+  const month = next.toLocaleDateString('es-ES', { month: 'long' });
+  await expect(
+    page.locator('[aria-live="polite"]').filter({ hasText: new RegExp(`^${month}`, 'i') }),
+  ).toBeVisible();
+
+  await page.getByRole('button', { name: /, 10 de / }).click();
+  await expect(chosen).toHaveCount(1);
+  await page.getByRole('button', { name: /, 12 de / }).click();
+  await expect(chosen).toHaveCount(3);
+  await expect(page.getByRole('button', { name: /, 11 de /, pressed: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: /, 13 de /, pressed: false })).toBeVisible();
+  await expect.poll(() => audit(page)).toEqual([]);
+});
+
+test('the bottom bar says which tab is open', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'the bottom bar is for phones');
+  await owner(page.request);
+  await page.goto('/account');
+  await expect(page.getByRole('tab', { selected: true })).toHaveText('Cuenta');
+  await page.getByRole('tab', { name: 'Reservas' }).click();
+  await expect(page.getByRole('tab', { selected: true })).toHaveText('Reservas');
+});

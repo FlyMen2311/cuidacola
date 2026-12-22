@@ -127,3 +127,8 @@ Reglas que dejó la 020 y que siguen las pantallas nuevas:
 - Todas las pestañas usan `AdminFrame`: las pestañas en una fila, la lista a la izquierda (400 px) y el caso hasta el final de la
   barra. Los botones de decidir van con `Actions`, como en cualquier formulario.
 - Una tarjeta que se pulsa no lleva un nombre puesto a mano: se lee lo que está escrito en ella.
+
+## Lo elegido también se oye (031)
+
+- La web no lee `accessibilityState`. Lo elegido lleva además su atributo: `aria-selected` en una pestaña, `aria-checked` en una
+  opción y `aria-pressed` en un botón, como los días del calendario. El revisor automático no lo detecta: se prueba aparte.
