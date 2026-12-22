@@ -15,7 +15,8 @@ type Props<T extends FieldValues> = {
   options: readonly { value: string; label: string; name?: string; picture?: ReactNode }[];
   /** One answer only: the value is a string instead of a list. */
   single?: boolean;
-  /** All on one line, sharing its width: for many short ones, like the days. */
+  /** All on one line, sharing its width: for many short ones, like the days. Narrower than tall, so
+   * they are rounded squares: a full circle would come out as an oval. */
   oneLine?: boolean;
 };
 
@@ -60,7 +61,7 @@ export function ChipGroup<T extends FieldValues>({
                       accessibilityState={{ checked: on }}
                       aria-checked={on}
                       onPress={() => toggle(option.value)}
-                      className={`min-h-12 items-center justify-center rounded-full border ${oneLine ? '' : option.picture ? 'flex-row gap-2.5 py-1 pr-4 pl-1' : 'min-w-12 px-4'} ${
+                      className={`min-h-12 items-center justify-center border ${oneLine ? 'rounded-field' : 'rounded-full'} ${oneLine ? '' : option.picture ? 'flex-row gap-2.5 py-1 pr-4 pl-1' : 'min-w-12 px-4'} ${
                         on
                           ? 'border-forest bg-forest'
                           : 'border-line bg-surface hover:bg-forest-soft'

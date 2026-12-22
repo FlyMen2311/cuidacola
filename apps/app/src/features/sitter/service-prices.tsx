@@ -26,7 +26,7 @@ export function ServicePrices({
     <View className="gap-1">
       <Text variant="label">{t('offer.services')}</Text>
       <Text className="text-sm">{t('offer.servicesHint')}</Text>
-      <View className="mt-1 rounded-card bg-surface px-4 py-1 shadow-card">
+      <View>
         {services.map((service, index) => (
           <Controller
             key={service}
