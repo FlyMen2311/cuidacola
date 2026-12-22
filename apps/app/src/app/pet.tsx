@@ -9,7 +9,7 @@ import { View } from 'react-native';
 import { PressableScale } from '../components/motion';
 import { useSaved } from '../components/saved-notice';
 import { Screen } from '../components/screen';
-import { Loading } from '../components/states';
+import { ErrorState, Loading } from '../components/states';
 import { Button } from '../components/ui/button';
 import { Text } from '../components/ui/text';
 import { TextField } from '../components/ui/text-field';
@@ -31,44 +31,39 @@ export default function PetScreen() {
 }
 
 function Load() {
-  const { t } = useTranslation();
   const { id } = useLocalSearchParams<{ id?: string }>();
-  const { state, reload } = usePets();
-
-  if (!state || 'failure' in state) {
-    return (
-      <Screen
-        account
-        back="/pets"
-        title={t('pets.title')}
-        error={state && t(`errors.${state.failure}`)}
-      >
-        {state ? null : <Loading />}
-      </Screen>
-    );
-  }
-  const pet = state.data.pets.find((one) => one.id === id);
-  if (id && !pet) return <Redirect href="/pets" />;
-  return <PetForm key={id ?? 'new'} pet={pet} reload={reload} />;
+  return <PetForm key={id ?? 'new'} id={id} />;
 }
 
-function PetForm({ pet, reload }: { pet?: Pet; reload: () => Promise<void> }) {
+const written = (pet?: Pet) => ({
+  name: pet?.name ?? '',
+  // Nothing is chosen for them: validation asks.
+  species: (pet?.species ?? '') as Pet['species'],
+  size: pet?.size ?? ('' as const),
+  birthYear: pet?.birthYear?.toString() ?? '',
+  notes: pet?.notes ?? '',
+});
+
+/**
+ * One screen from the first moment, with the pet coming into it: a screen for loading and another for the
+ * form would make the menu beside them twice, and a click on it in between would be lost. A new pet waits
+ * for nothing.
+ */
+function PetForm({ id }: { id?: string }) {
   const { t } = useTranslation();
   const router = useRouter();
   const said = useSaved();
+  const { state, reload } = usePets();
+  const pet =
+    id && state && 'data' in state ? state.data.pets.find((one) => one.id === id) : undefined;
   const [failure, setFailure] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
   const [confirming, setConfirming] = useState(false);
   const { control, handleSubmit, formState } = useForm({
     resolver: zodResolver(petSchema),
-    defaultValues: {
-      name: pet?.name ?? '',
-      // Nothing is chosen for them: validation asks.
-      species: (pet?.species ?? '') as Pet['species'],
-      size: pet?.size ?? ('' as const),
-      birthYear: pet?.birthYear?.toString() ?? '',
-      notes: pet?.notes ?? '',
-    },
+    defaultValues: written(),
+    values: pet ? written(pet) : undefined,
+    resetOptions: { keepDirtyValues: true },
   });
   const values = useWatch({ control });
   const isDog = values.species === 'dog';
@@ -181,49 +176,55 @@ function PetForm({ pet, reload }: { pet?: Pet; reload: () => Promise<void> }) {
     </View>
   );
 
+  if (id && state && 'data' in state && !pet) return <Redirect href="/pets" />;
+  const title = pet ? pet.name : t(id ? 'pets.title' : 'pets.add');
+  const waiting =
+    !id || pet ? null : state && 'failure' in state ? (
+      <ErrorState message={t(`errors.${state.failure}`)} retry={reload} />
+    ) : (
+      <Loading />
+    );
+
   if (desktop) {
     return (
       <Screen
         account
         back="/pets"
-        title={pet ? pet.name : t('pets.add')}
+        title={title}
         error={failure && t(`errors.${failure}`)}
         side={
-          <View className="gap-2">
-            <PetPreview
-              values={{
-                name: values.name ?? '',
-                species: values.species ?? '',
-                size: values.size ?? '',
-                birthYear: values.birthYear ?? '',
-                notes: values.notes ?? '',
-              }}
-              photo={pet?.photo ?? null}
-            />
-            {photoButtons}
-          </View>
+          waiting ? undefined : (
+            <View className="gap-2">
+              <PetPreview
+                values={{
+                  name: values.name ?? '',
+                  species: values.species ?? '',
+                  size: values.size ?? '',
+                  birthYear: values.birthYear ?? '',
+                  notes: values.notes ?? '',
+                }}
+                photo={pet?.photo ?? null}
+              />
+              {photoButtons}
+            </View>
+          )
         }
       >
-        {form}
+        {waiting ?? form}
         {deleting ? <View className="items-start">{deleting}</View> : null}
       </Screen>
     );
   }
 
   return (
-    <Screen
-      account
-      back="/pets"
-      title={pet ? pet.name : t('pets.add')}
-      error={failure && t(`errors.${failure}`)}
-    >
+    <Screen account back="/pets" title={title} error={failure && t(`errors.${failure}`)}>
       {pet ? (
         <View className="items-center gap-1">
           <PetPicture pet={pet} />
           {photoButtons}
         </View>
       ) : null}
-      {form}
+      {waiting ?? form}
       {deleting}
     </Screen>
   );

@@ -68,7 +68,7 @@ export function ErrorState({ message, retry }: { message: string; retry: () => v
       className="items-center gap-3 rounded-card bg-coral-soft px-6 py-6"
     >
       <Text className="text-center text-ink">{message}</Text>
-      <View className="self-stretch">
+      <View className="self-stretch lg:self-center">
         <Button variant="secondary" label={t('common.retry')} onPress={retry} />
       </View>
     </View>

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, View } from 'react-native';
 import { MAIN_ID } from '../../components/skip-link';
-import { Loading } from '../../components/states';
+import { ErrorState, Loading } from '../../components/states';
 import { Text } from '../../components/ui/text';
 import { useBooking, useBookings } from './api';
 import { BookingDetail } from './booking-detail';
@@ -16,7 +16,7 @@ import { grouped } from './groups';
  */
 export function Workspace({ selectedId }: { selectedId: string | null }) {
   const { t } = useTranslation();
-  const { state } = useBookings();
+  const { state, reload } = useBookings();
   const all = state && 'data' in state ? state.data.bookings : null;
   // Like a mail client: with nothing picked the first one is already open. It stays open when dealing with
   // it moves it to another group, so that what just happened can be read.
@@ -51,9 +51,7 @@ export function Workspace({ selectedId }: { selectedId: string | null }) {
           >
             {title}
             {state && 'failure' in state ? (
-              <View accessibilityRole="alert" className="rounded-control bg-coral-soft p-4">
-                <Text className="text-ink">{t(`errors.${state.failure}`)}</Text>
-              </View>
+              <ErrorState message={t(`errors.${state.failure}`)} retry={reload} />
             ) : null}
             {state ? null : <Loading />}
             {all ? <BookingGroups bookings={all} shown={shown} /> : null}
@@ -76,11 +74,7 @@ function Selected({ id }: { id: string }) {
   const { state, reload } = useBooking(id);
   if (state && 'data' in state) return <BookingDetail booking={state.data} reload={reload} />;
   if (state && 'failure' in state) {
-    return (
-      <View accessibilityRole="alert" className="rounded-control bg-coral-soft p-4">
-        <Text className="text-ink">{t(`errors.${state.failure}`)}</Text>
-      </View>
-    );
+    return <ErrorState message={t(`errors.${state.failure}`)} retry={reload} />;
   }
   return <Loading />;
 }

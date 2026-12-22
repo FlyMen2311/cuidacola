@@ -3,7 +3,7 @@ import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
 import Briefcase from 'lucide-react-native/icons/briefcase';
 import CalendarDays from 'lucide-react-native/icons/calendar-days';
 import Euro from 'lucide-react-native/icons/euro';
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
@@ -11,7 +11,7 @@ import { z } from 'zod';
 
 import { Arrive } from '../components/motion';
 import { Page } from '../components/page';
-import { Loading } from '../components/states';
+import { ErrorState, Loading } from '../components/states';
 import { Actions } from '../components/ui/actions';
 import { Avatar } from '../components/ui/avatar';
 import { Button } from '../components/ui/button';
@@ -59,11 +59,12 @@ export default function Book() {
 function Load({ id, prefill }: { id: string; prefill: Prefill }) {
   const { t } = useTranslation();
   const router = useRouter();
-  const { state: pets } = usePets();
+  const { state: pets, reload } = usePets();
   const [sitter, setSitter] = useState<Awaited<ReturnType<typeof findSitter>> | null>(null);
+  const find = useCallback(() => findSitter(id).then(setSitter), [id]);
   useEffect(() => {
-    findSitter(id).then(setSitter);
-  }, [id]);
+    find();
+  }, [find]);
   const back = { pathname: '/sitters/[id]', params: { id } } as const;
 
   if (sitter && 'data' in sitter && pets && 'data' in pets) {
@@ -78,12 +79,18 @@ function Load({ id, prefill }: { id: string; prefill: Prefill }) {
   }
   const failure = [sitter, pets].find((one) => one && 'failure' in one);
   return (
-    <Page
-      back={back}
-      title={t('bookings.ask')}
-      error={failure && 'failure' in failure ? t(`errors.${failure.failure}`) : null}
-    >
-      {failure ? null : <Loading />}
+    <Page back={back} title={t('bookings.ask')}>
+      {failure && 'failure' in failure ? (
+        <ErrorState
+          message={t(`errors.${failure.failure}`)}
+          retry={() => {
+            find();
+            reload();
+          }}
+        />
+      ) : (
+        <Loading />
+      )}
     </Page>
   );
 }

@@ -17,14 +17,16 @@ export const storeOffer = (body: SaveOfferData['body']) => request(() => saveOff
 export function useMyOffer() {
   const [state, setState] = useState<Awaited<ReturnType<typeof read>> | null>(null);
   const reload = useCallback(async () => {
-    setState(await read());
+    const next = await read();
+    // A reload that fails keeps what was on screen, and whatever is being typed into it.
+    setState((shown) => ('failure' in next && shown && 'data' in shown ? shown : next));
   }, []);
   useFocusEffect(
     useCallback(() => {
       reload();
     }, [reload]),
   );
-  return state;
+  return { state, reload };
 }
 
 const read = () => request(() => myOffer());

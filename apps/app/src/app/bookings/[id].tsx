@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 
 import { Page } from '../../components/page';
 import { Screen } from '../../components/screen';
-import { Loading } from '../../components/states';
+import { ErrorState, Loading } from '../../components/states';
 import { useBooking } from '../../features/bookings/api';
 import { BookingDetail } from '../../features/bookings/booking-detail';
 import { Workspace } from '../../features/bookings/workspace';
@@ -31,12 +31,8 @@ function Load({ id }: { id: string }) {
     );
   }
   return (
-    <Screen
-      back="/bookings"
-      title={t('bookings.one')}
-      error={state && 'failure' in state ? t(`errors.${state.failure}`) : null}
-    >
-      {state ? null : <Loading />}
+    <Screen back="/bookings" title={t('bookings.one')}>
+      {state ? <ErrorState message={t(`errors.${state.failure}`)} retry={reload} /> : <Loading />}
     </Screen>
   );
 }
