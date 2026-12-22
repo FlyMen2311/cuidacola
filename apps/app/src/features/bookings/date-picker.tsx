@@ -2,7 +2,7 @@ import ChevronLeft from 'lucide-react-native/icons/chevron-left';
 import ChevronRight from 'lucide-react-native/icons/chevron-right';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { View } from 'react-native';
+import { Platform, View } from 'react-native';
 
 import { PressableScale } from '../../components/motion';
 import { Text } from '../../components/ui/text';
@@ -18,6 +18,7 @@ import {
   weeksOf,
 } from './calendar';
 
+const web = Platform.OS === 'web';
 const days = ['1', '2', '3', '4', '5', '6', '7'] as const;
 
 type Props = { value: Range; rules: Rules; onChange: (range: Range) => void };
@@ -47,7 +48,9 @@ export function DatePicker({ value, rules, onChange }: Props) {
     <View className="gap-1 rounded-card bg-surface p-3 shadow-card">
       <View className="flex-row items-center justify-between">
         {arrow(-1, ChevronLeft)}
-        <Text variant="title">{monthName(month)}</Text>
+        <Text variant="title" aria-live={web ? 'polite' : undefined}>
+          {monthName(month)}
+        </Text>
         {arrow(1, ChevronRight)}
       </View>
       <View className="flex-row">
@@ -71,6 +74,8 @@ export function DatePicker({ value, rules, onChange }: Props) {
                   accessibilityRole="button"
                   accessibilityLabel={longDay(day)}
                   accessibilityState={{ selected: on, disabled: !open }}
+                  // The web does not read that state: there, a chosen day is a pressed button.
+                  {...(web && { 'aria-pressed': on })}
                   disabled={!open}
                   onPress={() => onChange(tap(day, value, rules))}
                   className={`h-12 items-center justify-center rounded-full ${
