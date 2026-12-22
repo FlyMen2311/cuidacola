@@ -192,6 +192,7 @@ export default function Search() {
           <TextField
             control={control}
             name="postalCode"
+            autoComplete="postal-code"
             label={t('search.postalCode')}
             keyboardType="number-pad"
             maxLength={5}

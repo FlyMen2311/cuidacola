@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
 import { Bounce, PressableScale } from '../motion';
+import { useChoiceRef } from '../scroll-to';
 import { Text } from './text';
 
 type Props<T extends FieldValues> = {
@@ -30,6 +31,7 @@ export function ChipGroup<T extends FieldValues>({
   oneLine = false,
 }: Props<T>) {
   const { t } = useTranslation();
+  const choiceRef = useChoiceRef();
 
   return (
     <Controller
@@ -47,9 +49,11 @@ export function ChipGroup<T extends FieldValues>({
           <View className="gap-2">
             <Text variant="label">{label}</Text>
             <View
+              ref={choiceRef(field.ref)}
+              tabIndex={-1}
               accessibilityRole={single ? 'radiogroup' : 'group'}
               accessibilityLabel={label}
-              className={`flex-row ${oneLine ? 'gap-1 sm:gap-2' : 'flex-wrap gap-2'}`}
+              className={`flex-row outline-none ${oneLine ? 'gap-1 sm:gap-2' : 'flex-wrap gap-2'}`}
             >
               {options.map((option) => {
                 const on = chosen.includes(option.value);

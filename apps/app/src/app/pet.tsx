@@ -11,6 +11,7 @@ import { useSaved } from '../components/saved-notice';
 import { Screen } from '../components/screen';
 import { ErrorState, Loading } from '../components/states';
 import { Button } from '../components/ui/button';
+import { FormErrors } from '../components/ui/form-errors';
 import { Text } from '../components/ui/text';
 import { TextField } from '../components/ui/text-field';
 import { choosePhoto, deletePhoto, type PhotoFailure } from '../features/media/photo';
@@ -59,7 +60,7 @@ function PetForm({ id }: { id?: string }) {
   const [failure, setFailure] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
   const [confirming, setConfirming] = useState(false);
-  const { control, handleSubmit, formState } = useForm({
+  const { control, handleSubmit, formState, clearErrors } = useForm({
     resolver: zodResolver(petSchema),
     defaultValues: written(),
     values: pet ? written(pet) : undefined,
@@ -71,6 +72,10 @@ function PetForm({ id }: { id?: string }) {
   useEffect(() => setReady(Boolean(pet)), [pet]);
   const values = useWatch({ control });
   const isDog = values.species === 'dog';
+  // Only a dog has a size: what was wrong with it goes with it.
+  useEffect(() => {
+    if (!isDog) clearErrors('size');
+  }, [isDog, clearErrors]);
   const desktop = useDesktop();
 
   const send = handleSubmit(async ({ size, notes, ...values }) => {
@@ -169,6 +174,7 @@ function PetForm({ id }: { id?: string }) {
           maxLength={1000}
         />
       </View>
+      <FormErrors errors={formState.errors} />
       <View className="flex-row flex-wrap items-center justify-end gap-3">
         <Link href="/pets" asChild>
           <PressableScale className="min-h-13 flex-row items-center justify-center rounded-full px-6 hover:bg-forest-soft">

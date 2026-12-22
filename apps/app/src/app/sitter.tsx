@@ -10,6 +10,7 @@ import { Screen } from '../components/screen';
 import { ErrorState, Loading } from '../components/states';
 import { Button } from '../components/ui/button';
 import { ChipGroup } from '../components/ui/chip-group';
+import { FormErrors } from '../components/ui/form-errors';
 import { Text } from '../components/ui/text';
 import { TextField } from '../components/ui/text-field';
 import { GalleryCard } from '../features/gallery/gallery-card';
@@ -68,7 +69,7 @@ function OfferForm({ me }: { me: Me }) {
   const { state, reload } = useMyOffer();
   const loaded = state && 'data' in state ? state.data : null;
   const [failure, setFailure] = useState<string | null>(null);
-  const { control, handleSubmit, formState } = useForm({
+  const { control, handleSubmit, formState, clearErrors } = useForm({
     resolver: zodResolver(offerSchema),
     defaultValues: written(null),
     values: loaded ? written(loaded.offer) : undefined,
@@ -80,6 +81,10 @@ function OfferForm({ me }: { me: Me }) {
   useEffect(() => setReady(Boolean(loaded)), [loaded]);
   const values = useWatch({ control });
   const takesDogs = (values.pets ?? []).includes('dog');
+  // Without dogs their sizes are not asked for: what was wrong with them is not either.
+  useEffect(() => {
+    if (!takesDogs) clearErrors('dogSizes');
+  }, [takesDogs, clearErrors]);
 
   const send = handleSubmit(async ({ services, weekdays, dogSizes, ...rest }) => {
     const saved = await storeOffer({
@@ -133,7 +138,11 @@ function OfferForm({ me }: { me: Me }) {
             />
           </Part>
           <Part title={t('offer.partServices')}>
-            <ServicePrices control={control} error={formState.errors.services?.message} />
+            <ServicePrices
+              control={control}
+              error={formState.errors.services?.boarding?.on?.message}
+              clearErrors={clearErrors}
+            />
           </Part>
           <Part title={t('offer.partPets')}>
             <ChipGroup
@@ -171,6 +180,7 @@ function OfferForm({ me }: { me: Me }) {
               }))}
             />
           </Part>
+          <FormErrors errors={formState.errors} />
           <Button label={t('offer.save')} onPress={send} loading={formState.isSubmitting} />
         </>
       ) : state && 'failure' in state ? (

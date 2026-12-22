@@ -1,6 +1,6 @@
 import { type Href, useRouter } from 'expo-router';
 import ChevronLeft from 'lucide-react-native/icons/chevron-left';
-import type { ReactNode } from 'react';
+import { type ComponentRef, type ReactNode, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -8,6 +8,7 @@ import { AccountNotices, AccountSide } from '../features/account/frame';
 import { useDesktop } from '../hooks/use-desktop';
 import { useThemeColor } from '../hooks/use-theme-color';
 import { PressableScale, Rise } from './motion';
+import { ScrollToProvider } from './scroll-to';
 import { MAIN_ID } from './skip-link';
 import { LightStatusIcons, TopBar, useHeaderIcons } from './status-icons';
 import { SafeArea } from './ui/safe-area';
@@ -107,6 +108,7 @@ export function Page({
   const desktop = useDesktop();
   const insets = useSafeAreaInsets();
   const icons = useHeaderIcons();
+  const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
 
   const backButton = <BackButton back={back} />;
 
@@ -137,6 +139,7 @@ export function Page({
       >
         {hero && icons.over && !icons.covered ? <LightStatusIcons /> : null}
         <ScrollView
+          ref={scroll}
           {...icons.scroll}
           keyboardShouldPersistTaps="handled"
           contentContainerClassName={`w-full max-w-md grow self-center pb-6 ${aside ? 'lg:max-w-page lg:flex-row lg:gap-8 lg:px-8 lg:pt-6' : `${wide ? 'sm:max-w-3xl ' : ''}${columns ? 'lg:max-w-4xl' : 'lg:max-w-xl'}`}`}
@@ -198,7 +201,7 @@ export function Page({
                   </View>
                 </Rise>
               ) : null}
-              {children}
+              <ScrollToProvider scroll={scroll}>{children}</ScrollToProvider>
             </View>
           </View>
           {aside ? (

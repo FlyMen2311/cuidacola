@@ -3,13 +3,14 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { type ReactNode, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import { View } from 'react-native';
+import { Platform, View } from 'react-native';
 
 import { PetBadge } from '../../components/illustrations/pet-badge';
 import { useSaved } from '../../components/saved-notice';
 import { Screen } from '../../components/screen';
 import { Button } from '../../components/ui/button';
 import { ChipGroup } from '../../components/ui/chip-group';
+import { FormErrors } from '../../components/ui/form-errors';
 import { Text } from '../../components/ui/text';
 import { TextField } from '../../components/ui/text-field';
 import { useDesktop } from '../../hooks/use-desktop';
@@ -83,7 +84,15 @@ export function ProfileForm({ me, reload }: { me: Me; reload: () => void }) {
           autoComplete="postal-code"
           maxLength={5}
         />
-        <TextField control={control} name="city" label={t('profile.city')} />
+        <TextField
+          control={control}
+          name="city"
+          label={t('profile.city')}
+          // The town has one name in browsers and another on Android.
+          {...(Platform.OS === 'web'
+            ? { autoComplete: 'address-level2' as 'off' }
+            : { autoComplete: 'postal-address-locality' })}
+        />
       </>
     ),
     contact: (
@@ -127,6 +136,7 @@ export function ProfileForm({ me, reload }: { me: Me; reload: () => void }) {
           {fields.who}
           {fields.where}
           {fields.contact}
+          <FormErrors errors={formState.errors} />
           <Button label={t('profile.save')} onPress={send} loading={formState.isSubmitting} />
         </>
       ) : (
@@ -137,6 +147,7 @@ export function ProfileForm({ me, reload }: { me: Me; reload: () => void }) {
           <Part title={t('profile.partWhere')}>{fields.where}</Part>
           <View className="h-px bg-mist" />
           <Part title={t('profile.partContact')}>{fields.contact}</Part>
+          <FormErrors errors={formState.errors} />
           <View className="flex-row justify-end">
             <Button label={t('profile.save')} onPress={send} loading={formState.isSubmitting} />
           </View>
