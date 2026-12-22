@@ -1,6 +1,6 @@
 # Spec 027: Movimiento
 
-Estado: **pendiente de aprobación** del product owner, con las ocho animaciones funcionando en su página
+Estado: **aprobada el 2026-12-22** por el product owner («Sí, apruebo la 027»), con las ocho animaciones funcionando en su página
 (https://claude.ai/artifact/GfZcgq4QTJ58B9qEZK4p6w).
 Depende de la 013 (rediseño: `components/motion.tsx`), la 025 (acabado) y la 026 (formularios por partes), en uso.
 Responde al product owner del 2026-12-21: «añádeme animaciones donde se pueda para que sea más guapo» y «sigue mejorando
