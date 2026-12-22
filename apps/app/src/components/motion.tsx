@@ -4,12 +4,14 @@ import { Platform, Pressable, type PressableProps, View } from 'react-native';
 import Animated, {
   Easing,
   FadeInDown,
+  FadeOut,
   LinearTransition,
   useAnimatedStyle,
   useReducedMotion,
   useSharedValue,
   withDelay,
   withRepeat,
+  withSequence,
   withSpring,
   withTiming,
   ZoomIn,
@@ -59,6 +61,37 @@ export function Rise({
 export function Pop({ order = 0, children }: { order?: number; children: ReactNode }) {
   return (
     <Animated.View entering={entrance(ZoomIn.delay(order * 80).springify())}>
+      {children}
+    </Animated.View>
+  );
+}
+
+/**
+ * A small jump of what has just been chosen (spec 027): when `value` changes, never when it first appears
+ * and not when it is switched off.
+ */
+export function Bounce({ value, children }: { value: unknown; children: ReactNode }) {
+  const reduced = useReducedMotion();
+  const scale = useSharedValue(1);
+  const was = useRef(value);
+  useEffect(() => {
+    if (was.current === value) return;
+    was.current = value;
+    if (reduced || value === false) return;
+    scale.value = withSequence(
+      withTiming(1.2, { duration: 140 }),
+      withTiming(1, { duration: 220, easing: Easing.out(Easing.back(2)) }),
+    );
+  }, [value, reduced, scale]);
+  const style = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
+  return <Animated.View style={style}>{children}</Animated.View>;
+}
+
+/** What is no longer needed fades out instead of vanishing. */
+export function FadeAway({ className, children }: { className?: string; children: ReactNode }) {
+  const reduced = useReducedMotion();
+  return (
+    <Animated.View exiting={reduced ? undefined : FadeOut.duration(200)} className={className}>
       {children}
     </Animated.View>
   );

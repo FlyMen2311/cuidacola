@@ -43,6 +43,8 @@ test('an empty chat offers first messages, which go to the box without being sen
   const first = '¿Qué días te vienen bien?';
   await page.getByRole('button', { name: first }).click();
   await expect(page.getByLabel('Escribe un mensaje…')).toHaveValue(first);
+  // Once something is written they go out of the way (spec 027).
+  await expect(starters).toHaveCount(0);
   // Put in the box, not sent.
   const [{ n }] = await query('select count(*)::int as n from chat_message where booking_id = $1', [
     id,
