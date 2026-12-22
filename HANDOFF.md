@@ -3,8 +3,8 @@
 - Folder: `~/Projects/cuidacola` inside WSL, the only copy. The old one in `C:\Projects\cuidacola` is emptied (2026-12-18);
   Windows kept the empty folder locked, so the owner removes it by hand.
   From Windows: `\\wsl.localhost\Ubuntu\home\litvi\Projects\cuidacola`; `code .` there opens VS Code.
-- Branch: `fix/short-springs`.
-- Spec: 032 done. No spec is open: the next visible improvement needs one first.
+- Branch: `docs/033-offline`.
+- Spec: 033 «Cuando falla la conexión», approved on 2026-12-22 with its plan; next is T001. 032 is done.
 - Last task done: the springs of the bottom bar and of the celebration last what spec 027 says (400 ms) and no longer leave the screen (`SPRING`). Before it, 032: at 320 px, or with large text, the total of a booking no longer overlaps its label, the rows of the account keep one line and two-line texts are centred (`narrow.spec.js`). Before it, 031 (the calendar and the bottom bar say what is chosen on the web) and 030 (one frame for the team panel).
 - Before: 025 T005. The sitter page header always shows the avatar at `hero` size (96 px phone, 128 px desktop) to the
   left of the name, crossing the foot of the green band or the gallery; `Page` gains `flush` so the cream sheet starts straight
