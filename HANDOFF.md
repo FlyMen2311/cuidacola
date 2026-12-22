@@ -3,7 +3,7 @@
 - Folder: `~/Projects/cuidacola` inside WSL, the only copy. The old one in `C:\Projects\cuidacola` is emptied (2026-12-18);
   Windows kept the empty folder locked, so the owner removes it by hand.
   From Windows: `\\wsl.localhost\Ubuntu\home\litvi\Projects\cuidacola`; `code .` there opens VS Code.
-- Branch: `fix/retry-and-menu`.
+- Branch: `029-formularios-faciles` (spec only). Its code waits in #267, a draft: do not merge it before the owner approves spec 029.
 - Spec: 027 «Movimiento» is done (#251–#254, fixes #255 and #256).
 - Last task done: visual review of every web screen on phone and desktop, and the fixes in this branch (sin spec): brand font in the first paint, the face of the sitter under the photos on a desktop, the total of a booking in one line. Then, in the account: titles of 32 px on a desktop, the marks of «Mis datos» on phones too, the age of a pet on its own line. Then: every screen that cannot load offers to try again, and `/sitter` and `/pet` keep one frame while they load (two made the menu twice and lost clicks). Before it: #258–#260, #262 and #263.
 - Before: 025 T005. The sitter page header always shows the avatar at `hero` size (96 px phone, 128 px desktop) to the
