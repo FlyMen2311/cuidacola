@@ -1,7 +1,7 @@
 // Spec 033: what happens when the connection fails.
 import { expect, test } from '@playwright/test';
 
-import { API, audit, owner, query, sitter } from './helpers.js';
+import { API, audit, origin, owner, query, sitter } from './helpers.js';
 import { answered } from './reviews.js';
 
 const EVERY_DAY = [1, 2, 3, 4, 5, 6, 7];
@@ -141,7 +141,10 @@ test('going back while a screen loads leads to the same place as once loaded', a
     ['/gallery?from=account', /\/account$/],
   ]) {
     const letGo = await holdAccount(page);
+    // The page answers to clicks once it asks for the account; before that it is only its picture.
+    const asked = page.waitForRequest((request) => request.url().endsWith('/v1/me'));
     await page.goto(path);
+    await asked;
     await page
       .getByRole('button', { name: /^Volver/ })
       .filter({ visible: true })
@@ -261,4 +264,36 @@ test('a sitter knows when their payouts did not load', async ({ page }) => {
   await page.unrouteAll();
   await alert.getByRole('button', { name: 'Reintentar' }).click();
   await expect(alert).toHaveCount(0);
+});
+
+test('closing the session says it when it could not, and closes it when tried again', async ({
+  page,
+  isMobile,
+}) => {
+  // The longest menu on a small phone: its last line is far from the top.
+  await sitter(page.request, 'Vera', EVERY_DAY);
+  if (isMobile) await page.setViewportSize({ width: 360, height: 560 });
+  await page.goto('/account');
+  const out = page.getByRole('button', { name: 'Cerrar sesión' }).filter({ visible: true });
+  const cors = {
+    'access-control-allow-origin': origin,
+    'access-control-allow-credentials': 'true',
+  };
+  for (const [answer, says] of [
+    [(route) => route.abort(), 'No hay conexión. Inténtalo de nuevo.'],
+    [
+      (route) => route.fulfill({ status: 500, headers: cors, json: {} }),
+      'Algo ha fallado. Inténtalo de nuevo.',
+    ],
+  ]) {
+    await page.route((url) => url.pathname.endsWith('/sign-out'), answer);
+    await out.click();
+    await expect(page.getByRole('alert').filter({ hasText: says })).toBeInViewport();
+    await expect(out).toBeVisible();
+    await page.unrouteAll();
+  }
+  await out.click();
+  await expect(page).toHaveURL(/\/$/);
+  await page.goto('/account');
+  await expect(page.getByRole('heading', { name: 'Hola de nuevo' })).toBeVisible();
 });
