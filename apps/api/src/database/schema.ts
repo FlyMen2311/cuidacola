@@ -349,7 +349,10 @@ export const chatMessage = pgTable(
     // The moment of saving, not of the start of the transaction, which may have waited.
     sentAt: time('sent_at').notNull().default(sql`clock_timestamp()`),
   },
-  (table) => [index('chat_message_booking_idx').on(table.bookingId, table.sentAt)],
+  (table) => [
+    index('chat_message_booking_idx').on(table.bookingId, table.sentAt),
+    index('chat_message_sender_idx').on(table.senderId),
+  ],
 );
 
 export const review = pgTable(
@@ -374,6 +377,7 @@ export const review = pgTable(
     // One each, whatever arrives at the same time.
     uniqueIndex('review_one_per_side_idx').on(table.bookingId, table.direction),
     index('review_subject_idx').on(table.subjectId, table.direction),
+    index('review_author_idx').on(table.authorId),
     check('review_rating_range', sql`${table.rating} between 1 and 5`),
   ],
 );
@@ -619,6 +623,7 @@ export const report = pgTable(
   (table) => [
     uniqueIndex('report_one_per_person_idx').on(table.bookingId, table.reporterId),
     index('report_subject_idx').on(table.subjectId),
+    index('report_reporter_idx').on(table.reporterId),
   ],
 );
 
