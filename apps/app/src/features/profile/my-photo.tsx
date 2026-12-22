@@ -40,7 +40,7 @@ export function MyPhoto({
   };
 
   const card = (
-    <View className={`gap-3 rounded-card bg-surface shadow-card ${beside ? 'p-5' : 'p-4'}`}>
+    <View className={`gap-3 rounded-card bg-surface shadow-card ${beside ? 'p-5' : 'p-6'}`}>
       <View className="flex-row items-center gap-4">
         <Avatar uri={photo && photoUrl(photo)} name={preview.firstName} />
         {beside ? (

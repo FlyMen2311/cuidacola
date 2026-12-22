@@ -44,7 +44,12 @@ export const offerSchema = z
   })
   .superRefine((offer, context) => {
     if (Object.values(offer.services).every((cents) => cents === null)) {
-      context.addIssue({ code: 'custom', path: ['services'], message: 'noService' });
+      // On the first switch: a form takes to a field, not to a group of them.
+      context.addIssue({
+        code: 'custom',
+        path: ['services', 'boarding', 'on'],
+        message: 'noService',
+      });
     }
     if (offer.pets.includes('dog') && offer.dogSizes.length === 0) {
       context.addIssue({ code: 'custom', path: ['dogSizes'], message: 'dogSizes' });

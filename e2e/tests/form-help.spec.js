@@ -44,3 +44,68 @@ test('the town can be filled in by the browser, with the name browsers know', as
     'address-level2',
   );
 });
+
+test('the cards of the profile share their margin on a phone', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'on a desktop the photo goes beside the form');
+  await owner(page.request);
+  await page.goto('/profile');
+  const left = async (text) => (await page.getByText(text, { exact: true }).boundingBox()).x;
+  await expect(page.getByText('Quién eres', { exact: true })).toBeVisible();
+  const card = await page
+    .getByText('Tu correo, teléfono y código postal nunca se muestran.', { exact: true })
+    .boundingBox();
+  expect(card.x).toBeCloseTo(await left('Quién eres'), 0);
+});
+
+test('an offer with no service takes to them, and one is enough', async ({ page }) => {
+  await sitter(page.request, 'Vera');
+  await page.goto('/sitter');
+  await expect(page.getByLabel('Sobre ti', { exact: true })).toBeVisible();
+  const on = page.getByRole('main').getByRole('switch', { name: /^(Alojamiento|Visitas|Paseos)$/ });
+  await expect(on).toHaveCount(3);
+  for (const one of await on.all()) {
+    if ((await one.getAttribute('aria-checked')) === 'true') await one.click();
+  }
+  const notice = page.getByText('Revisa lo que está en rojo.');
+  await page.getByRole('button', { name: 'Guardar mi oferta' }).click();
+  await expect(notice).toBeVisible();
+  await expect(on.first()).toBeInViewport();
+  await on.last().click();
+  await expect(notice).toHaveCount(0);
+});
+
+test('what no longer applies is no longer wrong', async ({ page }) => {
+  await sitter(page.request, 'Vera');
+  await page.goto('/sitter');
+  await expect(page.getByLabel('Sobre ti', { exact: true })).toBeVisible();
+  // Another animal stays, or having none would be wrong as well.
+  const cats = page.getByRole('checkbox', { name: 'Gatos' });
+  if ((await cats.getAttribute('aria-checked')) !== 'true') await cats.click();
+  const sizes = page.getByRole('group', { name: 'Tamaño de los perros' }).getByRole('checkbox');
+  for (const one of await sizes.all()) {
+    if ((await one.getAttribute('aria-checked')) === 'true') await one.click();
+  }
+  const notice = page.getByText('Revisa lo que está en rojo.');
+  await page.getByRole('button', { name: 'Guardar mi oferta' }).click();
+  await expect(notice).toBeVisible();
+  await page.getByRole('checkbox', { name: 'Perros' }).click();
+  await expect(notice).toHaveCount(0);
+});
+
+test('the price of a service that is turned off is no longer wrong', async ({ page }) => {
+  await sitter(page.request, 'Vera');
+  await page.goto('/sitter');
+  const visits = page.getByRole('main').getByRole('switch', { name: 'Visitas' });
+  const walks = page.getByRole('main').getByRole('switch', { name: 'Paseos' });
+  await expect(walks).toBeVisible();
+  // One that stays, with its price, and one that is turned on without it.
+  if ((await walks.getAttribute('aria-checked')) !== 'true') await walks.click();
+  await page.getByLabel('Precio por paseo', { exact: true }).fill('12');
+  if ((await visits.getAttribute('aria-checked')) !== 'true') await visits.click();
+  await page.getByLabel('Precio por visita', { exact: true }).fill('');
+  const notice = page.getByText('Revisa lo que está en rojo.');
+  await page.getByRole('button', { name: 'Guardar mi oferta' }).click();
+  await expect(notice).toBeVisible();
+  await visits.click();
+  await expect(notice).toHaveCount(0);
+});

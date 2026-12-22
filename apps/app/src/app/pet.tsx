@@ -60,7 +60,7 @@ function PetForm({ id }: { id?: string }) {
   const [failure, setFailure] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
   const [confirming, setConfirming] = useState(false);
-  const { control, handleSubmit, formState } = useForm({
+  const { control, handleSubmit, formState, clearErrors } = useForm({
     resolver: zodResolver(petSchema),
     defaultValues: written(),
     values: pet ? written(pet) : undefined,
@@ -72,6 +72,10 @@ function PetForm({ id }: { id?: string }) {
   useEffect(() => setReady(Boolean(pet)), [pet]);
   const values = useWatch({ control });
   const isDog = values.species === 'dog';
+  // Only a dog has a size: what was wrong with it goes with it.
+  useEffect(() => {
+    if (!isDog) clearErrors('size');
+  }, [isDog, clearErrors]);
   const desktop = useDesktop();
 
   const send = handleSubmit(async ({ size, notes, ...values }) => {
