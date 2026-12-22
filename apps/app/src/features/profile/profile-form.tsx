@@ -115,7 +115,6 @@ export function ProfileForm({ me, reload }: { me: Me; reload: () => void }) {
       art={<PetBadge kind="dog" size={72} tone="sun" />}
       title={isNew ? t('profile.welcome', { name: me.account.name }) : t('profile.edit')}
       subtitle={isNew ? t('profile.welcomeSubtitle') : undefined}
-      error={failure && t(`errors.${failure}`)}
     >
       {isNew ? (
         <ChipGroup
@@ -136,7 +135,7 @@ export function ProfileForm({ me, reload }: { me: Me; reload: () => void }) {
           {fields.who}
           {fields.where}
           {fields.contact}
-          <FormErrors errors={formState.errors} />
+          <FormErrors errors={formState.errors} failure={failure} />
           <Button label={t('profile.save')} onPress={send} loading={formState.isSubmitting} />
         </>
       ) : (
@@ -147,7 +146,7 @@ export function ProfileForm({ me, reload }: { me: Me; reload: () => void }) {
           <Part title={t('profile.partWhere')}>{fields.where}</Part>
           <View className="h-px bg-mist" />
           <Part title={t('profile.partContact')}>{fields.contact}</Part>
-          <FormErrors errors={formState.errors} />
+          <FormErrors errors={formState.errors} failure={failure} />
           <View className="flex-row justify-end">
             <Button label={t('profile.save')} onPress={send} loading={formState.isSubmitting} />
           </View>

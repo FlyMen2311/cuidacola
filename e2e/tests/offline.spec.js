@@ -325,3 +325,65 @@ test('cancelling a booking says it next to the button when it could not', async 
   }
   await expect(page.getByText('Cancelada').filter({ visible: true }).first()).toBeVisible();
 });
+
+for (const { form, who, open, press } of [
+  { form: 'a pet', who: 'owner', open: '/pet?id=', press: 'Guardar mascota' },
+  { form: 'a pet to delete', who: 'owner', open: '/pet?id=', press: 'Sí, borrar' },
+  { form: 'the profile', who: 'owner', open: '/profile', press: 'Guardar' },
+  { form: 'the offer', who: 'sitter', open: '/sitter', press: 'Guardar mi oferta' },
+  { form: 'a booking', who: 'owner', open: '/book?sitter=', press: 'Enviar solicitud' },
+  { form: 'the account', who: 'owner', open: '/data', press: 'Borrar definitivamente' },
+  { form: 'a new account', who: 'nobody', open: '/sign-up', press: 'Crear cuenta' },
+])
+  test(`${form}: what could not be sent is said next to the button`, async ({
+    page,
+    playwright,
+    isMobile,
+  }) => {
+    // A small phone, where the top of a form is far from its button.
+    if (isMobile) await page.setViewportSize({ width: 360, height: 640 });
+    if (who === 'sitter') await sitter(page.request, 'Vera', EVERY_DAY);
+    if (who === 'owner') await owner(page.request);
+    let path = open;
+    if (open.startsWith('/pet')) {
+      path += (await (await page.request.get(`${API}/me/pets`)).json()).pets[0].id;
+    }
+    if (open.startsWith('/book')) {
+      const theirs = await playwright.request.newContext();
+      const email = await sitter(theirs, 'Vera', EVERY_DAY);
+      await theirs.dispose();
+      path += (await query('select id from "user" where email = $1', [email]))[0].id;
+    }
+    await page.goto(path);
+    if (open.startsWith('/book')) {
+      await page.getByRole('button', { name: 'Mes siguiente' }).click();
+      await page.getByRole('button', { name: /, 10 de / }).click();
+      await page.getByRole('button', { name: /, 12 de / }).click();
+      const kira = page.getByRole('checkbox', { name: 'Kira' });
+      if (!(await kira.isChecked())) await kira.click();
+    }
+    if (open === '/data') {
+      await page.getByRole('button', { name: 'Borrar mi cuenta' }).click();
+      await page.getByLabel('Contraseña', { exact: true }).fill('una-clave-larga-93');
+    }
+    if (open === '/sign-up') {
+      await page.getByRole('textbox', { name: 'Nombre' }).fill('Ana');
+      await page.getByRole('textbox', { name: 'Correo electrónico' }).fill('ana@example.com');
+      await page.getByLabel('Contraseña', { exact: true }).fill('una-clave-larga-93');
+      for (const box of await page.getByRole('checkbox').all()) await box.click();
+    }
+    if (press === 'Sí, borrar') await page.getByRole('button', { name: 'Borrar mascota' }).click();
+    const button = page.getByRole('button', { name: press, exact: true }).filter({ visible: true });
+    await expect(button).toBeEnabled();
+    await page.route(api, (route) =>
+      ['GET', 'OPTIONS'].includes(route.request().method()) ? route.continue() : route.abort(),
+    );
+    await button.click();
+    const alert = page.getByRole('alert').filter({ hasText: 'No hay conexión', visible: true });
+    await expect(alert).toHaveCount(1);
+    await expect(alert).toBeInViewport({ ratio: 1 });
+    await expect(button).toBeInViewport();
+    const [said, pressed] = [await alert.boundingBox(), await button.boundingBox()];
+    // On a small phone «Cancelar» is between them in the form of a pet.
+    expect(pressed.y - said.y - said.height).toBeLessThan(100);
+  });
