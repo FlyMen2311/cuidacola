@@ -199,7 +199,10 @@
       "search": "Busco cuidador",
       "sitter": "Quiero cuidar",
       "both": "Las dos cosas"
-    }
+    },
+    "partWho": "Quién eres",
+    "partWhere": "Dónde estás",
+    "partContact": "Contacto"
   },
   "data": {
     "title": "Mis datos",
