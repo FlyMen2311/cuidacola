@@ -158,7 +158,7 @@ function Conversation({ id }: { id: string }) {
             // The newest message stays in sight.
             onContentSizeChange={() => list.current?.scrollToEnd({ animated: false })}
           >
-            {messages ? null : <Loading rows={3} />}
+            {messages || failure ? null : <Loading rows={3} />}
             {booking?.role === 'sitter' && booking.status === 'awaiting_payment' ? (
               <View className="self-center rounded-card bg-sun-soft px-4 py-2">
                 <Text className="text-center text-sm font-semibold text-ink">
