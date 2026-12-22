@@ -29,7 +29,7 @@ export function useMoney({
   /** Called when the money moves on (paid, handed over, returned), so the booking is read again too. */
   onChange: (status: string) => void;
 }) {
-  const { state, reload } = useBookingPayment(id);
+  const { state, failure: unread, reload } = useBookingPayment(id);
   const [failure, setFailure] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   // Cancelling moves the money: what is on screen is read again when the booking changes.
@@ -70,7 +70,7 @@ export function useMoney({
     await reload();
     setBusy(false);
   };
-  return { state, pay, busy, failure };
+  return { state, unread, reload, pay, busy, failure };
 }
 
 type Money = ReturnType<typeof useMoney>;

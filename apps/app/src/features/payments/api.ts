@@ -5,10 +5,10 @@ import {
   payBooking,
   startOnboarding,
 } from '@cuidacola/api-client';
-import { useFocusEffect } from 'expo-router';
-import { useCallback, useState } from 'react';
+import { useCallback } from 'react';
 import { Linking, Platform } from 'react-native';
 
+import { useRead } from '../../hooks/use-read';
 // Configures the client before any call goes out.
 import '../profile/api';
 
@@ -36,40 +36,15 @@ export async function sendPayment(
 
 /** Where the money of a booking stands, read again each time the screen comes into view. */
 export function useBookingPayment(id: string) {
-  const [state, setState] = useState<BookingPayment | null>(null);
-  const reload = useCallback(async () => {
-    try {
-      const { data } = await bookingPayment({ path: { id } });
-      if (data) setState(data);
-    } catch {
-      // A failed reload keeps what is on screen.
-    }
-  }, [id]);
-  useFocusEffect(
-    useCallback(() => {
-      reload();
-    }, [reload]),
-  );
-  return { state, reload };
+  return useRead<BookingPayment>(useCallback(() => bookingPayment({ path: { id } }), [id]));
 }
 
 /** Whether the sitter can be paid, read again each time the screen comes into view. */
 export function usePayoutAccount() {
-  const [state, setState] = useState<{
-    simulated: boolean;
-    status: 'not_started' | 'pending' | 'active';
-  } | null>(null);
-  useFocusEffect(
-    useCallback(() => {
-      myPayouts()
-        .then(({ data }) => {
-          if (data) setState(data);
-        })
-        .catch(() => {});
-    }, []),
-  );
-  return state;
+  return useRead(readPayouts);
 }
+
+const readPayouts = () => myPayouts();
 
 /** Sends the sitter to the provider's page to set up where they are paid. Returns a failure key, or nothing. */
 export async function startPayoutSetup(): Promise<string | null> {

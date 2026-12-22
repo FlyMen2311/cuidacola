@@ -8,6 +8,7 @@ import { View } from 'react-native';
 
 import { Celebration } from '../../components/celebration';
 import { Rise } from '../../components/motion';
+import { ErrorState } from '../../components/states';
 import { Actions } from '../../components/ui/actions';
 import { Avatar } from '../../components/ui/avatar';
 import { Button } from '../../components/ui/button';
@@ -30,6 +31,10 @@ import { DetailRow } from './detail-row';
 import { nextStep } from './next-step';
 import { StatusTag } from './status';
 import { SubstitutesSection } from './substitutes-section';
+
+/** «el pago, la disputa y la valoración» */
+const listed = (parts: string[], and: string) =>
+  parts.length < 2 ? parts.join('') : `${parts.slice(0, -1).join(', ')} ${and} ${parts.at(-1)}`;
 
 /**
  * A booking, on a phone page or in the desktop panel (spec 020, D7 and D8): how it is and the one thing to do,
@@ -69,6 +74,12 @@ export function BookingDetail({
   });
   const disputes = useDispute(id);
   const reviewing = useBookingReview(id);
+  // One notice for all that did not load: three in a row would say the same.
+  const unread = [
+    { part: 'payment', failed: money.unread, reload: money.reload },
+    { part: 'dispute', failed: disputes.failure, reload: disputes.reload },
+    { part: 'review', failed: reviewing.failure, reload: reviewing.reload },
+  ].filter((one) => one.failed);
 
   const dispute = disputes.state?.dispute ?? null;
   const disputed = dispute !== null && dispute.status !== 'resolved';
@@ -171,6 +182,19 @@ export function BookingDetail({
           {write}
         </View>
       </Rise>
+      {unread.length > 0 ? (
+        <ErrorState
+          message={t('bookings.unread', {
+            parts: listed(
+              unread.map(({ part }) => t(`bookings.part.${part}`)),
+              t('common.and'),
+            ),
+          })}
+          retry={() => {
+            for (const one of unread) one.reload();
+          }}
+        />
+      ) : null}
       {sent && booking.status === 'requested' ? (
         <Celebration title={t('bookings.sentTitle')} body={t('bookings.sentBody')} />
       ) : null}

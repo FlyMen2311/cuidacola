@@ -164,3 +164,60 @@ test('a session that ends while the account loads leads to signing in', async ({
   letGo();
   await expect(page.getByRole('heading', { name: 'Hola de nuevo' })).toBeVisible();
 });
+
+test('a booking says which of its parts did not load, and tries them again', async ({
+  page,
+  playwright,
+}) => {
+  const theirs = await playwright.request.newContext();
+  const { id } = await answered(page.request, theirs);
+  await theirs.dispose();
+  // Accepted and not paid yet: paying is what there is to do.
+  await query('delete from payment where booking_id = $1', [id]);
+  const soon = new Date(Date.now() + 3 * 86_400_000).toISOString().slice(0, 10);
+  await query(
+    "update booking set status = 'accepted', from_date = $2, to_date = $2 where id = $1",
+    [id, soon],
+  );
+  const pay = page.getByRole('button', { name: /^Pagar/ }).filter({ visible: true });
+  const alert = page
+    .getByRole('alert')
+    .filter({ hasText: 'No hemos podido cargar' })
+    .filter({ visible: true });
+  for (const [cut, says] of [
+    [['payment'], 'No hemos podido cargar el pago. Inténtalo de nuevo.'],
+    [
+      ['payment', 'dispute', 'review'],
+      'No hemos podido cargar el pago, la disputa y la valoración. Inténtalo de nuevo.',
+    ],
+  ]) {
+    await page.route(
+      (url) => api(url) && cut.some((part) => url.pathname.endsWith(`/${id}/${part}`)),
+      (route) => route.abort(),
+    );
+    await page.goto(`/bookings/${id}`);
+    await expect(alert).toHaveCount(1);
+    await expect(alert).toContainText(says);
+    // The rest of the booking is there.
+    await expect(page.getByText('Vera S.').filter({ visible: true }).first()).toBeVisible();
+    await expect.poll(() => audit(page)).toEqual([]);
+    await page.unrouteAll();
+    await alert.getByRole('button', { name: 'Reintentar' }).click();
+    await expect(pay).toBeVisible();
+    await expect(alert).toHaveCount(0);
+  }
+});
+
+test('a sitter knows when their payouts did not load', async ({ page }) => {
+  await sitter(page.request, 'Vera', EVERY_DAY);
+  await page.route(
+    (url) => api(url) && url.pathname.endsWith('/payouts'),
+    (route) => route.abort(),
+  );
+  await page.goto('/account');
+  const alert = page.getByRole('alert').filter({ hasText: 'No hemos podido cargar tus cobros' });
+  await expect(alert).toBeVisible();
+  await page.unrouteAll();
+  await alert.getByRole('button', { name: 'Reintentar' }).click();
+  await expect(alert).toHaveCount(0);
+});

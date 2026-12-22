@@ -85,7 +85,8 @@
     "loading": "Cargando",
     "retry": "Reintentar",
     "saved": "Guardado",
-    "checkForm": "Revisa lo que está en rojo."
+    "checkForm": "Revisa lo que está en rojo.",
+    "and": "y"
   },
   "errors": {
     "required": "Este campo es obligatorio",
@@ -495,7 +496,13 @@
     "lessBy": "{{amount}} menos",
     "payWaiting": "Falta el pago del dueño, que tiene hasta el {{when}}. No empieces el cuidado hasta que figure Confirmada.",
     "paidTitle": "¡Reserva confirmada!",
-    "paidBody": "El dinero queda retenido hasta que termine el cuidado."
+    "paidBody": "El dinero queda retenido hasta que termine el cuidado.",
+    "unread": "No hemos podido cargar {{parts}}. Inténtalo de nuevo.",
+    "part": {
+      "payment": "el pago",
+      "dispute": "la disputa",
+      "review": "la valoración"
+    }
   },
   "chat": {
     "title": "Chat",
@@ -1091,7 +1098,8 @@
     "setUp": "Configurar cobros",
     "continue": "Continuar la configuración",
     "not_started": "Para recibir el dinero de tus reservas, indica a nuestro proveedor de pagos tus datos y la cuenta bancaria donde cobrar. Se hace una sola vez y los datos los guarda él, no Cuidacola.",
-    "active": "Todo listo: cobrarás en tu cuenta bancaria."
+    "active": "Todo listo: cobrarás en tu cuenta bancaria.",
+    "unread": "No hemos podido cargar tus cobros. Inténtalo de nuevo."
   },
   "measure": {
     "hiddenTitle": "Tu ficha está oculta",

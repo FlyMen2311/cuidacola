@@ -6,10 +6,11 @@ import {
   sitterReviews,
   writeReview,
 } from '@cuidacola/api-client';
-import { useFocusEffect } from 'expo-router';
-import { useCallback, useState } from 'react';
+import { useCallback } from 'react';
 
-import { request } from '../profile/api';
+import { useRead } from '../../hooks/use-read';
+// Configures the client before any call goes out.
+import '../profile/api';
 
 export type BookingReview = BookingReviewResponse;
 export type SitterReviews = SitterReviewsResponse;
@@ -41,39 +42,11 @@ export async function sendReply(
 
 /** The review state of a booking, read again every time the screen comes back into view. */
 export function useBookingReview(id: string) {
-  const [state, setState] = useState<BookingReview | null>(null);
-  const reload = useCallback(async () => {
-    try {
-      const { data } = await bookingReview({ path: { id } });
-      // A failed reload keeps what is on screen; the booking itself shows the connection error.
-      if (data) setState(data);
-    } catch {
-      // Same.
-    }
-  }, [id]);
-  useFocusEffect(
-    useCallback(() => {
-      reload();
-    }, [reload]),
-  );
-  return { state, reload };
+  return useRead<BookingReview>(useCallback(() => bookingReview({ path: { id } }), [id]));
 }
 
 /** The first page of what clients say about a sitter; nothing while there is no id yet. */
 export function useSitterReviews(id: string) {
-  const [state, setState] = useState<SitterReviews | null>(null);
-  const [failure, setFailure] = useState<string | null>(null);
-  const reload = useCallback(async () => {
-    if (!id) return;
-    const result = await request(() => sitterReviews({ path: { id } }));
-    if ('data' in result) setState(result.data);
-    setFailure('failure' in result ? result.failure : null);
-  }, [id]);
-  useFocusEffect(
-    useCallback(() => {
-      reload();
-    }, [reload]),
-  );
-  // What was read before is still good: it only failed when there is nothing to show.
-  return { state, failure: state ? null : failure, reload };
+  const call = useCallback(() => sitterReviews({ path: { id } }), [id]);
+  return useRead<SitterReviews>(id ? call : null);
 }
