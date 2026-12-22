@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Redirect, useRouter } from 'expo-router';
-import { type ReactNode, useState } from 'react';
+import { type ReactNode, useEffect, useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
@@ -74,6 +74,10 @@ function OfferForm({ me }: { me: Me }) {
     values: loaded ? written(loaded.offer) : undefined,
     resetOptions: { keepDirtyValues: true },
   });
+  // The values come in after the render that brings them: the fields wait for that one, because Android
+  // draws a text that changes later with its lines too close.
+  const [ready, setReady] = useState(false);
+  useEffect(() => setReady(Boolean(loaded)), [loaded]);
   const values = useWatch({ control });
   const takesDogs = (values.pets ?? []).includes('dog');
 
@@ -97,7 +101,7 @@ function OfferForm({ me }: { me: Me }) {
       subtitle={t('offer.subtitle')}
       error={failure && t(`errors.${failure}`)}
       side={
-        desktop && loaded ? (
+        desktop && ready ? (
           <OfferPreview
             me={me}
             values={{
@@ -114,7 +118,7 @@ function OfferForm({ me }: { me: Me }) {
         ) : undefined
       }
     >
-      {loaded ? (
+      {ready ? (
         <>
           {/* On a desktop the photos have their own line in the menu beside it (spec 024, D10). */}
           {desktop ? null : <GalleryCard />}

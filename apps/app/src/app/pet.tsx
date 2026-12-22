@@ -1,7 +1,7 @@
 import { removePetPhoto } from '@cuidacola/api-client';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Link, Redirect, useLocalSearchParams, useRouter } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
@@ -65,6 +65,10 @@ function PetForm({ id }: { id?: string }) {
     values: pet ? written(pet) : undefined,
     resetOptions: { keepDirtyValues: true },
   });
+  // The values come in after the render that brings them: the fields wait for that one, because Android
+  // draws a text that changes later with its lines too close.
+  const [ready, setReady] = useState(false);
+  useEffect(() => setReady(Boolean(pet)), [pet]);
   const values = useWatch({ control });
   const isDog = values.species === 'dog';
   const desktop = useDesktop();
@@ -179,7 +183,7 @@ function PetForm({ id }: { id?: string }) {
   if (id && state && 'data' in state && !pet) return <Redirect href="/pets" />;
   const title = pet ? pet.name : t(id ? 'pets.title' : 'pets.add');
   const waiting =
-    !id || pet ? null : state && 'failure' in state ? (
+    !id || ready ? null : state && 'failure' in state ? (
       <ErrorState message={t(`errors.${state.failure}`)} retry={reload} />
     ) : (
       <Loading />
