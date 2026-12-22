@@ -79,10 +79,7 @@ export function SubstitutesSection({ booking }: { booking: Booking }) {
               <PressableScale
                 key={one.sitterId}
                 accessibilityRole="button"
-                accessibilityLabel={t('bookings.substituteLabel', {
-                  name,
-                  total: euros(one.totalCents),
-                })}
+                accessibilityHint={t('bookings.ask')}
                 onPress={() => router.push(replacementLink(data.stay, one.sitterId))}
                 className="flex-row gap-3 rounded-card bg-surface p-3 shadow-card"
               >

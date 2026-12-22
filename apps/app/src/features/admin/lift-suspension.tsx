@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
+import { Actions } from '../../components/ui/actions';
 import { Button } from '../../components/ui/button';
 import { Field } from '../../components/ui/field';
 import { Text } from '../../components/ui/text';
@@ -32,7 +33,11 @@ export function LiftSuspension({
 
   if (!asking) {
     return (
-      <Button variant="soft" label={t('admin.reports.lift')} onPress={() => setAsking(true)} />
+      <Actions
+        primary={
+          <Button variant="soft" label={t('admin.reports.lift')} onPress={() => setAsking(true)} />
+        }
+      />
     );
   }
   return (
@@ -56,15 +61,19 @@ export function LiftSuspension({
           {t(`errors.${failure}`)}
         </Text>
       ) : null}
-      <Button label={t('admin.reports.lift')} loading={busy} onPress={send} />
-      <Button
-        variant="ghost"
-        label={t('admin.reports.liftCancel')}
-        onPress={() => {
-          setAsking(false);
-          setReason('');
-          setFailure(null);
-        }}
+      <Actions
+        primary={<Button label={t('admin.reports.lift')} loading={busy} onPress={send} />}
+        secondary={
+          <Button
+            variant="ghost"
+            label={t('admin.reports.liftCancel')}
+            onPress={() => {
+              setAsking(false);
+              setReason('');
+              setFailure(null);
+            }}
+          />
+        }
       />
     </View>
   );

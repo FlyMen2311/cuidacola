@@ -14,7 +14,7 @@ export function FilePane({ children }: { children: ReactNode }) {
       aria-label={t('admin.file')}
       tabIndex={0}
       className="flex-1"
-      contentContainerClassName="max-w-2xl gap-4 py-6 pr-8 pl-2"
+      contentContainerClassName="gap-4 pt-4 pb-6 pr-8 pl-2"
     >
       {children}
     </ScrollView>

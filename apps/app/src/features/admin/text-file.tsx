@@ -2,6 +2,7 @@ import { type ReactNode, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
+import { Actions } from '../../components/ui/actions';
 import { Button } from '../../components/ui/button';
 import { Field } from '../../components/ui/field';
 import { Text } from '../../components/ui/text';
@@ -181,15 +182,19 @@ export function DecisionForm<Outcome extends string>({
           <Text accessibilityRole="alert" className="text-ink">
             {t('admin.texts.confirm', { outcome: chosen.recorded })}
           </Text>
-          <Button label={t('admin.texts.confirmYes')} loading={busy} onPress={save} />
-          <Button
-            variant="ghost"
-            label={t('admin.texts.confirmNo')}
-            onPress={() => setConfirming(false)}
+          <Actions
+            primary={<Button label={t('admin.texts.confirmYes')} loading={busy} onPress={save} />}
+            secondary={
+              <Button
+                variant="ghost"
+                label={t('admin.texts.confirmNo')}
+                onPress={() => setConfirming(false)}
+              />
+            }
           />
         </View>
       ) : (
-        <Button label={t('admin.texts.now')} onPress={begin} />
+        <Actions primary={<Button label={t('admin.texts.now')} onPress={begin} />} />
       )}
     </Card>
   );
