@@ -179,6 +179,10 @@
   the local search shows some sitters twice; that is only data on this machine.
 - The owner's question of 2026-12-17 (empty gaps on large screens) became spec 023.
 - Open problems:
+  - Android emulator: after many hours open it draws a frame every half second, Android's own Settings too, and says that the app
+    «isn't responding». A reboot of Android does not fix it; closing the emulator and opening it again does (25 ms a frame).
+  - On a phone, signing out without a connection signs out of the device anyway (Better Auth wipes it first); the session stays in
+    the server until it expires (7 days). On the web it is not closed, and it is said.
   - The ledger (022) cannot top up an entry written too short: a `correction` only subtracts and `(reference, kind)` is unique.
     No path writes other figures than the payment's, so it should not happen; if it does, it needs a decision (another spec).
   - The API connects to PostgreSQL as the superuser that owns the tables: it could switch off the append-only triggers
