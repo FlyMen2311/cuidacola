@@ -73,6 +73,13 @@ test('a booking shows each fact as a row and the money as a tag', async ({ page,
   const tag = page.getByText('Pago retenido', { exact: true });
   await expect(tag).toBeVisible();
   await expect(tag.locator('..')).toHaveClass(/bg-sun-soft/);
+  // The amount, right under its label like every other fact, with its tag beside it.
+  const place = async (locator) => locator.boundingBox();
+  const label = await place(page.getByText('Total', { exact: true }));
+  const amount = await place(rows.filter({ hasText: 'Total' }).getByText(/\d+(,\d+)?\s€/));
+  const badge = await place(tag.locator('..'));
+  expect(amount.y - (label.y + label.height)).toBeLessThanOrEqual(6);
+  expect(badge.x - (amount.x + amount.width)).toBeLessThanOrEqual(16);
   await expect.poll(() => audit(page)).toEqual([]);
   await theirs.close();
 });

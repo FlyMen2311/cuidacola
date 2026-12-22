@@ -66,9 +66,9 @@ app.use(
     // The fonts and icons live under `.pnpm`, and a folder starting with a dot is ignored by default:
     // without this they answer 404 and the whole web falls back to a system font.
     dotfiles: 'allow',
-    // Files in `_expo` carry a hash of their content in their name.
+    // Files in `_expo`, and the fonts and images, carry a hash of their content in their name.
     setHeaders(response, file) {
-      if (file.includes(`${path.sep}_expo${path.sep}`)) {
+      if (file.includes(`${path.sep}_expo${path.sep}`) || /\.[0-9a-f]{32}\.\w+$/.test(file)) {
         response.set('Cache-Control', 'public, max-age=31536000, immutable');
       } else if (file.endsWith('.mjs')) {
         // A module worker is refused unless it is served as JavaScript.

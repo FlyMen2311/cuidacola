@@ -11,7 +11,7 @@ type Props = {
   label: string;
   /** What there is inside, so that nobody has to open it to know. */
   value?: ReactNode;
-  /** Inside another card it is only a line of it. */
+  /** Inside another card it is only a line of it, with its value next to the label. */
   bare?: boolean;
   children: ReactNode;
 };
@@ -22,7 +22,8 @@ export function Fold({ label, value, bare = false, children }: Props) {
   const [open, setOpen] = useState(false);
   const gradual = useGradual('transform');
   return (
-    <View className={bare ? '' : 'rounded-card bg-surface px-4 py-1 shadow-card'}>
+    // Bare, the 44 px to tap overlap the label above, so that the line sits as close as plain text.
+    <View className={bare ? '-mt-2.5' : 'rounded-card bg-surface px-4 py-1 shadow-card'}>
       <PressableScale
         accessibilityRole="button"
         accessibilityState={{ expanded: open }}
@@ -30,11 +31,20 @@ export function Fold({ label, value, bare = false, children }: Props) {
         onPress={() => setOpen(!open)}
         className={`flex-row items-center gap-3 ${bare ? 'min-h-11' : 'min-h-14'}`}
       >
-        <Text className="flex-1 font-semibold text-ink">{label}</Text>
-        {typeof value === 'string' ? (
-          <Text className="max-w-[50%] text-right text-sm">{value}</Text>
+        {bare ? (
+          <View className="flex-1 flex-row flex-wrap items-center gap-x-2">
+            <Text className="font-semibold text-ink">{label}</Text>
+            {value}
+          </View>
         ) : (
-          value
+          <>
+            <Text className="flex-1 font-semibold text-ink">{label}</Text>
+            {typeof value === 'string' ? (
+              <Text className="max-w-[50%] text-right text-sm">{value}</Text>
+            ) : (
+              value
+            )}
+          </>
         )}
         <Animated.View style={{ transform: [{ rotate: open ? '180deg' : '0deg' }], ...gradual }}>
           <ChevronDown size={20} color={muted} />

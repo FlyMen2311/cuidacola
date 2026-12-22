@@ -185,9 +185,14 @@ function Profile({ sitter }: { sitter: PublicSitter }) {
     >
       <Rise>
         <View>
-          <View className="relative z-10 flex-row items-start gap-4">
-            {/* A white ring sets the face apart from the band or the photo of the home (mockup). */}
-            <View className="-mt-12 shrink-0 rounded-full border-4 border-surface lg:-mt-16">
+          <View
+            className={`relative z-10 flex-row items-start gap-4 ${home ? 'lg:items-center' : ''}`}
+          >
+            {/* A white ring sets the face apart from the band or the photo of the home (mockup). On a
+                desktop the photos end in a row of small ones, which it would cover: it goes under. */}
+            <View
+              className={`-mt-12 shrink-0 rounded-full border-4 border-surface ${home ? 'lg:mt-0' : 'lg:-mt-16'}`}
+            >
               <Avatar size="hero" uri={photo} name={sitter.firstName} />
             </View>
             <View className="flex-1 gap-1 pt-2 lg:pt-3">

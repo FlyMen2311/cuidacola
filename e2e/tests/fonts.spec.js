@@ -25,3 +25,23 @@ test('the brand fonts and every file of the page load', async ({ page }) => {
     .evaluate((el) => getComputedStyle(el).fontFamily);
   expect(family).toContain('PlusJakartaSans');
 });
+
+// Until the JavaScript ran, the headline used to be painted in the serif of the browser. The HTML
+// itself has to declare the fonts, and name a sans to wait with.
+test('the first paint already uses the brand font, before any JavaScript', async ({ browser }) => {
+  const context = await browser.newContext({ javaScriptEnabled: false });
+  const page = await context.newPage();
+  const asked = page.waitForResponse((response) => response.url().endsWith('.ttf'));
+  await page.goto('/');
+  // A hash of the content is in the name: nobody has to ask for it again on the next visit.
+  expect((await asked).headers()['cache-control']).toContain('immutable');
+  await expect
+    .poll(() => page.evaluate(() => [...document.fonts].map((font) => font.status)))
+    .toEqual(['loaded', 'loaded', 'loaded']);
+  const family = await page
+    .getByText('Tu mascota')
+    .first()
+    .evaluate((element) => getComputedStyle(element).fontFamily);
+  expect(family).toMatch(/PlusJakartaSans.*sans-serif/);
+  await context.close();
+});
