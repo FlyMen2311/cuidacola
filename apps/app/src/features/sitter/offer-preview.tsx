@@ -33,7 +33,7 @@ export function OfferPreview({ me, values }: { me: Me; values: OfferValues }) {
   const first = gallery?.photos[0];
   const preview = me.preview;
   // The rating they already have, as a search shows it: «Nuevo» only for whom nobody has rated.
-  const rating = useSitterReviews(preview?.id ?? '')?.rating ?? null;
+  const rating = useSitterReviews(preview?.id ?? '').state?.rating ?? null;
   if (!preview) return null;
   const about = values.description.trim();
 

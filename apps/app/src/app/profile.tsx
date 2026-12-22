@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { ProfileForm } from '../features/profile/profile-form';
 import { SignedIn } from '../features/profile/signed-in';
 import { noindex } from '../features/seo/site';
@@ -6,5 +7,10 @@ import { noindex } from '../features/seo/site';
 export const generateMetadata = () => noindex('Mi perfil');
 
 export default function Profile() {
-  return <SignedIn>{(me, reload) => <ProfileForm me={me} reload={reload} />}</SignedIn>;
+  const { t } = useTranslation();
+  return (
+    <SignedIn back="/account" title={t('profile.edit')}>
+      {(me, reload) => <ProfileForm me={me} reload={reload} />}
+    </SignedIn>
+  );
 }

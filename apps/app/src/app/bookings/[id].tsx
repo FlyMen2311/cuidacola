@@ -15,8 +15,13 @@ export const generateMetadata = () => noindex('Reserva');
 
 export default function BookingScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
+  const { t } = useTranslation();
   const desktop = useDesktop();
-  return <SignedIn>{() => (desktop ? <Workspace selectedId={id} /> : <Load id={id} />)}</SignedIn>;
+  return (
+    <SignedIn back="/bookings" title={t(desktop ? 'bookings.title' : 'bookings.one')}>
+      {() => (desktop ? <Workspace selectedId={id} /> : <Load id={id} />)}
+    </SignedIn>
+  );
 }
 
 function Load({ id }: { id: string }) {

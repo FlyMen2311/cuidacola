@@ -9,8 +9,7 @@ import {
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 
-// Configures the client before any call goes out.
-import '../profile/api';
+import { request } from '../profile/api';
 
 export type BookingReview = BookingReviewResponse;
 export type SitterReviews = SitterReviewsResponse;
@@ -63,13 +62,18 @@ export function useBookingReview(id: string) {
 /** The first page of what clients say about a sitter; nothing while there is no id yet. */
 export function useSitterReviews(id: string) {
   const [state, setState] = useState<SitterReviews | null>(null);
+  const [failure, setFailure] = useState<string | null>(null);
+  const reload = useCallback(async () => {
+    if (!id) return;
+    const result = await request(() => sitterReviews({ path: { id } }));
+    if ('data' in result) setState(result.data);
+    setFailure('failure' in result ? result.failure : null);
+  }, [id]);
   useFocusEffect(
     useCallback(() => {
-      if (!id) return;
-      sitterReviews({ path: { id } })
-        .then(({ data }) => data && setState(data))
-        .catch(() => undefined);
-    }, [id]),
+      reload();
+    }, [reload]),
   );
-  return state;
+  // What was read before is still good: it only failed when there is nothing to show.
+  return { state, failure: state ? null : failure, reload };
 }
