@@ -500,7 +500,7 @@
     "unread": "No hemos podido cargar {{parts}}. Inténtalo de nuevo.",
     "part": {
       "payment": "el pago",
-      "dispute": "la disputa",
+      "dispute": "la ayuda con esta reserva",
       "review": "la valoración"
     }
   },

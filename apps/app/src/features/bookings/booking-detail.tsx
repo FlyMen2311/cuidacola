@@ -75,11 +75,14 @@ export function BookingDetail({
   const disputes = useDispute(id);
   const reviewing = useBookingReview(id);
   // One notice for all that did not load: three in a row would say the same.
+  // It names only what can exist: a dispute or a review needs the care to be over (spec 033, FR-004).
+  const answered = booking.status !== 'requested' && booking.status !== 'declined';
+  const over = booking.status === 'completed';
   const unread = [
-    { part: 'payment', failed: money.unread, reload: money.reload },
-    { part: 'dispute', failed: disputes.failure, reload: disputes.reload },
-    { part: 'review', failed: reviewing.failure, reload: reviewing.reload },
-  ].filter((one) => one.failed);
+    { part: 'payment', exists: answered, failed: money.unread, reload: money.reload },
+    { part: 'dispute', exists: over, failed: disputes.failure, reload: disputes.reload },
+    { part: 'review', exists: over, failed: reviewing.failure, reload: reviewing.reload },
+  ].filter((one) => one.exists && one.failed);
 
   const dispute = disputes.state?.dispute ?? null;
   const disputed = dispute !== null && dispute.status !== 'resolved';

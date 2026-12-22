@@ -165,6 +165,33 @@ test('a session that ends while the account loads leads to signing in', async ({
   await expect(page.getByRole('heading', { name: 'Hola de nuevo' })).toBeVisible();
 });
 
+const PARTS = ['payment', 'dispute', 'review'];
+
+/** Cuts the reading of those parts of a booking; what was cut is written down as it is asked. */
+const cutParts = async (page, id, parts) => {
+  const cut = new Set();
+  await page.route(
+    (url) => api(url) && parts.some((part) => url.pathname.endsWith(`/${id}/${part}`)),
+    (route) => {
+      cut.add(route.request().url().split('/').at(-1));
+      return route.abort();
+    },
+  );
+  return cut;
+};
+
+const day = (days) => new Date(Date.now() + days * 86_400_000).toISOString().slice(0, 10);
+
+const become = (id, status, days) =>
+  query('update booking set status = $2, from_date = $3, to_date = $3 where id = $1', [
+    id,
+    status,
+    day(days),
+  ]);
+
+const notice = (page) =>
+  page.getByRole('alert').filter({ hasText: 'No hemos podido cargar' }).filter({ visible: true });
+
 test('a booking says which of its parts did not load, and tries them again', async ({
   page,
   playwright,
@@ -172,39 +199,53 @@ test('a booking says which of its parts did not load, and tries them again', asy
   const theirs = await playwright.request.newContext();
   const { id } = await answered(page.request, theirs);
   await theirs.dispose();
-  // Accepted and not paid yet: paying is what there is to do.
-  await query('delete from payment where booking_id = $1', [id]);
-  const soon = new Date(Date.now() + 3 * 86_400_000).toISOString().slice(0, 10);
-  await query(
-    "update booking set status = 'accepted', from_date = $2, to_date = $2 where id = $1",
-    [id, soon],
+
+  // The care is over: it has the three of them.
+  await cutParts(page, id, PARTS);
+  await page.goto(`/bookings/${id}`);
+  await expect(notice(page)).toHaveCount(1);
+  await expect(notice(page)).toContainText(
+    'No hemos podido cargar el pago, la ayuda con esta reserva y la valoración. Inténtalo de nuevo.',
   );
-  const pay = page.getByRole('button', { name: /^Pagar/ }).filter({ visible: true });
-  const alert = page
-    .getByRole('alert')
-    .filter({ hasText: 'No hemos podido cargar' })
-    .filter({ visible: true });
-  for (const [cut, says] of [
-    [['payment'], 'No hemos podido cargar el pago. Inténtalo de nuevo.'],
-    [
-      ['payment', 'dispute', 'review'],
-      'No hemos podido cargar el pago, la disputa y la valoración. Inténtalo de nuevo.',
-    ],
-  ]) {
-    await page.route(
-      (url) => api(url) && cut.some((part) => url.pathname.endsWith(`/${id}/${part}`)),
-      (route) => route.abort(),
-    );
+  // The rest of the booking is there.
+  await expect(page.getByText('Vera S.').filter({ visible: true }).first()).toBeVisible();
+  await expect.poll(() => audit(page)).toEqual([]);
+  await page.unrouteAll();
+  await notice(page).getByRole('button', { name: 'Reintentar' }).click();
+  await expect(notice(page)).toHaveCount(0);
+
+  // Accepted and not paid yet: paying is what there is to do, and the only thing it can have.
+  await query('delete from payment where booking_id = $1', [id]);
+  await become(id, 'accepted', 3);
+  await cutParts(page, id, PARTS);
+  await page.goto(`/bookings/${id}`);
+  await expect(notice(page)).toContainText('No hemos podido cargar el pago. Inténtalo de nuevo.');
+  await page.unrouteAll();
+  await notice(page).getByRole('button', { name: 'Reintentar' }).click();
+  await expect(
+    page.getByRole('button', { name: /^Pagar/ }).filter({ visible: true }),
+  ).toBeVisible();
+  await expect(notice(page)).toHaveCount(0);
+});
+
+test('a booking not accepted does not speak of what it cannot have', async ({
+  page,
+  playwright,
+}) => {
+  const theirs = await playwright.request.newContext();
+  const { id } = await answered(page.request, theirs);
+  await theirs.dispose();
+  await query('delete from payment where booking_id = $1', [id]);
+  for (const status of ['requested', 'declined']) {
+    await become(id, status, 3);
+    const cut = await cutParts(page, id, PARTS);
     await page.goto(`/bookings/${id}`);
-    await expect(alert).toHaveCount(1);
-    await expect(alert).toContainText(says);
-    // The rest of the booking is there.
     await expect(page.getByText('Vera S.').filter({ visible: true }).first()).toBeVisible();
-    await expect.poll(() => audit(page)).toEqual([]);
+    await expect.poll(() => [...cut].sort()).toEqual([...PARTS].sort());
+    // Time for a notice to show up, if there was one.
+    await page.waitForTimeout(500);
+    await expect(notice(page)).toHaveCount(0);
     await page.unrouteAll();
-    await alert.getByRole('button', { name: 'Reintentar' }).click();
-    await expect(pay).toBeVisible();
-    await expect(alert).toHaveCount(0);
   }
 });
 
