@@ -1,5 +1,5 @@
 import * as Haptics from 'expo-haptics';
-import { type ReactNode, useEffect, useRef, useState } from 'react';
+import { type ReactNode, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { Platform, Pressable, type PressableProps, View } from 'react-native';
 import Animated, {
   Easing,
@@ -36,6 +36,23 @@ export function entrance<T>(animation: T): T | undefined {
   return firstPaint ? undefined : animation;
 }
 
+const never = () => () => {};
+
+/**
+ * `entrance`, decided once, when the element mounts. What came with the page from the server is left
+ * where it is: a part of the page can be hydrated after `endFirstPaint`, and only React knows, by
+ * rendering it first as the server did. Asked again later, it would be taken away and brought back.
+ */
+function useEntrance<T>(animation: T): T | undefined {
+  const inBrowser = useSyncExternalStore(
+    never,
+    () => true,
+    () => false,
+  );
+  const [entering] = useState(() => (inBrowser ? entrance(animation) : undefined));
+  return entering;
+}
+
 /** Content rises into place; `order` staggers siblings. */
 export function Rise({
   order = 0,
@@ -47,11 +64,9 @@ export function Rise({
   className?: string;
   children: ReactNode;
 }) {
+  const entering = useEntrance(FadeInDown.delay(order * 80).springify());
   return (
-    <Animated.View
-      entering={entrance(FadeInDown.delay(order * 80).springify())}
-      className={className}
-    >
+    <Animated.View entering={entering} className={className}>
       {children}
     </Animated.View>
   );
@@ -59,11 +74,8 @@ export function Rise({
 
 /** Pictures arrive with a small bounce. */
 export function Pop({ order = 0, children }: { order?: number; children: ReactNode }) {
-  return (
-    <Animated.View entering={entrance(ZoomIn.delay(order * 80).springify())}>
-      {children}
-    </Animated.View>
-  );
+  const entering = useEntrance(ZoomIn.delay(order * 80).springify());
+  return <Animated.View entering={entering}>{children}</Animated.View>;
 }
 
 /**
