@@ -124,6 +124,7 @@ export function CancelSection({
   return (
     <Question
       ref={question}
+      native="summary"
       className="rounded-card bg-surface p-4 shadow-card"
       says={
         <>

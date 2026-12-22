@@ -8,6 +8,7 @@ import { EmptyState, ErrorState, Loading } from '../../components/states';
 import { Actions } from '../../components/ui/actions';
 import { Button } from '../../components/ui/button';
 import { Field } from '../../components/ui/field';
+import { useAsked } from '../../components/ui/question';
 import { Text } from '../../components/ui/text';
 import { moment } from '../disputes/api';
 import { AdminFrame } from './admin-frame';
@@ -18,6 +19,7 @@ import {
   useAppealFile,
   useAppealQueue,
 } from './api';
+import { ConfirmDecision } from './confirm-decision';
 
 /**
  * The appeals of suspended people: the queue on the left and, on the right, what they say with the
@@ -99,6 +101,7 @@ function File({ id, file, onDecided }: { id: string; file: AppealFile; onDecided
   const [outcome, setOutcome] = useState<(typeof OUTCOMES)[number] | null>(null);
   const [reason, setReason] = useState('');
   const [confirming, setConfirming] = useState(false);
+  const { question, back } = useAsked(confirming);
   const [failure, setFailure] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -112,10 +115,11 @@ function File({ id, file, onDecided }: { id: string; file: AppealFile; onDecided
     if (!outcome) return;
     setBusy(true);
     const failed = await decideAboutAppeal(id, outcome, reason.trim());
-    setBusy(false);
     setFailure(failed);
-    setConfirming(false);
+    // The question stays until the decision is seen: the button that opened it does not come back for a moment.
     if (!failed || failed === 'decisionAlready') await onDecided();
+    setBusy(false);
+    setConfirming(false);
   };
 
   return (
@@ -215,25 +219,19 @@ function File({ id, file, onDecided }: { id: string; file: AppealFile; onDecided
             </Text>
           ) : null}
           {confirming ? (
-            <View className="gap-2 rounded-control bg-coral-soft p-3">
-              <Text accessibilityRole="alert" className="text-ink">
-                {t('admin.appeals.confirm', { outcome: t(`admin.appeals.outcome.${outcome}`) })}
-              </Text>
-              <Actions
-                primary={
-                  <Button label={t('admin.appeals.confirmYes')} loading={busy} onPress={send} />
-                }
-                secondary={
-                  <Button
-                    variant="ghost"
-                    label={t('admin.appeals.confirmNo')}
-                    onPress={() => setConfirming(false)}
-                  />
-                }
-              />
-            </View>
+            <ConfirmDecision
+              ref={question}
+              says={t('admin.appeals.confirm', { outcome: t(`admin.appeals.outcome.${outcome}`) })}
+              yes={t('admin.appeals.confirmYes')}
+              no={t('admin.appeals.confirmNo')}
+              busy={busy}
+              onYes={send}
+              onNo={() => setConfirming(false)}
+            />
           ) : (
-            <Actions primary={<Button label={t('admin.appeals.now')} onPress={begin} />} />
+            <Actions
+              primary={<Button ref={back} label={t('admin.appeals.now')} onPress={begin} />}
+            />
           )}
         </View>
       )}

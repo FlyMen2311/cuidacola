@@ -1,7 +1,14 @@
 import { type ReactNode, type Ref, useEffect, useId, useRef } from 'react';
-import { Platform, View, type ViewInstance } from 'react-native';
+import { type AccessibilityRole, Platform, View, type ViewInstance } from 'react-native';
 
 import { CHANGE } from '../motion';
+import { MAIN_ID } from '../skip-link';
+
+/** When what was pressed has gone for good, the page itself: the focus is never left nowhere. */
+const toPage = () => {
+  if (document.activeElement !== document.body) return;
+  document.getElementById(MAIN_ID)?.focus({ preventScroll: true });
+};
 
 /**
  * For a question that takes the place of the button that opens it (spec 034). On the web the button takes the focus away
@@ -11,24 +18,35 @@ import { CHANGE } from '../motion';
 export function useAsked(open: boolean) {
   const question = useRef<ViewInstance>(null);
   const back = useRef<ViewInstance>(null);
-  const was = useRef(open);
+  const was = useRef(false);
   useEffect(() => {
     if (Platform.OS !== 'web' || was.current === open) return;
     was.current = open;
     const to = (open ? question : back).current as unknown as HTMLElement | null;
-    to?.focus();
+    if (to) to.focus();
+    else if (!open) toPage();
     // What is around it may still be opening, with no room yet to scroll to it: once it is still, it is brought into view.
     const still = setTimeout(() => {
       if (to && document.activeElement === to) to.scrollIntoView({ block: 'nearest' });
     }, CHANGE + 80);
     return () => clearTimeout(still);
   }, [open]);
+  // It may go away while it is asked, once it is answered.
+  useEffect(() => {
+    if (Platform.OS !== 'web') return;
+    const { pathname } = window.location;
+    return () => {
+      if (was.current && window.location.pathname === pathname) toPage();
+    };
+  }, []);
   return { question, back };
 }
 
 type Props = {
   ref: Ref<ViewInstance>;
   className?: string;
+  /** How the app for Android and iOS announces it; on the web it is a group with its name. */
+  native?: AccessibilityRole;
   children: ReactNode;
 } & (
   | {
@@ -39,7 +57,7 @@ type Props = {
 );
 
 /** The focus goes to the question and never to one of its buttons: pressing Enter twice confirms nothing. */
-export function Question({ ref, says, label, className, children }: Props) {
+export function Question({ ref, says, label, className, native, children }: Props) {
   const text = useId();
   return (
     <View
@@ -51,7 +69,7 @@ export function Question({ ref, says, label, className, children }: Props) {
             'aria-label': label,
             'aria-labelledby': says ? text : undefined,
           }
-        : null)}
+        : { accessibilityRole: native })}
       className={`gap-3 outline-none web:scroll-my-24 ${className ?? ''}`}
     >
       {says ? (
