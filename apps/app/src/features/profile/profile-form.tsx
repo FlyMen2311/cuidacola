@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
 import { PetBadge } from '../../components/illustrations/pet-badge';
+import { useSaved } from '../../components/saved-notice';
 import { Screen } from '../../components/screen';
 import { Button } from '../../components/ui/button';
 import { ChipGroup } from '../../components/ui/chip-group';
@@ -21,6 +22,7 @@ export function ProfileForm({ me, reload }: { me: Me; reload: () => void }) {
   const desktop = useDesktop();
   const { t } = useTranslation();
   const router = useRouter();
+  const said = useSaved();
   const { intent } = useLocalSearchParams<{ intent?: string }>();
   const [failure, setFailure] = useState<string | null>(null);
   const isNew = !me.profile;
@@ -39,6 +41,7 @@ export function ProfileForm({ me, reload }: { me: Me; reload: () => void }) {
   const send = handleSubmit(async ({ role, phone, ...values }) => {
     const saved = await updateProfile({ ...values, phone: phone.trim() || null });
     if ('failure' in saved) return setFailure(saved.failure);
+    said();
     // If this fails the profile is saved anyway, and the switch there shows it is still off.
     if (isNew && role !== 'search') await updateSitter(true);
     router.dismissTo('/account');
