@@ -96,3 +96,12 @@ Reglas que dejó la 020 y que siguen las pantallas nuevas:
   cuadro sin enviarse. El aviso de pagar dentro de la app va en su tarjeta, con o sin mensajes.
 - **Una línea, entera para quien no ve.** Un dato largo que se corta (el correo en la cuenta) lleva `numberOfLines={1}` y el texto
   entero en su nombre accesible.
+
+## Formularios por partes (026)
+
+- Un formulario de editar va en una tarjeta por partes, cada una con su título, en el móvil y en el ordenador: la mascota
+  («Quién es» y «Lo que tiene que saber el cuidador»), la oferta (una tarjeta por parte) y el perfil («Quién eres», «Dónde
+  estás» y «Contacto»). Las partes de una misma tarjeta se separan con una línea.
+- El botón de guardar va al final de la tarjeta, del ancho de su texto; «Cancelar», si lo hay, a su izquierda.
+- El móvil usa las mismas piezas que el ordenador; solo cambia lo que va al lado (la vista previa), que en el móvil no cabe.
+- Completar el perfil de una cuenta nueva sigue con los campos sueltos y el botón a todo lo ancho: es un paso, no una edición.

@@ -22,4 +22,4 @@ Cada tarea es una PR. Primero su prueba, vista fallar; después el código.
 
 ## Cierre
 
-- [ ] T005 Todas las pruebas de navegador, `docs/diseno.md`, roadmap y `HANDOFF.md`.
+- [x] T005 Todas las pruebas de navegador, `docs/diseno.md`, roadmap y `HANDOFF.md`.
