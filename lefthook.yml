@@ -13,14 +13,10 @@ commit-msg:
 
 pre-push:
   jobs:
+    # A script and not a `run`: lefthook skips a `run` when the current branch has nothing new to push, whatever is pushed.
     - name: no direct pushes to main
+      script: not-main.sh
+      runner: sh
       use_stdin: true
-      run: |
-        while read -r _ _ remote_ref _; do
-          if [ "$remote_ref" = "refs/heads/main" ]; then
-            echo "Push a branch and open a pull request instead of pushing to main."
-            exit 1
-          fi
-        done
     - name: verify
       run: pnpm typecheck && pnpm arch && pnpm test
