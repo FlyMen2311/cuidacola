@@ -1,7 +1,8 @@
 // Spec 027, T003: what is chosen bounces, unless the person asked for less motion.
 import { expect, test } from '@playwright/test';
 
-import { API, origin, owner, query, sitter } from './helpers.js';
+import { API, origin, owner, PICTURE, query, sitter } from './helpers.js';
+import { unique } from './unique.js';
 
 const EVERY_DAY = [1, 2, 3, 4, 5, 6, 7];
 const day = (days) => new Date(Date.now() + days * 86_400_000).toISOString().slice(0, 10);
@@ -188,5 +189,105 @@ for (const reduced of [false, true]) {
     const grew = await page.evaluate(() => window.__grew);
     if (reduced) expect(grew).toBeLessThan(1.03);
     else expect(grew).toBeGreaterThan(1.07);
+  });
+}
+
+// Spec 027, T005: the photos of a home come in one after another and an empty list floats.
+/** Records the faintest the first photo of a home is ever seen, from the moment it is on the page. */
+async function watchFirstPhoto(page) {
+  await page.addInitScript(() => {
+    const look = () => {
+      let one = document.querySelector('[role="button"][aria-label^="Foto 1 de 3"]');
+      if (one) {
+        let seen = 1;
+        for (; one; one = one.parentElement) seen *= Number(getComputedStyle(one).opacity);
+        window.__faintest = Math.min(window.__faintest ?? 1, seen);
+      }
+      requestAnimationFrame(look);
+    };
+    look();
+  });
+}
+
+/** A sitter with three photos of their home, and the name their card has in the search. */
+async function withPhotos(playwright) {
+  const theirs = await playwright.request.newContext();
+  const name = `Luz${unique().replace(/[^a-z]/g, '')}`;
+  const email = await sitter(theirs, name, EVERY_DAY);
+  for (let n = 0; n < 3; n += 1) {
+    const added = await theirs.post(`${API}/me/gallery`, {
+      headers: { origin, 'content-type': 'image/png' },
+      data: PICTURE,
+    });
+    expect(added.status()).toBe(201);
+  }
+  await theirs.dispose();
+  const [{ id }] = await query('select id from "user" where email = $1', [email]);
+  return { id, name };
+}
+
+async function seenAfterAWhile(page) {
+  await expect(page.getByRole('button', { name: /^Foto 1 de 3/ })).toBeVisible();
+  await page.evaluate(() => new Promise((done) => setTimeout(done, 1500)));
+  return page.evaluate(() => window.__faintest);
+}
+
+test('the photo that comes with the page of a sitter is never taken away again', async ({
+  page,
+  playwright,
+}) => {
+  const { id } = await withPhotos(playwright);
+  await watchFirstPhoto(page);
+  await page.goto(`/sitters/${id}`);
+  expect(await seenAfterAWhile(page)).toBeGreaterThan(0.95);
+});
+
+for (const reduced of [false, true]) {
+  test(`reached from the search, the photos ${reduced ? 'are just there with «reduce motion»' : 'come in'}`, async ({
+    page,
+    playwright,
+  }) => {
+    await page.emulateMedia({ reducedMotion: reduced ? 'reduce' : 'no-preference' });
+    const { name } = await withPhotos(playwright);
+    await watchFirstPhoto(page);
+    await page.goto('/search');
+    // On a desktop the layout settles right after the page loads, and that can drop what was typed.
+    await expect(async () => {
+      await page.getByLabel('Tu código postal').fill('46006');
+      await page.getByRole('button', { name: 'Buscar' }).click();
+      await expect(page.getByRole('button', { name: `${name} S.` })).toBeVisible({ timeout: 2000 });
+    }).toPass();
+    await page.getByRole('button', { name: `${name} S.` }).click();
+    const faintest = await seenAfterAWhile(page);
+    if (reduced) expect(faintest).toBeGreaterThan(0.95);
+    else expect(faintest).toBeLessThan(0.7);
+  });
+
+  test(`the drawing of an empty list ${reduced ? 'stays still with «reduce motion»' : 'floats'}`, async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: reduced ? 'reduce' : 'no-preference' });
+    await owner(page.request);
+    await page.goto('/bookings');
+    const mark = page.getByTestId('empty-mark').filter({ visible: true });
+    await expect(mark).toBeVisible();
+    // Once the card has risen into place, only the floating is left.
+    await page.evaluate(() => new Promise((done) => setTimeout(done, 1200)));
+    const moved = await mark.evaluate(
+      (one) =>
+        new Promise((done) => {
+          const ys = [];
+          // It takes two seconds each way: any window this long sees a good part of one.
+          const end = performance.now() + 2500;
+          const look = () => {
+            ys.push(one.getBoundingClientRect().y);
+            if (performance.now() < end) requestAnimationFrame(look);
+            else done(Math.max(...ys) - Math.min(...ys));
+          };
+          look();
+        }),
+    );
+    if (reduced) expect(moved).toBeLessThan(1);
+    else expect(moved).toBeGreaterThan(2);
   });
 }

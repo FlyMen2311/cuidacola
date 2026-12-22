@@ -2,7 +2,7 @@ import { type ReactNode, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
-import { PressableScale } from '../../components/motion';
+import { PressableScale, Rise } from '../../components/motion';
 import { Picture } from '../../components/ui/picture';
 import { Text } from '../../components/ui/text';
 import { photoUrl } from '../media/photo';
@@ -40,28 +40,30 @@ export function HomePhotos({ photos, name }: { photos: GalleryPhoto[]; name: str
 
   return (
     <View>
-      {tile(
-        0,
-        [
-          described(first, 0),
-          total > 1 && first.caption ? t('gallery.position', { n: 1, total }) : null,
-        ],
-        'aspect-[4/3] w-full lg:aspect-[16/9]',
-        total > 1 ? (
-          // Over what the page covers of the photo.
-          <View className="absolute right-4 bottom-10 rounded-full bg-surface px-3 py-1">
-            <Text className="font-semibold text-ink text-sm">
-              {t('gallery.position', { n: 1, total })}
-            </Text>
-          </View>
-        ) : null,
-      )}
+      <Rise>
+        {tile(
+          0,
+          [
+            described(first, 0),
+            total > 1 && first.caption ? t('gallery.position', { n: 1, total }) : null,
+          ],
+          'aspect-[4/3] w-full lg:aspect-[16/9]',
+          total > 1 ? (
+            // Over what the page covers of the photo.
+            <View className="absolute right-4 bottom-10 rounded-full bg-surface px-3 py-1">
+              <Text className="font-semibold text-ink text-sm">
+                {t('gallery.position', { n: 1, total })}
+              </Text>
+            </View>
+          ) : null,
+        )}
+      </Rise>
       {rest.length > 0 ? (
         <View className="hidden flex-row gap-2 bg-cream pt-2 pb-9 lg:flex">
           {Array.from({ length: UNDER }, (_, at) => rest[at]).map((photo, at) => {
             const more = at === UNDER - 1 && hidden > 0 ? hidden : 0;
             return (
-              <View key={photo?.id ?? `empty-${at + 1}`} className="flex-1">
+              <Rise key={photo?.id ?? `empty-${at + 1}`} order={at + 1} className="flex-1">
                 {photo
                   ? tile(
                       at + 1,
@@ -74,7 +76,7 @@ export function HomePhotos({ photos, name }: { photos: GalleryPhoto[]; name: str
                       ) : null,
                     )
                   : null}
-              </View>
+              </Rise>
             );
           })}
         </View>

@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
 import { PetBadge } from './illustrations/pet-badge';
-import { Rise, Skeleton } from './motion';
+import { Float, Rise, Skeleton } from './motion';
 import { Button } from './ui/button';
 import { Text } from './ui/text';
 
@@ -41,7 +41,9 @@ export function EmptyState({ kind = 'dog', mark, title, text, action, children }
   return (
     <Rise>
       <View className="items-center gap-3 rounded-card bg-surface px-6 py-8 shadow-card">
-        {mark ?? <PetBadge kind={kind} size={96} tone="soft" />}
+        <Float>
+          <View testID="empty-mark">{mark ?? <PetBadge kind={kind} size={96} tone="soft" />}</View>
+        </Float>
         <Text variant="title" accessibilityRole="header" className="text-center">
           {title}
         </Text>

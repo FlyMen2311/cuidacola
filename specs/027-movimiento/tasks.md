@@ -19,7 +19,7 @@ Cada tarea es una PR. Primero su prueba, vista fallar; después el código.
 
 ## Historia 3: Las pantallas tranquilas respiran (P3)
 
-- [ ] T005 [US3] Fotos de la ficha del cuidador y estados vacíos (D4). Prueba: el dibujo de un estado vacío flota; con «reducir
+- [x] T005 [US3] Fotos de la ficha del cuidador y estados vacíos (D4). Prueba: el dibujo de un estado vacío flota; con «reducir
       movimiento», quieto.
 
 ## Cierre
