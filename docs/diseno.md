@@ -45,7 +45,8 @@ Formularios: borde `line` `#849089` y errores `danger` `#B3261E`, con contraste 
 - `Bounce` para lo que se acaba de elegir y el estado que cambia; `Arrive` para una cifra que sustituye a otra (nunca cuenta
   hacia arriba); `FadeAway` para lo que sobra; `useSaved()` para decir «Guardado» tras guardar.
 - Las entradas (`Rise`, `Pop`) no tocan lo que llegó ya pintado desde el servidor.
-- En el móvil, al irse una cabecera de color, `StatusGround` pone fondo detrás de la hora y la batería.
+- En el móvil, cuando el contenido alcanza el botón de volver de una cabecera, aparece `TopBar` con la flecha y el nombre.
+  En las pantallas de entrada, `StatusGround` pone fondo detrás de la hora y la batería.
 
 ## Pantallas simples (020)
 
