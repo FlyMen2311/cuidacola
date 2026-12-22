@@ -9,7 +9,7 @@ export const generateMetadata = () => noindex('Mi perfil');
 export default function Profile() {
   const { t } = useTranslation();
   return (
-    <SignedIn title={t('profile.edit')}>
+    <SignedIn back="/account" title={t('profile.edit')}>
       {(me, reload) => <ProfileForm me={me} reload={reload} />}
     </SignedIn>
   );

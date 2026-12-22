@@ -30,7 +30,11 @@ export const generateMetadata = () => noindex('Mascota');
 export default function PetScreen() {
   const { t } = useTranslation();
   const { id } = useLocalSearchParams<{ id?: string }>();
-  return <SignedIn title={t(id ? 'pets.title' : 'pets.add')}>{() => <Load />}</SignedIn>;
+  return (
+    <SignedIn back="/pets" title={t(id ? 'pets.title' : 'pets.add')}>
+      {() => <Load />}
+    </SignedIn>
+  );
 }
 
 function Load() {

@@ -115,3 +115,52 @@ test('the reviews of a sitter say it when they cannot load', async ({ page, play
   await expect(alert).toHaveCount(0);
   await expect(page.getByText('Respuesta de Vera')).toBeVisible();
 });
+
+/** Holds the answer about the account, so that the screen stays loading until it is let go. */
+const holdAccount = async (page) => {
+  let letGo;
+  const held = new Promise((resolve) => {
+    letGo = resolve;
+  });
+  await page.route(
+    (url) => api(url) && url.pathname.endsWith('/v1/me'),
+    async (route) => {
+      await held;
+      await route.continue();
+    },
+  );
+  return letGo;
+};
+
+test('going back while a screen loads leads to the same place as once loaded', async ({ page }) => {
+  await sitter(page.request, 'Vera', EVERY_DAY);
+  for (const [path, place] of [
+    ['/sitter', /\/account$/],
+    ['/pets', /\/account$/],
+    ['/pet', /\/pets$/],
+    ['/gallery?from=account', /\/account$/],
+  ]) {
+    const letGo = await holdAccount(page);
+    await page.goto(path);
+    await page
+      .getByRole('button', { name: /^Volver/ })
+      .filter({ visible: true })
+      .click();
+    await expect(page).toHaveURL(place);
+    letGo();
+    await page.unrouteAll({ behavior: 'wait' });
+  }
+});
+
+test('a session that ends while the account loads leads to signing in', async ({ page }) => {
+  const email = await owner(page.request);
+  const letGo = await holdAccount(page);
+  const asked = page.waitForRequest((request) => request.url().endsWith('/v1/me'));
+  await page.goto('/account');
+  await asked;
+  await query('delete from session where user_id = (select id from "user" where email = $1)', [
+    email,
+  ]);
+  letGo();
+  await expect(page.getByRole('heading', { name: 'Hola de nuevo' })).toBeVisible();
+});

@@ -24,7 +24,11 @@ export const generateMetadata = () => noindex('Mis datos');
 
 export default function Data() {
   const { t } = useTranslation();
-  return <SignedIn title={t('data.title')}>{(me) => <MyData email={me.account.email} />}</SignedIn>;
+  return (
+    <SignedIn back="/account" title={t('data.title')}>
+      {(me) => <MyData email={me.account.email} />}
+    </SignedIn>
+  );
 }
 
 function MyData({ email }: { email: string }) {

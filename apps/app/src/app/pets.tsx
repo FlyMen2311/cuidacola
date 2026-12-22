@@ -15,7 +15,11 @@ export const generateMetadata = () => noindex('Mis mascotas');
 
 export default function Pets() {
   const { t } = useTranslation();
-  return <SignedIn title={t('pets.title')}>{() => <PetList />}</SignedIn>;
+  return (
+    <SignedIn back="/account" title={t('pets.title')}>
+      {() => <PetList />}
+    </SignedIn>
+  );
 }
 
 function PetList() {

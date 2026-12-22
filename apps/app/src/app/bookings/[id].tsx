@@ -18,7 +18,7 @@ export default function BookingScreen() {
   const { t } = useTranslation();
   const desktop = useDesktop();
   return (
-    <SignedIn title={t(desktop ? 'bookings.title' : 'bookings.one')}>
+    <SignedIn back="/bookings" title={t(desktop ? 'bookings.title' : 'bookings.one')}>
       {() => (desktop ? <Workspace selectedId={id} /> : <Load id={id} />)}
     </SignedIn>
   );

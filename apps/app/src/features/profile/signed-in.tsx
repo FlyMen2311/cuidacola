@@ -1,5 +1,5 @@
 import { type Href, Redirect, useLocalSearchParams } from 'expo-router';
-import type { ReactNode } from 'react';
+import { type ReactNode, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { Screen } from '../../components/screen';
@@ -18,8 +18,11 @@ export function SignedIn({
   title,
   children,
 }: {
-  /** Where the back button of the loading and error screens leads; `null` on the tabs, which have none. */
-  back?: Href | null;
+  /**
+   * Where the back button of the loading and error screens leads: the same place as once loaded, or whoever presses it
+   * early ends up somewhere else. `null` on the tabs, which have none.
+   */
+  back: Href | null;
   /** The title the screen will have, so that the placeholders and an error show it already. */
   title?: string;
   children: (me: Me, reload: () => void) => ReactNode;
@@ -53,6 +56,12 @@ function WithMe({
   children: (me: Me, reload: () => void) => ReactNode;
 }) {
   const { state, reload } = useMe();
+  // The account says that the session is over: asking for it again finds out, and leads to signing in.
+  const { refetch } = authClient.useSession();
+  const over = state && 'failure' in state && state.status === 401;
+  useEffect(() => {
+    if (over) refetch();
+  }, [over, refetch]);
   if (!state) return <LoadingScreen back={back} title={title} />;
   if ('failure' in state)
     return <Unavailable failure={state.failure} retry={reload} back={back} title={title} />;

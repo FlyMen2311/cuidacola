@@ -34,7 +34,7 @@ export const generateMetadata = () => noindex('Mi oferta de cuidador');
 export default function Sitter() {
   const { t } = useTranslation();
   return (
-    <SignedIn title={t('offer.title')}>
+    <SignedIn back="/account" title={t('offer.title')}>
       {(me) => (me.profile?.sitterEnabled ? <OfferForm me={me} /> : <Redirect href="/account" />)}
     </SignedIn>
   );

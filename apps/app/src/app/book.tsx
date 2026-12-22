@@ -49,7 +49,10 @@ export default function Book() {
   // A substitute for a cancelled booking arrives with the stay already filled in (spec 016).
   const prefill = prefillFrom(params);
   return (
-    <SignedIn title={t('bookings.ask')}>
+    <SignedIn
+      back={{ pathname: '/sitters/[id]', params: { id: params.sitter } }}
+      title={t('bookings.ask')}
+    >
       {(me) =>
         me.profile ? <Load id={params.sitter} prefill={prefill} /> : <Redirect href="/profile" />
       }
