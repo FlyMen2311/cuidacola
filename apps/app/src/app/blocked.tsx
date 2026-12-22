@@ -7,6 +7,7 @@ import { Screen } from '../components/screen';
 import { EmptyState, ErrorState, Loading } from '../components/states';
 import { Avatar } from '../components/ui/avatar';
 import { Button } from '../components/ui/button';
+import { FormErrors } from '../components/ui/form-errors';
 import { Text } from '../components/ui/text';
 import { fetchBlocked, unblock } from '../features/blocks/api';
 import { SignedIn } from '../features/profile/signed-in';
@@ -32,6 +33,8 @@ function List() {
   const { t } = useTranslation();
   const [people, setPeople] = useState<Blocked[] | null>(null);
   const [failure, setFailure] = useState<string | null>(null);
+  const [undoing, setUndoing] = useState<string | null>(null);
+  const [stuck, setStuck] = useState<{ id: string; why: string } | null>(null);
   const forest = useThemeColor('forest');
 
   const load = useCallback(async () => {
@@ -45,9 +48,11 @@ function List() {
   }, [load]);
 
   const undo = async (id: string) => {
+    setUndoing(id);
     const result = await unblock(id);
     if (result === 'done') await load();
-    else setFailure(result);
+    setStuck(result === 'done' ? null : { id, why: result });
+    setUndoing(null);
   };
 
   return (
@@ -95,8 +100,14 @@ function List() {
               </Text>
             </View>
           </View>
-          <View className="mt-auto">
-            <Button variant="neutral" label={t('blocks.undo')} onPress={() => undo(one.id)} />
+          <View className="mt-auto gap-2">
+            <FormErrors failure={stuck?.id === one.id ? stuck.why : null} />
+            <Button
+              variant="neutral"
+              label={t('blocks.undo')}
+              loading={undoing === one.id}
+              onPress={() => undo(one.id)}
+            />
           </View>
         </View>
       ))}

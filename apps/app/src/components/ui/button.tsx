@@ -68,6 +68,8 @@ export function Button({
       accessibilityRole="button"
       accessibilityLabel={label}
       accessibilityState={{ busy: loading, disabled: off }}
+      // The web does not read the state above (spec 031).
+      aria-busy={loading}
       disabled={off}
       onPress={onPress}
       className={`${styles.base()} ${disabled ? 'opacity-40' : ''}`}
