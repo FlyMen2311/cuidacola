@@ -1,7 +1,7 @@
 import { useIsFocused } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useRef, useState } from 'react';
-import { type LayoutChangeEvent, Platform, type ScrollViewProps } from 'react-native';
+import { type LayoutChangeEvent, Platform, type ScrollViewProps, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { underHeader } from './status-icons-rule';
 
@@ -11,6 +11,17 @@ import { underHeader } from './status-icons-rule';
  */
 export function LightStatusIcons() {
   return useIsFocused() ? <StatusBar style="light" animated /> : null;
+}
+
+/**
+ * A ground for the clock and battery once the header has scrolled away: without it the page passes
+ * under them and both are unreadable.
+ */
+export function StatusGround() {
+  const height = useSafeAreaInsets().top;
+  return height > 0 ? (
+    <View pointerEvents="none" style={{ height }} className="absolute inset-x-0 top-0 bg-cream" />
+  ) : null;
 }
 
 /** For a dark header that scrolls away with the page: light over it, dark once it is gone. */

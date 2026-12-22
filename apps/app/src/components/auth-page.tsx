@@ -12,7 +12,7 @@ import { PetBadge } from './illustrations/pet-badge';
 import { Float, Pop, Rise } from './motion';
 import { BackButton } from './page';
 import { MAIN_ID } from './skip-link';
-import { LightStatusIcons, useHeaderIcons } from './status-icons';
+import { LightStatusIcons, StatusGround, useHeaderIcons } from './status-icons';
 import { SafeArea } from './ui/safe-area';
 import { Text } from './ui/text';
 
@@ -147,6 +147,7 @@ export function AuthPage({ title, subtitle, error, art, back, children }: Props)
             </View>
           </View>
         </ScrollView>
+        {icons.over ? null : <StatusGround />}
         <View
           pointerEvents="box-none"
           style={{ top: insets.top + 12 }}

@@ -9,7 +9,7 @@ import { useDesktop } from '../hooks/use-desktop';
 import { useThemeColor } from '../hooks/use-theme-color';
 import { PressableScale, Rise } from './motion';
 import { MAIN_ID } from './skip-link';
-import { LightStatusIcons, useHeaderIcons } from './status-icons';
+import { LightStatusIcons, StatusGround, useHeaderIcons } from './status-icons';
 import { SafeArea } from './ui/safe-area';
 import { Text } from './ui/text';
 
@@ -206,6 +206,7 @@ export function Page({
             </View>
           ) : null}
         </ScrollView>
+        {hero && !icons.over ? <StatusGround /> : null}
         {hero ? (
           <View
             pointerEvents="box-none"
