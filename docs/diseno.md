@@ -40,6 +40,13 @@ Formularios: borde `line` `#849089` y errores `danger` `#B3261E`, con contraste 
   fuera de clases se piden con `useThemeColor`, y lo que dependa de la URL espera a
   `useHydrated`. Los componentes de terceros no admiten clases sin `withUniwind`.
 
+## Movimiento donde pasa algo (027)
+
+- `Bounce` para lo que se acaba de elegir y el estado que cambia; `Arrive` para una cifra que sustituye a otra (nunca cuenta
+  hacia arriba); `FadeAway` para lo que sobra; `useSaved()` para decir «Guardado» tras guardar.
+- Las entradas (`Rise`, `Pop`) no tocan lo que llegó ya pintado desde el servidor.
+- En el móvil, al irse una cabecera de color, `StatusGround` pone fondo detrás de la hora y la batería.
+
 ## Pantallas simples (020)
 
 Reglas que dejó la 020 y que siguen las pantallas nuevas:
