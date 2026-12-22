@@ -1,6 +1,6 @@
 # Spec 033: Cuando falla la conexión
 
-Estado: **pendiente de aprobación** del product owner.
+Estado: **aprobada el 2026-12-22** por el product owner, con su plan.
 Amplía la 002 («sin conexión: mensaje claro y opción de reintentar»).
 
 ## Qué y para qué
