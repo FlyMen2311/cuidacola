@@ -1,0 +1,68 @@
+// Spec 033: what happens when the connection fails.
+import { expect, test } from '@playwright/test';
+
+import { API, owner, query, sitter } from './helpers.js';
+
+const EVERY_DAY = [1, 2, 3, 4, 5, 6, 7];
+const api = (url) => url.host === new URL(API).host;
+
+/** Leaving the tab and coming back: it is when the session is asked for again. */
+const comeBack = (page) =>
+  page.evaluate(() => {
+    for (const value of ['hidden', 'visible']) {
+      Object.defineProperty(document, 'visibilityState', { value, configurable: true });
+      document.dispatchEvent(new Event('visibilitychange'));
+    }
+  });
+
+/** Better Auth does not ask twice within five seconds. */
+const askedAgain = async (page) => {
+  const asked = page.waitForRequest((request) => request.url().includes('/get-session'));
+  await page.waitForTimeout(5500);
+  await comeBack(page);
+  await asked;
+};
+
+for (const { path, label, who } of [
+  { path: '/pet', label: 'Nombre', who: 'owner' },
+  { path: '/profile', label: 'Nombre', who: 'owner' },
+  { path: '/sitter', label: 'Sobre ti', who: 'sitter' },
+]) {
+  test(`what was being written in ${path} is still there when the connection fails`, async ({
+    page,
+  }) => {
+    if (who === 'owner') await owner(page.request);
+    else await sitter(page.request, 'Vera', EVERY_DAY);
+    await page.goto(path);
+    const box = page.getByLabel(label, { exact: true }).filter({ visible: true });
+    await expect(box).toBeVisible();
+    await box.fill('Escrito a medias, sin guardar todavía');
+
+    await page.route(api, (route) => route.abort());
+    await askedAgain(page);
+    // Its retries are over, if there were any.
+    await page.waitForTimeout(2000);
+    await expect(box).toHaveValue('Escrito a medias, sin guardar todavía');
+    await expect(page.getByText('No podemos cargar tu cuenta')).toHaveCount(0);
+
+    // Trying to save says that something is wrong and leaves it all as it was.
+    await page.getByRole('button', { name: /^Guardar/ }).click();
+    await expect(page.getByRole('alert').filter({ visible: true }).first()).toBeVisible();
+    await expect(box).toHaveValue('Escrito a medias, sin guardar todavía');
+
+    await page.unrouteAll();
+    await askedAgain(page);
+    await expect(box).toHaveValue('Escrito a medias, sin guardar todavía');
+  });
+}
+
+test('a session closed somewhere else shows nothing private any more', async ({ page }) => {
+  const email = await owner(page.request);
+  await page.goto('/profile');
+  await expect(page.getByLabel('Nombre', { exact: true }).filter({ visible: true })).toBeVisible();
+  await query('delete from session where user_id = (select id from "user" where email = $1)', [
+    email,
+  ]);
+  await askedAgain(page);
+  await expect(page).toHaveURL(/\/sign-in/);
+});
