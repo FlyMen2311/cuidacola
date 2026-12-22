@@ -291,3 +291,72 @@ for (const reduced of [false, true]) {
     else expect(moved).toBeGreaterThan(2);
   });
 }
+
+test('the pill of the bottom bar goes to its tab without leaving the screen, in 400 ms', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(!isMobile, 'the bottom bar is for phones');
+  await owner(page.request);
+  await page.goto('/search?postalCode=46006&service=walks');
+  await expect(page.getByRole('tab', { name: 'Explorar' })).toHaveAttribute(
+    'aria-selected',
+    'true',
+  );
+  // From the first tab to the last one, which is the longest way and the one next to the edge.
+  const way = await page.evaluate(async () => {
+    const seen = [];
+    const start = performance.now();
+    [...document.querySelectorAll('[role=tab]')].at(-1).click();
+    while (performance.now() - start < 3000) {
+      await new Promise(requestAnimationFrame);
+      const list = [...document.querySelectorAll('[role=tablist]')].find((one) => one.offsetWidth);
+      const pill = list?.firstElementChild.firstElementChild?.getBoundingClientRect();
+      if (pill?.width) seen.push({ at: performance.now() - start, right: pill.right });
+    }
+    const rest = seen.at(-1).right;
+    const moves = seen.filter((one, i) => i > 0 && Math.abs(one.right - seen[i - 1].right) > 0.1);
+    const off = seen.filter((one) => Math.abs(one.right - rest) > 3);
+    return {
+      furthest: Math.max(...seen.map((one) => one.right)),
+      took: off.at(-1).at - moves[0].at,
+      screen: innerWidth,
+    };
+  });
+  expect(way.furthest).toBeLessThanOrEqual(way.screen);
+  // 400 ms, and what a busy computer may add.
+  expect(way.took).toBeLessThan(600);
+});
+
+test('the check of a sent request springs in and stays still', async ({ page, playwright }) => {
+  const id = await finished(page, playwright);
+  await query('delete from payment where booking_id = $1', [id]);
+  await query(
+    "update booking set status = 'requested', from_date = $2, to_date = $2 where id = $1",
+    [id, day(3)],
+  );
+  // Against its card, which comes in with a zoom of its own.
+  await page.addInitScript(() => {
+    window.__check = [];
+    const look = () => {
+      const card = [...document.querySelectorAll('[role=alert]')].find((one) =>
+        one.textContent.includes('¡Solicitud enviada!'),
+      );
+      const check = card?.querySelector('svg')?.parentElement.getBoundingClientRect();
+      if (check?.width) {
+        const size = check.width / card.getBoundingClientRect().width;
+        window.__check.push({ at: performance.now(), size });
+      }
+      requestAnimationFrame(look);
+    };
+    look();
+  });
+  await page.goto(`/bookings/${id}?sent=1`);
+  await expect(page.getByText('¡Solicitud enviada!')).toBeVisible();
+  await page.waitForTimeout(2500);
+  const seen = await page.evaluate(() => window.__check);
+  const rest = seen.at(-1).size;
+  const moving = seen.filter((one) => Math.abs(one.size / rest - 1) > 0.03);
+  expect(Math.max(...seen.map((one) => one.size)) / rest).toBeLessThan(1.2);
+  expect(moving.at(-1).at - seen[0].at).toBeLessThan(700);
+});
