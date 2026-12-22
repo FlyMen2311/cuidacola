@@ -35,6 +35,7 @@
 | 031 | Calendario que se oye    | Un lector de pantalla dice en la web qué días has elegido, el mes y la pestaña abierta                                       | Hecha     |
 | 032 | Letra grande             | Con la letra grande o un móvil estrecho nada se monta ni se parte mal                                                        | Hecha     |
 | 033 | Sin conexión             | Si falla la conexión no se pierde lo escrito y se dice qué ha fallado                                                        | Hecha     |
+| 034 | Pregunta que se oye      | En la web, un lector de pantalla oye lo que se pregunta antes de cancelar, bloquear o borrar                                 | Borrador  |
 
 Pendientes que dependen de cuentas o decisiones externas:
 
