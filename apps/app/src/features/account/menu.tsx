@@ -7,10 +7,10 @@ import UserRoundPen from 'lucide-react-native/icons/user-round-pen';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
-
 import { Row, Rows } from '../../components/ui/row';
 import { authClient } from '../auth/client';
 import { type Me, updateSitter } from '../profile/api';
+import { forgetSearch } from '../search/kept';
 import { BecomeSitter, SitterRows } from '../sitter/sitter-rows';
 import type { Section } from './section';
 
@@ -49,6 +49,7 @@ export function AccountMenu({ hasPhoto, profile, reload, current = null, onFailu
     if (leaving) return;
     setLeaving(true);
     await authClient.signOut();
+    forgetSearch();
     router.replace('/');
   };
 

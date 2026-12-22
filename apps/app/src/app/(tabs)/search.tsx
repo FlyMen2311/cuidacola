@@ -17,6 +17,7 @@ import { TextField } from '../../components/ui/text-field';
 import { authClient } from '../../features/auth/client';
 import { myPostalCode } from '../../features/profile/api';
 import { findSitters, type Query, type Result } from '../../features/search/api';
+import { keepSearch, keptSearch } from '../../features/search/kept';
 import { AreaButton } from '../../features/search/map/area-button';
 import { MapScreen } from '../../features/search/map/map-screen';
 import type { Area } from '../../features/search/map/map-style';
@@ -66,7 +67,7 @@ export default function Search() {
   // Where each card is in the list, so that a pin on the map can bring the list to its card.
   const rows = useRef<Record<string, number>>({});
   const list = useRef<ScrollViewInstance>(null);
-  const { control, handleSubmit, setValue, getValues } = useForm({
+  const { control, handleSubmit, setValue, getValues, reset } = useForm({
     resolver: zodResolver(searchSchema),
     defaultValues: {
       postalCode: '',
@@ -104,7 +105,15 @@ export default function Search() {
     });
   };
 
-  const search = handleSubmit((query) => run(query));
+  const from = {
+    link: `${asked.service ?? ''}/${asked.pet ?? ''}`,
+    who: session.data?.user.id ?? null,
+  };
+  const look = handleSubmit((query) => run(query));
+  const search = handleSubmit((query) => {
+    keepSearch(getValues(), from);
+    return run(query);
+  });
 
   // The same wishes, but around the part of the map in view instead of a postal code.
   const searchHere = () => {
@@ -124,6 +133,17 @@ export default function Search() {
   };
   useFocusEffect(useCallback(() => arrive.current(), []));
 
+  // Reloading the page brings back what was being looked at, once it is known who is here.
+  const known = !session.isPending;
+  // biome-ignore lint/correctness/useExhaustiveDependencies: once, on arriving.
+  useEffect(() => {
+    if (!known || getValues('postalCode')) return;
+    const kept = keptSearch(from);
+    if (!kept) return;
+    reset(kept);
+    look();
+  }, [known]);
+
   // Someone with a profile lands on the sitters around them.
   const signedIn = Boolean(session.data);
   // biome-ignore lint/correctness/useExhaustiveDependencies: once, when the session shows up.
@@ -132,7 +152,7 @@ export default function Search() {
     myPostalCode().then((postalCode) => {
       if (!postalCode || getValues('postalCode')) return;
       setValue('postalCode', postalCode);
-      search();
+      look();
     });
   }, [signedIn]);
 
