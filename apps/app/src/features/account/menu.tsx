@@ -8,6 +8,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 import { Row, Rows } from '../../components/ui/row';
+import { Text } from '../../components/ui/text';
 import { authClient } from '../auth/client';
 import { type Me, updateSitter } from '../profile/api';
 import { forgetSearch } from '../search/kept';
@@ -33,6 +34,7 @@ export function AccountMenu({ hasPhoto, profile, reload, current = null, onFailu
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [leaving, setLeaving] = useState(false);
+  const [stuck, setStuck] = useState<'offline' | 'unknown' | null>(null);
 
   const care = async (enabled: boolean) => {
     if (busy) return;
@@ -48,7 +50,14 @@ export function AccountMenu({ hasPhoto, profile, reload, current = null, onFailu
   const leave = async () => {
     if (leaving) return;
     setLeaving(true);
-    await authClient.signOut();
+    // Without a connection the session is still open: leaving as if it were not would be a lie.
+    const failed = await authClient.signOut().then(
+      ({ error }) => (error ? ('unknown' as const) : null),
+      () => 'offline' as const,
+    );
+    setStuck(failed);
+    setLeaving(false);
+    if (failed) return;
     forgetSearch();
     router.replace('/');
   };
@@ -69,6 +78,12 @@ export function AccountMenu({ hasPhoto, profile, reload, current = null, onFailu
       ) : (
         <BecomeSitter onJoin={() => care(true)} />
       )}
+      {stuck ? (
+        // Here and not at the top of the page, which is out of sight from the last line of the menu.
+        <View accessibilityRole="alert" className="rounded-control bg-coral-soft p-4">
+          <Text className="text-ink">{t(`errors.${stuck}`)}</Text>
+        </View>
+      ) : null}
       <Rows>
         <Row icon={FileText} label={t('account.data')} href="/data" current={current === 'data'} />
         <Row
