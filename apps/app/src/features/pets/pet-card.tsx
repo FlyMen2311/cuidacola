@@ -7,18 +7,17 @@ import { Text } from '../../components/ui/text';
 import type { Pet } from './api';
 import { PetPicture } from './pet-picture';
 
-/** What a pet is, in one line: species, size and age. */
-export function usePetDetails() {
+/** What a pet is: species and size in a line and, if known, its age in another, so that neither breaks. */
+function usePetDetails() {
   const { t } = useTranslation();
   return (pet: Pick<Pet, 'species' | 'size' | 'birthYear'>) => {
     const age = pet.birthYear === null ? null : new Date().getFullYear() - pet.birthYear;
     return [
-      t(`pets.species.${pet.species}`),
-      pet.size ? t(`pets.size.${pet.size}`) : null,
+      [t(`pets.species.${pet.species}`), pet.size && t(`pets.size.${pet.size}`)]
+        .filter(Boolean)
+        .join(' · '),
       age === null || age < 0 ? null : t('pets.age', { count: age }),
-    ]
-      .filter(Boolean)
-      .join(' · ');
+    ].filter((line) => line !== null);
   };
 }
 
@@ -44,11 +43,15 @@ export function PetCard({ pet }: { pet: Pet }) {
     >
       <View className="flex-row items-center gap-4">
         <PetPicture pet={pet} />
-        <View className="flex-1 gap-1">
+        <View className="flex-1 gap-0.5">
           <Text variant="title" numberOfLines={1}>
             {pet.name}
           </Text>
-          <Text className="text-sm">{details(pet)}</Text>
+          {details(pet).map((line) => (
+            <Text key={line} className="text-sm">
+              {line}
+            </Text>
+          ))}
         </View>
       </View>
       {/* Always there, so that a card without care says so instead of leaving a gap in its row. */}
