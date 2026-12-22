@@ -283,7 +283,12 @@ function AccountPage({
           <View className="w-full max-w-xl gap-4">
             {title ? (
               <View className="min-h-12 justify-center">
-                <Text variant="title" accessibilityRole="header" numberOfLines={2}>
+                <Text
+                  variant="headline"
+                  accessibilityRole="header"
+                  numberOfLines={2}
+                  className="lg:text-display"
+                >
                   {title}
                 </Text>
               </View>

@@ -140,10 +140,13 @@ function MyData({ email }: { email: string }) {
   );
 }
 
-/** What a card is about, drawn: on a desktop only, where the cards are tall enough to want it. */
+/** What a card is about, drawn: downloading and deleting are told apart before reading. */
 function Mark({ tone, children }: { tone: string; children: ReactNode }) {
   return (
-    <View className={`hidden h-12 w-12 items-center justify-center rounded-full lg:flex ${tone}`}>
+    <View
+      testID="card-mark"
+      className={`h-12 w-12 items-center justify-center rounded-full ${tone}`}
+    >
       {children}
     </View>
   );

@@ -94,7 +94,7 @@ Reglas que dejó la 020 y que siguen las pantallas nuevas:
 - **La cara del cuidador** va a la izquierda del nombre, montada sobre la banda o la foto de su casa, con un aro blanco de 4 px.
 - **Acciones.** En el ordenador, la acción principal va a la derecha, del ancho de su texto (mínimo 200 px, máximo 360) y la
   secundaria a su lado (`components/ui/actions.tsx`); en una tarjeta estrecha al lado (`wide`), la acción la llena. En el móvil,
-  a todo lo ancho, una debajo de otra. El título de página mide 32 px (`--text-display`) desde `lg`.
+  a todo lo ancho, una debajo de otra. El título de página mide 32 px (`--text-display`) desde `lg`, también en las partes de la cuenta.
 - **Lo que más importa pesa más.** En la tarjeta de búsqueda, el nombre (20 px) pesa más que el precio (16 px), que va al pie; un
   cuidador sin reseñas dice «Nuevo» en texto junto a la distancia. El precio siempre con dos decimales cuando tiene céntimos,
   también en el mapa (`euros()`).

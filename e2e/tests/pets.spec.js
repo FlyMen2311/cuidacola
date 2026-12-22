@@ -24,7 +24,8 @@ test('the pets are cards with their care, and adding one is the last card', asyn
   const add = page.getByRole('link', { name: 'Añadir mascota' });
   await expect(kira).toBeVisible();
   const years = new Date().getFullYear() - BORN;
-  await expect(miso).toContainText(`Gato · ${years} años`);
+  await expect(miso.getByText('Gato', { exact: true })).toBeVisible();
+  await expect(miso.getByText(`${years} años`, { exact: true })).toBeVisible();
   // The first line of the care, on phones too (decision 2 of the owner).
   await expect(miso.getByText(/^Le dan miedo las tormentas/)).toBeVisible();
   await expect.poll(() => audit(page)).toEqual([]);
