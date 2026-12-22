@@ -104,7 +104,6 @@ function OfferForm({ me }: { me: Me }) {
       back="/account"
       title={t('offer.title')}
       subtitle={t('offer.subtitle')}
-      error={failure && t(`errors.${failure}`)}
       side={
         desktop && ready ? (
           <OfferPreview
@@ -180,7 +179,7 @@ function OfferForm({ me }: { me: Me }) {
               }))}
             />
           </Part>
-          <FormErrors errors={formState.errors} />
+          <FormErrors errors={formState.errors} failure={failure} />
           <Button label={t('offer.save')} onPress={send} loading={formState.isSubmitting} />
         </>
       ) : state && 'failure' in state ? (

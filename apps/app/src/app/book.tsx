@@ -16,6 +16,7 @@ import { Actions } from '../components/ui/actions';
 import { Avatar } from '../components/ui/avatar';
 import { Button } from '../components/ui/button';
 import { ChipGroup } from '../components/ui/chip-group';
+import { FormErrors } from '../components/ui/form-errors';
 import { Text } from '../components/ui/text';
 import { TextField } from '../components/ui/text-field';
 import { askFor } from '../features/bookings/api';
@@ -31,6 +32,7 @@ import { SignedIn } from '../features/profile/signed-in';
 import { findSitter, type PublicSitter } from '../features/search/api';
 import { noindex } from '../features/seo/site';
 import { euros } from '../features/sitter/money';
+import { useDesktop } from '../hooks/use-desktop';
 
 const services = ['boarding', 'visits', 'walks'] as const;
 
@@ -154,10 +156,13 @@ function Form({ sitter, pets, prefill }: { sitter: PublicSitter; pets: Pet[]; pr
     router.replace({ pathname: '/bookings/[id]', params: { id: result.data.id, sent: '1' } });
   });
 
+  const desktop = useDesktop();
   const ready = Boolean(stay) && petIds.length > 0;
   const total = euros(unit * count * petIds.length);
-  const action = (disabled: boolean) => (
+  // The phone's and the desktop's are both on the page, one of them hidden: only the other says it.
+  const action = (disabled: boolean, beside: boolean) => (
     <>
+      {beside === desktop ? <FormErrors failure={failure} /> : null}
       <Actions
         wide
         primary={
@@ -187,7 +192,7 @@ function Form({ sitter, pets, prefill }: { sitter: PublicSitter; pets: Pet[]; pr
           </View>
         </View>
       ) : null}
-      {action(false)}
+      {action(false, false)}
     </View>
   );
   // Next to the form on a desktop.
@@ -246,7 +251,7 @@ function Form({ sitter, pets, prefill }: { sitter: PublicSitter; pets: Pet[]; pr
           </DetailRow>
         </View>
       ) : null}
-      {action(!ready)}
+      {action(!ready, true)}
     </View>
   );
 
@@ -254,7 +259,6 @@ function Form({ sitter, pets, prefill }: { sitter: PublicSitter; pets: Pet[]; pr
     <Page
       back={{ pathname: '/sitters/[id]', params: { id: sitter.id } }}
       title={t('bookings.askTo', { name: sitter.firstName })}
-      error={failure && t(`errors.${failure}`)}
       footer={summary}
       aside={
         <>

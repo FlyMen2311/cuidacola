@@ -63,7 +63,11 @@ function PetForm({ id }: { id?: string }) {
   const { state, reload } = usePets();
   const pet =
     id && state && 'data' in state ? state.data.pets.find((one) => one.id === id) : undefined;
-  const [failure, setFailure] = useState<string | null>(null);
+  // Each is said next to what was pressed: the photo is at the top, and the buttons are far from it.
+  const [failure, setFailure] = useState<{ of: 'photo' | 'save' | 'delete'; why: string } | null>(
+    null,
+  );
+  const failed = (of: 'photo' | 'save' | 'delete') => (failure?.of === of ? failure.why : null);
   const [uploading, setUploading] = useState(false);
   const [confirming, setConfirming] = useState(false);
   const { control, handleSubmit, formState, clearErrors } = useForm({
@@ -90,7 +94,7 @@ function PetForm({ id }: { id?: string }) {
       size: isDog && size ? size : null,
       notes: notes.trim() || null,
     });
-    if ('failure' in saved) return setFailure(saved.failure);
+    if ('failure' in saved) return setFailure({ of: 'save', why: saved.failure });
     said();
     // A new pet stays on screen, so that its photo can be added.
     if (pet) router.dismissTo('/pets');
@@ -99,7 +103,8 @@ function PetForm({ id }: { id?: string }) {
 
   const changePhoto = async (change: () => Promise<PhotoFailure | null>) => {
     setUploading(true);
-    setFailure(await change());
+    const why = await change();
+    setFailure(why && { of: 'photo', why });
     await reload();
     setUploading(false);
   };
@@ -107,7 +112,7 @@ function PetForm({ id }: { id?: string }) {
   const erase = async (id: string) => {
     const result = await erasePet(id);
     if (result === 'done') router.dismissTo('/pets');
-    else setFailure(result);
+    else setFailure({ of: 'delete', why: result });
   };
 
   const photoButtons = pet ? (
@@ -132,9 +137,19 @@ function PetForm({ id }: { id?: string }) {
 
   const deleting =
     pet && confirming ? (
-      <View className="flex-row flex-wrap gap-2">
-        <Button variant="danger" label={t('pets.confirmDelete')} onPress={() => erase(pet.id)} />
-        <Button variant="ghost" label={t('data.cancel')} onPress={() => setConfirming(false)} />
+      <View className="gap-2">
+        <FormErrors failure={failed('delete')} />
+        <View className="flex-row flex-wrap gap-2">
+          <Button variant="danger" label={t('pets.confirmDelete')} onPress={() => erase(pet.id)} />
+          <Button
+            variant="ghost"
+            label={t('data.cancel')}
+            onPress={() => {
+              setFailure(null);
+              setConfirming(false);
+            }}
+          />
+        </View>
       </View>
     ) : pet ? (
       <Button variant="critical" label={t('pets.delete')} onPress={() => setConfirming(true)} />
@@ -180,7 +195,7 @@ function PetForm({ id }: { id?: string }) {
           maxLength={1000}
         />
       </View>
-      <FormErrors errors={formState.errors} />
+      <FormErrors errors={formState.errors} failure={failed('save')} />
       <View className="flex-row flex-wrap items-center justify-end gap-3">
         <Link href="/pets" asChild>
           <PressableScale className="min-h-13 flex-row items-center justify-center rounded-full px-6 hover:bg-forest-soft">
@@ -193,6 +208,7 @@ function PetForm({ id }: { id?: string }) {
   );
 
   if (id && state && 'data' in state && !pet) return <Redirect href="/pets" />;
+  const photoFailure = failed('photo');
   const title = pet ? pet.name : t(id ? 'pets.title' : 'pets.add');
   const waiting =
     !id || ready ? null : state && 'failure' in state ? (
@@ -207,7 +223,7 @@ function PetForm({ id }: { id?: string }) {
         account
         back="/pets"
         title={title}
-        error={failure && t(`errors.${failure}`)}
+        error={photoFailure && t(`errors.${photoFailure}`)}
         side={
           waiting ? undefined : (
             <View className="gap-2">
@@ -233,7 +249,7 @@ function PetForm({ id }: { id?: string }) {
   }
 
   return (
-    <Screen account back="/pets" title={title} error={failure && t(`errors.${failure}`)}>
+    <Screen account back="/pets" title={title} error={photoFailure && t(`errors.${photoFailure}`)}>
       {pet ? (
         <View className="items-center gap-1">
           <PetPicture pet={pet} />
