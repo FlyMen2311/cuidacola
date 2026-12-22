@@ -459,7 +459,10 @@ test('when the sitter cancels, the owner is told and can look for another', asyn
   const findAnother = page.getByRole('button', { name: 'Buscar otro cuidador' });
   await expect(findAnother).toBeVisible();
   const before = await findAnother.boundingBox();
-  await expect(page.getByRole('button', { name: /Pedir reserva$/ }).first()).toBeVisible();
+  // Each one is read with everything its card shows: who, where, how much and against what was agreed.
+  await expect(
+    page.getByRole('button', { name: /\w\. .*Valencia.*€.*(Mismo|más|menos)/ }).first(),
+  ).toBeVisible();
   await page.unroute(/\/substitutes/);
   const after = await findAnother.boundingBox();
   expect(Math.round(after.y)).toBe(Math.round(before.y));
