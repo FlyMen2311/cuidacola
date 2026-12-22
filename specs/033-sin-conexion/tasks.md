@@ -5,4 +5,4 @@
 - [x] T003 [US3] D4, con sus pruebas antes.
 - [x] T004 [US2] D5, con sus pruebas antes: el pago, la valoración, la disputa y los datos de cobro.
 - [x] T005 Cierre: `docs/diseno.md`, roadmap y `HANDOFF.md`.
-- [ ] T006 [US2] FR-004, con sus pruebas antes.
+- [x] T006 [US2] FR-004, con sus pruebas antes.
