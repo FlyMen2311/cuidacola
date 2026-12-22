@@ -36,7 +36,7 @@ test('the account keeps its menu beside each part, and each part keeps its addre
   // Going from one part to another needs no step back.
   await line(page, 'Mis mascotas').click();
   await expect(page).toHaveURL(/\/pets$/);
-  await expect(heading(page, 'Tus mascotas')).toBeVisible();
+  await expect(heading(page, 'Mis mascotas')).toBeVisible();
   await expect(page.getByText('Kira')).toBeVisible();
   await expect(line(page, 'Mis mascotas')).toHaveAttribute('aria-current', 'page');
   await expect(line(page, 'Editar perfil')).not.toHaveAttribute('aria-current', 'page');
@@ -55,7 +55,7 @@ test('the account keeps its menu beside each part, and each part keeps its addre
   // The browser's back button goes back to the part before.
   await page.goBack();
   await expect(page).toHaveURL(/\/pets$/);
-  await expect(heading(page, 'Tus mascotas')).toBeVisible();
+  await expect(heading(page, 'Mis mascotas')).toBeVisible();
   await expect(line(page, 'Mis mascotas')).toHaveAttribute('aria-current', 'page');
 
   // An address opened directly shows its part inside the same frame.

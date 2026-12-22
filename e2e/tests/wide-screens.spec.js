@@ -145,7 +145,7 @@ test('the lists of the account reach the end of the top bar', async ({ page, isM
     await page.setViewportSize({ width, height: 900 });
     const expected = bar(width);
     for (const [path, heading] of [
-      ['/pets', 'Tus mascotas'],
+      ['/pets', 'Mis mascotas'],
       ['/data', 'Mis datos'],
       ['/blocked', 'Personas bloqueadas'],
     ]) {
