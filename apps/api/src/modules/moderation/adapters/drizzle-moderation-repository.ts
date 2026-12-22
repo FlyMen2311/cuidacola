@@ -11,6 +11,7 @@ import {
   report,
   reportDecision,
   suspension,
+  suspensionLift,
   textDecision,
   user,
 } from '../../../database/schema.js';
@@ -180,7 +181,11 @@ export class DrizzleModerationRepository extends ModerationRepository {
     });
   }
 
-  async lift(suspensionId: string): Promise<{ email: string | null } | null> {
+  async lift(
+    adminId: string,
+    suspensionId: string,
+    reason: string,
+  ): Promise<{ email: string | null } | null> {
     return this.db.transaction(async (tx) => {
       const pending = and(eq(appeal.suspensionId, suspensionId), eq(appeal.status, 'open'));
       // First the review and then the suspension, in the order that deciding a review takes them.
@@ -192,6 +197,13 @@ export class DrizzleModerationRepository extends ModerationRepository {
         .where(and(eq(suspension.id, suspensionId), isNull(suspension.liftedAt)))
         .returning({ userId: suspension.userId });
       if (!lifted) return null;
+      await tx.insert(suspensionLift).values({
+        id: crypto.randomUUID(),
+        suspensionId,
+        liftedBy: adminId,
+        reason: reason.trim(),
+        liftedAt: now,
+      });
       const closed = await tx
         .update(appeal)
         .set({ status: 'closed', updatedAt: now })

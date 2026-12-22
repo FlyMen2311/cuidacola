@@ -105,6 +105,8 @@ export const appealFileResponse = z.object({
     .nullable(),
 });
 
+export const liftBody = z.strictObject({ reason: z.string().max(2000) });
+
 export const appealDecisionBody = z.strictObject({
   outcome: z.enum(APPEAL_OUTCOMES),
   reason: z.string().max(2000),

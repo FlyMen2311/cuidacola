@@ -16,7 +16,6 @@ import { euros } from '../sitter/money';
 import { AdminTabs } from './admin-tabs';
 import {
   decideAboutReport,
-  lift,
   type QueuedReport,
   type ReportFile,
   useReportFile,
@@ -24,6 +23,7 @@ import {
 } from './api';
 import { type Duration, DurationPicker, MONTH, untilOf } from './duration';
 import { FilePane } from './file-pane';
+import { LiftSuspension } from './lift-suspension';
 
 /**
  * The reports on a desktop, like the disputes: the queue on the left, with whoever several people
@@ -82,7 +82,6 @@ function QueueCard({ one, active }: { one: QueuedReport; active: boolean }) {
   return (
     <PressableScale
       accessibilityRole="button"
-      accessibilityLabel={`${one.subjectName} · ${t(`reports.reason.${one.reason}`)}`}
       onPress={() => router.navigate({ pathname: '/admin/reports/[id]', params: { id: one.id } })}
       className={`gap-1 rounded-card p-4 shadow-card ${active ? 'border-2 border-forest bg-surface' : 'bg-surface'}`}
     >
@@ -128,14 +127,6 @@ const who = (file: ReportFile, role: 'owner' | 'sitter') =>
 function File({ id, file, onChanged }: { id: string; file: ReportFile; onChanged: () => void }) {
   const { t } = useTranslation();
   const { report, booking } = file;
-  const [failure, setFailure] = useState<string | null>(null);
-
-  const liftNow = async () => {
-    if (!file.suspension) return;
-    const failed = await lift(file.suspension.id);
-    setFailure(failed);
-    if (!failed) onChanged();
-  };
 
   return (
     <>
@@ -207,12 +198,11 @@ function File({ id, file, onChanged }: { id: string; file: ReportFile; onChanged
               ? t('admin.reports.suspendedUntil', { date: moment(file.suspension.until) })
               : t('admin.reports.suspended')}
           </Text>
-          <Button variant="soft" label={t('admin.reports.lift')} onPress={liftNow} />
-          {failure ? (
-            <Text accessibilityRole="alert" className="text-sm text-danger">
-              {t(`errors.${failure}`)}
-            </Text>
-          ) : null}
+          <LiftSuspension
+            key={file.suspension.id}
+            suspensionId={file.suspension.id}
+            onLifted={onChanged}
+          />
         </View>
       ) : null}
 

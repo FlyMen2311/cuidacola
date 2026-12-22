@@ -193,7 +193,10 @@ test('a sitter suspended for their profile asks for a review, and the team lifts
   await expect(another.getByText('Nunca he pedido dinero por fuera.')).toBeVisible();
   await another.getByRole('button', { name: 'Ver la denuncia' }).click();
   await expect(another).toHaveURL(new RegExp(`/admin/profiles/${id}$`));
-  await another.getByRole('button', { name: 'Levantar la suspensión' }).click();
+  const lift = another.getByRole('button', { name: 'Levantar la suspensión' });
+  await lift.click();
+  await another.getByLabel('Por qué la levantas').fill('Ha quitado el teléfono de su ficha.');
+  await lift.click();
   await expect(another.getByText('La ve cualquiera.')).toBeVisible();
   await expect(another.getByRole('button', { name: 'Levantar la suspensión' })).toHaveCount(0);
   // The review goes with it, and the sitter is told.

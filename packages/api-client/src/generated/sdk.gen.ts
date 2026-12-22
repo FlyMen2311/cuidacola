@@ -634,7 +634,11 @@ export const liftSuspension = <ThrowOnError extends boolean = false>(options: Op
             type: 'apiKey'
         }],
     url: '/v1/admin/suspensions/{id}/lift',
-    ...options
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
 });
 
 export const adminAppeals = <ThrowOnError extends boolean = false>(options?: Options<AdminAppealsData, ThrowOnError>): RequestResult<AdminAppealsResponses, unknown, ThrowOnError> => (options?.client ?? client).get<AdminAppealsResponses, unknown, ThrowOnError>({
