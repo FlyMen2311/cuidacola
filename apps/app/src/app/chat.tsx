@@ -13,6 +13,7 @@ import {
   type TextInputInstance,
   View,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { FadeAway, PressableScale, Rise } from '../components/motion';
 import { Loading } from '../components/states';
@@ -54,6 +55,8 @@ function Conversation({ id }: { id: string }) {
   const forest = useThemeColor('forest');
   const { state, reload } = useBooking(id);
   const desktop = useDesktop();
+  // The screen measures itself from below the status bar, the keyboard from the top of the glass.
+  const top = useSafeAreaInsets().top;
   const { messages, open, failure, send } = useChat(id);
   const { state: payment } = useBookingPayment(id);
   const [typed, setTyped] = useState('');
@@ -82,6 +85,7 @@ function Conversation({ id }: { id: string }) {
         <KeyboardAvoidingView
           className="w-full max-w-md flex-1 self-center lg:max-w-none lg:self-auto"
           behavior={Platform.OS === 'web' ? undefined : 'padding'}
+          keyboardVerticalOffset={top}
         >
           <View className="gap-3 bg-surface px-5 pt-3 pb-3 shadow-card lg:mt-6 lg:rounded-card">
             <View className="flex-row items-center gap-3">
