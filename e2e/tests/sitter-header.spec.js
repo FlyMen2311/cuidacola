@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-import { audit, query, sitter } from './helpers.js';
+import { API, audit, origin, PICTURE, query, sitter } from './helpers.js';
 
 test('the photo sits left of the name and over the green band', async ({ page, playwright }) => {
   const theirs = await playwright.request.newContext();
@@ -53,4 +53,30 @@ test('the photo sits left of the name and over the green band', async ({ page, p
   expect(avatar.y + avatar.height).toBeGreaterThan(band.bottom);
   expect(Math.abs(band.sheetTop - band.bottom)).toBeLessThan(2);
   await expect.poll(() => audit(page)).toEqual([]);
+});
+
+test('the face of the sitter does not cover the photos of the home', async ({
+  page,
+  playwright,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'on a phone there is one photo, and the face sits on its corner on purpose');
+  const theirs = await playwright.request.newContext();
+  const email = await sitter(theirs, 'Vera');
+  for (let n = 0; n < 3; n += 1) {
+    const added = await theirs.post(`${API}/me/gallery`, {
+      headers: { origin, 'content-type': 'image/png' },
+      data: PICTURE,
+    });
+    expect(added.ok()).toBe(true);
+  }
+  await theirs.dispose();
+  const [{ id }] = await query('select id from "user" where email = $1', [email]);
+  await page.goto(`/sitters/${id}`);
+  const face = page.getByRole('img', { name: 'Vera', exact: true });
+  await expect(face).toBeVisible();
+  const last = page.getByRole('button', { name: /^Foto 3 de 3/ });
+  await expect(last).toBeVisible();
+  const photo = await last.boundingBox();
+  expect((await face.boundingBox()).y).toBeGreaterThanOrEqual(photo.y + photo.height);
 });
