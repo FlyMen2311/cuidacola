@@ -14,7 +14,7 @@ import {
   View,
 } from 'react-native';
 
-import { PressableScale } from '../components/motion';
+import { FadeAway, PressableScale, Rise } from '../components/motion';
 import { Loading } from '../components/states';
 import { Avatar } from '../components/ui/avatar';
 import { Badge } from '../components/ui/badge';
@@ -58,6 +58,9 @@ function Conversation({ id }: { id: string }) {
   const { state: payment } = useBookingPayment(id);
   const [typed, setTyped] = useState('');
   const [sending, setSending] = useState(false);
+  // What was there on opening is simply there; only what arrives after rises into place (spec 027).
+  const there = useRef<Set<Message['id']> | null>(null);
+  if (messages && !there.current) there.current = new Set(messages.map((message) => message.id));
   const list = useRef<ScrollViewInstance>(null);
   const box = useRef<TextInputInstance>(null);
 
@@ -164,8 +167,8 @@ function Conversation({ id }: { id: string }) {
                   {other ? t('chat.hello', { name: other.firstName }) : t('chat.title')}
                 </Text>
                 <Text className="text-center text-sm">{t('chat.empty')}</Text>
-                {open && booking ? (
-                  <View className="mt-2 items-center gap-2">
+                {open && booking && !typed ? (
+                  <FadeAway className="mt-2 items-center gap-2">
                     {STARTERS[booking.role].map((key) => {
                       const text = t(`chat.starters.${booking.role}.${key}`);
                       return (
@@ -183,7 +186,7 @@ function Conversation({ id }: { id: string }) {
                         </PressableScale>
                       );
                     })}
-                  </View>
+                  </FadeAway>
                 ) : null}
               </View>
             ) : null}
@@ -195,9 +198,15 @@ function Conversation({ id }: { id: string }) {
               <ShieldCheck size={20} color={forest} />
               <Text className="flex-1 text-ink text-sm">{t('chat.safe')}</Text>
             </View>
-            {messages?.map((message) => (
-              <Bubble key={message.id} message={message} />
-            ))}
+            {messages?.map((message) =>
+              there.current?.has(message.id) ? (
+                <Bubble key={message.id} message={message} />
+              ) : (
+                <Rise key={message.id}>
+                  <Bubble message={message} />
+                </Rise>
+              ),
+            )}
           </ScrollView>
 
           {failure ? (

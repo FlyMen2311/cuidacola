@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
 import { PetBadge } from '../../components/illustrations/pet-badge';
-import { PressableScale } from '../../components/motion';
+import { Bounce, PressableScale } from '../../components/motion';
 import { Text } from '../../components/ui/text';
 import { useThemeColor } from '../../hooks/use-theme-color';
 
@@ -71,13 +71,15 @@ export function SpeciesPicker<T extends FieldValues>(props: Props<T>) {
                 on ? 'border-forest bg-forest-soft' : 'border-line/40 bg-surface hover:bg-cream'
               }`}
             >
-              {value === 'other' ? (
-                <View className="h-14 w-14 items-center justify-center rounded-full bg-mist">
-                  <Plus size={24} color={forest} />
-                </View>
-              ) : (
-                <PetBadge kind={value} size={56} tone={on ? 'sun' : 'soft'} />
-              )}
+              <Bounce value={on}>
+                {value === 'other' ? (
+                  <View className="h-14 w-14 items-center justify-center rounded-full bg-mist">
+                    <Plus size={24} color={forest} />
+                  </View>
+                ) : (
+                  <PetBadge kind={value} size={56} tone={on ? 'sun' : 'soft'} />
+                )}
+              </Bounce>
               <Text className={`font-semibold ${on ? 'text-forest-deep' : 'text-ink'}`}>
                 {t(`pets.species.${value}`)}
               </Text>

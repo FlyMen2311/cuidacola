@@ -3,7 +3,7 @@ import { type Control, Controller, type FieldPath, type FieldValues } from 'reac
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
-import { PressableScale } from '../motion';
+import { Bounce, PressableScale } from '../motion';
 import { Text } from './text';
 
 type Props<T extends FieldValues> = {
@@ -66,7 +66,7 @@ export function ChipGroup<T extends FieldValues>({
                           : 'border-line bg-surface hover:bg-forest-soft'
                       }`}
                     >
-                      {option.picture ?? null}
+                      {option.picture ? <Bounce value={on}>{option.picture}</Bounce> : null}
                       <Text className={`font-semibold ${on ? 'text-surface' : 'text-ink'}`}>
                         {option.label}
                       </Text>
