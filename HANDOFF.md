@@ -4,7 +4,7 @@
   Windows kept the empty folder locked, so the owner removes it by hand.
   From Windows: `\\wsl.localhost\Ubuntu\home\litvi\Projects\cuidacola`; `code .` there opens VS Code.
 - Branch: `docs/032-narrow`.
-- Spec: 032 «Se lee bien con la letra grande», written on 2026-12-22 and waiting for the owner to approve it with its plan. 030 and 031 are done.
+- Spec: 032 «Se lee bien con la letra grande», approved on 2026-12-22 with its plan; next is T001. 030 and 031 are done.
 - Last task done: 031: on the web, the chosen days of the calendar are pressed buttons, the month is announced when it changes and the bottom bar says which tab is open (`book-summary.spec.js`). Before it, 030: the team panel with one frame (`admin-frame.tsx`), and `keys.spec.ts`, which fails when a screen asks for a text that does not exist.
 - Before: 025 T005. The sitter page header always shows the avatar at `hero` size (96 px phone, 128 px desktop) to the
   left of the name, crossing the foot of the green band or the gallery; `Page` gains `flush` so the cream sheet starts straight

@@ -1,6 +1,6 @@
 # Spec 032: Se lee bien con la letra grande
 
-Estado: **pendiente de aprobación** del product owner.
+Estado: **aprobada el 2026-12-22** por el product owner, con su plan.
 Depende de la 025 (acabado) y la 026 (formularios del móvil), en uso.
 
 ## Qué y para qué
