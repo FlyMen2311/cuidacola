@@ -297,3 +297,31 @@ test('closing the session says it when it could not, and closes it when tried ag
   await page.goto('/account');
   await expect(page.getByRole('heading', { name: 'Hola de nuevo' })).toBeVisible();
 });
+
+test('cancelling a booking says it next to the button when it could not', async ({
+  page,
+  playwright,
+}) => {
+  const theirs = await playwright.request.newContext();
+  const { id } = await answered(page.request, theirs);
+  await theirs.dispose();
+  await query('delete from payment where booking_id = $1', [id]);
+  await become(id, 'accepted', 3);
+  await page.goto(`/bookings/${id}`);
+  await page.getByRole('button', { name: 'Ayuda con esta reserva' }).click();
+
+  const alert = page.getByRole('alert').filter({ hasText: 'No hay conexión' });
+  for (const name of ['Cancelar reserva', 'Sí, cancelar']) {
+    const button = page.getByRole('button', { name });
+    await page.route(api, (route) => route.abort());
+    await button.click();
+    await expect(alert).toHaveCount(1);
+    await expect(alert).toBeInViewport({ ratio: 1 });
+    // Still there, to try again.
+    await expect(button).toBeInViewport();
+    await page.unrouteAll();
+    await button.click();
+    await expect(alert).toHaveCount(0);
+  }
+  await expect(page.getByText('Cancelada').filter({ visible: true }).first()).toBeVisible();
+});
