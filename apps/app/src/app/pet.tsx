@@ -70,6 +70,7 @@ function PetForm({ id }: { id?: string }) {
   const failed = (of: 'photo' | 'save' | 'delete') => (failure?.of === of ? failure.why : null);
   const [uploading, setUploading] = useState(false);
   const [confirming, setConfirming] = useState(false);
+  const [erasing, setErasing] = useState(false);
   const { control, handleSubmit, formState, clearErrors } = useForm({
     resolver: zodResolver(petSchema),
     defaultValues: written(),
@@ -110,7 +111,9 @@ function PetForm({ id }: { id?: string }) {
   };
 
   const erase = async (id: string) => {
+    setErasing(true);
     const result = await erasePet(id);
+    setErasing(false);
     if (result === 'done') router.dismissTo('/pets');
     else setFailure({ of: 'delete', why: result });
   };
@@ -140,7 +143,12 @@ function PetForm({ id }: { id?: string }) {
       <View className="gap-2">
         <FormErrors failure={failed('delete')} />
         <View className="flex-row flex-wrap gap-2">
-          <Button variant="danger" label={t('pets.confirmDelete')} onPress={() => erase(pet.id)} />
+          <Button
+            variant="danger"
+            label={t('pets.confirmDelete')}
+            loading={erasing}
+            onPress={() => erase(pet.id)}
+          />
           <Button
             variant="ghost"
             label={t('data.cancel')}

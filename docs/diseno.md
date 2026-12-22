@@ -143,6 +143,9 @@ Reglas que dejó la 020 y que siguen las pantallas nuevas:
 ## Cuando falla la conexión (033)
 
 - Lo que ya se había cargado se queda, y lo que se estaba escribiendo también. Solo una sesión cerrada quita la pantalla.
+- Lo que no se ha podido enviar se dice junto al botón pulsado (`FormErrors failure=`), nunca solo al principio de la página: desde el
+  final de un formulario no se ve.
+- Un botón que envía algo lleva `loading`: enseña que trabaja, también a un lector de pantalla, y no se envía dos veces.
 - Una pantalla o una parte que no carga lo dice con su nombre y ofrece «Reintentar» (`ErrorState`). Las partes se leen con `useRead`.
   Que algo desaparezca sin decirlo se entiende como que no existe.
 - «Volver» lleva al mismo sitio mientras carga que una vez cargada: `SignedIn` pide siempre `back`.
