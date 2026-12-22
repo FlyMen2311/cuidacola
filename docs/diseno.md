@@ -19,7 +19,8 @@
 - Sombras (`shadow-*`): `card` para lo que descansa sobre el fondo, `lift` para lo que flota encima (menús, hojas, el enlace de
   salto, y una tarjeta al pasar el ratón o al elegirla) y `bar` para la barra inferior. Nada más proyecta sombra.
 - Tipografía: Plus Jakarta Sans.
-- Iconos Lucide. Animaciones cortas y con muelle, solo para orientar.
+- Iconos Lucide. Animaciones cortas y con muelle, solo para orientar. El muelle es `SPRING` (`motion.tsx`), con su masa dicha:
+  la de Reanimated cambió de 1 a 4 y alargaba el rebote.
 - Fuente de verdad: `packages/design-tokens/theme.css`.
 - Navegación: Explorar · Reservas · Cuenta, abajo en el móvil y arriba en el ordenador. El chat vive dentro de cada reserva.
   Una persona puede ser dueña y cuidadora.

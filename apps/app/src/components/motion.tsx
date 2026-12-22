@@ -18,6 +18,12 @@ import Animated, {
 } from 'react-native-reanimated';
 import { onSpace } from './ui/space-key';
 
+/**
+ * The spring of what moves on its own: in place within 400 ms (spec 027). The mass is said because Reanimated's own went
+ * from 1 to 4, which turns the same numbers into a long wobble.
+ */
+export const SPRING = { mass: 1, stiffness: 400, damping: 30 };
+
 // Every animation here follows the system "reduce motion" setting.
 
 /**
