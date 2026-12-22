@@ -18,6 +18,7 @@ import {
   PayoutNotReadyError,
 } from './payment-gateway.port.js';
 import type { PaymentRepository } from './payment-repository.port.js';
+import { settleEach } from './settle-each.js';
 
 export type PaymentRefusal = 'NOT_FOUND' | 'NOT_PAYABLE' | 'ALREADY_PAID';
 
@@ -180,23 +181,26 @@ export class Payments {
 
   /** Hands over or returns what is due, once each, for one booking or all. */
   async settle(bookingId?: string): Promise<number> {
-    let done = 0;
-    for (const { payment, booking } of await this.repository.held(bookingId)) {
-      // The gateway is safe to repeat; the database decides who closes it.
-      if (returnable(booking)) {
-        const { status, ...divided } = cancelledSplit(booking, payment.amountCents);
-        if (divided.refundCents > 0)
-          await this.gateway.refund(payment.reference, divided.refundCents);
-        if (divided.payoutCents > 0) {
-          if (!(await this.release(payment.reference, divided.payoutCents))) continue;
+    const held = await this.repository.held(bookingId);
+    return settleEach(
+      held,
+      ({ payment }) => payment.bookingId,
+      async ({ payment, booking }) => {
+        // The gateway is safe to repeat; the database decides who closes it.
+        if (returnable(booking)) {
+          const { status, ...divided } = cancelledSplit(booking, payment.amountCents);
+          if (divided.refundCents > 0)
+            await this.gateway.refund(payment.reference, divided.refundCents);
+          if (divided.payoutCents > 0) {
+            if (!(await this.release(payment.reference, divided.payoutCents))) return false;
+          }
+          return this.repository.close(payment.bookingId, status, 'cancellation', divided);
         }
-        if (await this.repository.close(payment.bookingId, status, 'cancellation', divided)) done++;
-      } else if (due(booking, today())) {
-        if (!(await this.release(payment.reference, payment.payoutCents))) continue;
-        if (await this.repository.close(payment.bookingId, 'released', 'due')) done++;
-      }
-    }
-    return done;
+        if (!due(booking, today())) return false;
+        if (!(await this.release(payment.reference, payment.payoutCents))) return false;
+        return this.repository.close(payment.bookingId, 'released', 'due');
+      },
+    );
   }
 
   /** False when the sitter has not set up where they are paid: the money stays held and is tried again. */
