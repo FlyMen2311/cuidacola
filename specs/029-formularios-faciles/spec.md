@@ -1,6 +1,6 @@
 # Spec 029: Formularios que ayudan
 
-Estado: **pendiente de aprobación** del product owner.
+Estado: **aprobada el 2026-12-22** por el product owner, con su plan.
 Depende de la 026 (formularios del móvil), en uso.
 Responde al product owner del 2026-12-22: «mejorar diseño en lo que ves que va a ser mejor […] quédate con que para usuario debe
 ser fácil».
@@ -53,7 +53,7 @@ escriben siempre a mano, y un lector de pantalla no une un campo con su ayuda ni
 ## Lo que ya entró sin spec
 
 El 2026-12-22 entraron cinco PR con «Sin spec» que sí cambian algo a la vista, y `docs/git.md` reserva esa etiqueta para lo que no
-cambia nada para nadie. Quedan aquí apuntadas para que el product owner las dé por buenas o pida deshacerlas:
+cambia nada para nadie. El product owner las dio por buenas ese mismo día:
 
 - **#262:** la pantalla de mascotas se llama «Mis mascotas», como su menú.
 - **#263:** los servicios de la oferta van en una sola tarjeta y los días tienen otra forma.
