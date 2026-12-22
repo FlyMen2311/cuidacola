@@ -1,6 +1,6 @@
 # Plan 030: Un panel que aprovecha la pantalla
 
-Estado: **pendiente de aprobación** del product owner.
+Estado: **aprobado el 2026-12-22** por el product owner.
 
 ## Decisiones
 

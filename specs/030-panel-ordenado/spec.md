@@ -1,6 +1,6 @@
 # Spec 030: Un panel que aprovecha la pantalla
 
-Estado: **pendiente de aprobación** del product owner.
+Estado: **aprobada el 2026-12-22** por el product owner, con su plan.
 Depende de la 011, la 017 y la 018 (el panel del equipo) y de la 025 (botones y títulos en el ordenador), en uso.
 
 ## Qué y para qué

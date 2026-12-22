@@ -4,7 +4,7 @@
   Windows kept the empty folder locked, so the owner removes it by hand.
   From Windows: `\\wsl.localhost\Ubuntu\home\litvi\Projects\cuidacola`; `code .` there opens VS Code.
 - Branch: `docs/030-panel`.
-- Spec: 030 «Un panel que aprovecha la pantalla», written on 2026-12-22 and waiting for the owner to approve it with its plan. 028 and 029 are done.
+- Spec: 030 «Un panel que aprovecha la pantalla», approved on 2026-12-22 with its plan; next is T001. 028 and 029 are done.
 - Last task done: 028 T001 and T002, together because the reason is mandatory in the API: lifting a suspension takes a written reason, and who, when and why stay in `suspension_lift`, append-only; one piece for both files of the panel (`lift-suspension.tsx`). The rows of the reports queue are now read aloud as they are written.
 - Before: 025 T005. The sitter page header always shows the avatar at `hero` size (96 px phone, 128 px desktop) to the
   left of the name, crossing the foot of the green band or the gallery; `Page` gains `flush` so the cream sheet starts straight
