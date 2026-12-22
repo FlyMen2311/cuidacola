@@ -38,7 +38,7 @@ export function SitterRows({
   current?: Section | null;
 }) {
   const { t } = useTranslation();
-  const state = useMyOffer();
+  const { state } = useMyOffer();
   const { gallery } = useMyGallery();
   const offer = state && 'data' in state ? state.data.offer : null;
   const price = offer && shownPrice(offer.prices);
