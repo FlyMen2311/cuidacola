@@ -121,3 +121,9 @@ Reglas que dejó la 020 y que siguen las pantallas nuevas:
 - El error de un grupo de campos se pone en el primero de ellos: si no, no lleva a ninguna parte.
 - Lo que deja de hacer falta deja de estar en rojo en el momento, sin volver a guardar.
 - Los datos que el navegador o el teléfono ya saben (código postal, municipio, nombre, teléfono) llevan su `autoComplete`.
+
+## Panel del equipo (030)
+
+- Todas las pestañas usan `AdminFrame`: las pestañas en una fila, la lista a la izquierda (400 px) y el caso hasta el final de la
+  barra. Los botones de decidir van con `Actions`, como en cualquier formulario.
+- Una tarjeta que se pulsa no lleva un nombre puesto a mano: se lee lo que está escrito en ella.
