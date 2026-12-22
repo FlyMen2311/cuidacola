@@ -3,9 +3,9 @@
 - Folder: `~/Projects/cuidacola` inside WSL, the only copy. The old one in `C:\Projects\cuidacola` is emptied (2026-12-18);
   Windows kept the empty folder locked, so the owner removes it by hand.
   From Windows: `\\wsl.localhost\Ubuntu\home\litvi\Projects\cuidacola`; `code .` there opens VS Code.
-- Branch: `029-formularios-faciles` (spec only). Approved 2026-12-22, as is 028 (#261). The code of 029 T001 is in #267.
-- Spec: 027 «Movimiento» is done (#251–#254, fixes #255 and #256).
-- Last task done: visual review of every web screen on phone and desktop, and the fixes in this branch (sin spec): brand font in the first paint, the face of the sitter under the photos on a desktop, the total of a booking in one line. Then, in the account: titles of 32 px on a desktop, the marks of «Mis datos» on phones too, the age of a pet on its own line. Then: every screen that cannot load offers to try again, and `/sitter` and `/pet` keep one frame while they load (two made the menu twice and lost clicks). Before it: #258–#260, #262 and #263.
+- Branch: `feat/easier-forms` (#267).
+- Spec: 029 «Formularios que ayudan», approved 2026-12-22, T001–T003 done, T004 (close) left. 028 «Quién levanta una suspensión» is approved too and comes next: T001, the API.
+- Last task done: 029 T001–T003: saving a form with something wrong takes to the first field that is, a text or a choice (`scroll-to.tsx` on phones), and says so next to the button; what no longer applies stops being wrong; autofill of postal code and town; same margin in the profile cards. Before it: visual review of every web screen on phone and desktop, and the fixes in this branch (sin spec): brand font in the first paint, the face of the sitter under the photos on a desktop, the total of a booking in one line. Then, in the account: titles of 32 px on a desktop, the marks of «Mis datos» on phones too, the age of a pet on its own line. Then: every screen that cannot load offers to try again, and `/sitter` and `/pet` keep one frame while they load (two made the menu twice and lost clicks). Before it: #258–#260, #262 and #263.
 - Before: 025 T005. The sitter page header always shows the avatar at `hero` size (96 px phone, 128 px desktop) to the
   left of the name, crossing the foot of the green band or the gallery; `Page` gains `flush` so the cream sheet starts straight
   under the hero (`lg:rounded-t-card` on the hero when there is an aside). New browser journey
