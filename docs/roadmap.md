@@ -28,6 +28,7 @@
 | 024 | La cuenta a lo ancho     | En el ordenador, las mascotas en cuadrícula, los formularios con su vista previa al lado, y nada acaba a medias              | Hecha     |
 | 025 | Acabado                  | Fotos de verdad, la reserva de un vistazo, la ficha alrededor de la foto y cada pantalla con un orden claro                  | Hecha     |
 | 026 | Formularios del móvil    | Mascota, oferta y perfil en tarjetas por partes también en el móvil; perfil ordenado en el ordenador                         | Hecha     |
+| 027 | Movimiento               | Ocho animaciones cortas donde pasa algo: chat, estrellas, elegir, «Guardado», total, estado, fotos y estados vacíos          | En curso  |
 
 Pendientes que dependen de cuentas o decisiones externas:
 

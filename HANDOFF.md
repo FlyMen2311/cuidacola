@@ -3,8 +3,8 @@
 - Folder: `~/Projects/cuidacola` inside WSL, the only copy. The old one in `C:\Projects\cuidacola` is emptied (2026-12-18);
   Windows kept the empty folder locked, so the owner removes it by hand.
   From Windows: `\\wsl.localhost\Ubuntu\home\litvi\Projects\cuidacola`; `code .` there opens VS Code.
-- Branch: `docs/close-026`.
-- Spec: 026 «Formularios del móvil», done (T002 #246, T003 #247, T004 #248, close in this branch).
+- Branch: `027-movimiento` (spec, plan and tasks).
+- Spec: 027 «Movimiento», approved 2026-12-22 with its page https://claude.ai/artifact/GfZcgq4QTJ58B9qEZK4p6w.
 - Last task done: 026 T005, the close: 119 browser journeys pass on main (19 skipped by project), design guide and roadmap.
 - Before: 025 T005. The sitter page header always shows the avatar at `hero` size (96 px phone, 128 px desktop) to the
   left of the name, crossing the foot of the green band or the gallery; `Page` gains `flush` so the cream sheet starts straight
@@ -172,7 +172,7 @@
   dispute, reasons, view toggle, team panel): for T012.
   In the app (not in a browser) the search loads the photos of all the cards of a page at once: still to do, see D2 and T012.
   Build the images with `docker compose build`: with a service name the containers keep the old code without saying so.
-- Next task: spec 027 (8 animations: chat message, stars, chosen option, «Guardado», booking total, sitter photos, empty-state drawing, booking status) waits for the owner's approval; write it with a recording per animation. The mockup stash is dropped.
+- Next task: 027 T002, the «Guardado» notice (`SavedNotice`, `useSaved()` in `components/motion.tsx`, provider in `app/_layout.tsx`); test first.
 - `pnpm check`: passes on this branch (176 app tests, 667 API tests, build); all 111 browser journeys pass (15 skipped).
   `DEMO_TEST=1 pnpm --filter e2e test` passes its 4 demo tests. The local database holds several demo sets made before #237:
   the local search shows some sitters twice; that is only data on this machine.
