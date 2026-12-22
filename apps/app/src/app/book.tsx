@@ -9,6 +9,7 @@ import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 import { z } from 'zod';
 
+import { Arrive } from '../components/motion';
 import { Page } from '../components/page';
 import { Loading } from '../components/states';
 import { Actions } from '../components/ui/actions';
@@ -169,7 +170,9 @@ function Form({ sitter, pets, prefill }: { sitter: PublicSitter; pets: Pet[]; pr
             <Text className="text-sm" numberOfLines={1}>
               {`${period(stay.from, stay.to)} · ${t(nights ? 'bookings.nights' : 'bookings.days', { count })} · ${t('bookings.animals', { count: petIds.length })}`}
             </Text>
-            <Text variant="headline">{t('bookings.total', { amount: total })}</Text>
+            <Arrive value={total}>
+              <Text variant="headline">{t('bookings.total', { amount: total })}</Text>
+            </Arrive>
           </View>
         </View>
       ) : null}
@@ -217,7 +220,9 @@ function Form({ sitter, pets, prefill }: { sitter: PublicSitter; pets: Pet[]; pr
       {ready ? (
         <View className="border-mist border-t pt-3">
           <DetailRow icon={Euro} label={t('bookings.detail.total')}>
-            <Text variant="headline">{total}</Text>
+            <Arrive value={total}>
+              <Text variant="headline">{total}</Text>
+            </Arrive>
             {count * petIds.length > 1 ? (
               <Text className="text-sm">
                 {[

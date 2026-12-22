@@ -87,6 +87,19 @@ export function Bounce({ value, children }: { value: unknown; children: ReactNod
   return <Animated.View style={style}>{children}</Animated.View>;
 }
 
+/**
+ * A figure that replaces another comes in from below (spec 027). What is shown is always the final figure:
+ * nothing counts up through amounts that were never true.
+ */
+export function Arrive({ value, children }: { value: string; children: ReactNode }) {
+  const reduced = useReducedMotion();
+  return (
+    <Animated.View key={value} entering={reduced ? undefined : entrance(FadeInDown.duration(250))}>
+      {children}
+    </Animated.View>
+  );
+}
+
 /** What is no longer needed fades out instead of vanishing. */
 export function FadeAway({ className, children }: { className?: string; children: ReactNode }) {
   const reduced = useReducedMotion();
