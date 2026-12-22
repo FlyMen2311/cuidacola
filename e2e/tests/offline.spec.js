@@ -387,3 +387,34 @@ for (const { form, who, open, press } of [
     // On a small phone «Cancelar» is between them in the form of a pet.
     expect(pressed.y - said.y - said.height).toBeLessThan(100);
   });
+
+test('the free sitters after a cancellation say it when they do not load, and are tried again', async ({
+  page,
+  playwright,
+}) => {
+  const theirs = await playwright.request.newContext();
+  const { id } = await answered(page.request, theirs);
+  await query('delete from payment where booking_id = $1', [id]);
+  await query(
+    "update booking set status = 'accepted', from_date = current_date + 5, to_date = current_date + 5 where id = $1",
+    [id],
+  );
+  const cancelled = await theirs.put(`${API}/me/bookings/${id}/status`, {
+    headers: { origin },
+    data: { status: 'cancelled' },
+  });
+  expect(cancelled.status()).toBe(204);
+  await theirs.dispose();
+  const lost = (url) => url.pathname.endsWith('/substitutes');
+  await page.route(lost, (route) => route.abort());
+  await page.goto(`/bookings/${id}`);
+  const notice = page.getByRole('alert').filter({ hasText: 'los cuidadores libres' });
+  await expect(notice).toBeVisible();
+  // Looking for another one by hand is still there.
+  await expect(page.getByRole('button', { name: 'Buscar otro cuidador' })).toBeVisible();
+  await page.unroute(lost);
+  await notice.getByRole('button', { name: 'Reintentar' }).click();
+  await expect(notice).toHaveCount(0);
+  await expect(page.getByText(/Pueden cubrir las mismas fechas|no hay nadie libre/)).toBeVisible();
+  await expect.poll(() => audit(page)).toEqual([]);
+});
