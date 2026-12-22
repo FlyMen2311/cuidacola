@@ -3,8 +3,8 @@
 - Folder: `~/Projects/cuidacola` inside WSL, the only copy. The old one in `C:\Projects\cuidacola` is emptied (2026-12-18);
   Windows kept the empty folder locked, so the owner removes it by hand.
   From Windows: `\\wsl.localhost\Ubuntu\home\litvi\Projects\cuidacola`; `code .` there opens VS Code.
-- Branch: `feat/suspension-lift`.
-- Spec: 028 «Quién levanta una suspensión», T001 and T002 done, T003 (close) left. 029 «Formularios que ayudan» is in `main` (#267), T004 (close) left. Both approved 2026-12-22.
+- Branch: `docs/close-028-029`.
+- Spec: 028 «Quién levanta una suspensión» and 029 «Formularios que ayudan», both done. No spec is open: the next visible improvement needs one first.
 - Last task done: 028 T001 and T002, together because the reason is mandatory in the API: lifting a suspension takes a written reason, and who, when and why stay in `suspension_lift`, append-only; one piece for both files of the panel (`lift-suspension.tsx`). The rows of the reports queue are now read aloud as they are written.
 - Before: 025 T005. The sitter page header always shows the avatar at `hero` size (96 px phone, 128 px desktop) to the
   left of the name, crossing the foot of the green band or the gallery; `Page` gains `flush` so the cream sheet starts straight
@@ -172,9 +172,9 @@
   dispute, reasons, view toggle, team panel): for T012.
   In the app (not in a browser) the search loads the photos of all the cards of a page at once: still to do, see D2 and T012.
   Build the images with `docker compose build`: with a service name the containers keep the old code without saying so.
-- Next task: spec 028 (who lifts a suspension, PR #261) waits for the owner to approve it and its plan. On 2026-12-22 the owner gave a general go-ahead for visual improvements that make the app easier to use.
+- Next task: go on with the in-depth review, web and phone, ease of use first; write a spec for what is visible and wait for the owner to approve it. The rest waits for the owner: legal texts, Apple sign-in, the five-person test, a real phone and the launch tasks of 012.
 - Open: on 2026-12-22 the sign-up journey failed once on mobile web with `__d is not defined` (a script run before Metro's runtime); 10 repeats and the next full run passed. Cause unknown; if it shows again, read the trace CI keeps.
-- `pnpm check`: passes on this branch (176 app tests, 667 API tests, build); all 111 browser journeys pass (15 skipped).
+- `pnpm check`: passes (180 app tests, 669 API tests, build); browser journeys: 184 passed, 24 skipped by device.
   `DEMO_TEST=1 pnpm --filter e2e test` passes its 4 demo tests. The local database holds several demo sets made before #237:
   the local search shows some sitters twice; that is only data on this machine.
 - The owner's question of 2026-12-17 (empty gaps on large screens) became spec 023.

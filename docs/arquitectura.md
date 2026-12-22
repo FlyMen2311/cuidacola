@@ -57,6 +57,8 @@ solicitada → aceptada → pagada (retenida) → en curso → terminada → [48
   denuncias de personas). Nada se oculta solo. Cada decisión lleva su motivo en `text_decision`, que no se edita ni se borra, y
   deshacer una medida le toca a otro administrador. El nombre y el correo de quien denunció sin cuenta se borran solos 6
   meses después de la decisión, o de la medida si la denuncia llegó a la vez.
+- Levantar una suspensión con el botón del panel (028) pide un motivo y deja en `suspension_lift` quién, cuándo y por qué, en la
+  misma transacción. No se edita ni se borra, y no cuelga de la cuenta. La persona suspendida no ve ni el motivo ni quién fue.
 - Medidas sobre una valoración (017): **ocultar el comentario** (`comment_hidden_at`) deja las estrellas en la media;
   **retirarla** (`withdrawn_at`) la quita de la ficha, de la media y del orden de la búsqueda, y exige una causa. Toda
   consulta que enseñe o cuente valoraciones pasa por la misma condición de visibilidad.
