@@ -14,7 +14,7 @@ Cada tarea es una PR. Primero su prueba, vista fallar; después el código.
 
 ## Historia 2: Lo que cambia se ve cambiar (P2)
 
-- [ ] T004 [US2] Total al pedir una reserva y estado de una reserva (D3). Prueba: al elegir otro día el total entra moviéndose y
+- [x] T004 [US2] Total al pedir una reserva y estado de una reserva (D3). Prueba: al elegir otro día el total entra moviéndose y
       acaba en la cifra correcta; con «reducir movimiento» cambia sin moverse.
 
 ## Historia 3: Las pantallas tranquilas respiran (P3)

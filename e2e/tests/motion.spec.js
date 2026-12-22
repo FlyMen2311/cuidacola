@@ -88,3 +88,105 @@ for (const reduced of [false, true]) {
     else expect(grew).toBeGreaterThan(1.07);
   });
 }
+
+// Spec 027, T004: the total and the status of a booking change in sight.
+/** How far down the line that says `text` moves in the second after `action`. */
+async function travel(page, text, action) {
+  await page.evaluate((text) => {
+    window.__travel = new Promise((done) => {
+      const ys = [];
+      const end = performance.now() + 1200;
+      const look = () => {
+        const line = [...document.querySelectorAll('div, span')].find(
+          (one) =>
+            !one.childElementCount &&
+            // Money is written with a space that does not break.
+            one.textContent.replace(/\s/g, ' ') === text &&
+            one.offsetParent !== null,
+        );
+        if (line) ys.push(line.getBoundingClientRect().y);
+        if (performance.now() < end) requestAnimationFrame(look);
+        else done(ys.length ? Math.max(...ys) - Math.min(...ys) : -1);
+      };
+      look();
+    });
+  }, text);
+  await action();
+  return page.evaluate(() => window.__travel);
+}
+
+for (const reduced of [false, true]) {
+  test(`a new total ${reduced ? 'just changes with «reduce motion»' : 'comes in moving'}`, async ({
+    page,
+    playwright,
+    isMobile,
+  }) => {
+    await page.emulateMedia({ reducedMotion: reduced ? 'reduce' : 'no-preference' });
+    const theirs = await playwright.request.newContext();
+    const email = await sitter(theirs, 'Vera', EVERY_DAY);
+    await theirs.dispose();
+    const [{ id }] = await query('select id from "user" where email = $1', [email]);
+    await owner(page.request);
+    await page.goto(`/book?sitter=${id}`);
+    await page.getByRole('button', { name: 'Mes siguiente' }).click();
+    await page.getByRole('button', { name: /, 10 de / }).click();
+    const [first, then] = isMobile ? ['Total: 9,50 €', 'Total: 28,50 €'] : ['9,50 €', '28,50 €'];
+    await expect(page.getByText(first, { exact: true })).toBeVisible();
+    const moved = await travel(page, then, () =>
+      page.getByRole('button', { name: /, 12 de / }).click(),
+    );
+    await expect(page.getByText(then, { exact: true })).toBeVisible();
+    // -1 would mean that the line was never found, which proves nothing either way.
+    expect(moved).toBeGreaterThanOrEqual(0);
+    if (reduced) expect(moved).toBeLessThan(2);
+    else expect(moved).toBeGreaterThan(5);
+  });
+
+  test(`the status of a booking ${reduced ? 'just changes with «reduce motion»' : 'bounces when it changes'}`, async ({
+    page,
+    playwright,
+  }) => {
+    await page.emulateMedia({ reducedMotion: reduced ? 'reduce' : 'no-preference' });
+    const email = await sitter(page.request, 'Vera', EVERY_DAY);
+    const [{ id: sitterId }] = await query('select id from "user" where email = $1', [email]);
+    const theirs = await playwright.request.newContext();
+    await owner(theirs);
+    const { pets } = await (await theirs.get(`${API}/me/pets`)).json();
+    const booking = await theirs.post(`${API}/me/bookings`, {
+      headers: { origin },
+      data: {
+        sitterId,
+        service: 'walks',
+        from: day(3),
+        to: day(3),
+        petIds: [pets[0].id],
+        message: null,
+      },
+    });
+    const { id } = await booking.json();
+    await theirs.dispose();
+    await page.goto(`/bookings/${id}`);
+    // A desktop shows it twice: by what to do and in the details.
+    const tag = page.getByTestId('status-tag').filter({ visible: true }).first();
+    await expect(tag).toHaveText('Pendiente');
+    await page.evaluate(() => {
+      window.__grew = new Promise((done) => {
+        let biggest = 0;
+        const end = performance.now() + 2500;
+        const look = () => {
+          for (const one of document.querySelectorAll('[data-testid="status-tag"]'))
+            if (one.offsetWidth)
+              biggest = Math.max(biggest, one.getBoundingClientRect().width / one.offsetWidth);
+          if (performance.now() < end) requestAnimationFrame(look);
+          else done(biggest);
+        };
+        look();
+      });
+    });
+    await page.getByRole('button', { name: 'Aceptar', exact: true }).click();
+    await expect(tag).toHaveText('Pendiente de pago');
+    const grew = await page.evaluate(() => window.__grew);
+    if (reduced) expect(grew).toBeLessThan(1.03);
+    else expect(grew).toBeGreaterThan(1.07);
+  });
+}
