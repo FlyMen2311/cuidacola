@@ -3,8 +3,8 @@
 - Folder: `~/Projects/cuidacola` inside WSL, the only copy. The old one in `C:\Projects\cuidacola` is emptied (2026-12-18);
   Windows kept the empty folder locked, so the owner removes it by hand.
   From Windows: `\\wsl.localhost\Ubuntu\home\litvi\Projects\cuidacola`; `code .` there opens VS Code.
-- Branch: `docs/close-030`.
-- Spec: 030 «Un panel que aprovecha la pantalla», done. 031 «Un calendario que se oye» is written in its own branch and waits for the owner to approve it.
+- Branch: `docs/031-calendar`.
+- Spec: 030 «Un panel que aprovecha la pantalla», done. 031 «Un calendario que se oye» is approved with its plan; next is T001.
 - Last task done: 030 T001 and T002: one frame for every tab of the panel (`admin-frame.tsx`), its tabs in one row and the case as wide as the bar; every screen of the panel passes axe (`panel.spec.js`); `keys.spec.ts` fails when a screen asks for a text that does not exist (a dispute showed «admin.reports»).
 - Before: 025 T005. The sitter page header always shows the avatar at `hero` size (96 px phone, 128 px desktop) to the
   left of the name, crossing the foot of the green band or the gallery; `Page` gains `flush` so the cream sheet starts straight

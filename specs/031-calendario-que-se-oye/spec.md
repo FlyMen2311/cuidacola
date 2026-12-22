@@ -1,6 +1,6 @@
 # Spec 031: Un calendario que se oye
 
-Estado: **pendiente de aprobación** del product owner.
+Estado: **aprobada el 2026-12-22** por el product owner, con su plan.
 Depende de la 006 (reservas) y la 027 (movimiento), en uso.
 
 ## Qué y para qué
