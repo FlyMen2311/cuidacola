@@ -10,6 +10,7 @@ import { Screen } from '../components/screen';
 import { Button } from '../components/ui/button';
 import { Text } from '../components/ui/text';
 import { authClient } from '../features/auth/client';
+import { forgetSearch } from '../features/search/kept';
 import { noindex } from '../features/seo/site';
 import { useThemeColor } from '../hooks/use-theme-color';
 
@@ -23,6 +24,7 @@ export default function Goodbye() {
   // The session no longer exists on the server; drop what this device still holds of it.
   useEffect(() => {
     authClient.signOut().catch(() => {});
+    forgetSearch();
   }, []);
 
   return (

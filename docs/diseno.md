@@ -139,3 +139,11 @@ Reglas que dejó la 020 y que siguen las pantallas nuevas:
 - Todo se lee a 320 px sin moverse hacia los lados (`narrow.spec.js`). Es también lo que ve quien amplía la web al 400 %.
 - Lo que va a la derecha de un nombre baja debajo cuando no caben los dos; el nombre no se parte para hacerle sitio.
 - El texto de un botón va centrado también cuando ocupa dos líneas.
+
+## Cuando falla la conexión (033)
+
+- Lo que ya se había cargado se queda, y lo que se estaba escribiendo también. Solo una sesión cerrada quita la pantalla.
+- Una pantalla o una parte que no carga lo dice con su nombre y ofrece «Reintentar» (`ErrorState`). Las partes se leen con `useRead`.
+  Que algo desaparezca sin decirlo se entiende como que no existe.
+- «Volver» lleva al mismo sitio mientras carga que una vez cargada: `SignedIn` pide siempre `back`.
+- La búsqueda se recuerda en la pestaña (`kept.ts`); el código postal no va en la dirección.
