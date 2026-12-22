@@ -29,7 +29,8 @@
 | 025 | Acabado                  | Fotos de verdad, la reserva de un vistazo, la ficha alrededor de la foto y cada pantalla con un orden claro                  | Hecha     |
 | 026 | Formularios del móvil    | Mascota, oferta y perfil en tarjetas por partes también en el móvil; perfil ordenado en el ordenador                         | Hecha     |
 | 027 | Movimiento               | Ocho animaciones cortas donde pasa algo: chat, estrellas, elegir, «Guardado», total, estado, fotos y estados vacíos          | Hecha     |
-| 028 | Quién levanta            | Levantar una suspensión pide un motivo y guarda quién lo hizo, en un registro que no se puede cambiar                        | Borrador  |
+| 028 | Quién levanta            | Levantar una suspensión pide un motivo y guarda quién lo hizo, en un registro que no se puede cambiar                        | Hecha     |
+| 029 | Formularios que ayudan   | Al guardar con algo mal te lleva al campo y te avisa; código postal y municipio se rellenan solos                            | Hecha     |
 
 Pendientes que dependen de cuentas o decisiones externas:
 

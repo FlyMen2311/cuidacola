@@ -113,3 +113,11 @@ Reglas que dejó la 020 y que siguen las pantallas nuevas:
 - El botón de guardar va al final de la tarjeta, del ancho de su texto; «Cancelar», si lo hay, a su izquierda.
 - El móvil usa las mismas piezas que el ordenador; solo cambia lo que va al lado (la vista previa), que en el móvil no cabe.
 - Completar el perfil de una cuenta nueva sigue con los campos sueltos y el botón a todo lo ancho: es un paso, no una edición.
+
+## Formularios que ayudan (029)
+
+- Al guardar con algo mal, la pantalla va sola al primer campo que falla, sea un texto o una elección, y junto al botón sale
+  «Revisa lo que está en rojo.» (`FormErrors`). Una elección usa `useChoiceRef` para que el móvil también baje o suba hasta ella.
+- El error de un grupo de campos se pone en el primero de ellos: si no, no lleva a ninguna parte.
+- Lo que deja de hacer falta deja de estar en rojo en el momento, sin volver a guardar.
+- Los datos que el navegador o el teléfono ya saben (código postal, municipio, nombre, teléfono) llevan su `autoComplete`.
