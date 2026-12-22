@@ -1,7 +1,8 @@
 // Spec 033: what happens when the connection fails.
 import { expect, test } from '@playwright/test';
 
-import { API, owner, query, sitter } from './helpers.js';
+import { API, audit, owner, query, sitter } from './helpers.js';
+import { answered } from './reviews.js';
 
 const EVERY_DAY = [1, 2, 3, 4, 5, 6, 7];
 const api = (url) => url.host === new URL(API).host;
@@ -65,4 +66,52 @@ test('a session closed somewhere else shows nothing private any more', async ({ 
   ]);
   await askedAgain(page);
   await expect(page).toHaveURL(/\/sign-in/);
+});
+
+test('a screen that cannot load keeps its name, and loads when tried again', async ({
+  page,
+  playwright,
+  isMobile,
+}) => {
+  const theirs = await playwright.request.newContext();
+  const { id, sitterId } = await answered(page.request, theirs);
+  await theirs.dispose();
+  // The session is still known: what cannot be read is the rest.
+  const off = (url) => api(url) && !url.pathname.includes('/auth/');
+  for (const [path, name] of [
+    [`/bookings/${id}`, isMobile ? 'Reserva' : 'Mis reservas'],
+    [`/chat?booking=${id}`, 'Chat'],
+    [`/book?sitter=${sitterId}`, 'Pedir reserva'],
+    ['/profile', 'Editar perfil'],
+    ['/pet', 'Añadir mascota'],
+  ]) {
+    await page.route(off, (route) => route.abort());
+    await page.goto(path);
+    const alert = page.getByRole('alert').filter({ hasText: 'No hay conexión' });
+    await expect(alert.filter({ visible: true })).toBeVisible();
+    await expect(page.getByRole('heading', { name, exact: true })).toBeVisible();
+    await expect(page.getByText('No podemos cargar tu cuenta')).toHaveCount(0);
+    await page.unrouteAll();
+    await page.getByRole('button', { name: 'Reintentar' }).click();
+    await expect(alert).toHaveCount(0);
+  }
+});
+
+test('the reviews of a sitter say it when they cannot load', async ({ page, playwright }) => {
+  const theirs = await playwright.request.newContext();
+  const { sitterId } = await answered(page.request, theirs);
+  await theirs.dispose();
+  await page.route(
+    (url) => api(url) && url.pathname.endsWith('/reviews'),
+    (route) => route.abort(),
+  );
+  await page.goto(`/sitters/${sitterId}`);
+  await expect(page.getByText('Valoraciones', { exact: true })).toBeVisible();
+  const alert = page.getByRole('alert').filter({ hasText: 'No hay conexión' });
+  await expect(alert).toBeVisible();
+  await expect.poll(() => audit(page)).toEqual([]);
+  await page.unrouteAll();
+  await page.getByRole('button', { name: 'Reintentar' }).click();
+  await expect(alert).toHaveCount(0);
+  await expect(page.getByText('Respuesta de Vera')).toBeVisible();
 });

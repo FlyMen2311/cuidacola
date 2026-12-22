@@ -43,8 +43,9 @@ const STARTERS = {
 } as const;
 
 export default function ChatScreen() {
+  const { t } = useTranslation();
   const { booking } = useLocalSearchParams<{ booking: string }>();
-  return <SignedIn>{() => <Conversation id={booking} />}</SignedIn>;
+  return <SignedIn title={t('chat.title')}>{() => <Conversation id={booking} />}</SignedIn>;
 }
 
 function Conversation({ id }: { id: string }) {

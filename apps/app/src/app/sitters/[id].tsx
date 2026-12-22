@@ -7,7 +7,7 @@ import { View } from 'react-native';
 import { Rise } from '../../components/motion';
 import { Page } from '../../components/page';
 import { Screen } from '../../components/screen';
-import { Loading } from '../../components/states';
+import { ErrorState, Loading } from '../../components/states';
 import { Actions } from '../../components/ui/actions';
 import { Avatar } from '../../components/ui/avatar';
 import { Badge } from '../../components/ui/badge';
@@ -18,7 +18,7 @@ import { CancellationPolicy } from '../../features/bookings/cancellation-policy'
 import { HomePhotos } from '../../features/gallery/home-photos';
 import { photoUrl } from '../../features/media/photo';
 import { useReport } from '../../features/reports/text-report-form';
-import { useSitterReviews } from '../../features/reviews/api';
+import { type SitterReviews, useSitterReviews } from '../../features/reviews/api';
 import { ReplyBlock, reviewMonth } from '../../features/reviews/reply-block';
 import { ReviewComment } from '../../features/reviews/review-comment';
 import { ReviewsExplained } from '../../features/reviews/reviews-explained';
@@ -260,7 +260,15 @@ function Profile({ sitter }: { sitter: PublicSitter }) {
 
 function Reviews({ id, sitterName, own }: { id: string; sitterName: string; own: boolean }) {
   const { t } = useTranslation();
-  const state = useSitterReviews(id);
+  const { state, failure, reload } = useSitterReviews(id);
+  // Without a word it would look as if nobody had rated them (spec 033).
+  if (failure)
+    return (
+      <View className="gap-3">
+        <Text variant="title">{t('reviews.title')}</Text>
+        <ErrorState message={t(`errors.${failure}`)} retry={reload} />
+      </View>
+    );
   if (!state || state.reviews.length === 0) return null;
 
   return (
@@ -274,7 +282,7 @@ function Reviews({ id, sitterName, own }: { id: string; sitterName: string; own:
   );
 }
 
-type Review = NonNullable<ReturnType<typeof useSitterReviews>>['reviews'][number];
+type Review = SitterReviews['reviews'][number];
 
 function OneReview({
   review,

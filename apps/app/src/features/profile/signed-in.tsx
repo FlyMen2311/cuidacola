@@ -20,7 +20,7 @@ export function SignedIn({
 }: {
   /** Where the back button of the loading and error screens leads; `null` on the tabs, which have none. */
   back?: Href | null;
-  /** The title the screen will have, so that the placeholders show it already and it does not change. */
+  /** The title the screen will have, so that the placeholders and an error show it already. */
   title?: string;
   children: (me: Me, reload: () => void) => ReactNode;
 }) {
@@ -32,7 +32,9 @@ export function SignedIn({
   // A failed request is not the same as being signed out, and what was already here stays (spec 033): with it goes what
   // the person was writing. A session that is really over comes without data, so it does not stop here.
   if (session.error && !session.data)
-    return <Unavailable failure="offline" retry={() => session.refetch()} back={back} />;
+    return (
+      <Unavailable failure="offline" retry={() => session.refetch()} back={back} title={title} />
+    );
   if (!session.data) return <Redirect href={linkError ? '/sign-in?expired=1' : '/sign-in'} />;
   return (
     <WithMe back={back} title={title}>
@@ -52,7 +54,8 @@ function WithMe({
 }) {
   const { state, reload } = useMe();
   if (!state) return <LoadingScreen back={back} title={title} />;
-  if ('failure' in state) return <Unavailable failure={state.failure} retry={reload} back={back} />;
+  if ('failure' in state)
+    return <Unavailable failure={state.failure} retry={reload} back={back} title={title} />;
   // An account made with Google has accepted nothing yet.
   if (!state.data.account.consented) return <ConsentStep onDone={reload} />;
   return (
@@ -75,14 +78,16 @@ function Unavailable({
   failure,
   retry,
   back,
+  title,
 }: {
   failure: string;
   retry: () => void;
   back?: Href | null;
+  title?: string;
 }) {
   const { t } = useTranslation();
   return (
-    <Screen title={t('account.unavailable')} back={back}>
+    <Screen title={title ?? t('account.unavailable')} back={back}>
       <ErrorState message={t(`errors.${failure}`)} retry={retry} />
     </Screen>
   );
