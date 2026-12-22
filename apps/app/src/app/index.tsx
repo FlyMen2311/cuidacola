@@ -88,6 +88,7 @@ function HomeSearch({ signedIn }: { signedIn: boolean }) {
       <TextField
         control={control}
         name="postalCode"
+        autoComplete="postal-code"
         label={t('search.postalCode')}
         keyboardType="number-pad"
         maxLength={5}

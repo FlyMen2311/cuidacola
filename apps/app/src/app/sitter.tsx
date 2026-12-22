@@ -10,6 +10,7 @@ import { Screen } from '../components/screen';
 import { ErrorState, Loading } from '../components/states';
 import { Button } from '../components/ui/button';
 import { ChipGroup } from '../components/ui/chip-group';
+import { FormErrors } from '../components/ui/form-errors';
 import { Text } from '../components/ui/text';
 import { TextField } from '../components/ui/text-field';
 import { GalleryCard } from '../features/gallery/gallery-card';
@@ -171,6 +172,7 @@ function OfferForm({ me }: { me: Me }) {
               }))}
             />
           </Part>
+          <FormErrors errors={formState.errors} />
           <Button label={t('offer.save')} onPress={send} loading={formState.isSubmitting} />
         </>
       ) : state && 'failure' in state ? (

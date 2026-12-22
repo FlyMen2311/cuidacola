@@ -11,6 +11,7 @@ import { useSaved } from '../components/saved-notice';
 import { Screen } from '../components/screen';
 import { ErrorState, Loading } from '../components/states';
 import { Button } from '../components/ui/button';
+import { FormErrors } from '../components/ui/form-errors';
 import { Text } from '../components/ui/text';
 import { TextField } from '../components/ui/text-field';
 import { choosePhoto, deletePhoto, type PhotoFailure } from '../features/media/photo';
@@ -169,6 +170,7 @@ function PetForm({ id }: { id?: string }) {
           maxLength={1000}
         />
       </View>
+      <FormErrors errors={formState.errors} />
       <View className="flex-row flex-wrap items-center justify-end gap-3">
         <Link href="/pets" asChild>
           <PressableScale className="min-h-13 flex-row items-center justify-center rounded-full px-6 hover:bg-forest-soft">

@@ -84,7 +84,8 @@
     "goToSignIn": "Ir a entrar",
     "loading": "Cargando",
     "retry": "Reintentar",
-    "saved": "Guardado"
+    "saved": "Guardado",
+    "checkForm": "Revisa lo que está en rojo."
   },
   "errors": {
     "required": "Este campo es obligatorio",

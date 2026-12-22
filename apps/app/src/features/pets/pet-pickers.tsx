@@ -33,7 +33,13 @@ function Radios<T extends FieldValues>({
       render={({ field, fieldState }) => (
         <View className="gap-2">
           <Text variant="label">{label}</Text>
-          <View accessibilityRole="radiogroup" accessibilityLabel={label} className={className}>
+          <View
+            ref={field.ref}
+            tabIndex={-1}
+            accessibilityRole="radiogroup"
+            accessibilityLabel={label}
+            className={`outline-none ${className}`}
+          >
             {children(field.onChange, field.value as string)}
           </View>
           {fieldState.error ? (

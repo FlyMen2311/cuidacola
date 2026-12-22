@@ -1,0 +1,21 @@
+import type { FieldErrors } from 'react-hook-form';
+import { useTranslation } from 'react-i18next';
+
+import { Rise } from '../motion';
+import { Text } from './text';
+
+/**
+ * Goes next to the button of a long form: what is wrong may be out of sight, and without this the button
+ * would seem to do nothing.
+ */
+export function FormErrors({ errors }: { errors: FieldErrors }) {
+  const { t } = useTranslation();
+  if (Object.keys(errors).length === 0) return null;
+  return (
+    <Rise>
+      <Text accessibilityRole="alert" className="font-semibold text-danger text-sm">
+        {t('common.checkForm')}
+      </Text>
+    </Rise>
+  );
+}
