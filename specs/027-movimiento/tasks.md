@@ -24,4 +24,8 @@ Cada tarea es una PR. Primero su prueba, vista fallar; después el código.
 
 ## Cierre
 
-- [ ] T006 Todas las pruebas de navegador, mirarlo en Android, `docs/diseno.md`, roadmap y `HANDOFF.md`.
+- [x] T006 Todas las pruebas de navegador, mirarlo en Android, `docs/diseno.md`, roadmap y `HANDOFF.md`.
+      En el emulador se probaron «Guardado», elegir especie y un mensaje nuevo; estrellas, total, estado, fotos y estados vacíos
+      solo en el navegador. Salieron dos fallos ajenos a la 027, arreglados: el teclado tapaba la caja del chat (#255) y el
+      texto pasaba bajo la barra de estado (#256). El aviso «Guardado» vive en `components/saved-notice.tsx`, no en
+      `motion.tsx` como decía el plan.

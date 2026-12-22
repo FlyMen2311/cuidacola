@@ -3,9 +3,9 @@
 - Folder: `~/Projects/cuidacola` inside WSL, the only copy. The old one in `C:\Projects\cuidacola` is emptied (2026-12-18);
   Windows kept the empty folder locked, so the owner removes it by hand.
   From Windows: `\\wsl.localhost\Ubuntu\home\litvi\Projects\cuidacola`; `code .` there opens VS Code.
-- Branch: `feat/calm-screens` (027 T005).
-- Spec: 027 «Movimiento», approved 2026-12-22 with its page https://claude.ai/artifact/GfZcgq4QTJ58B9qEZK4p6w.
-- Last task done: 027 T005, a sitter's photos rise in and an empty state's drawing floats; entrances no longer replay on what came from the server (it blinked). T004 is #253.
+- Branch: `docs/close-027-movimiento`.
+- Spec: 027 «Movimiento» is done (#251–#254, fixes #255 and #256).
+- Last task done: 027 T006, the close, with a pass on the Android emulator.
 - Before: 025 T005. The sitter page header always shows the avatar at `hero` size (96 px phone, 128 px desktop) to the
   left of the name, crossing the foot of the green band or the gallery; `Page` gains `flush` so the cream sheet starts straight
   under the hero (`lg:rounded-t-card` on the hero when there is an aside). New browser journey
@@ -172,7 +172,7 @@
   dispute, reasons, view toggle, team panel): for T012.
   In the app (not in a browser) the search loads the photos of all the cards of a page at once: still to do, see D2 and T012.
   Build the images with `docker compose build`: with a service name the containers keep the old code without saying so.
-- Next task: 027 T006, the close (docs/diseno.md, roadmap, check on Android).
+- Next task: nothing approved is pending. The rest of 012 and the owner's items wait for them.
 - Open: on 2026-12-22 the sign-up journey failed once on mobile web with `__d is not defined` (a script run before Metro's runtime); 10 repeats and the next full run passed. Cause unknown; if it shows again, read the trace CI keeps.
 - `pnpm check`: passes on this branch (176 app tests, 667 API tests, build); all 111 browser journeys pass (15 skipped).
   `DEMO_TEST=1 pnpm --filter e2e test` passes its 4 demo tests. The local database holds several demo sets made before #237:
