@@ -33,7 +33,7 @@
 | 029 | Formularios que ayudan   | Al guardar con algo mal te lleva al campo y te avisa; código postal y municipio se rellenan solos                            | Hecha     |
 | 030 | Panel ordenado           | El panel del equipo usa todo el ancho, con las pestañas en una fila, y sus listas se oyen como se ven                        | Hecha     |
 | 031 | Calendario que se oye    | Un lector de pantalla dice en la web qué días has elegido, el mes y la pestaña abierta                                       | Hecha     |
-| 032 | Letra grande             | Con la letra grande o un móvil estrecho nada se monta ni se parte mal                                                        | Borrador  |
+| 032 | Letra grande             | Con la letra grande o un móvil estrecho nada se monta ni se parte mal                                                        | Hecha     |
 
 Pendientes que dependen de cuentas o decisiones externas:
 

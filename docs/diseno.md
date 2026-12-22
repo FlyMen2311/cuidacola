@@ -132,3 +132,9 @@ Reglas que dejó la 020 y que siguen las pantallas nuevas:
 
 - La web no lee `accessibilityState`. Lo elegido lleva además su atributo: `aria-selected` en una pestaña, `aria-checked` en una
   opción y `aria-pressed` en un botón, como los días del calendario. El revisor automático no lo detecta: se prueba aparte.
+
+## Letra grande y pantallas estrechas (032)
+
+- Todo se lee a 320 px sin moverse hacia los lados (`narrow.spec.js`). Es también lo que ve quien amplía la web al 400 %.
+- Lo que va a la derecha de un nombre baja debajo cuando no caben los dos; el nombre no se parte para hacerle sitio.
+- El texto de un botón va centrado también cuando ocupa dos líneas.
