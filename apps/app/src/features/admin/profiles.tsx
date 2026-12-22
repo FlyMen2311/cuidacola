@@ -6,14 +6,12 @@ import { View } from 'react-native';
 import { PressableScale } from '../../components/motion';
 import { ErrorState, Loading } from '../../components/states';
 import { Avatar } from '../../components/ui/avatar';
-import { Button } from '../../components/ui/button';
 import { Text } from '../../components/ui/text';
 import { moment } from '../disputes/api';
 import { photoUrl } from '../media/photo';
 import { ReasonPicker } from '../reports/reason-picker';
 import {
   decideAboutProfile,
-  lift,
   type MeasuredProfile,
   type QueuedProfile,
   useProfileFile,
@@ -21,6 +19,7 @@ import {
 } from './api';
 import { type Duration, DurationPicker, MONTH, untilOf } from './duration';
 import { GalleryAt, type Looked, PhotoPicker } from './gallery-photos';
+import { LiftSuspension } from './lift-suspension';
 import {
   changedSince,
   HIDES,
@@ -119,7 +118,6 @@ function Standing({ one }: { one: MeasuredProfile }) {
 function SelectedProfile({ id, onDecided }: { id: string; onDecided: () => void }) {
   const { t } = useTranslation();
   const { state, reload } = useProfileFile(id);
-  const [failure, setFailure] = useState<string | null>(null);
   if (!state) return <Loading />;
   if ('failure' in state) {
     return <ErrorState message={t(`errors.${state.failure}`)} retry={reload} />;
@@ -130,12 +128,6 @@ function SelectedProfile({ id, onDecided }: { id: string; onDecided: () => void 
   const refresh = async () => {
     await reload();
     onDecided();
-  };
-  const liftNow = async () => {
-    if (!suspension) return;
-    const failed = await lift(suspension.id);
-    setFailure(failed);
-    if (!failed) await refresh();
   };
   const standing = [
     t(visible ? 'admin.profiles.visible' : 'admin.profiles.notVisible'),
@@ -183,13 +175,8 @@ function SelectedProfile({ id, onDecided }: { id: string; onDecided: () => void 
                 ? t('admin.reports.suspendedUntil', { date: moment(suspension.until) })
                 : t('admin.reports.suspended')}
             </Text>
-            <Button variant="soft" label={t('admin.reports.lift')} onPress={liftNow} />
+            <LiftSuspension key={suspension.id} suspensionId={suspension.id} onLifted={refresh} />
           </>
-        ) : null}
-        {failure ? (
-          <Text accessibilityRole="alert" className="text-sm text-danger">
-            {t(`errors.${failure}`)}
-          </Text>
         ) : null}
       </Card>
       <Reports reports={reports} />

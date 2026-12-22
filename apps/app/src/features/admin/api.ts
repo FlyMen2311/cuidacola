@@ -182,11 +182,14 @@ export async function decideAboutReport(id: string, body: Sanction) {
   }
 }
 
-export async function lift(suspensionId: string) {
+export async function lift(suspensionId: string, reason: string) {
   try {
-    const { response } = await liftSuspension({ path: { id: suspensionId } });
+    const { response } = await liftSuspension({ path: { id: suspensionId }, body: { reason } });
     if (!response) return 'offline';
-    return response.ok ? null : response.status === 403 ? 'signInAgain' : 'unknown';
+    // Not found: somebody else has just lifted it, and the page only has to show it.
+    if (response.ok || response.status === 404) return null;
+    if (response.status === 422) return 'decisionReason';
+    return response.status === 403 ? 'signInAgain' : 'unknown';
   } catch {
     return 'offline';
   }

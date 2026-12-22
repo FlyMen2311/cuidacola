@@ -505,7 +505,9 @@ describe('deciding about a reported profile', () => {
     );
     expect((await file(leo, vera)).json().options).not.toContain('suspended');
     expect((await decide(leo, vera, ['suspended'])).json().detail).toBe('ALREADY_DECIDED');
-    const lifted = await leo.call('PUT', `/admin/suspensions/${suspension.id}/lift`);
+    const lifted = await leo.call('PUT', `/admin/suspensions/${suspension.id}/lift`, {
+      reason: 'Ha quitado el teléfono de su ficha.',
+    });
     expect(lifted.statusCode).toBe(204);
     expect(await seen(vera)).toBe(true);
   });

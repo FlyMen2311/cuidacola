@@ -164,6 +164,22 @@ export const appealDecision = pgTable('appeal_decision', {
 });
 
 /**
+ * Who lifted a suspension from the panel, and why (spec 028). Append-only, by triggers in the migration, and
+ * with no foreign keys: it stays when the account goes.
+ */
+export const suspensionLift = pgTable(
+  'suspension_lift',
+  {
+    id: text('id').primaryKey(),
+    suspensionId: text('suspension_id').notNull(),
+    liftedBy: text('lifted_by').notNull(),
+    reason: text('reason').notNull(),
+    liftedAt: time('lifted_at').notNull(),
+  },
+  (table) => [uniqueIndex('suspension_lift_one_per_suspension_idx').on(table.suspensionId)],
+);
+
+/**
  * Sign-in attempts counted by Better Auth, kept here so that a restart does not give everyone a new
  * allowance and several copies of the API share one count. The names are the ones it expects.
  */

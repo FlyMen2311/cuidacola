@@ -755,6 +755,9 @@
       "suspended": "Cuenta suspendida hasta que se levante",
       "suspendedUntil": "Cuenta suspendida hasta el {{date}}",
       "lift": "Levantar la suspensión",
+      "liftReason": "Por qué la levantas",
+      "liftHint": "Mínimo 20 caracteres. Queda guardado para siempre, y también que has sido tú. La persona suspendida no lo ve.",
+      "liftCancel": "Cancelar",
       "lifted": "Suspensión levantada",
       "fromRole": {
         "owner": "La hace un dueño",
