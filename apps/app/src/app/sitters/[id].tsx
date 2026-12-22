@@ -109,19 +109,28 @@ function Profile({ sitter }: { sitter: PublicSitter }) {
   const own = session.data?.user.id === sitter.id;
   const home = sitter.gallery.length > 0;
   const photo = sitter.photo && photoUrl(sitter.photo);
+  // Pressed before knowing whether they are signed in, it waits to know: taken for a stranger, they would be sent to
+  // sign in and straight back here, as if the button did nothing.
+  const [asking, setAsking] = useState(false);
+  const signedIn = Boolean(session.data);
+  const unknown = session.isPending;
+  useEffect(() => {
+    if (!asking || unknown) return;
+    setAsking(false);
+    router.push(
+      signedIn
+        ? { pathname: '/book', params: { sitter: sitter.id } }
+        : { pathname: '/sign-in', params: { next: `/sitters/${sitter.id}` } },
+    );
+  }, [asking, unknown, signedIn, router, sitter.id]);
   const ask = (
     <Actions
       wide
       primary={
         <Button
           label={t('bookings.ask')}
-          onPress={() =>
-            router.push(
-              session.data
-                ? { pathname: '/book', params: { sitter: sitter.id } }
-                : { pathname: '/sign-in', params: { next: `/sitters/${sitter.id}` } },
-            )
-          }
+          loading={asking && session.isPending}
+          onPress={() => setAsking(true)}
         />
       }
     />
