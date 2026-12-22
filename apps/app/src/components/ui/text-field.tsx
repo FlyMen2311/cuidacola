@@ -1,6 +1,6 @@
 import Eye from 'lucide-react-native/icons/eye';
 import EyeOff from 'lucide-react-native/icons/eye-off';
-import { useId, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { type Control, Controller, type FieldPath, type FieldValues } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { Platform, Pressable, TextInput, type TextInputProps, View } from 'react-native';
@@ -30,6 +30,20 @@ export function TextField<T extends FieldValues>({
   const [shown, setShown] = useState(false);
   const about = useId();
 
+  /**
+   * The server sends the page ready to be written in, before its code arrives. What someone, or their
+   * password manager, wrote meanwhile is only in the browser: the form takes it instead of emptying it.
+   */
+  const met = useRef(false);
+  const takeWritten = useRef<(() => void) | null>(null);
+  const meet = (box: unknown, value: string, onChange: (text: string) => void) => {
+    if (Platform.OS !== 'web' || met.current || !box) return;
+    met.current = true;
+    const written = (box as HTMLInputElement).value;
+    if (written && !value) takeWritten.current = () => onChange(written);
+  };
+  // Not on meeting it: the field listens to the form only from here on.
+  useEffect(() => takeWritten.current?.(), []);
   return (
     <Controller
       control={control}
@@ -49,7 +63,10 @@ export function TextField<T extends FieldValues>({
                 {...input}
                 {...described}
                 // Saving with something wrong takes to the first field that is.
-                ref={field.ref}
+                ref={(box) => {
+                  field.ref(box);
+                  meet(box, field.value, field.onChange);
+                }}
                 secureTextEntry={secret && !shown}
                 accessibilityLabel={label}
                 placeholderTextColor={muted}
