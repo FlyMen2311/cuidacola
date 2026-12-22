@@ -1,5 +1,5 @@
-import type { ReactNode } from 'react';
-import { ActivityIndicator, View } from 'react-native';
+import type { ReactNode, Ref } from 'react';
+import { ActivityIndicator, View, type ViewInstance } from 'react-native';
 import { tv, type VariantProps } from 'tailwind-variants';
 
 import { useThemeColor } from '../../hooks/use-theme-color';
@@ -33,6 +33,7 @@ const button = tv({
 });
 
 type Props = VariantProps<typeof button> & {
+  ref?: Ref<ViewInstance>;
   label: string;
   onPress: () => void;
   loading?: boolean;
@@ -42,6 +43,7 @@ type Props = VariantProps<typeof button> & {
 };
 
 export function Button({
+  ref,
   label,
   onPress,
   loading = false,
@@ -65,6 +67,7 @@ export function Button({
 
   return (
     <PressableScale
+      ref={ref}
       accessibilityRole="button"
       accessibilityLabel={label}
       accessibilityState={{ busy: loading, disabled: off }}

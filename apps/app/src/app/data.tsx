@@ -10,6 +10,7 @@ import { View } from 'react-native';
 import { Screen } from '../components/screen';
 import { Button } from '../components/ui/button';
 import { FormErrors } from '../components/ui/form-errors';
+import { Question, useAsked } from '../components/ui/question';
 import { Text } from '../components/ui/text';
 import { TextField } from '../components/ui/text-field';
 import { authClient } from '../features/auth/client';
@@ -39,6 +40,7 @@ function MyData({ email }: { email: string }) {
   const [notSaved, setNotSaved] = useState<string | null>(null);
   const [downloading, setDownloading] = useState(false);
   const [confirming, setConfirming] = useState(false);
+  const { question, back } = useAsked(confirming);
   const forest = useThemeColor('forest');
   const danger = useThemeColor('danger');
   const { control, handleSubmit, formState, reset } = useForm({
@@ -108,7 +110,7 @@ function MyData({ email }: { email: string }) {
         <Text>{t('data.deleteHint')}</Text>
         <Text className="text-sm">{t('data.kept')}</Text>
         {confirming ? (
-          <>
+          <Question ref={question} label={`${t('data.deleteHint')} ${t('data.confirm')}`}>
             <TextField
               control={control}
               name="password"
@@ -134,10 +136,11 @@ function MyData({ email }: { email: string }) {
                 setConfirming(false);
               }}
             />
-          </>
+          </Question>
         ) : (
           <View className="lg:mt-auto">
             <Button
+              ref={back}
               variant="critical"
               label={t('data.delete')}
               onPress={() => setConfirming(true)}

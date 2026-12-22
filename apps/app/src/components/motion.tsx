@@ -1,6 +1,6 @@
 import * as Haptics from 'expo-haptics';
-import { type ReactNode, useEffect, useRef, useState, useSyncExternalStore } from 'react';
-import { Platform, Pressable, type PressableProps, View } from 'react-native';
+import { type ReactNode, type Ref, useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { Platform, Pressable, type PressableProps, View, type ViewInstance } from 'react-native';
 import Animated, {
   Easing,
   FadeInDown,
@@ -129,7 +129,7 @@ export function FadeAway({ className, children }: { className?: string; children
 }
 
 /** How long a change takes: enough to see what became of it, not enough to wait for it. */
-const CHANGE = 220;
+export const CHANGE = 220;
 
 /** A style that goes from one value to the next instead of jumping. */
 export function useGradual(property: 'transform' | 'backgroundColor') {
@@ -269,6 +269,7 @@ export function PressableScale({
   wrapperClassName,
   ...props
 }: PressableProps & {
+  ref?: Ref<ViewInstance>;
   className?: string;
   /** For the box that scales around it, such as `lg:flex-1` to fill a cell of a grid. */
   wrapperClassName?: string;

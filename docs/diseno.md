@@ -150,3 +150,11 @@ Reglas que dejó la 020 y que siguen las pantallas nuevas:
   Que algo desaparezca sin decirlo se entiende como que no existe.
 - «Volver» lleva al mismo sitio mientras carga que una vez cargada: `SignedIn` pide siempre `back`.
 - La búsqueda se recuerda en la pestaña (`kept.ts`); el código postal no va en la dirección.
+
+## Una pregunta se oye (034)
+
+- Lo que ocupa el sitio del botón que lo abre (cancelar, bloquear, borrar, decidir…) usa `Question` y `useAsked`
+  (`components/ui/question.tsx`): en la web el foco va a la pregunta, que se lee entera, y al echarse atrás vuelve al botón.
+- El foco nunca salta solo a un botón que borra, cancela o bloquea.
+- Al terminar, `back` va en lo que queda en su lugar (el botón o lo que dice que ya está). Si no queda nada, va a la página.
+  Primero se recarga y después se cierra la pregunta, para que el botón no vuelva un instante.

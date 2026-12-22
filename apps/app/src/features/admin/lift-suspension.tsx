@@ -5,6 +5,7 @@ import { View } from 'react-native';
 import { Actions } from '../../components/ui/actions';
 import { Button } from '../../components/ui/button';
 import { Field } from '../../components/ui/field';
+import { useAsked } from '../../components/ui/question';
 import { Text } from '../../components/ui/text';
 import { lift } from './api';
 
@@ -18,6 +19,8 @@ export function LiftSuspension({
 }) {
   const { t } = useTranslation();
   const [asking, setAsking] = useState(false);
+  // It asks for words: the field takes the focus on its own, and this gives it back.
+  const { back } = useAsked(asking);
   const [reason, setReason] = useState('');
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
@@ -35,7 +38,12 @@ export function LiftSuspension({
     return (
       <Actions
         primary={
-          <Button variant="soft" label={t('admin.reports.lift')} onPress={() => setAsking(true)} />
+          <Button
+            ref={back}
+            variant="soft"
+            label={t('admin.reports.lift')}
+            onPress={() => setAsking(true)}
+          />
         }
       />
     );

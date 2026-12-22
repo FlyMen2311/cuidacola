@@ -8,6 +8,7 @@ import { EmptyState, ErrorState, Loading } from '../../components/states';
 import { Actions } from '../../components/ui/actions';
 import { Button } from '../../components/ui/button';
 import { Field } from '../../components/ui/field';
+import { useAsked } from '../../components/ui/question';
 import { Text } from '../../components/ui/text';
 import { period } from '../bookings/calendar';
 import { moment } from '../disputes/api';
@@ -15,6 +16,7 @@ import { EvidenceGallery } from '../disputes/evidence';
 import { euros } from '../sitter/money';
 import { AdminFrame } from './admin-frame';
 import { type DisputeFile, decide, type QueuedDispute, useFile, useQueue } from './api';
+import { ConfirmDecision } from './confirm-decision';
 
 /**
  * The disputes on a desktop: the queue on the left, the oldest first, and the one chosen on the right
@@ -257,6 +259,7 @@ function Decide({
   const [amount, setAmount] = useState('');
   const [reason, setReason] = useState('');
   const [confirming, setConfirming] = useState(false);
+  const { question, back } = useAsked(confirming);
   const [failure, setFailure] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -280,10 +283,11 @@ function Decide({
       reason: reason.trim(),
       ...(outcome === 'split' && { refundCents }),
     });
-    setBusy(false);
     setFailure(failed);
-    setConfirming(false);
+    // The question stays until the decision is seen: the button that opened it does not come back for a moment.
     if (!failed || failed === 'decisionAlready') await onDecided();
+    setBusy(false);
+    setConfirming(false);
   };
 
   return (
@@ -341,28 +345,22 @@ function Decide({
         </Text>
       ) : null}
       {confirming ? (
-        <View className="gap-2 rounded-control bg-coral-soft p-3">
-          <Text accessibilityRole="alert" className="text-ink">
-            {t('admin.confirm', {
-              outcome: t(`admin.outcome.${outcome}`),
-              refund: euros(
-                outcome === 'refund' ? amountCents : outcome === 'split' ? refundCents : 0,
-              ),
-            })}
-          </Text>
-          <Actions
-            primary={<Button label={t('admin.confirmYes')} loading={busy} onPress={send} />}
-            secondary={
-              <Button
-                variant="ghost"
-                label={t('admin.confirmNo')}
-                onPress={() => setConfirming(false)}
-              />
-            }
-          />
-        </View>
+        <ConfirmDecision
+          ref={question}
+          says={t('admin.confirm', {
+            outcome: t(`admin.outcome.${outcome}`),
+            refund: euros(
+              outcome === 'refund' ? amountCents : outcome === 'split' ? refundCents : 0,
+            ),
+          })}
+          yes={t('admin.confirmYes')}
+          no={t('admin.confirmNo')}
+          busy={busy}
+          onYes={send}
+          onNo={() => setConfirming(false)}
+        />
       ) : (
-        <Actions primary={<Button label={t('admin.decideNow')} onPress={begin} />} />
+        <Actions primary={<Button ref={back} label={t('admin.decideNow')} onPress={begin} />} />
       )}
     </View>
   );

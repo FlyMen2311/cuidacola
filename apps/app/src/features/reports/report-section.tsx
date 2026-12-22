@@ -5,6 +5,7 @@ import { View } from 'react-native';
 import { Actions } from '../../components/ui/actions';
 import { Button } from '../../components/ui/button';
 import { Field } from '../../components/ui/field';
+import { Question, useAsked } from '../../components/ui/question';
 import { Text } from '../../components/ui/text';
 import { REASONS, type Reason, sendReport } from './api';
 import { ReasonPicker } from './reason-picker';
@@ -19,9 +20,19 @@ export function ReportSection({ id }: { id: string }) {
   const [sent, setSent] = useState(false);
   const [busy, setBusy] = useState(false);
 
-  if (sent) return <Text className="text-sm">{t('reports.thanks')}</Text>;
+  const { question, back } = useAsked(open && !sent);
+
+  if (sent) {
+    return (
+      <View ref={back} tabIndex={-1} className="outline-none">
+        <Text className="text-sm">{t('reports.thanks')}</Text>
+      </View>
+    );
+  }
   if (!open) {
-    return <Button variant="ghost" label={t('reports.open')} onPress={() => setOpen(true)} />;
+    return (
+      <Button ref={back} variant="ghost" label={t('reports.open')} onPress={() => setOpen(true)} />
+    );
   }
 
   const submit = async () => {
@@ -34,8 +45,11 @@ export function ReportSection({ id }: { id: string }) {
   };
 
   return (
-    <View className="gap-3 rounded-card bg-surface p-4 shadow-card">
-      <Text variant="title">{t('reports.title')}</Text>
+    <Question
+      ref={question}
+      className="rounded-card bg-surface p-4 shadow-card"
+      says={<Text variant="title">{t('reports.title')}</Text>}
+    >
       <ReasonPicker
         label={t('reports.title')}
         options={REASONS.map((one) => ({ value: one, label: t(`reports.reason.${one}`) }))}
@@ -58,6 +72,6 @@ export function ReportSection({ id }: { id: string }) {
       ) : null}
       <Actions primary={<Button label={t('reports.send')} loading={busy} onPress={submit} />} />
       <Text className="text-sm">{t('reports.private')}</Text>
-    </View>
+    </Question>
   );
 }

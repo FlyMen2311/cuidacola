@@ -8,6 +8,7 @@ import { EmptyState, ErrorState, Loading } from '../../components/states';
 import { Actions } from '../../components/ui/actions';
 import { Button } from '../../components/ui/button';
 import { Field } from '../../components/ui/field';
+import { useAsked } from '../../components/ui/question';
 import { Text } from '../../components/ui/text';
 import { period } from '../bookings/calendar';
 import { moment } from '../disputes/api';
@@ -20,6 +21,7 @@ import {
   useReportFile,
   useReportQueue,
 } from './api';
+import { ConfirmDecision } from './confirm-decision';
 import { type Duration, DurationPicker, MONTH, untilOf } from './duration';
 import { LiftSuspension } from './lift-suspension';
 
@@ -204,6 +206,7 @@ function Decide({ id, onDecided }: { id: string; onDecided: () => void }) {
   const [duration, setDuration] = useState<Duration>(MONTH);
   const [reason, setReason] = useState('');
   const [confirming, setConfirming] = useState(false);
+  const { question, back } = useAsked(confirming);
   const [failure, setFailure] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -219,10 +222,11 @@ function Decide({ id, onDecided }: { id: string; onDecided: () => void }) {
     setBusy(true);
     const until = outcome === 'suspension' ? untilOf(duration) : null;
     const failed = await decideAboutReport(id, { outcome, reason: reason.trim(), until });
-    setBusy(false);
     setFailure(failed);
-    setConfirming(false);
+    // The question stays until the decision is seen: the button that opened it does not come back for a moment.
     if (!failed || failed === 'decisionAlready') await onDecided();
+    setBusy(false);
+    setConfirming(false);
   };
 
   return (
@@ -273,23 +277,17 @@ function Decide({ id, onDecided }: { id: string; onDecided: () => void }) {
         </Text>
       ) : null}
       {confirming ? (
-        <View className="gap-2 rounded-control bg-coral-soft p-3">
-          <Text accessibilityRole="alert" className="text-ink">
-            {t('admin.reports.confirm', { outcome: t(`admin.reports.outcome.${outcome}`) })}
-          </Text>
-          <Actions
-            primary={<Button label={t('admin.reports.confirmYes')} loading={busy} onPress={send} />}
-            secondary={
-              <Button
-                variant="ghost"
-                label={t('admin.reports.confirmNo')}
-                onPress={() => setConfirming(false)}
-              />
-            }
-          />
-        </View>
+        <ConfirmDecision
+          ref={question}
+          says={t('admin.reports.confirm', { outcome: t(`admin.reports.outcome.${outcome}`) })}
+          yes={t('admin.reports.confirmYes')}
+          no={t('admin.reports.confirmNo')}
+          busy={busy}
+          onYes={send}
+          onNo={() => setConfirming(false)}
+        />
       ) : (
-        <Actions primary={<Button label={t('admin.reports.now')} onPress={begin} />} />
+        <Actions primary={<Button ref={back} label={t('admin.reports.now')} onPress={begin} />} />
       )}
     </View>
   );

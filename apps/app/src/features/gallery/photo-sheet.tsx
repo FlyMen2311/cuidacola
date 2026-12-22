@@ -2,14 +2,15 @@ import ArrowLeft from 'lucide-react-native/icons/arrow-left';
 import ArrowRight from 'lucide-react-native/icons/arrow-right';
 import Star from 'lucide-react-native/icons/star';
 import Trash from 'lucide-react-native/icons/trash-2';
-import { type ComponentType, useState } from 'react';
+import { type ComponentType, type Ref, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Image, View } from 'react-native';
+import { Image, View, type ViewInstance } from 'react-native';
 
 import { PressableScale } from '../../components/motion';
 import { Badge } from '../../components/ui/badge';
 import { Button } from '../../components/ui/button';
 import { Field } from '../../components/ui/field';
+import { Question, useAsked } from '../../components/ui/question';
 import { Sheet } from '../../components/ui/sheet';
 import { Text } from '../../components/ui/text';
 import { useThemeColor } from '../../hooks/use-theme-color';
@@ -19,12 +20,14 @@ import type { GalleryPhoto } from './use-gallery';
 const MAX_CAPTION = 100;
 
 function Control({
+  ref,
   label,
   icon: Icon,
   danger,
   disabled,
   onPress,
 }: {
+  ref?: Ref<ViewInstance>;
   label: string;
   icon: ComponentType<{ size: number; color: string }>;
   danger?: boolean;
@@ -34,6 +37,7 @@ function Control({
   const color = useThemeColor(danger ? 'danger' : 'forest');
   return (
     <PressableScale
+      ref={ref}
       accessibilityRole="button"
       accessibilityState={{ disabled }}
       disabled={disabled}
@@ -76,6 +80,7 @@ export function PhotoSheet({
   const { t } = useTranslation();
   const [caption, setCaption] = useState(photo.caption ?? '');
   const [confirming, setConfirming] = useState(false);
+  const { question, back } = useAsked(confirming);
   const place = t('gallery.photo', { n: index + 1, total });
   const changed = caption.trim() !== (photo.caption ?? '');
 
@@ -144,7 +149,7 @@ export function PhotoSheet({
           ) : null}
         </View>
         {confirming ? (
-          <View className="gap-2">
+          <Question ref={question} label={t('gallery.remove')}>
             <Button
               variant="danger"
               label={t('gallery.confirmRemove')}
@@ -152,10 +157,11 @@ export function PhotoSheet({
               onPress={onRemove}
             />
             <Button variant="ghost" label={t('data.cancel')} onPress={() => setConfirming(false)} />
-          </View>
+          </Question>
         ) : (
           <View className="-ml-3 flex-row">
             <Control
+              ref={back}
               icon={Trash}
               label={t('gallery.remove')}
               danger

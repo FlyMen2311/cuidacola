@@ -12,6 +12,7 @@ import { Screen } from '../components/screen';
 import { ErrorState, Loading } from '../components/states';
 import { Button } from '../components/ui/button';
 import { FormErrors } from '../components/ui/form-errors';
+import { Question, useAsked } from '../components/ui/question';
 import { Text } from '../components/ui/text';
 import { TextField } from '../components/ui/text-field';
 import { choosePhoto, deletePhoto, type PhotoFailure } from '../features/media/photo';
@@ -71,6 +72,7 @@ function PetForm({ id }: { id?: string }) {
   const [uploading, setUploading] = useState(false);
   const [confirming, setConfirming] = useState(false);
   const [erasing, setErasing] = useState(false);
+  const { question, back } = useAsked(confirming);
   const { control, handleSubmit, formState, clearErrors } = useForm({
     resolver: zodResolver(petSchema),
     defaultValues: written(),
@@ -140,7 +142,7 @@ function PetForm({ id }: { id?: string }) {
 
   const deleting =
     pet && confirming ? (
-      <View className="gap-2">
+      <Question ref={question} label={t('pets.delete')}>
         <FormErrors failure={failed('delete')} />
         <View className="flex-row flex-wrap gap-2">
           <Button
@@ -158,9 +160,14 @@ function PetForm({ id }: { id?: string }) {
             }}
           />
         </View>
-      </View>
+      </Question>
     ) : pet ? (
-      <Button variant="critical" label={t('pets.delete')} onPress={() => setConfirming(true)} />
+      <Button
+        ref={back}
+        variant="critical"
+        label={t('pets.delete')}
+        onPress={() => setConfirming(true)}
+      />
     ) : null;
 
   // The same card in two parts on a phone and on a desktop (spec 026); a desktop adds beside it the card a sitter

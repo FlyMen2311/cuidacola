@@ -4,6 +4,7 @@ import { View } from 'react-native';
 
 import { Actions } from '../../components/ui/actions';
 import { Button } from '../../components/ui/button';
+import { Question, useAsked } from '../../components/ui/question';
 import { Text } from '../../components/ui/text';
 import { euros } from '../sitter/money';
 import { answer, type Booking, readCancellation } from './api';
@@ -30,6 +31,7 @@ export function CancelSection({
   const [busy, setBusy] = useState<'reading' | 'cancelling' | null>(null);
   const [changed, setChanged] = useState(false);
   const [stuck, setStuck] = useState<string | null>(null);
+  const { question, back } = useAsked(preview !== null);
 
   /**
    * What can be tried again is said here, next to the button: the top of the booking is out of sight. The
@@ -90,6 +92,7 @@ export function CancelSection({
         <Actions
           primary={
             <Button
+              ref={back}
               variant="critical"
               label={t('bookings.cancel')}
               loading={busy === 'reading'}
@@ -119,17 +122,25 @@ export function CancelSection({
           : 'part';
 
   return (
-    <View className="gap-3 rounded-card bg-surface p-4 shadow-card" accessibilityRole="summary">
-      <Text variant="title">{t('cancel.title')}</Text>
-      {changed ? (
-        <Text accessibilityRole="alert" className="rounded-control bg-sun p-3 text-ink">
-          {t('cancel.changed')}
-        </Text>
-      ) : null}
-      <Text className="text-ink">{t(`cancel.money.${money}`, amounts)}</Text>
-      {preview.paid && mine === 'owner' && preview.holdsUntil ? (
-        <Text className="text-sm">{t('cancel.until', amounts)}</Text>
-      ) : null}
+    <Question
+      ref={question}
+      native="summary"
+      className="rounded-card bg-surface p-4 shadow-card"
+      says={
+        <>
+          <Text variant="title">{t('cancel.title')}</Text>
+          {changed ? (
+            <Text accessibilityRole="alert" className="rounded-control bg-sun p-3 text-ink">
+              {t('cancel.changed')}
+            </Text>
+          ) : null}
+          <Text className="text-ink">{t(`cancel.money.${money}`, amounts)}</Text>
+          {preview.paid && mine === 'owner' && preview.holdsUntil ? (
+            <Text className="text-sm">{t('cancel.until', amounts)}</Text>
+          ) : null}
+        </>
+      }
+    >
       {notice}
       <Actions
         primary={
@@ -152,6 +163,6 @@ export function CancelSection({
           />
         }
       />
-    </View>
+    </Question>
   );
 }

@@ -1,11 +1,12 @@
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Platform, View, type ViewInstance } from 'react-native';
+import { View } from 'react-native';
 
 import { Actions } from '../../components/ui/actions';
 import { Button } from '../../components/ui/button';
 import { Field } from '../../components/ui/field';
 import { Fold } from '../../components/ui/fold';
+import { useAsked } from '../../components/ui/question';
 import { Text } from '../../components/ui/text';
 import { useReport } from '../reports/text-report-form';
 import { sendReply, sendReview, type useBookingReview } from './api';
@@ -35,10 +36,7 @@ export function ReviewForm({
   const [comment, setComment] = useState('');
   const [failure, setFailure] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const top = useRef<ViewInstance>(null);
-  useEffect(() => {
-    if (focused && Platform.OS === 'web') top.current?.focus();
-  }, [focused]);
+  const { question } = useAsked(focused);
 
   const submit = async () => {
     if (rating === 0) return setFailure('reviewNoRating');
@@ -50,7 +48,7 @@ export function ReviewForm({
   };
 
   return (
-    <View ref={top} tabIndex={-1} className="gap-3 outline-none web:scroll-my-24">
+    <View ref={question} tabIndex={-1} className="gap-3 outline-none web:scroll-my-24">
       <Text className="text-ink">
         {t(role === 'owner' ? 'reviews.askOwner' : 'reviews.askSitter')}
       </Text>
