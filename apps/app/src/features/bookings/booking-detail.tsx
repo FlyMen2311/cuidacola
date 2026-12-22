@@ -2,9 +2,9 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import Briefcase from 'lucide-react-native/icons/briefcase';
 import CalendarDays from 'lucide-react-native/icons/calendar-days';
 import Euro from 'lucide-react-native/icons/euro';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { View } from 'react-native';
+import { Platform, View, type ViewInstance } from 'react-native';
 
 import { Celebration } from '../../components/celebration';
 import { Rise } from '../../components/motion';
@@ -54,6 +54,7 @@ export function BookingDetail({
   const { t } = useTranslation();
   const router = useRouter();
   const [failure, setFailure] = useState<string | null>(null);
+  const now = useRef<ViewInstance>(null);
   const [busy, setBusy] = useState<string | null>(null);
   // Bumped when a dispute is opened or answered, so that the money reads itself again.
   const [moneyVersion, setMoneyVersion] = useState(0);
@@ -135,7 +136,7 @@ export function BookingDetail({
       ) : null}
       <Rise>
         <View className="gap-3 rounded-card bg-surface p-4 shadow-card">
-          <View className="gap-2">
+          <View ref={now} tabIndex={-1} className="gap-2 outline-none web:scroll-my-24">
             <StatusTag status={booking.status} />
             <Text variant="title" accessibilityRole="header" aria-level={2}>
               {t(`bookings.says.${says}`, { name })}
@@ -274,7 +275,15 @@ export function BookingDetail({
 
       <Fold label={t('bookings.help')}>
         {booking.choices.includes('cancelled') ? (
-          <CancelSection booking={booking} onDone={reload} onFailure={setFailure} />
+          <CancelSection
+            booking={booking}
+            onDone={async () => {
+              await reload();
+              // The section goes away with it: a screen reader is taken to how the booking is now.
+              if (Platform.OS === 'web') now.current?.focus();
+            }}
+            onFailure={setFailure}
+          />
         ) : null}
         {dispute ? null : disputeBlock}
         {/* Opened from here, it has gone to the top: whoever is here would not see it. */}
