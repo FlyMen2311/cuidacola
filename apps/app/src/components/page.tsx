@@ -9,13 +9,15 @@ import { useDesktop } from '../hooks/use-desktop';
 import { useThemeColor } from '../hooks/use-theme-color';
 import { PressableScale, Rise } from './motion';
 import { MAIN_ID } from './skip-link';
-import { LightStatusIcons, StatusGround, useHeaderIcons } from './status-icons';
+import { LightStatusIcons, TopBar, useHeaderIcons } from './status-icons';
 import { SafeArea } from './ui/safe-area';
 import { Text } from './ui/text';
 
 type Props = {
   /** A short title next to the back button; the page says the rest itself. */
   title?: string;
+  /** The name the bar of a phone shows once the hero has gone, when there is no `title`. */
+  barTitle?: string;
   /** Where the back button leads; the welcome screen by default. */
   back?: Href | null;
   /** Picture or colour at the top, edge to edge. */
@@ -86,6 +88,7 @@ export function BackButton({ back }: { back: Href | null }) {
  */
 export function Page({
   title,
+  barTitle,
   back = '/',
   hero,
   photo,
@@ -132,7 +135,7 @@ export function Page({
         className="flex-1"
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       >
-        {hero && icons.over ? <LightStatusIcons /> : null}
+        {hero && icons.over && !icons.covered ? <LightStatusIcons /> : null}
         <ScrollView
           {...icons.scroll}
           keyboardShouldPersistTaps="handled"
@@ -206,7 +209,7 @@ export function Page({
             </View>
           ) : null}
         </ScrollView>
-        {hero && !icons.over ? <StatusGround /> : null}
+        {hero && icons.covered ? <TopBar title={barTitle ?? title} className="lg:hidden" /> : null}
         {hero ? (
           <View
             pointerEvents="box-none"

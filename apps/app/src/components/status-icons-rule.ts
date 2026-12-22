@@ -16,3 +16,19 @@ export function underHeader({
 }): boolean {
   return header === 0 || header - OVERLAP - scrolled > inset / 2;
 }
+
+/** The back button: 12 from the top of the safe area and 48 tall. */
+const BUTTON_FOOT = 60;
+
+/** Whether the page has scrolled up to the floating back button and would pass under it. */
+export function pastButton({
+  scrolled,
+  header,
+  inset,
+}: {
+  scrolled: number;
+  header: number;
+  inset: number;
+}): boolean {
+  return header > 0 && header - OVERLAP - scrolled <= inset + BUTTON_FOOT;
+}

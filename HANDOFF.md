@@ -3,9 +3,9 @@
 - Folder: `~/Projects/cuidacola` inside WSL, the only copy. The old one in `C:\Projects\cuidacola` is emptied (2026-12-18);
   Windows kept the empty folder locked, so the owner removes it by hand.
   From Windows: `\\wsl.localhost\Ubuntu\home\litvi\Projects\cuidacola`; `code .` there opens VS Code.
-- Branch: `docs/close-027-movimiento`.
+- Branch: `fix/top-bar`.
 - Spec: 027 «Movimiento» is done (#251–#254, fixes #255 and #256).
-- Last task done: 027 T006, the close, with a pass on the Android emulator.
+- Last task done: a bar with the back button and the name on phones once the header has gone (sin spec).
 - Before: 025 T005. The sitter page header always shows the avatar at `hero` size (96 px phone, 128 px desktop) to the
   left of the name, crossing the foot of the green band or the gallery; `Page` gains `flush` so the cream sheet starts straight
   under the hero (`lg:rounded-t-card` on the hero when there is an aside). New browser journey

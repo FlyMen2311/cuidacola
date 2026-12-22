@@ -147,6 +147,7 @@ function Profile({ sitter }: { sitter: PublicSitter }) {
   return (
     <Page
       back="/search"
+      barTitle={`${sitter.firstName} ${sitter.lastInitial}.`}
       photo={home}
       flush
       hero={

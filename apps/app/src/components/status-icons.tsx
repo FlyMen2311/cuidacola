@@ -1,9 +1,10 @@
 import { useIsFocused } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useRef, useState } from 'react';
-import { type LayoutChangeEvent, Platform, type ScrollViewProps, View } from 'react-native';
+import { type LayoutChangeEvent, type ScrollViewProps, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { underHeader } from './status-icons-rule';
+import { pastButton, underHeader } from './status-icons-rule';
+import { Text } from './ui/text';
 
 /**
  * Light clock and battery for a screen with a dark top (spec 020, D12). The screens under this one
@@ -24,20 +25,42 @@ export function StatusGround() {
   ) : null;
 }
 
+/** The same ground, tall enough for the back button, with the name of the screen beside it. */
+export function TopBar({ title, className = '' }: { title?: string; className?: string }) {
+  const inset = useSafeAreaInsets().top;
+  return (
+    <View
+      testID="top-bar"
+      style={{ paddingTop: inset + 12 }}
+      className={`absolute inset-x-0 top-0 bg-cream pb-3 shadow-card ${className}`}
+    >
+      <View className="min-h-12 w-full max-w-md justify-center self-center pr-5 pl-20">
+        <Text variant="title" numberOfLines={1}>
+          {title}
+        </Text>
+      </View>
+    </View>
+  );
+}
+
 /** For a dark header that scrolls away with the page: light over it, dark once it is gone. */
 export function useHeaderIcons() {
   const inset = useSafeAreaInsets().top;
   const header = useRef(0);
   const [over, setOver] = useState(true);
-  const onScroll: ScrollViewProps['onScroll'] = ({ nativeEvent }) =>
-    setOver(underHeader({ scrolled: nativeEvent.contentOffset.y, header: header.current, inset }));
+  const [covered, setCovered] = useState(false);
+  const onScroll: ScrollViewProps['onScroll'] = ({ nativeEvent }) => {
+    const at = { scrolled: nativeEvent.contentOffset.y, header: header.current, inset };
+    setOver(underHeader(at));
+    setCovered(pastButton(at));
+  };
 
   return {
     over,
+    covered,
     measure: ({ nativeEvent }: LayoutChangeEvent) => {
       header.current = nativeEvent.layout.height;
     },
-    // A browser has no status bar to keep up with.
-    scroll: Platform.OS === 'web' ? {} : { onScroll, scrollEventThrottle: 16 },
+    scroll: { onScroll, scrollEventThrottle: 16 },
   };
 }
