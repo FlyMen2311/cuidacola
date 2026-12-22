@@ -9,7 +9,7 @@ import { Text } from './text';
 const button = tv({
   slots: {
     base: 'min-h-13 flex-row items-center justify-center rounded-full px-6',
-    label: 'font-heading text-base',
+    label: 'shrink text-center font-heading text-base',
   },
   variants: {
     variant: {

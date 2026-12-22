@@ -22,14 +22,15 @@ export function Fold({ label, value, bare = false, children }: Props) {
   const [open, setOpen] = useState(false);
   const gradual = useGradual('transform');
   return (
-    // Bare, the 44 px to tap overlap the label above, so that the line sits as close as plain text.
+    // Bare, the room over the text (part of the 44 px to tap) overlaps the label above, so that the line sits as close as
+    // plain text. It is a padding, so that it is still there when the value goes to a second line.
     <View className={bare ? '-mt-2.5' : 'rounded-card bg-surface px-4 py-1 shadow-card'}>
       <PressableScale
         accessibilityRole="button"
         accessibilityState={{ expanded: open }}
         aria-expanded={open}
         onPress={() => setOpen(!open)}
-        className={`flex-row items-center gap-3 ${bare ? 'min-h-11' : 'min-h-14'}`}
+        className={`flex-row items-center gap-3 ${bare ? 'min-h-11 py-2' : 'min-h-14'}`}
       >
         {bare ? (
           <View className="flex-1 flex-row flex-wrap items-center gap-x-2">

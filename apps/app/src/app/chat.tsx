@@ -186,7 +186,7 @@ function Conversation({ id }: { id: string }) {
                           }}
                           className="min-h-12 justify-center rounded-full border border-line bg-surface px-5 hover:bg-forest-soft"
                         >
-                          <Text className="font-semibold text-ink">{text}</Text>
+                          <Text className="text-center font-semibold text-ink">{text}</Text>
                         </PressableScale>
                       );
                     })}

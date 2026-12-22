@@ -48,7 +48,7 @@ export function DatePicker({ value, rules, onChange }: Props) {
     <View className="gap-1 rounded-card bg-surface p-3 shadow-card">
       <View className="flex-row items-center justify-between">
         {arrow(-1, ChevronLeft)}
-        <Text variant="title" aria-live={web ? 'polite' : undefined}>
+        <Text variant="title" className="shrink text-center" aria-live={web ? 'polite' : undefined}>
           {monthName(month)}
         </Text>
         {arrow(1, ChevronRight)}
