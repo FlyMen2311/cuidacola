@@ -382,10 +382,6 @@
     "distance_other": "A {{count}} km",
     "gone": "Este perfil ya no está",
     "facts": {
-      "pets": "Animales que cuida",
-      "dogSizes": "Tamaño de los perros",
-      "maxPets": "Animales a la vez",
-      "weekdays": "Días disponibles",
       "upTo": "Hasta {{count}} a la vez",
       "everyDay": "Todos los días"
     },
@@ -400,7 +396,6 @@
     "thisArea": "Buscar en esta zona",
     "searching": "Buscando…",
     "mapArea": "Zona del mapa",
-    "summaryAny": "Todo",
     "noneTitle": "Nadie por aquí todavía",
     "mapLabel": "Mapa de resultados",
     "viewList": "Lista",
@@ -1038,9 +1033,7 @@
       "add": "Añadir foto",
       "adding": "Subiendo…",
       "remove": "Quitar esta foto",
-      "open": "Ver foto {{n}} a tamaño completo",
-      "mine": "Tuyas",
-      "theirs": "De la otra parte"
+      "open": "Ver foto {{n}} a tamaño completo"
     },
     "askReview": "Pedir una revisión",
     "reviewHint": "Si no estás de acuerdo, puedes pedir una sola vez que otra persona del equipo lo vuelva a mirar. Su decisión será definitiva."
