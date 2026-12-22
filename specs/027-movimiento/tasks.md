@@ -7,7 +7,7 @@ Cada tarea es una PR. Primero su prueba, vista fallar; después el código.
 
 ## Historia 1: Lo que haces se nota (P1)
 
-- [ ] T002 [US1] `SavedNotice` y `useSaved()` (D1), y guardar perfil, oferta y mascota lo enseñan (D2). Prueba: tras guardar sale
+- [x] T002 [US1] `SavedNotice` y `useSaved()` (D1), y guardar perfil, oferta y mascota lo enseñan (D2). Prueba: tras guardar sale
       «Guardado» como `status` y a los tres segundos se ha ido; dos guardados seguidos dan un solo aviso.
 - [ ] T003 [US1] `Bounce` (D1); chat, estrellas y elegir (D2). Prueba: la estrella tocada y el dibujo elegido rebotan; con
       «reducir movimiento» no; un primer mensaje sugerido se va al escribir.

@@ -83,7 +83,8 @@
     "home": "Volver al inicio",
     "goToSignIn": "Ir a entrar",
     "loading": "Cargando",
-    "retry": "Reintentar"
+    "retry": "Reintentar",
+    "saved": "Guardado"
   },
   "errors": {
     "required": "Este campo es obligatorio",

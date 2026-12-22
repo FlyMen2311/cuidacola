@@ -5,6 +5,7 @@ import { useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
+import { useSaved } from '../components/saved-notice';
 import { Screen } from '../components/screen';
 import { Loading } from '../components/states';
 import { Button } from '../components/ui/button';
@@ -59,6 +60,7 @@ function OfferForm({ me, offer }: { me: Me; offer: Offer | null }) {
   const desktop = useDesktop();
   const { t } = useTranslation();
   const router = useRouter();
+  const said = useSaved();
   const [failure, setFailure] = useState<string | null>(null);
   const service = (cents: number | null | undefined) => ({
     on: Boolean(cents),
@@ -90,6 +92,7 @@ function OfferForm({ me, offer }: { me: Me; offer: Offer | null }) {
       weekdays: weekdays.map(Number),
     });
     if ('failure' in saved) return setFailure(saved.failure);
+    said();
     router.dismissTo('/account');
   });
 

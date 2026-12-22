@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
 import { PressableScale } from '../components/motion';
+import { useSaved } from '../components/saved-notice';
 import { Screen } from '../components/screen';
 import { Loading } from '../components/states';
 import { Button } from '../components/ui/button';
@@ -54,6 +55,7 @@ function Load() {
 function PetForm({ pet, reload }: { pet?: Pet; reload: () => Promise<void> }) {
   const { t } = useTranslation();
   const router = useRouter();
+  const said = useSaved();
   const [failure, setFailure] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
   const [confirming, setConfirming] = useState(false);
@@ -79,6 +81,7 @@ function PetForm({ pet, reload }: { pet?: Pet; reload: () => Promise<void> }) {
       notes: notes.trim() || null,
     });
     if ('failure' in saved) return setFailure(saved.failure);
+    said();
     // A new pet stays on screen, so that its photo can be added.
     if (pet) router.dismissTo('/pets');
     else router.replace({ pathname: '/pet', params: { id: saved.data.id } });

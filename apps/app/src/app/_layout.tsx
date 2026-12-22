@@ -14,6 +14,7 @@ import { Platform, View } from 'react-native';
 
 import { DesktopNav } from '../components/desktop-nav';
 import { endFirstPaint } from '../components/motion';
+import { SavedProvider } from '../components/saved-notice';
 import { SkipLink } from '../components/skip-link';
 
 import { i18n } from '../i18n';
@@ -37,17 +38,19 @@ export default function Layout() {
       {/* Before the screens: the last one mounted wins, and a screen with a dark top has its own. */}
       <StatusBar style="dark" />
       <View className="flex-1">
-        <SkipLink />
-        <DesktopNav />
-        <View className="flex-1">
-          <Stack
-            screenOptions={{
-              headerShown: false,
-              animation: 'slide_from_right',
-              title: 'Cuidacola',
-            }}
-          />
-        </View>
+        <SavedProvider>
+          <SkipLink />
+          <DesktopNav />
+          <View className="flex-1">
+            <Stack
+              screenOptions={{
+                headerShown: false,
+                animation: 'slide_from_right',
+                title: 'Cuidacola',
+              }}
+            />
+          </View>
+        </SavedProvider>
       </View>
     </I18nextProvider>
   );
