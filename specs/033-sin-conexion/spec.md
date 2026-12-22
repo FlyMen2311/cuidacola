@@ -3,6 +3,7 @@
 Estado: **aprobada el 2026-12-22** por el product owner, con su plan.
 Enmienda aprobada por el product owner el 2026-12-22: las partes de una reserva también dicen que no han cargado (historia 2), y la búsqueda
 se recuerda solo en la pestaña, sin el código postal en la dirección, como manda la 020 (historia 3).
+Segunda enmienda, aprobada el 2026-12-22: el aviso de una reserva nombra solo lo que puede existir (FR-004).
 Amplía la 002 («sin conexión: mensaje claro y opción de reintentar»).
 
 ## Qué y para qué
@@ -46,6 +47,8 @@ blanco, pero:
 - FR-002 Con la sesión cerrada en otro sitio o caducada no se sigue enseñando nada privado: solo se conserva si falló la conexión.
 - FR-003 El código postal buscado no sale en la dirección de la página (spec 020, D1). Se guarda solo en la pestaña y se borra al
   cerrarla o al cerrar sesión.
+- FR-004 El aviso de una reserva nombra solo lo que puede existir en ella: pendiente o rechazada, ni la disputa ni la valoración. La
+  disputa se llama «la ayuda con esta reserva», como el título de esa parte: leer «disputa» sin tener ninguna asusta.
 
 ## Fuera de alcance
 
