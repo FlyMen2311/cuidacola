@@ -1,6 +1,6 @@
 # Plan 034: Una pregunta que se oye
 
-Estado: **pendiente de que lo apruebe** el product owner.
+Estado: **aprobado el 2026-12-22** por el product owner.
 
 ## Decisiones
 

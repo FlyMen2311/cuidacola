@@ -1,6 +1,6 @@
 # Spec 034: Una pregunta que se oye
 
-Estado: **pendiente de que la apruebe** el product owner, con su plan.
+Estado: **aprobada el 2026-12-22** por el product owner, con su plan.
 Depende de la 010 (cancelaciones), la 011 (moderación) y la 031 (calendario que se oye), en uso.
 
 ## Qué y para qué
