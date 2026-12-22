@@ -1,6 +1,6 @@
 # Spec 028: Quién levanta una suspensión
 
-Estado: **pendiente de aprobación** del product owner. El 2026-12-22 pidió escribirla («si sigue»).
+Estado: **aprobada el 2026-12-22** por el product owner, con su plan. Ese día pidió escribirla («si sigue»).
 Depende de la 011 (denuncias, suspensiones y revisiones) y la 018 (denunciar una ficha), en uso.
 
 ## Qué y para qué

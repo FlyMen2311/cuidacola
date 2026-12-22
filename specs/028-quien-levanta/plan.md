@@ -1,6 +1,6 @@
 # Plan 028: Quién levanta una suspensión
 
-Estado: **pendiente de aprobación** del product owner.
+Estado: **aprobado el 2026-12-22** por el product owner, con la excepción de la versión de la API (V).
 
 ## Decisiones
 
