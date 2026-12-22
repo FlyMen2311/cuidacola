@@ -3,9 +3,9 @@
 - Folder: `~/Projects/cuidacola` inside WSL, the only copy. The old one in `C:\Projects\cuidacola` is emptied (2026-12-18);
   Windows kept the empty folder locked, so the owner removes it by hand.
   From Windows: `\\wsl.localhost\Ubuntu\home\litvi\Projects\cuidacola`; `code .` there opens VS Code.
-- Branch: `docs/033-offline`.
-- Spec: 033 «Cuando falla la conexión», approved on 2026-12-22 with its plan; next is T001. 032 is done.
-- Last task done: the springs of the bottom bar and of the celebration last what spec 027 says (400 ms) and no longer leave the screen (`SPRING`). Before it, 032: at 320 px, or with large text, the total of a booking no longer overlaps its label, the rows of the account keep one line and two-line texts are centred (`narrow.spec.js`). Before it, 031 (the calendar and the bottom bar say what is chosen on the web) and 030 (one frame for the team panel).
+- Branch: `feat/keep-what-was-loaded`.
+- Spec: 033 «Cuando falla la conexión», approved on 2026-12-22 with its plan; T001 done, next is T002. 032 is done.
+- Last task done: 033 T001: a check of the session or the account that fails no longer takes the screen away, and what was being written with it (`offline.spec.js`). Before it, the springs of the bottom bar and of the celebration last what spec 027 says (400 ms) and no longer leave the screen (`SPRING`). Before it, 032: at 320 px, or with large text, the total of a booking no longer overlaps its label, the rows of the account keep one line and two-line texts are centred (`narrow.spec.js`). Before it, 031 (the calendar and the bottom bar say what is chosen on the web) and 030 (one frame for the team panel).
 - Before: 025 T005. The sitter page header always shows the avatar at `hero` size (96 px phone, 128 px desktop) to the
   left of the name, crossing the foot of the green band or the gallery; `Page` gains `flush` so the cream sheet starts straight
   under the hero (`lg:rounded-t-card` on the hero when there is an aside). New browser journey
@@ -173,7 +173,7 @@
   In the app (not in a browser) the search loads the photos of all the cards of a page at once: still to do, see D2 and T012.
   Build the images with `docker compose build`: with a service name the containers keep the old code without saying so.
 - Next task: go on with the in-depth review, web and phone, ease of use first; write a spec for what is visible and wait for the owner to approve it. The rest waits for the owner: legal texts, Apple sign-in, the five-person test, a real phone and the launch tasks of 012.
-- Open: on 2026-12-22 the sign-up journey failed once on mobile web with `__d is not defined` (a script run before Metro's runtime); 10 repeats and the next full run passed. Cause unknown; if it shows again, read the trace CI keeps.
+- A browser journey may fail once with `__d is not defined`: its trace shows `ERR_NETWORK_CHANGED`. Chromium drops its downloads when the network of the machine changes, and Docker changes it when a container starts or stops. Seen on 2026-12-22 with two runs in parallel; the journey then passed 15 of 15 alone.
 - `pnpm check`: passes (181 app tests, 669 API tests, build); all the browser journeys pass on phone and desktop.
   `DEMO_TEST=1 pnpm --filter e2e test` passes its 4 demo tests. The local database holds several demo sets made before #237:
   the local search shows some sitters twice; that is only data on this machine.

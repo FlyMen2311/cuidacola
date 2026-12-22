@@ -29,8 +29,9 @@ export function SignedIn({
   const session = authClient.useSession();
 
   if (session.isPending) return <LoadingScreen back={back} title={title} />;
-  // A failed request is not the same as being signed out.
-  if (session.error)
+  // A failed request is not the same as being signed out, and what was already here stays (spec 033): with it goes what
+  // the person was writing. A session that is really over comes without data, so it does not stop here.
+  if (session.error && !session.data)
     return <Unavailable failure="offline" retry={() => session.refetch()} back={back} />;
   if (!session.data) return <Redirect href={linkError ? '/sign-in?expired=1' : '/sign-in'} />;
   return (
