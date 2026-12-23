@@ -11,6 +11,7 @@ import {
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { Platform } from 'react-native';
+import { useLatest } from '../../hooks/use-latest';
 
 import { sessionCookie } from '../auth/client';
 
@@ -30,7 +31,7 @@ export type Me = MeResponse;
 export type ProfileInput = SaveProfileData['body'];
 
 /** The translation key of what went wrong, or the data. */
-type Result<T> = { data: T } | { failure: 'offline' | 'unknown' };
+type Result<T> = { data: T } | { failure: 'offline' | 'unknown'; status?: number };
 
 export async function request<T>(
   call: () => Promise<{ data?: T; response?: Response }>,
@@ -38,7 +39,7 @@ export async function request<T>(
   try {
     const { data, response } = await call();
     if (data !== undefined) return { data };
-    return { failure: response ? 'unknown' : 'offline' };
+    return response ? { failure: 'unknown', status: response.status } : { failure: 'offline' };
   } catch {
     return { failure: 'offline' };
   }
@@ -71,9 +72,15 @@ export async function eraseAccount(): Promise<
 /** My account and profile, read again every time the screen comes back into view. */
 export function useMe() {
   const [state, setState] = useState<Result<Me> | null>(null);
+  const begin = useLatest();
   const reload = useCallback(async () => {
-    setState(await request(() => me()));
-  }, []);
+    const latest = begin();
+    const next = await request(() => me());
+    if (!latest()) return;
+    // What was already here stays when it cannot be read again (spec 033), except when the answer is that the session is over.
+    const stays = 'failure' in next && next.status !== 401;
+    setState((shown) => (stays && shown && 'data' in shown ? shown : next));
+  }, [begin]);
   useFocusEffect(
     useCallback(() => {
       reload();

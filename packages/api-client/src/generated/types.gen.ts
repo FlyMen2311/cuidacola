@@ -1561,7 +1561,9 @@ export type DecideReportResponses = {
 export type DecideReportResponse = DecideReportResponses[keyof DecideReportResponses];
 
 export type LiftSuspensionData = {
-    body?: never;
+    body: {
+        reason: string;
+    };
     path: {
         id: string;
     };

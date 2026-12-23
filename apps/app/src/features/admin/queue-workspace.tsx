@@ -1,15 +1,12 @@
 import { Children, type ReactElement, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ScrollView, View } from 'react-native';
 
-import { Pet } from '../../components/illustrations/pet';
-import { Float, Rise } from '../../components/motion';
-import { MAIN_ID } from '../../components/skip-link';
+import { Rise } from '../../components/motion';
 import { EmptyState, ErrorState, Loading } from '../../components/states';
 import { Text } from '../../components/ui/text';
 import { moment } from '../disputes/api';
-import { AdminTabs } from './admin-tabs';
-import { FilePane } from './file-pane';
+import { AdminFrame } from './admin-frame';
+import type { AdminTabs } from './admin-tabs';
 
 /**
  * What people reported: on the left what waits, the oldest first, with what has a measure now under
@@ -42,17 +39,13 @@ export function QueueWorkspace({
   const { t } = useTranslation();
   const loaded = state && 'data' in state;
   return (
-    <View nativeID={MAIN_ID} role="main" tabIndex={-1} className="flex-1 bg-cream outline-none">
-      <View className="w-full max-w-page flex-1 flex-row self-center">
-        <ScrollView
-          className="w-[400px]"
-          style={{ flexGrow: 0, flexShrink: 0 }}
-          contentContainerClassName="gap-4 px-8 py-6"
-        >
-          <AdminTabs current={tab} />
-          <Text variant="headline" accessibilityRole="header">
-            {title}
-          </Text>
+    <AdminFrame
+      tab={tab}
+      title={title}
+      pick={pick}
+      file={Children.toArray(children).length > 0 ? children : undefined}
+      list={
+        <>
           {state && 'failure' in state ? (
             <ErrorState message={t(`errors.${state.failure}`)} retry={reload} />
           ) : null}
@@ -71,21 +64,9 @@ export function QueueWorkspace({
             </Text>
           ) : null}
           {measured}
-        </ScrollView>
-        <FilePane>
-          {Children.toArray(children).length > 0 ? (
-            children
-          ) : (
-            <View className="items-center gap-4 rounded-card bg-mist p-12">
-              <Float>
-                <Pet kind="dog" size={120} />
-              </Float>
-              <Text className="text-center text-base">{pick}</Text>
-            </View>
-          )}
-        </FilePane>
-      </View>
-    </View>
+        </>
+      }
+    />
   );
 }
 

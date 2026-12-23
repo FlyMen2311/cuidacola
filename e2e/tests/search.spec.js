@@ -104,15 +104,28 @@ test('the results come in the order chosen', async ({ page, playwright }) => {
   // The cards show the first names in the order the search gave them. How they are ordered is tested in the API.
   const inOrder = async (response) => {
     const { sitters } = await response.json();
-    const names = sitters.slice(0, 3).map((one) => `${one.firstName} ${one.lastInitial}.`);
+    // Only names that appear once: on a machine with the demo data there are several «Lucía M.».
+    const all = sitters.map((one) => `${one.firstName} ${one.lastInitial}.`);
+    const names = all.filter((name) => all.indexOf(name) === all.lastIndexOf(name)).slice(0, 3);
     expect(names.length).toBeGreaterThan(1);
-    const tops = [];
+    const cards = [];
     for (const name of names) {
       const card = page.getByRole('button', { name }).first();
       await expect(card).toBeVisible();
-      tops.push((await card.boundingBox()).y);
+      cards.push(await card.elementHandle());
     }
-    expect(tops).toEqual([...tops].sort((a, b) => a - b));
+    // The order of the page, which is the reading order: row by row on a desktop, where several
+    // cards share a row and are still rising into place, so their heights say nothing.
+    const following = await page.evaluate(
+      (all) =>
+        all.every(
+          (one, index) =>
+            index === 0 ||
+            Boolean(all[index - 1].compareDocumentPosition(one) & Node.DOCUMENT_POSITION_FOLLOWING),
+        ),
+      cards,
+    );
+    expect(following).toBe(true);
   };
 
   await page.goto('/');
@@ -271,7 +284,11 @@ test('search and open a sitter with only the keyboard', async ({ page, playwrigh
   await expect(page.getByRole('button', { name: 'Pedir reserva' }).first()).toBeFocused();
 });
 
-test('ask a sitter for a walk, and have it accepted', async ({ page, playwright }, testInfo) => {
+test('ask a sitter for a walk, and have it accepted', async ({
+  page,
+  playwright,
+  isMobile,
+}, testInfo) => {
   const name = `Rosa${unique()}`;
   const theirs = await playwright.request.newContext();
   await sitter(theirs, name, [1, 2, 3, 4, 5, 6, 7]);
@@ -303,13 +320,19 @@ test('ask a sitter for a walk, and have it accepted', async ({ page, playwright 
   await page.goto('/search');
   await page.getByRole('button', { name: `${name} S.` }).click();
   await page.getByRole('button', { name: 'Pedir reserva' }).click();
-  await page.getByRole('button', { name: 'Enviar solicitud' }).click();
-  await expect(page.getByText('Elige las fechas')).toBeVisible();
+  const send = page.getByRole('button', { name: 'Enviar solicitud' });
+  if (isMobile) {
+    await send.click();
+    await expect(page.getByText('Elige las fechas')).toBeVisible();
+  } else {
+    await expect(page.getByText('Elige los días', { exact: true })).toBeVisible();
+    await expect(send).toBeDisabled();
+  }
   // Next month, so that the day is ahead whenever this runs.
   await page.getByRole('button', { name: 'Mes siguiente' }).click();
   await page.getByRole('button', { name: /, 10 de / }).click();
-  await expect(page.getByText('Total: 9,50 €').filter({ visible: true })).toBeVisible();
-  await page.getByRole('button', { name: 'Enviar solicitud' }).click();
+  await expect(page.getByText('9,50 €').filter({ visible: true })).toBeVisible();
+  await send.click();
   // On a desktop the list of bookings is beside it, with the same status.
   await expect(page.getByText('Pendiente', { exact: true }).first()).toBeVisible();
   const url = page.url();
@@ -352,7 +375,7 @@ test('ask a sitter for a walk, and have it accepted', async ({ page, playwright 
   ).toBeVisible();
   await page.getByRole('button', { name: 'Pagar 9,50 €' }).click();
   // Where the money is, in a line; the whole of it, on tapping it.
-  await page.getByRole('button', { name: /^Total: 9,50 €\s*Retenido$/ }).click();
+  await page.getByRole('button', { name: /^9,50 €\s*Pago retenido$/ }).click();
   await expect(page.getByText('Pagado: 9,50 € retenidos')).toBeVisible();
   await expect(page.getByText('Confirmada', { exact: true }).first()).toBeVisible();
 
@@ -436,7 +459,10 @@ test('when the sitter cancels, the owner is told and can look for another', asyn
   const findAnother = page.getByRole('button', { name: 'Buscar otro cuidador' });
   await expect(findAnother).toBeVisible();
   const before = await findAnother.boundingBox();
-  await expect(page.getByRole('button', { name: /Pedir reserva$/ }).first()).toBeVisible();
+  // Each one is read with everything its card shows: who, where, how much and against what was agreed.
+  await expect(
+    page.getByRole('button', { name: /\w\. .*Valencia.*€.*(Mismo|más|menos)/ }).first(),
+  ).toBeVisible();
   await page.unroute(/\/substitutes/);
   const after = await findAnother.boundingBox();
   expect(Math.round(after.y)).toBe(Math.round(before.y));

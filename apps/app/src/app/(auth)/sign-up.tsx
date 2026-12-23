@@ -8,6 +8,7 @@ import { PetBadge } from '../../components/illustrations/pet-badge';
 import { Screen } from '../../components/screen';
 import { Button } from '../../components/ui/button';
 import { Checkbox } from '../../components/ui/checkbox';
+import { FormErrors } from '../../components/ui/form-errors';
 import { TextField } from '../../components/ui/text-field';
 import { signUp } from '../../features/auth/client';
 import { GoogleButton } from '../../features/auth/google-button';
@@ -24,7 +25,6 @@ export default function SignUp() {
   const { error, submit } = useSubmit();
   const [sentTo, setSentTo] = useState<string | null>(null);
   const [googleFailed, setGoogleFailed] = useState(false);
-  const shown = error ?? (googleFailed ? 'googleFailed' : null);
   const { control, handleSubmit, formState } = useForm({
     resolver: zodResolver(signUpSchema),
     defaultValues: { name: '', email: '', password: '', isAdult: false, acceptTerms: false },
@@ -56,7 +56,7 @@ export default function SignUp() {
       art={<PetBadge kind="dog" size={72} tone="sun" />}
       title={t('signUp.title')}
       subtitle={t('signUp.subtitle')}
-      error={shown && t(`errors.${shown}`)}
+      error={googleFailed ? t('errors.googleFailed') : null}
     >
       <GoogleButton
         next="/account"
@@ -86,6 +86,7 @@ export default function SignUp() {
       />
       <Checkbox control={control} name="isAdult" label={t('signUp.isAdult')} />
       <Checkbox control={control} name="acceptTerms" label={t('signUp.acceptTerms')} />
+      <FormErrors errors={formState.errors} failure={error} />
       <Button label={t('signUp.submit')} onPress={send} loading={formState.isSubmitting} />
       <Button
         variant="ghost"

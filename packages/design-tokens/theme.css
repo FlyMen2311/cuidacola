@@ -20,6 +20,9 @@
   --font-body: "PlusJakartaSans_400Regular";
   --font-semibold: "PlusJakartaSans_600SemiBold";
   --font-heading: "PlusJakartaSans_800ExtraBold";
+
+  /* Page titles from the desktop width up (spec 025, D4). */
+  --text-display: 32px;
 }
 
 @theme static {

@@ -2,12 +2,15 @@ import { type ReactNode, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
+import { Actions } from '../../components/ui/actions';
 import { Button } from '../../components/ui/button';
 import { Field } from '../../components/ui/field';
+import { useAsked } from '../../components/ui/question';
 import { Text } from '../../components/ui/text';
 import { moment } from '../disputes/api';
 import { ReasonPicker } from '../reports/reason-picker';
 import type { ProfileReason, ReviewReason } from '../reports/text-report';
+import { ConfirmDecision } from './confirm-decision';
 
 /** One block of the file of a reported text. */
 export function Card({ title, children }: { title: string; children: ReactNode }) {
@@ -124,6 +127,7 @@ export function DecisionForm<Outcome extends string>({
   const [outcome, setOutcome] = useState<Outcome | null>(only?.value ?? null);
   const [reason, setReason] = useState('');
   const [confirming, setConfirming] = useState(false);
+  const { question, back } = useAsked(confirming);
   const [failure, setFailure] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const chosen = options.find((one) => one.value === outcome);
@@ -138,10 +142,11 @@ export function DecisionForm<Outcome extends string>({
     if (!outcome) return;
     setBusy(true);
     const failed = await send(outcome, reason.trim());
-    setBusy(false);
     setFailure(failed);
-    setConfirming(false);
+    // The question stays until the decision is seen: the button that opened it does not come back for a moment.
     if (!failed || OLD.includes(failed)) await onDecided();
+    setBusy(false);
+    setConfirming(false);
   };
 
   return (
@@ -177,19 +182,17 @@ export function DecisionForm<Outcome extends string>({
         </Text>
       ) : null}
       {confirming && chosen ? (
-        <View className="gap-2 rounded-control bg-coral-soft p-3">
-          <Text accessibilityRole="alert" className="text-ink">
-            {t('admin.texts.confirm', { outcome: chosen.recorded })}
-          </Text>
-          <Button label={t('admin.texts.confirmYes')} loading={busy} onPress={save} />
-          <Button
-            variant="ghost"
-            label={t('admin.texts.confirmNo')}
-            onPress={() => setConfirming(false)}
-          />
-        </View>
+        <ConfirmDecision
+          ref={question}
+          says={t('admin.texts.confirm', { outcome: chosen.recorded })}
+          yes={t('admin.texts.confirmYes')}
+          no={t('admin.texts.confirmNo')}
+          busy={busy}
+          onYes={save}
+          onNo={() => setConfirming(false)}
+        />
       ) : (
-        <Button label={t('admin.texts.now')} onPress={begin} />
+        <Actions primary={<Button ref={back} label={t('admin.texts.now')} onPress={begin} />} />
       )}
     </Card>
   );

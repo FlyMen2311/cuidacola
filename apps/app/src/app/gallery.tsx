@@ -21,18 +21,23 @@ export const generateMetadata = () => noindex('Las fotos de mi casa');
 
 export default function GalleryScreen() {
   const { t } = useTranslation();
+  const back = useBack();
   return (
-    <SignedIn title={t('gallery.title')}>
+    <SignedIn back={back} title={t('gallery.title')}>
       {(me) => (me.profile?.sitterEnabled ? <Editor /> : <Redirect href="/account" />)}
     </SignedIn>
   );
 }
 
+/** It is opened from the offer and from the account: it goes back to where it came from. */
+function useBack() {
+  const { from } = useLocalSearchParams<{ from?: string }>();
+  return from === 'account' ? '/account' : '/sitter';
+}
+
 function Editor() {
   const { t } = useTranslation();
-  // It is opened from the offer and from the account: it goes back to where it came from.
-  const { from } = useLocalSearchParams<{ from?: string }>();
-  const back = from === 'account' ? '/account' : '/sitter';
+  const back = useBack();
   const { gallery, unread, reload, failure, busy, room, uploads, ...editor } = useGalleryEditor();
   const [said, setSaid] = useState('');
   const [openId, setOpenId] = useState<string | null>(null);

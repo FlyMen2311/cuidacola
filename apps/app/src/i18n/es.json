@@ -83,7 +83,10 @@
     "home": "Volver al inicio",
     "goToSignIn": "Ir a entrar",
     "loading": "Cargando",
-    "retry": "Reintentar"
+    "retry": "Reintentar",
+    "saved": "Guardado",
+    "checkForm": "Revisa lo que está en rojo.",
+    "and": "y"
   },
   "errors": {
     "required": "Este campo es obligatorio",
@@ -199,7 +202,10 @@
       "search": "Busco cuidador",
       "sitter": "Quiero cuidar",
       "both": "Las dos cosas"
-    }
+    },
+    "partWho": "Quién eres",
+    "partWhere": "Dónde estás",
+    "partContact": "Contacto"
   },
   "data": {
     "title": "Mis datos",
@@ -303,7 +309,7 @@
     "partDays": "Cuándo puedes"
   },
   "pets": {
-    "title": "Tus mascotas",
+    "title": "Mis mascotas",
     "mine": "Mis mascotas",
     "empty": "Descríbelas una vez y úsalas en cada reserva.",
     "add": "Añadir mascota",
@@ -378,10 +384,6 @@
     "distance_other": "A {{count}} km",
     "gone": "Este perfil ya no está",
     "facts": {
-      "pets": "Animales que cuida",
-      "dogSizes": "Tamaño de los perros",
-      "maxPets": "Animales a la vez",
-      "weekdays": "Días disponibles",
       "upTo": "Hasta {{count}} a la vez",
       "everyDay": "Todos los días"
     },
@@ -396,7 +398,6 @@
     "thisArea": "Buscar en esta zona",
     "searching": "Buscando…",
     "mapArea": "Zona del mapa",
-    "summaryAny": "Todo",
     "noneTitle": "Nadie por aquí todavía",
     "mapLabel": "Mapa de resultados",
     "viewList": "Lista",
@@ -423,6 +424,7 @@
     "noPets": "Para reservar necesitas una mascota que esta persona admita. Añádela o revisa su ficha.",
     "pickNights": "Entrada y salida",
     "pickDays": "Días (toca el primero y el último)",
+    "chooseDays": "Elige los días",
     "previousMonth": "Mes anterior",
     "nextMonth": "Mes siguiente",
     "forWhom": "Para quién",
@@ -477,6 +479,12 @@
       "expired": "Caducada: no se confirmó a tiempo."
     },
     "help": "Ayuda con esta reserva",
+    "detail": {
+      "service": "Servicio",
+      "dates": "Fechas",
+      "pet": "Mascota",
+      "total": "Total"
+    },
     "disputeAbove": "Tu disputa está al principio de esta reserva.",
     "findAnother": "Buscar otro cuidador",
     "substitutesTitle": "Cuidadores libres esas fechas",
@@ -486,10 +494,15 @@
     "sameTotal": "Mismo precio",
     "moreBy": "{{amount}} más",
     "lessBy": "{{amount}} menos",
-    "substituteLabel": "{{name}}, {{total}}. Pedir reserva",
     "payWaiting": "Falta el pago del dueño, que tiene hasta el {{when}}. No empieces el cuidado hasta que figure Confirmada.",
     "paidTitle": "¡Reserva confirmada!",
-    "paidBody": "El dinero queda retenido hasta que termine el cuidado."
+    "paidBody": "El dinero queda retenido hasta que termine el cuidado.",
+    "unread": "No hemos podido cargar {{parts}}. Inténtalo de nuevo.",
+    "part": {
+      "payment": "el pago",
+      "dispute": "la ayuda con esta reserva",
+      "review": "la valoración"
+    }
   },
   "chat": {
     "title": "Chat",
@@ -499,7 +512,20 @@
     "openUnread_other": "Leer {{count}} mensajes nuevos",
     "unread_one": "{{count}} mensaje sin leer",
     "unread_other": "{{count}} mensajes sin leer",
-    "empty": "Saluda y poneos de acuerdo.",
+    "empty": "Acordad los detalles antes del cuidado.",
+    "hello": "Saluda a {{name}}",
+    "starters": {
+      "owner": {
+        "days": "¿Qué días te vienen bien?",
+        "pet": "Te cuento cómo es mi mascota",
+        "meet": "¿Podemos conocernos antes?"
+      },
+      "sitter": {
+        "thanks": "¡Hola! Gracias por pensar en mí",
+        "pet": "¿Cómo es tu mascota?",
+        "meet": "¿Nos conocemos antes del cuidado?"
+      }
+    },
     "write": "Escribe un mensaje…",
     "send": "Enviar",
     "closed": "Esta conversación ya está cerrada.",
@@ -644,10 +670,11 @@
     },
     "short": {
       "unpaid": "Sin pagar",
-      "held": "Retenido",
+      "pending": "Pago pendiente",
+      "held": "Pago retenido",
       "frozen": "Retenido por la disputa",
-      "released": "Entregado",
-      "cancelledKept": "Entregado",
+      "released": "Entregado al cuidador",
+      "cancelledKept": "Entregado al cuidador",
       "refunded": "Devuelto",
       "partly_refunded": "Devuelto en parte"
     },
@@ -734,6 +761,9 @@
       "suspended": "Cuenta suspendida hasta que se levante",
       "suspendedUntil": "Cuenta suspendida hasta el {{date}}",
       "lift": "Levantar la suspensión",
+      "liftReason": "Por qué la levantas",
+      "liftHint": "Mínimo 20 caracteres. Queda guardado para siempre, y también que has sido tú. La persona suspendida no lo ve.",
+      "liftCancel": "Cancelar",
       "lifted": "Suspensión levantada",
       "fromRole": {
         "owner": "La hace un dueño",
@@ -1013,9 +1043,7 @@
       "add": "Añadir foto",
       "adding": "Subiendo…",
       "remove": "Quitar esta foto",
-      "open": "Ver foto {{n}} a tamaño completo",
-      "mine": "Tuyas",
-      "theirs": "De la otra parte"
+      "open": "Ver foto {{n}} a tamaño completo"
     },
     "askReview": "Pedir una revisión",
     "reviewHint": "Si no estás de acuerdo, puedes pedir una sola vez que otra persona del equipo lo vuelva a mirar. Su decisión será definitiva."
@@ -1070,7 +1098,8 @@
     "setUp": "Configurar cobros",
     "continue": "Continuar la configuración",
     "not_started": "Para recibir el dinero de tus reservas, indica a nuestro proveedor de pagos tus datos y la cuenta bancaria donde cobrar. Se hace una sola vez y los datos los guarda él, no Cuidacola.",
-    "active": "Todo listo: cobrarás en tu cuenta bancaria."
+    "active": "Todo listo: cobrarás en tu cuenta bancaria.",
+    "unread": "No hemos podido cargar tus cobros. Inténtalo de nuevo."
   },
   "measure": {
     "hiddenTitle": "Tu ficha está oculta",
@@ -1146,5 +1175,11 @@
     "close": "Cerrar las fotos",
     "previous": "Foto anterior",
     "next": "Foto siguiente"
+  },
+  "notFound": {
+    "title": "Esta página no existe",
+    "subtitle": "Puede que el enlace esté mal escrito o que la página ya no esté.",
+    "home": "Volver al inicio",
+    "search": "Buscar cuidador"
   }
 }

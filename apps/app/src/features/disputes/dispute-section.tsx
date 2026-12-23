@@ -3,8 +3,10 @@ import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
 import { PressableScale } from '../../components/motion';
+import { Actions } from '../../components/ui/actions';
 import { Button } from '../../components/ui/button';
 import { Field } from '../../components/ui/field';
+import { Question, useAsked } from '../../components/ui/question';
 import { Text } from '../../components/ui/text';
 import { euros } from '../sitter/money';
 import {
@@ -41,6 +43,7 @@ export function DisputeSection({
   const [text, setText] = useState('');
   const [failure, setFailure] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const { question, back } = useAsked(asking && !state?.dispute);
 
   if (!state) return null;
   const { dispute } = state;
@@ -48,11 +51,12 @@ export function DisputeSection({
   const done = async (failed: string | null) => {
     setFailure(failed);
     setBusy(false);
+    await reload();
+    // After it, so that the form gives way to the dispute and not to the button for a moment.
     if (!failed) {
       setAsking(false);
       setText('');
     }
-    await reload();
     onChanged();
   };
   const open = async () => {
@@ -86,7 +90,11 @@ export function DisputeSection({
 
   if (dispute) {
     return (
-      <View className="gap-3 rounded-card bg-surface p-4 shadow-card">
+      <View
+        ref={back}
+        tabIndex={-1}
+        className="gap-3 rounded-card bg-surface p-4 shadow-card outline-none web:scroll-my-24"
+      >
         <Text variant="title" accessibilityRole="header">
           {t('disputes.title')}
         </Text>
@@ -115,7 +123,9 @@ export function DisputeSection({
             </Text>
             {field(t('disputes.yourVersionLabel'))}
             {problem}
-            <Button label={t('disputes.respond')} loading={busy} onPress={answer} />
+            <Actions
+              primary={<Button label={t('disputes.respond')} loading={busy} onPress={answer} />}
+            />
           </>
         ) : !dispute.response && dispute.status === 'open' ? (
           <Text className="text-sm">
@@ -161,14 +171,18 @@ export function DisputeSection({
           <>
             <Text className="text-sm">{t('disputes.reviewHint')}</Text>
             {problem}
-            <Button
-              variant="secondary"
-              label={t('disputes.askReview')}
-              loading={busy}
-              onPress={async () => {
-                setBusy(true);
-                await done(await askReview(id));
-              }}
+            <Actions
+              primary={
+                <Button
+                  variant="secondary"
+                  label={t('disputes.askReview')}
+                  loading={busy}
+                  onPress={async () => {
+                    setBusy(true);
+                    await done(await askReview(id));
+                  }}
+                />
+              }
             />
           </>
         ) : null}
@@ -178,15 +192,29 @@ export function DisputeSection({
 
   if (!state.canOpen) return null;
   if (!asking) {
-    return <Button variant="ghost" label={t('disputes.open')} onPress={() => setAsking(true)} />;
+    return (
+      <Button
+        ref={back}
+        variant="ghost"
+        label={t('disputes.open')}
+        onPress={() => setAsking(true)}
+      />
+    );
   }
 
   return (
-    <View className="gap-3 rounded-card bg-surface p-4 shadow-card">
-      <Text variant="title" accessibilityRole="header">
-        {t('disputes.openTitle')}
-      </Text>
-      <Text className="text-sm">{t('disputes.intro')}</Text>
+    <Question
+      ref={question}
+      className="rounded-card bg-surface p-4 shadow-card"
+      says={
+        <>
+          <Text variant="title" accessibilityRole="header">
+            {t('disputes.openTitle')}
+          </Text>
+          <Text className="text-sm">{t('disputes.intro')}</Text>
+        </>
+      }
+    >
       <View accessibilityRole="radiogroup" className="gap-2">
         {REASONS.map((one) => (
           <PressableScale
@@ -205,15 +233,19 @@ export function DisputeSection({
       </View>
       {field(t('disputes.description'))}
       {problem}
-      <Button label={t('disputes.send')} loading={busy} onPress={open} />
-      <Button
-        variant="ghost"
-        label={t('disputes.cancel')}
-        onPress={() => {
-          setAsking(false);
-          setFailure(null);
-        }}
+      <Actions
+        primary={<Button label={t('disputes.send')} loading={busy} onPress={open} />}
+        secondary={
+          <Button
+            variant="ghost"
+            label={t('disputes.cancel')}
+            onPress={() => {
+              setAsking(false);
+              setFailure(null);
+            }}
+          />
+        }
       />
-    </View>
+    </Question>
   );
 }

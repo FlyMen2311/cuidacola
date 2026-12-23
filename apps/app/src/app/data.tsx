@@ -9,6 +9,8 @@ import { View } from 'react-native';
 
 import { Screen } from '../components/screen';
 import { Button } from '../components/ui/button';
+import { FormErrors } from '../components/ui/form-errors';
+import { Question, useAsked } from '../components/ui/question';
 import { Text } from '../components/ui/text';
 import { TextField } from '../components/ui/text-field';
 import { authClient } from '../features/auth/client';
@@ -24,15 +26,21 @@ export const generateMetadata = () => noindex('Mis datos');
 
 export default function Data() {
   const { t } = useTranslation();
-  return <SignedIn title={t('data.title')}>{(me) => <MyData email={me.account.email} />}</SignedIn>;
+  return (
+    <SignedIn back="/account" title={t('data.title')}>
+      {(me) => <MyData email={me.account.email} />}
+    </SignedIn>
+  );
 }
 
 function MyData({ email }: { email: string }) {
   const { t } = useTranslation();
   const router = useRouter();
   const [failure, setFailure] = useState<string | null>(null);
+  const [notSaved, setNotSaved] = useState<string | null>(null);
   const [downloading, setDownloading] = useState(false);
   const [confirming, setConfirming] = useState(false);
+  const { question, back } = useAsked(confirming);
   const forest = useThemeColor('forest');
   const danger = useThemeColor('danger');
   const { control, handleSubmit, formState, reset } = useForm({
@@ -43,9 +51,9 @@ function MyData({ email }: { email: string }) {
   const save = async () => {
     setDownloading(true);
     const result = await fetchMyData();
-    if ('failure' in result) setFailure(result.failure);
+    if ('failure' in result) setNotSaved(result.failure);
     else {
-      setFailure(null);
+      setNotSaved(null);
       await download('cuidacola-mis-datos.json', JSON.stringify(result.data, null, 2));
     }
     setDownloading(false);
@@ -72,7 +80,6 @@ function MyData({ email }: { email: string }) {
       back="/account"
       title={t('data.title')}
       subtitle={t('data.subtitle')}
-      error={failure && t(`errors.${failure}`)}
     >
       {/* On a desktop the two cards are as tall as each other; their buttons stay at their foot. */}
       <View className="gap-3 rounded-card bg-surface p-4 shadow-card lg:justify-between lg:p-6">
@@ -90,7 +97,10 @@ function MyData({ email }: { email: string }) {
             ))}
           </View>
         </View>
-        <Button label={t('data.download')} onPress={save} loading={downloading} />
+        <View className="gap-2">
+          <FormErrors failure={notSaved} />
+          <Button label={t('data.download')} onPress={save} loading={downloading} />
+        </View>
       </View>
 
       <View className="gap-3 rounded-card bg-surface p-4 shadow-card lg:p-6">
@@ -100,7 +110,7 @@ function MyData({ email }: { email: string }) {
         <Text>{t('data.deleteHint')}</Text>
         <Text className="text-sm">{t('data.kept')}</Text>
         {confirming ? (
-          <>
+          <Question ref={question} label={`${t('data.deleteHint')} ${t('data.confirm')}`}>
             <TextField
               control={control}
               name="password"
@@ -110,6 +120,7 @@ function MyData({ email }: { email: string }) {
               autoComplete="current-password"
               onSubmitEditing={() => erase()}
             />
+            <FormErrors failure={failure} />
             <Button
               variant="danger"
               label={t('data.confirmDelete')}
@@ -125,10 +136,11 @@ function MyData({ email }: { email: string }) {
                 setConfirming(false);
               }}
             />
-          </>
+          </Question>
         ) : (
           <View className="lg:mt-auto">
             <Button
+              ref={back}
               variant="critical"
               label={t('data.delete')}
               onPress={() => setConfirming(true)}
@@ -140,10 +152,13 @@ function MyData({ email }: { email: string }) {
   );
 }
 
-/** What a card is about, drawn: on a desktop only, where the cards are tall enough to want it. */
+/** What a card is about, drawn: downloading and deleting are told apart before reading. */
 function Mark({ tone, children }: { tone: string; children: ReactNode }) {
   return (
-    <View className={`hidden h-12 w-12 items-center justify-center rounded-full lg:flex ${tone}`}>
+    <View
+      testID="card-mark"
+      className={`h-12 w-12 items-center justify-center rounded-full ${tone}`}
+    >
       {children}
     </View>
   );

@@ -213,6 +213,16 @@ async function main() {
     console.error(`pnpm demo only runs against this machine, not ${API}.`);
     process.exit(1);
   }
+  // One set is enough: a second one would show every sitter twice in the search.
+  const [{ n }] = await database(
+    `select count(*)::int as n from "user" where email like 'demo-%@example.com'`,
+  );
+  if (n > 0 && !process.argv.includes('--again')) {
+    console.log(
+      `This machine already has the demo data (${n} accounts). For another set: pnpm demo --again`,
+    );
+    return;
+  }
   const sitters = [];
   for (const one of SITTERS) {
     const person = new Person();

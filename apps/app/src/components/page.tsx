@@ -1,6 +1,6 @@
 import { type Href, useRouter } from 'expo-router';
 import ChevronLeft from 'lucide-react-native/icons/chevron-left';
-import type { ReactNode } from 'react';
+import { type ComponentRef, type ReactNode, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -8,14 +8,17 @@ import { AccountNotices, AccountSide } from '../features/account/frame';
 import { useDesktop } from '../hooks/use-desktop';
 import { useThemeColor } from '../hooks/use-theme-color';
 import { PressableScale, Rise } from './motion';
+import { ScrollToProvider } from './scroll-to';
 import { MAIN_ID } from './skip-link';
-import { LightStatusIcons, useHeaderIcons } from './status-icons';
+import { LightStatusIcons, TopBar, useHeaderIcons } from './status-icons';
 import { SafeArea } from './ui/safe-area';
 import { Text } from './ui/text';
 
 type Props = {
   /** A short title next to the back button; the page says the rest itself. */
   title?: string;
+  /** The name the bar of a phone shows once the hero has gone, when there is no `title`. */
+  barTitle?: string;
   /** Where the back button leads; the welcome screen by default. */
   back?: Href | null;
   /** Picture or colour at the top, edge to edge. */
@@ -27,6 +30,11 @@ type Props = {
    * title), so that a form does not sit under a band that looks like a phone pasted on the page.
    */
   heroOnPhone?: boolean;
+  /**
+   * The content starts at the foot of the hero, with no rounded sheet over it (spec 025, D3), so
+   * that a header can cross the edge with its photo.
+   */
+  flush?: boolean;
   /** The line under the compact header of a desktop, when the hero (phones) carried it. */
   intro?: string;
   /** Fixed to the bottom, always in reach: the one thing to do on this page. */
@@ -81,10 +89,12 @@ export function BackButton({ back }: { back: Href | null }) {
  */
 export function Page({
   title,
+  barTitle,
   back = '/',
   hero,
   photo,
   heroOnPhone,
+  flush,
   intro,
   footer,
   aside,
@@ -98,6 +108,7 @@ export function Page({
   const desktop = useDesktop();
   const insets = useSafeAreaInsets();
   const icons = useHeaderIcons();
+  const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
 
   const backButton = <BackButton back={back} />;
 
@@ -126,8 +137,9 @@ export function Page({
         className="flex-1"
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       >
-        {hero && icons.over ? <LightStatusIcons /> : null}
+        {hero && icons.over && !icons.covered ? <LightStatusIcons /> : null}
         <ScrollView
+          ref={scroll}
           {...icons.scroll}
           keyboardShouldPersistTaps="handled"
           contentContainerClassName={`w-full max-w-md grow self-center pb-6 ${aside ? 'lg:max-w-page lg:flex-row lg:gap-8 lg:px-8 lg:pt-6' : `${wide ? 'sm:max-w-3xl ' : ''}${columns ? 'lg:max-w-4xl' : 'lg:max-w-xl'}`}`}
@@ -142,7 +154,7 @@ export function Page({
               <View
                 onLayout={icons.measure}
                 style={{ paddingTop: photo ? 0 : insets.top }}
-                className={`overflow-hidden ${photo ? 'bg-cream' : 'bg-forest'} ${aside ? 'lg:rounded-card' : ''} ${heroOnPhone ? 'lg:hidden' : ''}`}
+                className={`overflow-hidden ${photo ? 'bg-cream' : 'bg-forest'} ${aside ? (flush ? 'lg:rounded-t-card' : 'lg:rounded-card') : ''} ${heroOnPhone ? 'lg:hidden' : ''}`}
               >
                 {hero}
                 {photo && insets.top > 0 ? (
@@ -155,7 +167,7 @@ export function Page({
               </View>
             ) : null}
             <View
-              className={`gap-4 px-5 ${aside ? 'lg:px-0' : ''} ${hero ? `-mt-7 rounded-t-[28px] bg-cream pt-6 ${heroOnPhone ? 'lg:mt-0 lg:rounded-none lg:pt-3' : ''}` : 'pt-3'} ${columns ? 'lg:grid lg:grid-cols-2 lg:items-start lg:px-8' : ''}`}
+              className={`gap-4 px-5 ${aside ? 'lg:px-0' : ''} ${hero ? `bg-cream ${flush ? '' : '-mt-7 rounded-t-[28px] pt-6'} ${heroOnPhone ? 'lg:mt-0 lg:rounded-none lg:pt-3' : ''}` : 'pt-3'} ${columns ? 'lg:grid lg:grid-cols-2 lg:items-start lg:px-8' : ''}`}
             >
               {hero && !(heroOnPhone && desktop) ? null : (
                 <View
@@ -166,7 +178,7 @@ export function Page({
                     <Text
                       variant="title"
                       accessibilityRole="header"
-                      className="flex-1"
+                      className="flex-1 lg:text-display"
                       numberOfLines={2}
                     >
                       {title}
@@ -189,7 +201,7 @@ export function Page({
                   </View>
                 </Rise>
               ) : null}
-              {children}
+              <ScrollToProvider scroll={scroll}>{children}</ScrollToProvider>
             </View>
           </View>
           {aside ? (
@@ -200,6 +212,7 @@ export function Page({
             </View>
           ) : null}
         </ScrollView>
+        {hero && icons.covered ? <TopBar title={barTitle ?? title} className="lg:hidden" /> : null}
         {hero ? (
           <View
             pointerEvents="box-none"
@@ -273,7 +286,12 @@ function AccountPage({
           <View className="w-full max-w-xl gap-4">
             {title ? (
               <View className="min-h-12 justify-center">
-                <Text variant="title" accessibilityRole="header" numberOfLines={2}>
+                <Text
+                  variant="headline"
+                  accessibilityRole="header"
+                  numberOfLines={2}
+                  className="lg:text-display"
+                >
                   {title}
                 </Text>
               </View>

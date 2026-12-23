@@ -9,6 +9,7 @@ import { PressableScale, Rise, Skeleton } from '../../components/motion';
 import { Page } from '../../components/page';
 import { MAIN_ID } from '../../components/skip-link';
 import { EmptyState } from '../../components/states';
+import { Actions } from '../../components/ui/actions';
 import { Button } from '../../components/ui/button';
 import { ChipGroup } from '../../components/ui/chip-group';
 import { Text } from '../../components/ui/text';
@@ -16,6 +17,7 @@ import { TextField } from '../../components/ui/text-field';
 import { authClient } from '../../features/auth/client';
 import { myPostalCode } from '../../features/profile/api';
 import { findSitters, type Query, type Result } from '../../features/search/api';
+import { keepSearch, keptSearch } from '../../features/search/kept';
 import { AreaButton } from '../../features/search/map/area-button';
 import { MapScreen } from '../../features/search/map/map-screen';
 import type { Area } from '../../features/search/map/map-style';
@@ -25,6 +27,7 @@ import { searchSchema } from '../../features/search/schema';
 import { type ResultsView, ViewToggle } from '../../features/search/view-toggle';
 import { takeWish } from '../../features/search/wish';
 import { page } from '../../features/seo/site';
+import { isWriting } from '../../hooks/is-writing';
 import { useDesktop } from '../../hooks/use-desktop';
 import { useThemeColor } from '../../hooks/use-theme-color';
 
@@ -65,7 +68,7 @@ export default function Search() {
   // Where each card is in the list, so that a pin on the map can bring the list to its card.
   const rows = useRef<Record<string, number>>({});
   const list = useRef<ScrollViewInstance>(null);
-  const { control, handleSubmit, setValue, getValues } = useForm({
+  const { control, handleSubmit, setValue, getValues, reset } = useForm({
     resolver: zodResolver(searchSchema),
     defaultValues: {
       postalCode: '',
@@ -103,7 +106,15 @@ export default function Search() {
     });
   };
 
-  const search = handleSubmit((query) => run(query));
+  const from = {
+    link: `${asked.service ?? ''}/${asked.pet ?? ''}`,
+    who: session.data?.user.id ?? null,
+  };
+  const look = handleSubmit((query) => run(query));
+  const search = handleSubmit((query) => {
+    keepSearch(getValues(), from);
+    return run(query);
+  });
 
   // The same wishes, but around the part of the map in view instead of a postal code.
   const searchHere = () => {
@@ -123,15 +134,26 @@ export default function Search() {
   };
   useFocusEffect(useCallback(() => arrive.current(), []));
 
+  // Reloading the page brings back what was being looked at, once it is known who is here.
+  const known = !session.isPending;
+  // biome-ignore lint/correctness/useExhaustiveDependencies: once, on arriving.
+  useEffect(() => {
+    if (!known || getValues('postalCode')) return;
+    const kept = keptSearch(from);
+    if (!kept) return;
+    reset(kept);
+    look();
+  }, [known]);
+
   // Someone with a profile lands on the sitters around them.
   const signedIn = Boolean(session.data);
   // biome-ignore lint/correctness/useExhaustiveDependencies: once, when the session shows up.
   useEffect(() => {
     if (!signedIn) return;
     myPostalCode().then((postalCode) => {
-      if (!postalCode || getValues('postalCode')) return;
+      if (!postalCode || getValues('postalCode') || isWriting()) return;
       setValue('postalCode', postalCode);
-      search();
+      look();
     });
   }, [signedIn]);
 
@@ -191,6 +213,7 @@ export default function Search() {
           <TextField
             control={control}
             name="postalCode"
+            autoComplete="postal-code"
             label={t('search.postalCode')}
             keyboardType="number-pad"
             maxLength={5}
@@ -259,12 +282,16 @@ export default function Search() {
               ) : null}
             </>
           ) : null}
-          <Button
-            variant="ghost"
-            label={t(filtering ? 'search.fewer' : 'search.more')}
-            onPress={() => setFiltering(!filtering)}
+          <Actions
+            primary={<Button label={t('search.go')} onPress={() => search()} loading={loading} />}
+            secondary={
+              <Button
+                variant="ghost"
+                label={t(filtering ? 'search.fewer' : 'search.more')}
+                onPress={() => setFiltering(!filtering)}
+              />
+            }
           />
-          <Button label={t('search.go')} onPress={() => search()} loading={loading} />
         </View>
       ) : null}
       {loading && !found ? (
@@ -323,7 +350,7 @@ export default function Search() {
             contentContainerClassName="gap-4 px-8 py-6"
             keyboardShouldPersistTaps="handled"
           >
-            <Text variant="headline" accessibilityRole="header">
+            <Text variant="headline" accessibilityRole="header" className="lg:text-display">
               {t('search.title')}
             </Text>
             {failure ? (

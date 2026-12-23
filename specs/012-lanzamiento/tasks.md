@@ -18,7 +18,7 @@ Quién: **yo** lo hago sin más; **tú** es de tu cuenta, tarjeta o firma; **amb
       Ese usuario no es el dueño de las tablas ni superusuario: las migraciones (servicio `migrate`) usan la cuenta dueña y la API
       otra, con nombre fijo, solo con `SELECT`, `INSERT`, `UPDATE` y `DELETE`, y sin `UPDATE`, `DELETE` ni `TRUNCATE` en las tablas
       de solo inserción, las que llevan disparadores `*_no_change` (hoy `ledger_entry`, `dispute_decision`, `report_decision`,
-      `appeal_decision` y `text_decision`; la lista sale de las migraciones, no de memoria). Comprobado el 2026-12-18 con
+      `appeal_decision`, `text_decision` y `suspension_lift`; la lista sale de las migraciones, no de memoria). Comprobado el 2026-12-18 con
       nuestra imagen: el dueño, aunque no sea superusuario, puede desactivar sus disparadores sin migración, y la otra cuenta no
       (revisión de seguridad de la 022, T008). Los permisos de las tablas nuevas, con `ALTER DEFAULT PRIVILEGES`; cada migración que
       cree una tabla de solo inserción le quita esos tres a la API. `compose.yaml` hace lo mismo, para que las pruebas lo cubran.

@@ -4,7 +4,8 @@ import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
 import { PetBadge } from '../../components/illustrations/pet-badge';
-import { PressableScale } from '../../components/motion';
+import { Bounce, PressableScale } from '../../components/motion';
+import { useChoiceRef } from '../../components/scroll-to';
 import { Text } from '../../components/ui/text';
 import { useThemeColor } from '../../hooks/use-theme-color';
 
@@ -26,6 +27,7 @@ function Radios<T extends FieldValues>({
   children: (choose: (value: string) => void, chosen: string) => React.ReactNode;
 }) {
   const { t } = useTranslation();
+  const choiceRef = useChoiceRef();
   return (
     <Controller
       control={control}
@@ -33,7 +35,13 @@ function Radios<T extends FieldValues>({
       render={({ field, fieldState }) => (
         <View className="gap-2">
           <Text variant="label">{label}</Text>
-          <View accessibilityRole="radiogroup" accessibilityLabel={label} className={className}>
+          <View
+            ref={choiceRef(field.ref)}
+            tabIndex={-1}
+            accessibilityRole="radiogroup"
+            accessibilityLabel={label}
+            className={`outline-none ${className}`}
+          >
             {children(field.onChange, field.value as string)}
           </View>
           {fieldState.error ? (
@@ -71,13 +79,15 @@ export function SpeciesPicker<T extends FieldValues>(props: Props<T>) {
                 on ? 'border-forest bg-forest-soft' : 'border-line/40 bg-surface hover:bg-cream'
               }`}
             >
-              {value === 'other' ? (
-                <View className="h-14 w-14 items-center justify-center rounded-full bg-mist">
-                  <Plus size={24} color={forest} />
-                </View>
-              ) : (
-                <PetBadge kind={value} size={56} tone={on ? 'sun' : 'soft'} />
-              )}
+              <Bounce value={on}>
+                {value === 'other' ? (
+                  <View className="h-14 w-14 items-center justify-center rounded-full bg-mist">
+                    <Plus size={24} color={forest} />
+                  </View>
+                ) : (
+                  <PetBadge kind={value} size={56} tone={on ? 'sun' : 'soft'} />
+                )}
+              </Bounce>
               <Text className={`font-semibold ${on ? 'text-forest-deep' : 'text-ink'}`}>
                 {t(`pets.species.${value}`)}
               </Text>

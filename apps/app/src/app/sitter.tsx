@@ -1,14 +1,16 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Redirect, useRouter } from 'expo-router';
-import { type ReactNode, useState } from 'react';
+import { type ReactNode, useEffect, useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
+import { useSaved } from '../components/saved-notice';
 import { Screen } from '../components/screen';
-import { Loading } from '../components/states';
+import { ErrorState, Loading } from '../components/states';
 import { Button } from '../components/ui/button';
 import { ChipGroup } from '../components/ui/chip-group';
+import { FormErrors } from '../components/ui/form-errors';
 import { Text } from '../components/ui/text';
 import { TextField } from '../components/ui/text-field';
 import { GalleryCard } from '../features/gallery/gallery-card';
@@ -32,55 +34,57 @@ export const generateMetadata = () => noindex('Mi oferta de cuidador');
 export default function Sitter() {
   const { t } = useTranslation();
   return (
-    <SignedIn title={t('offer.title')}>
-      {(me) => (me.profile?.sitterEnabled ? <Load me={me} /> : <Redirect href="/account" />)}
+    <SignedIn back="/account" title={t('offer.title')}>
+      {(me) => (me.profile?.sitterEnabled ? <OfferForm me={me} /> : <Redirect href="/account" />)}
     </SignedIn>
   );
 }
 
-function Load({ me }: { me: Me }) {
-  const { t } = useTranslation();
-  const state = useMyOffer();
+const service = (cents: number | null | undefined) => ({
+  on: Boolean(cents),
+  price: cents ? typed(cents) : '',
+});
+const written = (offer: Offer | null) => ({
+  description: offer?.description ?? '',
+  services: {
+    boarding: service(offer?.prices.boarding),
+    visits: service(offer?.prices.visits),
+    walks: service(offer?.prices.walks),
+  },
+  pets: offer?.pets ?? [],
+  dogSizes: offer?.dogSizes ?? [],
+  maxPets: String(offer?.maxPets ?? 1),
+  weekdays: offer?.weekdays.map(String) ?? [],
+});
 
-  if (state && 'data' in state) return <OfferForm me={me} offer={state.data.offer} />;
-  return (
-    <Screen
-      account
-      back="/account"
-      title={t('offer.title')}
-      error={state && t(`errors.${state.failure}`)}
-    >
-      {state ? null : <Loading />}
-    </Screen>
-  );
-}
-
-function OfferForm({ me, offer }: { me: Me; offer: Offer | null }) {
+/**
+ * One screen from the first moment, with the offer coming into it: a screen for loading and another for the
+ * form would make the menu beside them twice, and a click on it in between would be lost.
+ */
+function OfferForm({ me }: { me: Me }) {
   const desktop = useDesktop();
   const { t } = useTranslation();
   const router = useRouter();
+  const said = useSaved();
+  const { state, reload } = useMyOffer();
+  const loaded = state && 'data' in state ? state.data : null;
   const [failure, setFailure] = useState<string | null>(null);
-  const service = (cents: number | null | undefined) => ({
-    on: Boolean(cents),
-    price: cents ? typed(cents) : '',
-  });
-  const { control, handleSubmit, formState } = useForm({
+  const { control, handleSubmit, formState, clearErrors } = useForm({
     resolver: zodResolver(offerSchema),
-    defaultValues: {
-      description: offer?.description ?? '',
-      services: {
-        boarding: service(offer?.prices.boarding),
-        visits: service(offer?.prices.visits),
-        walks: service(offer?.prices.walks),
-      },
-      pets: offer?.pets ?? [],
-      dogSizes: offer?.dogSizes ?? [],
-      maxPets: String(offer?.maxPets ?? 1),
-      weekdays: offer?.weekdays.map(String) ?? [],
-    },
+    defaultValues: written(null),
+    values: loaded ? written(loaded.offer) : undefined,
+    resetOptions: { keepDirtyValues: true },
   });
+  // The values come in after the render that brings them: the fields wait for that one, because Android
+  // draws a text that changes later with its lines too close.
+  const [ready, setReady] = useState(false);
+  useEffect(() => setReady(Boolean(loaded)), [loaded]);
   const values = useWatch({ control });
   const takesDogs = (values.pets ?? []).includes('dog');
+  // Without dogs their sizes are not asked for: what was wrong with them is not either.
+  useEffect(() => {
+    if (!takesDogs) clearErrors('dogSizes');
+  }, [takesDogs, clearErrors]);
 
   const send = handleSubmit(async ({ services, weekdays, dogSizes, ...rest }) => {
     const saved = await storeOffer({
@@ -90,6 +94,7 @@ function OfferForm({ me, offer }: { me: Me; offer: Offer | null }) {
       weekdays: weekdays.map(Number),
     });
     if ('failure' in saved) return setFailure(saved.failure);
+    said();
     router.dismissTo('/account');
   });
 
@@ -99,9 +104,8 @@ function OfferForm({ me, offer }: { me: Me; offer: Offer | null }) {
       back="/account"
       title={t('offer.title')}
       subtitle={t('offer.subtitle')}
-      error={failure && t(`errors.${failure}`)}
       side={
-        desktop ? (
+        desktop && ready ? (
           <OfferPreview
             me={me}
             values={{
@@ -118,65 +122,77 @@ function OfferForm({ me, offer }: { me: Me; offer: Offer | null }) {
         ) : undefined
       }
     >
-      {/* On a desktop the photos have their own line in the menu beside it (spec 024, D10). */}
-      {desktop ? null : <GalleryCard />}
-      <Part card={desktop} title={t('offer.partAbout')}>
-        <TextField
-          control={control}
-          name="description"
-          label={t('offer.description')}
-          hint={t('offer.descriptionHint')}
-          multiline
-          maxLength={1000}
-        />
-      </Part>
-      <Part card={desktop} title={t('offer.partServices')}>
-        <ServicePrices control={control} error={formState.errors.services?.message} />
-      </Part>
-      <Part card={desktop} title={t('offer.partPets')}>
-        <ChipGroup
-          control={control}
-          name="pets"
-          label={t('offer.pets')}
-          options={pets.map((value) => ({ value, label: t(`offer.pet.${value}`) }))}
-        />
-        {takesDogs ? (
-          <ChipGroup
-            control={control}
-            name="dogSizes"
-            label={t('offer.dogSizes')}
-            options={sizes.map((value) => ({ value, label: t(`offer.size.${value}`) }))}
-          />
-        ) : null}
-        <TextField
-          control={control}
-          name="maxPets"
-          label={t('offer.maxPets')}
-          keyboardType="number-pad"
-          maxLength={2}
-        />
-      </Part>
-      <Part card={desktop} title={t('offer.partDays')}>
-        <ChipGroup
-          control={control}
-          name="weekdays"
-          oneLine
-          label={t('offer.weekdays')}
-          options={days.map((value) => ({
-            value,
-            label: t(`offer.dayShort.${value}`),
-            name: t(`offer.day.${value}`),
-          }))}
-        />
-      </Part>
-      <Button label={t('offer.save')} onPress={send} loading={formState.isSubmitting} />
+      {ready ? (
+        <>
+          {/* On a desktop the photos have their own line in the menu beside it (spec 024, D10). */}
+          {desktop ? null : <GalleryCard />}
+          <Part title={t('offer.partAbout')}>
+            <TextField
+              control={control}
+              name="description"
+              label={t('offer.description')}
+              hint={t('offer.descriptionHint')}
+              multiline
+              maxLength={1000}
+            />
+          </Part>
+          <Part title={t('offer.partServices')}>
+            <ServicePrices
+              control={control}
+              error={formState.errors.services?.boarding?.on?.message}
+              clearErrors={clearErrors}
+            />
+          </Part>
+          <Part title={t('offer.partPets')}>
+            <ChipGroup
+              control={control}
+              name="pets"
+              label={t('offer.pets')}
+              options={pets.map((value) => ({ value, label: t(`offer.pet.${value}`) }))}
+            />
+            {takesDogs ? (
+              <ChipGroup
+                control={control}
+                name="dogSizes"
+                label={t('offer.dogSizes')}
+                options={sizes.map((value) => ({ value, label: t(`offer.size.${value}`) }))}
+              />
+            ) : null}
+            <TextField
+              control={control}
+              name="maxPets"
+              label={t('offer.maxPets')}
+              keyboardType="number-pad"
+              maxLength={2}
+            />
+          </Part>
+          <Part title={t('offer.partDays')}>
+            <ChipGroup
+              control={control}
+              name="weekdays"
+              oneLine
+              label={t('offer.weekdays')}
+              options={days.map((value) => ({
+                value,
+                label: t(`offer.dayShort.${value}`),
+                name: t(`offer.day.${value}`),
+              }))}
+            />
+          </Part>
+          <FormErrors errors={formState.errors} failure={failure} />
+          <Button label={t('offer.save')} onPress={send} loading={formState.isSubmitting} />
+        </>
+      ) : state && 'failure' in state ? (
+        <ErrorState message={t(`errors.${state.failure}`)} retry={reload} />
+      ) : (
+        <Loading />
+      )}
     </Screen>
   );
 }
 
-/** One part of the offer: in its own card on a desktop (spec 024, D10); on a phone, as it was. */
-function Part({ card, title, children }: { card: boolean; title: string; children: ReactNode }) {
-  if (!card) return <>{children}</>;
+/** A part of the offer: a card with its title, on a phone and on a desktop (spec 026). */
+function Part({ title, children }: { title: string; children: ReactNode }) {
   return (
     <View className="gap-4 rounded-card bg-surface p-6 shadow-card">
       <Text variant="title" accessibilityRole="header">

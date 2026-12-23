@@ -44,17 +44,19 @@ export function Row({
       <View className="shrink-0">
         <Icon size={22} color={danger ? red : forest} />
       </View>
-      <View className="flex-1">
-        <Text
-          className={`font-semibold ${danger ? 'text-danger' : current ? 'text-forest' : 'text-ink'}`}
-        >
-          {label}
-        </Text>
-        {hint ? <Text className="text-ink text-sm">{hint}</Text> : null}
-        {/* On a desktop the menu is a narrow column: the value goes under the label so the label keeps one line. */}
-        {value ? <Text className="hidden text-sm lg:flex">{value}</Text> : null}
+      {/* The value is at the right, or under the label when there is no room for both and in the menu of a desktop,
+          which is a narrow column: the label keeps one line. */}
+      <View className="flex-1 flex-row flex-wrap items-center justify-between gap-x-3 lg:flex-col lg:items-start">
+        <View className="shrink">
+          <Text
+            className={`font-semibold ${danger ? 'text-danger' : current ? 'text-forest' : 'text-ink'}`}
+          >
+            {label}
+          </Text>
+          {hint ? <Text className="text-ink text-sm">{hint}</Text> : null}
+        </View>
+        {value ? <Text className="text-sm">{value}</Text> : null}
       </View>
-      {value ? <Text className="max-w-[50%] text-right text-sm lg:hidden">{value}</Text> : null}
       {href ? (
         <View className="shrink-0">
           <ChevronRight size={20} color={muted} />

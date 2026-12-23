@@ -99,11 +99,20 @@ export class Moderation {
     }
   }
 
-  /** False when it is not in force. Whoever had asked for a review is told that it is over (FR-006). */
-  async lift(suspensionId: string): Promise<boolean> {
-    const lifted = await this.repository.lift(suspensionId);
-    if (lifted?.email) this.send(suspensionLiftedMail(lifted.email));
-    return lifted !== null;
+  /**
+   * Not found when it is not in force. Whoever had asked for a review is told that it is over (FR-006), but not
+   * the reason: it is a note for the team (spec 028, FR-004).
+   */
+  async lift(
+    adminId: string,
+    suspensionId: string,
+    reason: string,
+  ): Promise<'NOT_FOUND' | 'REASON_TOO_SHORT' | null> {
+    if (reason.trim().length < MIN_REASON) return 'REASON_TOO_SHORT';
+    const lifted = await this.repository.lift(adminId, suspensionId, reason);
+    if (!lifted) return 'NOT_FOUND';
+    if (lifted.email) this.send(suspensionLiftedMail(lifted.email));
+    return null;
   }
 
   /** What the person sees through their link: the reason, and whether they may still ask. */

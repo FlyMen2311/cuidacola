@@ -1,6 +1,7 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import ChevronLeft from 'lucide-react-native/icons/chevron-left';
 import SendHorizontal from 'lucide-react-native/icons/send-horizontal';
+import ShieldCheck from 'lucide-react-native/icons/shield-check';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
@@ -9,10 +10,12 @@ import {
   ScrollView,
   type ScrollViewInstance,
   TextInput,
+  type TextInputInstance,
   View,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { PressableScale } from '../components/motion';
+import { FadeAway, PressableScale, Rise } from '../components/motion';
 import { Loading } from '../components/states';
 import { Avatar } from '../components/ui/avatar';
 import { Badge } from '../components/ui/badge';
@@ -33,9 +36,23 @@ import { useThemeColor } from '../hooks/use-theme-color';
 
 export const generateMetadata = () => noindex('Conversación');
 
+/** First messages to tap, by who writes: they go to the box, to change or send (spec 025, D5). */
+const STARTERS = {
+  owner: ['days', 'pet', 'meet'],
+  sitter: ['thanks', 'pet', 'meet'],
+} as const;
+
 export default function ChatScreen() {
+  const { t } = useTranslation();
   const { booking } = useLocalSearchParams<{ booking: string }>();
-  return <SignedIn>{() => <Conversation id={booking} />}</SignedIn>;
+  return (
+    <SignedIn
+      back={{ pathname: '/bookings/[id]', params: { id: booking } }}
+      title={t('chat.title')}
+    >
+      {() => <Conversation id={booking} />}
+    </SignedIn>
+  );
 }
 
 function Conversation({ id }: { id: string }) {
@@ -43,13 +60,20 @@ function Conversation({ id }: { id: string }) {
   const router = useRouter();
   const ink = useThemeColor('ink');
   const surface = useThemeColor('surface');
+  const forest = useThemeColor('forest');
   const { state, reload } = useBooking(id);
   const desktop = useDesktop();
+  // The screen measures itself from below the status bar, the keyboard from the top of the glass.
+  const top = useSafeAreaInsets().top;
   const { messages, open, failure, send } = useChat(id);
   const { state: payment } = useBookingPayment(id);
   const [typed, setTyped] = useState('');
   const [sending, setSending] = useState(false);
+  // What was there on opening is simply there; only what arrives after rises into place (spec 027).
+  const there = useRef<Set<Message['id']> | null>(null);
+  if (messages && !there.current) there.current = new Set(messages.map((message) => message.id));
   const list = useRef<ScrollViewInstance>(null);
+  const box = useRef<TextInputInstance>(null);
 
   const booking = state && 'data' in state ? state.data : null;
   const other = booking?.other ?? null;
@@ -69,6 +93,7 @@ function Conversation({ id }: { id: string }) {
         <KeyboardAvoidingView
           className="w-full max-w-md flex-1 self-center lg:max-w-none lg:self-auto"
           behavior={Platform.OS === 'web' ? undefined : 'padding'}
+          keyboardVerticalOffset={top}
         >
           <View className="gap-3 bg-surface px-5 pt-3 pb-3 shadow-card lg:mt-6 lg:rounded-card">
             <View className="flex-row items-center gap-3">
@@ -94,30 +119,34 @@ function Conversation({ id }: { id: string }) {
                 {other ? <Text className="text-sm">{other.city}</Text> : null}
               </View>
             </View>
+            {/* Named by what it shows (service, dates, total), which is what a voice command would say. */}
             {booking && !desktop ? (
-              <PressableScale
-                accessibilityRole="button"
-                accessibilityLabel={t('bookings.one')}
-                onPress={() => router.dismissTo({ pathname: '/bookings/[id]', params: { id } })}
-                className="gap-2 rounded-card bg-mist p-3"
-              >
-                <View className="flex-row items-center justify-between gap-2">
-                  <Text className="font-semibold text-ink" numberOfLines={1}>
-                    {`${t(`sitter.${booking.service}`)} · ${period(booking.from, booking.to)}`}
-                  </Text>
-                  <Text className="font-heading text-ink">{euros(booking.totalCents)}</Text>
-                </View>
-                <Badge
-                  tone={booking.status === 'accepted' ? 'forest' : 'sun'}
-                  label={t(`bookings.status.${booking.status}`)}
-                />
+              // The summary opens the booking; «Pagar» goes beside it, not inside: a button in a button cannot be
+              // reached on its own.
+              <View className="gap-2 rounded-card bg-mist p-3">
+                <PressableScale
+                  accessibilityRole="button"
+                  onPress={() => router.dismissTo({ pathname: '/bookings/[id]', params: { id } })}
+                  className="gap-2"
+                >
+                  <View className="flex-row items-center justify-between gap-2">
+                    <Text className="font-semibold text-ink" numberOfLines={1}>
+                      {`${t(`sitter.${booking.service}`)} · ${period(booking.from, booking.to)}`}
+                    </Text>
+                    <Text className="font-heading text-ink">{euros(booking.totalCents)}</Text>
+                  </View>
+                  <Badge
+                    tone={booking.status === 'accepted' ? 'forest' : 'sun'}
+                    label={t(`bookings.status.${booking.status}`)}
+                  />
+                </PressableScale>
                 {booking.role === 'owner' && payment?.canPay ? (
                   <Button
                     label={t('chat.pay', { amount: euros(booking.totalCents) })}
                     onPress={() => router.dismissTo({ pathname: '/bookings/[id]', params: { id } })}
                   />
                 ) : null}
-              </PressableScale>
+              </View>
             ) : null}
           </View>
 
@@ -129,7 +158,7 @@ function Conversation({ id }: { id: string }) {
             // The newest message stays in sight.
             onContentSizeChange={() => list.current?.scrollToEnd({ animated: false })}
           >
-            {messages ? null : <Loading rows={3} />}
+            {messages || failure ? null : <Loading rows={3} />}
             {booking?.role === 'sitter' && booking.status === 'awaiting_payment' ? (
               <View className="self-center rounded-card bg-sun-soft px-4 py-2">
                 <Text className="text-center text-sm font-semibold text-ink">
@@ -137,13 +166,59 @@ function Conversation({ id }: { id: string }) {
                 </Text>
               </View>
             ) : null}
-            <Text className="px-4 text-center text-sm">{t('chat.safe')}</Text>
             {messages?.length === 0 ? (
-              <Text className="text-center text-sm">{t('chat.empty')}</Text>
+              <View className="items-center gap-2 pb-2">
+                {other ? (
+                  <Avatar
+                    size="lg"
+                    uri={other.photo && photoUrl(other.photo)}
+                    name={other.firstName}
+                  />
+                ) : null}
+                <Text variant="title" className="text-center">
+                  {other ? t('chat.hello', { name: other.firstName }) : t('chat.title')}
+                </Text>
+                <Text className="text-center text-sm">{t('chat.empty')}</Text>
+                {open && booking && !typed ? (
+                  <FadeAway className="mt-2 items-center gap-2">
+                    {STARTERS[booking.role].map((key) => {
+                      const text = t(`chat.starters.${booking.role}.${key}`);
+                      return (
+                        <PressableScale
+                          key={key}
+                          testID="starter"
+                          accessibilityRole="button"
+                          onPress={() => {
+                            setTyped(text);
+                            box.current?.focus();
+                          }}
+                          className="min-h-12 justify-center rounded-full border border-line bg-surface px-5 hover:bg-forest-soft"
+                        >
+                          <Text className="text-center font-semibold text-ink">{text}</Text>
+                        </PressableScale>
+                      );
+                    })}
+                  </FadeAway>
+                ) : null}
+              </View>
             ) : null}
-            {messages?.map((message) => (
-              <Bubble key={message.id} message={message} />
-            ))}
+            {/* Kept in sight with or without messages: paying outside leaves the booking unprotected. */}
+            <View
+              testID="chat-safe"
+              className="flex-row items-start gap-3 rounded-card bg-forest-soft p-4"
+            >
+              <ShieldCheck size={20} color={forest} />
+              <Text className="flex-1 text-ink text-sm">{t('chat.safe')}</Text>
+            </View>
+            {messages?.map((message) =>
+              there.current?.has(message.id) ? (
+                <Bubble key={message.id} message={message} />
+              ) : (
+                <Rise key={message.id}>
+                  <Bubble message={message} />
+                </Rise>
+              ),
+            )}
           </ScrollView>
 
           {failure ? (
@@ -154,6 +229,7 @@ function Conversation({ id }: { id: string }) {
           {open ? (
             <View className="flex-row items-end gap-2 p-4 lg:px-0 lg:pb-6">
               <TextInput
+                ref={box}
                 accessibilityLabel={t('chat.write')}
                 placeholder={t('chat.write')}
                 value={typed}

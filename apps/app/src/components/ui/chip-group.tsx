@@ -1,8 +1,10 @@
+import type { ReactNode } from 'react';
 import { type Control, Controller, type FieldPath, type FieldValues } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
-import { PressableScale } from '../motion';
+import { Bounce, PressableScale } from '../motion';
+import { useChoiceRef } from '../scroll-to';
 import { Text } from './text';
 
 type Props<T extends FieldValues> = {
@@ -10,10 +12,12 @@ type Props<T extends FieldValues> = {
   control: Control<T, unknown, FieldValues>;
   name: FieldPath<T>;
   label: string;
-  options: readonly { value: string; label: string; name?: string }[];
+  /** `picture` goes before the label, a 40 px round photo: a pet is chosen by its face. */
+  options: readonly { value: string; label: string; name?: string; picture?: ReactNode }[];
   /** One answer only: the value is a string instead of a list. */
   single?: boolean;
-  /** All on one line, sharing its width: for many short ones, like the days. */
+  /** All on one line, sharing its width: for many short ones, like the days. Narrower than tall, so
+   * they are rounded squares: a full circle would come out as an oval. */
   oneLine?: boolean;
 };
 
@@ -27,6 +31,7 @@ export function ChipGroup<T extends FieldValues>({
   oneLine = false,
 }: Props<T>) {
   const { t } = useTranslation();
+  const choiceRef = useChoiceRef();
 
   return (
     <Controller
@@ -44,9 +49,11 @@ export function ChipGroup<T extends FieldValues>({
           <View className="gap-2">
             <Text variant="label">{label}</Text>
             <View
+              ref={choiceRef(field.ref)}
+              tabIndex={-1}
               accessibilityRole={single ? 'radiogroup' : 'group'}
               accessibilityLabel={label}
-              className={`flex-row ${oneLine ? 'gap-1 sm:gap-2' : 'flex-wrap gap-2'}`}
+              className={`flex-row outline-none ${oneLine ? 'gap-1 sm:gap-2' : 'flex-wrap gap-2'}`}
             >
               {options.map((option) => {
                 const on = chosen.includes(option.value);
@@ -58,12 +65,13 @@ export function ChipGroup<T extends FieldValues>({
                       accessibilityState={{ checked: on }}
                       aria-checked={on}
                       onPress={() => toggle(option.value)}
-                      className={`min-h-12 items-center justify-center rounded-full border ${oneLine ? '' : 'min-w-12 px-4'} ${
+                      className={`min-h-12 items-center justify-center border ${oneLine ? 'rounded-field' : 'rounded-full'} ${oneLine ? '' : option.picture ? 'flex-row gap-2.5 py-1 pr-4 pl-1' : 'min-w-12 px-4'} ${
                         on
                           ? 'border-forest bg-forest'
                           : 'border-line bg-surface hover:bg-forest-soft'
                       }`}
                     >
+                      {option.picture ? <Bounce value={on}>{option.picture}</Bounce> : null}
                       <Text className={`font-semibold ${on ? 'text-surface' : 'text-ink'}`}>
                         {option.label}
                       </Text>

@@ -25,6 +25,7 @@ import {
   appealDecisionBody,
   appealFileResponse,
   appealQueueResponse,
+  liftBody,
   reportFileResponse,
   reportQueueResponse,
   sanctionBody,
@@ -98,8 +99,14 @@ export class ModerationController {
   @Put('suspensions/:id/lift')
   @HttpCode(204)
   @ApiNoContentResponse()
-  async liftSuspension(@Param('id') id: string): Promise<void> {
-    if (!(await this.moderation.lift(id))) throw new NotFoundException('NOT_FOUND');
+  async liftSuspension(
+    @CurrentUser() user: SessionUser,
+    @Param('id') id: string,
+    @Body({ schema: liftBody, pipes: [validate] }) body: z.output<typeof liftBody>,
+  ): Promise<void> {
+    const refusal = await this.moderation.lift(user.id, id, body.reason);
+    if (refusal === 'REASON_TOO_SHORT') throw new UnprocessableEntityException(refusal);
+    if (refusal) throw new NotFoundException(refusal);
   }
 
   /** The open appeals of suspended people, the oldest first. */

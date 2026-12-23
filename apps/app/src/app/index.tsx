@@ -1,7 +1,9 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { type Href, Link, useRouter } from 'expo-router';
-import Check from 'lucide-react-native/icons/check';
 import ChevronRight from 'lucide-react-native/icons/chevron-right';
+import ShieldCheck from 'lucide-react-native/icons/shield-check';
+import Star from 'lucide-react-native/icons/star';
+import Undo2 from 'lucide-react-native/icons/undo-2';
 import { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
@@ -12,6 +14,7 @@ import { PetBadge } from '../components/illustrations/pet-badge';
 import { Float, Pop, PressableScale, Rise } from '../components/motion';
 import { MAIN_ID } from '../components/skip-link';
 import { LightStatusIcons } from '../components/status-icons';
+import { Actions } from '../components/ui/actions';
 import { Button } from '../components/ui/button';
 import { ChipGroup } from '../components/ui/chip-group';
 import { SafeArea } from '../components/ui/safe-area';
@@ -21,6 +24,7 @@ import { authClient } from '../features/auth/client';
 import { myPostalCode } from '../features/profile/api';
 import { homeSchema } from '../features/search/schema';
 import { leaveWish } from '../features/search/wish';
+import { isWriting } from '../hooks/is-writing';
 import { useThemeColor } from '../hooks/use-theme-color';
 
 const services = ['boarding', 'visits', 'walks'] as const;
@@ -64,7 +68,8 @@ function HomeSearch({ signedIn }: { signedIn: boolean }) {
   useEffect(() => {
     if (!signedIn) return;
     myPostalCode().then((postalCode) => {
-      if (postalCode && !getValues('postalCode')) setValue('postalCode', postalCode);
+      if (postalCode && !getValues('postalCode') && !isWriting())
+        setValue('postalCode', postalCode);
     });
   }, [signedIn, getValues, setValue]);
 
@@ -85,13 +90,14 @@ function HomeSearch({ signedIn }: { signedIn: boolean }) {
       <TextField
         control={control}
         name="postalCode"
+        autoComplete="postal-code"
         label={t('search.postalCode')}
         keyboardType="number-pad"
         maxLength={5}
         returnKeyType="search"
         onSubmitEditing={() => search()}
       />
-      <Button label={t('home.go')} onPress={() => search()} />
+      <Actions primary={<Button label={t('home.go')} onPress={() => search()} />} />
     </View>
   );
 }
@@ -158,9 +164,18 @@ export default function Home() {
             <View className="gap-6 lg:w-[480px]">
               <Rise order={2}>
                 <View className="gap-3">
-                  {(['held', 'reviews', 'refund'] as const).map((key) => (
-                    <View key={key} className="flex-row items-center gap-3">
-                      <Check size={18} color={forest} />
+                  {/* Each promise with its own sign, apart from the steps below (spec 025, D4). */}
+                  {(
+                    [
+                      ['held', ShieldCheck],
+                      ['reviews', Star],
+                      ['refund', Undo2],
+                    ] as const
+                  ).map(([key, Icon]) => (
+                    <View key={key} testID="guarantee" className="flex-row items-center gap-3">
+                      <View className="h-9 w-9 items-center justify-center rounded-full bg-forest-soft">
+                        <Icon size={18} color={forest} />
+                      </View>
                       <Text className="flex-1 text-ink">{t(`home.trust.${key}`)}</Text>
                     </View>
                   ))}

@@ -1,8 +1,14 @@
-import { type Control, Controller, type FieldValues, useWatch } from 'react-hook-form';
+import {
+  type Control,
+  Controller,
+  type FieldValues,
+  type UseFormClearErrors,
+} from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
 import { Unfold } from '../../components/motion';
+import { useChoiceRef } from '../../components/scroll-to';
 import { Switch } from '../../components/ui/switch';
 import { Text } from '../../components/ui/text';
 import { TextField } from '../../components/ui/text-field';
@@ -14,32 +20,42 @@ const services = ['boarding', 'visits', 'walks'] as const;
 export function ServicePrices({
   control,
   error,
+  clearErrors,
 }: {
   control: Control<OfferValues, unknown, FieldValues>;
+  /** Said when none is on. */
   error?: string;
+  clearErrors: UseFormClearErrors<OfferValues>;
 }) {
   const { t } = useTranslation();
-  // The form does not clear an error about the whole group when one of its fields changes.
-  const none = Object.values(useWatch({ control, name: 'services' })).every(({ on }) => !on);
+  const choiceRef = useChoiceRef();
 
   return (
     <View className="gap-1">
       <Text variant="label">{t('offer.services')}</Text>
       <Text className="text-sm">{t('offer.servicesHint')}</Text>
-      <View className="mt-1 rounded-card bg-surface px-4 py-1 shadow-card">
+      <View>
         {services.map((service, index) => (
           <Controller
             key={service}
             control={control}
             name={`services.${service}.on`}
             render={({ field }) => (
-              <View className={index > 0 ? 'border-mist border-t' : ''}>
+              <View
+                ref={choiceRef(field.ref)}
+                tabIndex={-1}
+                className={`outline-none ${index > 0 ? 'border-mist border-t' : ''}`}
+              >
                 <View className="min-h-14 flex-row items-center justify-between gap-3">
                   <Text className="flex-1 font-semibold text-ink">{t(`sitter.${service}`)}</Text>
                   <Switch
                     label={t(`sitter.${service}`)}
                     value={field.value}
-                    onChange={field.onChange}
+                    onChange={(on) => {
+                      field.onChange(on);
+                      // One is enough, and the price of one that is off no longer matters.
+                      clearErrors(on ? 'services.boarding.on' : `services.${service}.price`);
+                    }}
                   />
                 </View>
                 <Unfold open={field.value}>
@@ -58,7 +74,7 @@ export function ServicePrices({
           />
         ))}
       </View>
-      {error && none ? (
+      {error ? (
         <Text accessibilityRole="alert" className="text-danger text-sm">
           {t(`errors.${error}`)}
         </Text>

@@ -3,9 +3,26 @@
 - Folder: `~/Projects/cuidacola` inside WSL, the only copy. The old one in `C:\Projects\cuidacola` is emptied (2026-12-18);
   Windows kept the empty folder locked, so the owner removes it by hand.
   From Windows: `\\wsl.localhost\Ubuntu\home\litvi\Projects\cuidacola`; `code .` there opens VS Code.
-- Branch: `feat/demo-data` (spec 025, T002; PR pending).
-- Spec: 025 «Acabado» in progress. Mockup and plan approved; T001 and T002 done. Next: T003.
-- Last task done: 025 T002. `pnpm demo` (root script -> `e2e/demo/seed.mjs`) creates, only against `localhost`, six sitters with
+- Branch: `fix/ask-before-session`.
+- Spec: 034 «Una pregunta que se oye», all its tasks done.
+- Last task done: «Pedir reserva» pressed before the session is known waits for it instead of bouncing (spec 006), and the API no longer waits for ever for a database that hangs (spec 001). Before it, a booking whose money the gateway refuses no longer leaves the others unpaid (specs 008 and 010); the log names it as `Booking … could not be settled`. Before it, asking a sitter who is no longer there says it in words and leads to the search, and a conversation that cannot be read stops looking as if it loaded (spec 033). Before it, the free sitters after a cancellation can be tried again when they do not load (spec 002). Before it, on the web, what takes the place of the button that opens it takes a screen reader to it, and back (`Question`, `useAsked`; spec 034). Measured by where the focus is, not heard with a real screen reader. Before it, deleting a pet and unblocking wait and are sent once, and every button says on the web that it is working (spec 002, FR-008). Before it, what could not be sent is said next to the button in every long form (`FormErrors failure=`; spec 033, story 1); before, it was at the top, out of sight. Before it, cancelling a booking says next to the button that it could not (spec 002); before, the notice was out of sight at the top. Before it, on the web, what is written in a field before the code of the page arrives stays (`text-field.tsx`); the welcome screen looked for the postal code of the profile instead. Before it, closing the session says it when it could not (spec 002); before, nothing happened and the button stopped working. Before it, 033 T006: the notice of a booking names only what can exist in it. Before it, 033 T003 and T005: on the web, reloading brings the last search back (`kept.ts`, only in the tab and out of the address), and the spec is closed. Before it, 033 T004: a booking says which of its payment, dispute and review did not load, and the account says it of the payouts; the readings share `useRead` (`hooks/use-read.ts`). Before it, 033 T002: a screen that cannot load keeps its own title, and the reviews of a sitter say it when they cannot load. Going back while a screen loads now leads to the same place as once loaded, and a session that ends while the account loads leads to signing in (both made the sign-up journey fail now and then). Before it, 033 T001: a check of the session or the account that fails no longer takes the screen away, and what was being written with it (`offline.spec.js`). Before it, the springs of the bottom bar and of the celebration last what spec 027 says (400 ms) and no longer leave the screen (`SPRING`). Before it, 032: at 320 px, or with large text, the total of a booking no longer overlaps its label, the rows of the account keep one line and two-line texts are centred (`narrow.spec.js`). Before it, 031 (the calendar and the bottom bar say what is chosen on the web) and 030 (one frame for the team panel).
+- Before: 025 T005. The sitter page header always shows the avatar at `hero` size (96 px phone, 128 px desktop) to the
+  left of the name, crossing the foot of the green band or the gallery; `Page` gains `flush` so the cream sheet starts straight
+  under the hero (`lg:rounded-t-card` on the hero when there is an aside). New browser journey
+  `e2e/tests/sitter-header.spec.js` checks the size, position, band crossing, straight seam and axe; `pnpm check` passes.
+- Before: 025 T004 (PR #233, merged). On a desktop, asking for a booking shows a summary beside the form with the sitter (`Avatar`
+  and name), service, dates (or «Elige los días»), one row per selected pet and the total once it is ready. The button at
+  the bottom is disabled until dates and pets are chosen (`disabled` in `components/ui/button.tsx`, dimmed at 40 %).
+  The phone keeps its old footer total and enabled button (`Elige las fechas` on submit). New browser journey
+  `e2e/tests/book-summary.spec.js` (desktop and phone), `search.spec.js` updated; axe clean. `pnpm check` passes.
+- Before: 025 T003 (PR #231, merged). Booking detail has labelled rows with icon (`features/bookings/detail-row.tsx`): service,
+  dates, one per pet and total. The money state is a coloured `Badge` (`features/bookings/money-tag.tsx`: `sun-soft`
+  held, `forest-soft` handed over, `coral-soft` returned) with the texts from `payments.short` in `es.json`; `MoneyLine`
+  puts the tag in `Fold`, which now accepts a node as its value. New browser journey `e2e/tests/booking-detail.spec.js`
+  (mobile and desktop); `search.spec.js` and `bookings.spec.js` updated for the new tag text. `pnpm check` passes.
+  Local browser journeys need the API started with limits off and simulated payments (local `.env` has Stripe keys):
+  `AUTH_RATE_LIMIT=false API_RATE_LIMIT=false PASSWORD_BREACH_CHECK=false STRIPE_SECRET_KEY= STRIPE_WEBHOOK_SECRET= docker compose up -d api`.
+- Before: 025 T002 (PR #229, merged). `pnpm demo` (root script -> `e2e/demo/seed.mjs`) creates, only against `localhost`, six sitters with
   real face and home photos, Nora with two pets, a finished walk (paid, reviewed and answered, with its ledger entries) and a
   waiting request with messages. Photos are Pexels, under 300 kB, with authors in `e2e/demo/photos/CREDITS.md`. If the API
   rate limit is on, the script waits a minute between sign-ups; with `AUTH_RATE_LIMIT=false` it runs in seconds.
@@ -155,27 +172,30 @@
   dispute, reasons, view toggle, team panel): for T012.
   In the app (not in a browser) the search loads the photos of all the cards of a page at once: still to do, see D2 and T012.
   Build the images with `docker compose build`: with a service name the containers keep the old code without saying so.
-- Next task: T003 of spec 025 «Acabado» (a booking read at a glance: rows with icon and label, money tag), on a new branch
-  from `main` after T002 merges. Then T004 (summary while asking for a booking), T005 (sitter header around the photo),
-  T006–T007 (order: `Actions`, `--text-display`, search card, home guarantees, account email), T008 (empty chat), T009 (close:
-  screenshots before and after in the mockup, full browser pass, axe, `docs/diseno.md`, roadmap, this file).
-  Known item for T007: the email breaks mid-word in the account card.
-- `pnpm check`: passes on this branch after 025 T002 (667 API tests, 176 app tests). The demo test under `e2e` skips unless
-  `DEMO_TEST=1`; the spec checker (`pnpm specs`) passes.
+- Next task: 035 «Títulos que se reconocen», T001, once the owner approves it (draft in the local branch `docs/035-headings`). PR #230 of dependabot only fails because Biome 2.6.11 formats nine files in another way: format them once the open pull requests are in. After that, go on with the in-depth review, web and phone, ease of use first; write a spec for what is visible and wait for the owner to approve it. The rest waits for the owner: legal texts, Apple sign-in, the five-person test, a real phone and the launch tasks of 012.
+- `search-kept.spec.js` failed in the CI of `main` and of #296 on 2026-12-22: the postal code of the profile arrived while the box had the focus, and what was typed was refused. Fixed in #297 (`hooks/is-writing.ts`). When a journey fails only in the CI, download its trace first (`gh run download <run>`): it keeps them for two weeks.
+- A browser journey may fail once with `__d is not defined`: its trace shows `ERR_NETWORK_CHANGED`. Chromium drops its downloads when the network of the machine changes, and Docker changes it when a container starts or stops. Seen on 2026-12-22 with two runs in parallel; the journey then passed 15 of 15 alone.
+- `pnpm check`: passes (181 app tests, 669 API tests, build); all the browser journeys pass on phone and desktop.
+  `DEMO_TEST=1 pnpm --filter e2e test` passes its 4 demo tests. The local database holds several demo sets made before #237:
+  the local search shows some sitters twice; that is only data on this machine.
 - The owner's question of 2026-12-17 (empty gaps on large screens) became spec 023.
 - Open problems:
+  - Android emulator: after many hours open it draws a frame every half second, Android's own Settings too, and says that the app
+    «isn't responding». A reboot of Android does not fix it; closing the emulator and opening it again does (25 ms a frame).
+  - On a phone, signing out without a connection signs out of the device anyway (Better Auth wipes it first); the session stays in
+    the server until it expires (7 days). On the web it is not closed, and it is said.
   - The ledger (022) cannot top up an entry written too short: a `correction` only subtracts and `(reference, kind)` is unique.
     No path writes other figures than the payment's, so it should not happen; if it does, it needs a decision (another spec).
   - The API connects to PostgreSQL as the superuser that owns the tables: it could switch off the append-only triggers
     (`ledger_entry`, `dispute_decision`, `report_decision`, `appeal_decision`, `text_decision`) without a migration. See T008 of 022.
-  - Where the code does not meet the constitution yet: the plans of 003–015 wait for approval and list their own gaps (I, IV),
-    only 012 and 022 have a task for their security review, and `main` is not protected on GitHub (the owner waits on it).
+  - Where the code does not meet the constitution yet: the approved plans of 003–015 list their own gaps (I, IV), only 012 and
+    022 have a task for their security review, and `main` is not protected on GitHub (the owner waits on it).
   - With Stripe keys in `.env`, 2 journeys of `search.spec.js` fail (accepting needs the payouts set up). Run them as CI does:
     `AUTH_RATE_LIMIT=false API_RATE_LIMIT=false PASSWORD_BREACH_CHECK=false STRIPE_SECRET_KEY= STRIPE_WEBHOOK_SECRET= docker
     compose up -d --wait`, then `pnpm --filter e2e e2e`. Afterwards, `docker compose up -d --wait` puts it back.
   - A stale incremental build of `apps/api` can make `pnpm api:generate` pass locally and fail in CI; delete
     `apps/api/dist` and regenerate if CI says the client is stale.
-- To verify by the next agent: the coherence review of 019 (`/speckit-analyze`) changed its documents, and the owner approved
-  them. 13 older specs have no `plan.md`: 003, 005 to 015 and 008b.
+- To verify by the next agent: the result of 025 on a real phone; the mockup's photos per step of «Cómo funciona» were left as
+  icons (real photos live only in the demo data).
 - Rules: no subagents, never commit on `main`, `--no-verify` pushes only when the owner allows, Spec Kit for behavior
   changes. Commit your work and update this file before you stop.

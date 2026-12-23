@@ -124,17 +124,22 @@ export class DrizzleSitterRepository extends SitterRepository {
       here = sql`ST_SetSRID(ST_MakePoint(${lng}, ${lat}), 4326)::geography`;
     }
     const meters = sql<number>`ST_Distance(${postalArea.location}, ${here})`.mapWith(Number);
-    // What clients wrote about each sitter, as far as it may be seen already.
+    // What clients wrote about each sitter, as far as it may be seen already. Asked sitter by sitter, by the
+    // index: as one list for all, the server compared every sitter with every rating.
     const ratings = this.db
       .select({
-        subjectId: review.subjectId,
         n: count().as('review_count'),
         total: sum(review.rating).as('review_total'),
       })
       .from(review)
       .innerJoin(booking, eq(booking.id, review.bookingId))
-      .where(and(eq(review.direction, 'owner_to_sitter'), visibleReview))
-      .groupBy(review.subjectId)
+      .where(
+        and(
+          eq(review.subjectId, profile.userId),
+          eq(review.direction, 'owner_to_sitter'),
+          visibleReview,
+        ),
+      )
       .as('ratings');
     const n = sql<number>`coalesce(${ratings.n}, 0)`;
     const total = sql<number>`coalesce(${ratings.total}, 0)`;
@@ -174,7 +179,7 @@ export class DrizzleSitterRepository extends SitterRepository {
       .from(postalArea)
       .innerJoin(profile, eq(profile.postalCode, postalArea.code))
       .innerJoin(sitterOffer, eq(sitterOffer.userId, profile.userId))
-      .leftJoin(ratings, eq(ratings.subjectId, profile.userId))
+      .leftJoinLateral(ratings, sql`true`)
       .leftJoinLateral(home, sql`true`)
       .where(
         and(

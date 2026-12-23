@@ -37,7 +37,7 @@ export function pullRequestProblem({ title, body, files }, specs) {
   const lacks = missing(spec);
   if (lacks.length > 0)
     return `specs/${spec.name} has no ${lacks.join(', ')} on main: write it first.`;
-  if (!/\baprobada\b/i.test(spec.status ?? '') || /borrador|pendiente de/i.test(spec.status)) {
+  if (!/\baprobad[oa]s?\b/i.test(spec.status ?? '') || /borrador|pendiente de/i.test(spec.status)) {
     return `The "Estado" of specs/${spec.name} does not say that it is approved.`;
   }
   return files.some((file) => /^specs\/[^/]+\/spec\.md$/.test(file))

@@ -1,10 +1,15 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useState } from 'react';
+import Briefcase from 'lucide-react-native/icons/briefcase';
+import CalendarDays from 'lucide-react-native/icons/calendar-days';
+import Euro from 'lucide-react-native/icons/euro';
+import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { View } from 'react-native';
+import { Platform, View, type ViewInstance } from 'react-native';
 
 import { Celebration } from '../../components/celebration';
 import { Rise } from '../../components/motion';
+import { ErrorState } from '../../components/states';
+import { Actions } from '../../components/ui/actions';
 import { Avatar } from '../../components/ui/avatar';
 import { Button } from '../../components/ui/button';
 import { Fold } from '../../components/ui/fold';
@@ -22,9 +27,14 @@ import { ReviewForm, ReviewsFold } from '../reviews/review-section';
 import { answer, type Booking } from './api';
 import { period, shownMoment, today } from './calendar';
 import { CancelSection } from './cancel-section';
+import { DetailRow } from './detail-row';
 import { nextStep } from './next-step';
 import { StatusTag } from './status';
 import { SubstitutesSection } from './substitutes-section';
+
+/** «el pago, la disputa y la valoración» */
+const listed = (parts: string[], and: string) =>
+  parts.length < 2 ? parts.join('') : `${parts.slice(0, -1).join(', ')} ${and} ${parts.at(-1)}`;
 
 /**
  * A booking, on a phone page or in the desktop panel (spec 020, D7 and D8): how it is and the one thing to do,
@@ -44,6 +54,7 @@ export function BookingDetail({
   const { t } = useTranslation();
   const router = useRouter();
   const [failure, setFailure] = useState<string | null>(null);
+  const now = useRef<ViewInstance>(null);
   const [busy, setBusy] = useState<string | null>(null);
   // Bumped when a dispute is opened or answered, so that the money reads itself again.
   const [moneyVersion, setMoneyVersion] = useState(0);
@@ -64,6 +75,15 @@ export function BookingDetail({
   });
   const disputes = useDispute(id);
   const reviewing = useBookingReview(id);
+  // One notice for all that did not load: three in a row would say the same.
+  // It names only what can exist: a dispute or a review needs the care to be over (spec 033, FR-004).
+  const answered = booking.status !== 'requested' && booking.status !== 'declined';
+  const over = booking.status === 'completed';
+  const unread = [
+    { part: 'payment', exists: answered, failed: money.unread, reload: money.reload },
+    { part: 'dispute', exists: over, failed: disputes.failure, reload: disputes.reload },
+    { part: 'review', exists: over, failed: reviewing.failure, reload: reviewing.reload },
+  ].filter((one) => one.exists && one.failed);
 
   const dispute = disputes.state?.dispute ?? null;
   const disputed = dispute !== null && dispute.status !== 'resolved';
@@ -80,16 +100,20 @@ export function BookingDetail({
   };
 
   const write = inChat ? null : (
-    <Button
-      variant={action === 'write' ? 'primary' : 'soft'}
-      label={
-        booking.unread
-          ? t('chat.openUnread', { count: booking.unread })
-          : action === null
-            ? t('chat.read')
-            : t('chat.open', { name })
+    <Actions
+      primary={
+        <Button
+          variant={action === 'write' ? 'primary' : 'soft'}
+          label={
+            booking.unread
+              ? t('chat.openUnread', { count: booking.unread })
+              : action === null
+                ? t('chat.read')
+                : t('chat.open', { name })
+          }
+          onPress={() => router.push({ pathname: '/chat', params: { booking: id } })}
+        />
       }
-      onPress={() => router.push({ pathname: '/chat', params: { booking: id } })}
     />
   );
   const disputeBlock = (
@@ -112,7 +136,7 @@ export function BookingDetail({
       ) : null}
       <Rise>
         <View className="gap-3 rounded-card bg-surface p-4 shadow-card">
-          <View className="gap-2">
+          <View ref={now} tabIndex={-1} className="gap-2 outline-none web:scroll-my-24">
             <StatusTag status={booking.status} />
             <Text variant="title" accessibilityRole="header" aria-level={2}>
               {t(`bookings.says.${says}`, { name })}
@@ -125,32 +149,56 @@ export function BookingDetail({
           ) : null}
           {action === 'pay' ? <PayNow money={money} payBy={booking.payBy} /> : null}
           {action === 'answer' ? (
-            <View className="gap-2">
-              <Button
-                label={t('bookings.accept')}
-                loading={busy === 'accepted'}
-                onPress={() => say('accepted')}
-              />
-              {booking.choices.includes('declined') ? (
+            <Actions
+              primary={
                 <Button
-                  variant="critical"
-                  label={t('bookings.decline')}
-                  loading={busy === 'declined'}
-                  onPress={() => say('declined')}
+                  label={t('bookings.accept')}
+                  loading={busy === 'accepted'}
+                  onPress={() => say('accepted')}
                 />
-              ) : null}
-            </View>
+              }
+              secondary={
+                booking.choices.includes('declined') ? (
+                  <Button
+                    variant="critical"
+                    label={t('bookings.decline')}
+                    loading={busy === 'declined'}
+                    onPress={() => say('declined')}
+                  />
+                ) : undefined
+              }
+            />
           ) : null}
           {action === 'review' ? (
             reviewOpen ? (
               <ReviewForm focused id={id} role={role} reviewing={reviewing} />
             ) : (
-              <Button label={t('reviews.write', { name })} onPress={() => setReviewOpen(true)} />
+              <Actions
+                primary={
+                  <Button
+                    label={t('reviews.write', { name })}
+                    onPress={() => setReviewOpen(true)}
+                  />
+                }
+              />
             )
           ) : null}
           {write}
         </View>
       </Rise>
+      {unread.length > 0 ? (
+        <ErrorState
+          message={t('bookings.unread', {
+            parts: listed(
+              unread.map(({ part }) => t(`bookings.part.${part}`)),
+              t('common.and'),
+            ),
+          })}
+          retry={() => {
+            for (const one of unread) one.reload();
+          }}
+        />
+      ) : null}
       {sent && booking.status === 'requested' ? (
         <Celebration title={t('bookings.sentTitle')} body={t('bookings.sentBody')} />
       ) : null}
@@ -173,36 +221,42 @@ export function BookingDetail({
               <Text className="text-sm">{other.city}</Text>
             </View>
           </View>
-          <View>
-            <Text className="font-semibold text-ink">{t(`sitter.${booking.service}`)}</Text>
-            <Text className="text-ink">{period(booking.from, booking.to)}</Text>
-          </View>
+          <DetailRow
+            icon={Briefcase}
+            label={t('bookings.detail.service')}
+            value={t(`sitter.${booking.service}`)}
+          />
+          <DetailRow
+            icon={CalendarDays}
+            label={t('bookings.detail.dates')}
+            value={period(booking.from, booking.to)}
+          />
           {booking.pets.map((pet, index) => (
-            <View
+            <DetailRow
               // biome-ignore lint/suspicious/noArrayIndexKey: a stored copy that never reorders.
               key={index}
-              className="flex-row items-center gap-3"
+              picture={<PetPicture size="sm" pet={pet} />}
+              label={t('bookings.detail.pet')}
+              value={pet.name}
             >
-              <PetPicture size="md" pet={pet} />
-              <View className="flex-1">
-                <Text className="font-semibold text-ink">{pet.name}</Text>
-                <Text className="text-sm">
-                  {[t(`pets.species.${pet.species}`), pet.size && t(`pets.size.${pet.size}`)]
-                    .filter(Boolean)
-                    .join(' · ')}
-                </Text>
-                {pet.notes ? <Text className="text-ink text-sm">{pet.notes}</Text> : null}
-              </View>
-            </View>
+              <Text className="text-sm">
+                {[t(`pets.species.${pet.species}`), pet.size && t(`pets.size.${pet.size}`)]
+                  .filter(Boolean)
+                  .join(' · ')}
+              </Text>
+              {pet.notes ? <Text className="text-ink text-sm">{pet.notes}</Text> : null}
+            </DetailRow>
           ))}
           {booking.message ? <Text className="text-ink">{`“${booking.message}”`}</Text> : null}
-          <View className="border-mist border-t pt-2">
-            <MoneyLine
-              money={money}
-              role={role}
-              totalCents={booking.totalCents}
-              cancelled={cancelled}
-            />
+          <View className="border-mist border-t pt-3">
+            <DetailRow icon={Euro} label={t('bookings.detail.total')}>
+              <MoneyLine
+                money={money}
+                role={role}
+                totalCents={booking.totalCents}
+                cancelled={cancelled}
+              />
+            </DetailRow>
           </View>
         </View>
       </Rise>
@@ -221,7 +275,15 @@ export function BookingDetail({
 
       <Fold label={t('bookings.help')}>
         {booking.choices.includes('cancelled') ? (
-          <CancelSection booking={booking} onDone={reload} onFailure={setFailure} />
+          <CancelSection
+            booking={booking}
+            onDone={async () => {
+              await reload();
+              // The section goes away with it: a screen reader is taken to how the booking is now.
+              if (Platform.OS === 'web') now.current?.focus();
+            }}
+            onFailure={setFailure}
+          />
         ) : null}
         {dispute ? null : disputeBlock}
         {/* Opened from here, it has gone to the top: whoever is here would not see it. */}

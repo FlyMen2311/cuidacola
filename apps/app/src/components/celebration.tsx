@@ -7,12 +7,12 @@ import Animated, {
   useReducedMotion,
   useSharedValue,
   withDelay,
-  withSequence,
   withSpring,
   withTiming,
   ZoomIn,
 } from 'react-native-reanimated';
 import { useThemeColor } from '../hooks/use-theme-color';
+import { SPRING } from './motion';
 import { Text } from './ui/text';
 
 const colors = ['bg-sun', 'bg-coral', 'bg-forest', 'bg-sun-light'] as const;
@@ -58,7 +58,7 @@ export function Celebration({ title, body }: { title: string; body?: string }) {
 
   useEffect(() => {
     if (reduced) return;
-    scale.value = withSequence(withSpring(1.15, { damping: 8 }), withSpring(1));
+    scale.value = withSpring(1, { ...SPRING, damping: 20 });
     if (Platform.OS !== 'web') Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
   }, [reduced, scale]);
 

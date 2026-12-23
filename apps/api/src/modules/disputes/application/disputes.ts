@@ -6,6 +6,7 @@ import {
   PayoutNotReadyError,
 } from '../../payments/application/payment-gateway.port.js';
 import type { PaymentRepository } from '../../payments/application/payment-repository.port.js';
+import { settleEach } from '../../payments/application/settle-each.js';
 import { divide } from '../../payments/domain/payment.js';
 import {
   type DecisionProblem,
@@ -226,22 +227,24 @@ export class Disputes {
 
   /** Applies the first decisions that nobody asked to review once their time ended. */
   async settle(now = new Date()): Promise<number> {
-    let done = 0;
     const before = new Date(now.getTime() - REVIEW_DAYS * 24 * 60 * 60_000);
-    for (const decision of await this.repository.due(before)) {
-      const held = await this.payments.find(decision.bookingId);
-      if (held?.status !== 'held') continue;
-      const money = divide(held.amountCents, decision.refundCents);
-      try {
-        if (money.refundCents > 0) await this.gateway.refund(held.reference, money.refundCents);
-        if (money.payoutCents > 0) await this.gateway.release(held.reference, money.payoutCents);
-      } catch (error) {
-        // Held until the sitter sets up where they are paid; tried again at the next round.
-        if (error instanceof PayoutNotReadyError) continue;
-        throw error;
-      }
-      if (await this.repository.finish(decision.bookingId, money, now)) done++;
-    }
-    return done;
+    return settleEach(
+      await this.repository.due(before),
+      (decision) => decision.bookingId,
+      async (decision) => {
+        const held = await this.payments.find(decision.bookingId);
+        if (held?.status !== 'held') return false;
+        const money = divide(held.amountCents, decision.refundCents);
+        try {
+          if (money.refundCents > 0) await this.gateway.refund(held.reference, money.refundCents);
+          if (money.payoutCents > 0) await this.gateway.release(held.reference, money.payoutCents);
+        } catch (error) {
+          // Held until the sitter sets up where they are paid; tried again at the next round.
+          if (error instanceof PayoutNotReadyError) return false;
+          throw error;
+        }
+        return this.repository.finish(decision.bookingId, money, now);
+      },
+    );
   }
 }

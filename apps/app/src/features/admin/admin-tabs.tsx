@@ -26,6 +26,7 @@ export function AdminTabs({ current }: { current: (typeof TABS)[number]['key'] }
             key={tab.key}
             accessibilityRole="tab"
             accessibilityState={{ selected: on }}
+            aria-selected={on}
             onPress={() => router.navigate(tab.href)}
             className={`min-h-10 justify-center rounded-full px-4 ${on ? 'bg-forest' : 'bg-surface'}`}
           >

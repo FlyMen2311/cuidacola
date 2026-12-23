@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 
 import { Screen } from '../../components/screen';
-import { Loading } from '../../components/states';
+import { ErrorState, Loading } from '../../components/states';
 import { useBookings } from '../../features/bookings/api';
 import { BookingGroups, NoBookings } from '../../features/bookings/booking-groups';
 import { Workspace } from '../../features/bookings/workspace';
@@ -23,15 +23,14 @@ export default function Bookings() {
 
 function List() {
   const { t } = useTranslation();
-  const { state } = useBookings();
+  const { state, reload } = useBookings();
   const all = state && 'data' in state ? state.data.bookings : null;
 
   return (
-    <Screen
-      back={null}
-      title={t('bookings.title')}
-      error={state && 'failure' in state ? t(`errors.${state.failure}`) : null}
-    >
+    <Screen back={null} title={t('bookings.title')}>
+      {state && 'failure' in state ? (
+        <ErrorState message={t(`errors.${state.failure}`)} retry={reload} />
+      ) : null}
       {state ? null : <Loading />}
       {all?.length === 0 ? <NoBookings /> : null}
       {all ? <BookingGroups bookings={all} /> : null}

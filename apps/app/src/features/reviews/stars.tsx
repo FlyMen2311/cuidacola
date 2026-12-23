@@ -1,8 +1,9 @@
 import Star from 'lucide-react-native/icons/star';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
-
-import { PressableScale } from '../../components/motion';
+import { useReducedMotion } from 'react-native-reanimated';
+import { Bounce, PressableScale } from '../../components/motion';
 import { Text } from '../../components/ui/text';
 import { useThemeColor } from '../../hooks/use-theme-color';
 
@@ -35,16 +36,30 @@ export function RatingTag({ rating }: { rating: { average: number; count: number
   );
 }
 
+/** How many stars are lit: they catch up with `value` one after another (spec 027). */
+function useOneByOne(value: number): number {
+  const reduced = useReducedMotion();
+  const [lit, setLit] = useState(value);
+  useEffect(() => {
+    if (lit === value) return;
+    if (reduced || value < lit) return setLit(value);
+    const next = setTimeout(() => setLit(lit + 1), 70);
+    return () => clearTimeout(next);
+  }, [lit, value, reduced]);
+  return lit;
+}
+
 /** Five stars to look at, or to tap when `onChange` is given. */
 export function Stars({ value, onChange }: { value: number; onChange?: (value: number) => void }) {
   const { t } = useTranslation();
   const sun = useThemeColor('sun');
   const line = useThemeColor('line');
+  const lit = useOneByOne(value);
 
   return (
     <View className="flex-row gap-1">
       {FIVE.map((star) => {
-        const on = star <= value;
+        const on = star <= lit;
         const icon = (
           <Star
             key={star}
@@ -63,7 +78,7 @@ export function Stars({ value, onChange }: { value: number; onChange?: (value: n
             onPress={() => onChange(star)}
             className="h-12 w-12 items-center justify-center"
           >
-            {icon}
+            <Bounce value={on}>{icon}</Bounce>
           </PressableScale>
         ) : (
           <View key={star}>{icon}</View>
