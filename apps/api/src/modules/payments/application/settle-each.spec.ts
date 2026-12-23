@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import type { BookingNotifier } from '../../bookings/application/booking-notifier.port.js';
 import type { BookingRepository } from '../../bookings/application/booking-repository.port.js';
 import type { Booking } from '../../bookings/domain/booking.js';
 import type { DisputeNotifier } from '../../disputes/application/dispute-notifier.port.js';
@@ -46,6 +47,7 @@ describe('settling what is due', () => {
       repository,
       gateway,
       {} as PayoutReadiness,
+      {} as BookingNotifier,
     );
     await expect(payments.settle()).rejects.toMatchObject({
       errors: [{ message: expect.stringContaining('first'), cause: refused }],

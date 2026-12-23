@@ -1,5 +1,6 @@
+import type { BookingNotifier } from '../../bookings/application/booking-notifier.port.js';
 import type { BookingRepository } from '../../bookings/application/booking-repository.port.js';
-import { choices, lapsed, type Role } from '../../bookings/domain/booking.js';
+import { type Booking, choices, lapsed, type Role } from '../../bookings/domain/booking.js';
 import { refundFor } from '../../bookings/domain/cancellation.js';
 import { today } from '../../bookings/domain/dates.js';
 import type { PayoutReadiness } from '../../payouts/application/payout-readiness.port.js';
@@ -30,6 +31,7 @@ export class Payments {
     private readonly repository: PaymentRepository,
     private readonly gateway: PaymentGateway,
     private readonly payouts: PayoutReadiness,
+    private readonly notifier: BookingNotifier,
   ) {}
 
   /** True while no real money moves. */
@@ -122,6 +124,7 @@ export class Payments {
       } else if (!(await this.add(booking.totalCents, bookingId, 'held', outcome.reference))) {
         return 'ALREADY_PAID';
       }
+      this.confirmed(booking);
       return { url: null };
     }
     if (!existing) {
@@ -132,6 +135,11 @@ export class Payments {
       await this.repository.retarget(bookingId, outcome.reference);
     }
     return { url: outcome.url };
+  }
+
+  /** Called once, by whoever changed the payment to held. Paid after a cancellation, it goes back: nothing to tell. */
+  private confirmed(booking: Booking | null) {
+    if (booking?.status === 'accepted') this.notifier.confirmed(booking.sitterId, booking);
   }
 
   private async add(
@@ -170,7 +178,10 @@ export class Payments {
         }
         return;
       }
-      if (await this.repository.confirm(notice.bookingId, notice.reference)) return;
+      if (await this.repository.confirm(notice.bookingId, notice.reference)) {
+        this.confirmed(booking);
+        return;
+      }
     }
     // Already held with this very charge: the same notice again.
     if (payment?.reference === notice.reference) return;

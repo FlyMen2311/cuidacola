@@ -275,7 +275,7 @@ export class DrizzleBookingRepository extends BookingRepository {
       const keeping = (await withPaid(tx, accepted)).filter((one) => !lapsed(one, today()));
       const decided = decide(current as Booking, keeping);
       if (typeof decided === 'string') return decided;
-      await tx
+      const [saved] = await tx
         .update(booking)
         .set({
           status: decided.status,
@@ -285,10 +285,13 @@ export class DrizzleBookingRepository extends BookingRepository {
           refundCents: decided.cancellation?.refundCents,
           updatedAt: sql`now()`,
         })
-        .where(eq(booking.id, id));
+        .where(eq(booking.id, id))
+        .returning({ acceptedAt: booking.acceptedAt });
       return {
         ...(current as Booking),
         status: decided.status,
+        // Written just now when it is accepted: the time to pay starts there.
+        acceptedAt: saved?.acceptedAt,
         cancellation: decided.cancellation ?? null,
       };
     });

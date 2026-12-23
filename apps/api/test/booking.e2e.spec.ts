@@ -136,7 +136,7 @@ describe('bookings', () => {
     const asked = await ask(ana, vera);
     expect(asked.statusCode).toBe(201);
     const { id } = asked.json();
-    await vi.waitFor(() => expect(mailsTo(vera).at(-1)?.subject).toContain('solicitud'));
+    await vi.waitFor(() => expect(mailsTo(vera).at(-1)?.subject).toContain('Ana te pide'));
 
     const seen = (await vera.call('GET', `/bookings/${id}`)).json();
     expect(seen).toMatchObject({
@@ -153,12 +153,30 @@ describe('bookings', () => {
 
     expect((await answer(ana, id, 'accepted')).statusCode).toBe(409);
     expect((await answer(vera, id, 'accepted')).statusCode).toBe(204);
-    await vi.waitFor(() => expect(mailsTo(ana).at(-1)?.subject).toContain('aceptado'));
+    await vi.waitFor(() => expect(mailsTo(ana).at(-1)?.subject).toContain('Vera ha aceptado'));
+    expect(mailsTo(ana).at(-1)?.text).toMatch(
+      /paga 54,00 € antes del \d+ de [a-z]+ a las \d\d:\d\d\./,
+    );
+    expect(JSON.stringify(inbox)).not.toMatch(/Secreto|600000000|petardos/);
     expect((await answer(vera, id, 'declined')).statusCode).toBe(409);
 
     expect((await answer(ana, id, 'cancelled')).statusCode).toBe(204);
     const list = (await vera.call('GET', '/bookings')).json().bookings;
     expect(list).toMatchObject([{ id, status: 'cancelled', choices: [] }]);
+  });
+
+  it('tells the sitter by mail that it is paid, once', async () => {
+    const [vera, ana] = [await sitter('Vera'), await owner('Ana')];
+    const { id } = (await ask(ana, vera, { service: 'walks', to: from })).json();
+    await answer(vera, id, 'accepted');
+    const paid = () => mailsTo(vera).filter((mail) => mail.subject.includes('ya ha pagado'));
+    expect(paid()).toEqual([]);
+    expect((await ana.call('POST', `/bookings/${id}/payment`)).statusCode).toBe(200);
+    await vi.waitFor(() => expect(paid()).toHaveLength(1));
+    expect(paid()[0]?.text).toContain('Paseos con Ana, ');
+    expect(paid()[0]?.text).toContain(`/bookings/${id}`);
+    expect((await ana.call('POST', `/bookings/${id}/payment`)).statusCode).toBe(409);
+    expect(paid()).toHaveLength(1);
   });
 
   const publicPage = async (id: string) =>

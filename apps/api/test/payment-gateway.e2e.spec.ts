@@ -6,6 +6,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { AppModule } from '../src/app.module.js';
 import { configureApp } from '../src/configure-app.js';
 import { runMigrations } from '../src/database/migrate.js';
+import { BookingNotifier } from '../src/modules/bookings/application/booking-notifier.port.js';
 import { addDays, today } from '../src/modules/bookings/domain/dates.js';
 import { LedgerBalances } from '../src/modules/payments/application/ledger-balances.port.js';
 import { difference } from '../src/modules/payments/application/ledger-check.js';
@@ -247,8 +248,14 @@ describe('payments with a real gateway', () => {
     expect(unsigned.statusCode).toBe(400);
     expect((await state(owner, id)).status).toBe('pending');
     gateway.refunds = [];
+    const confirmed = vi.spyOn(app.get(BookingNotifier), 'confirmed').mockImplementation(() => {});
     await notify(paidNotice(id, 'pi_2'));
     await notify(paidNotice(id, 'pi_2'));
+    // The sitter hears that it is paid, once (spec 044).
+    expect(confirmed.mock.calls.map(([who, booking]) => [who, booking.id])).toEqual([
+      [sitter.id, id],
+    ]);
+    confirmed.mockRestore();
     expect((await state(owner, id)).status).toBe('held');
     expect(gateway.refunds).toEqual([]);
     expect(await ledger(id)).toEqual([

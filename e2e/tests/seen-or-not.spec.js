@@ -14,10 +14,10 @@ async function says(page, ...lines) {
 const NOT_YET = 'Aún no apareces en las búsquedas';
 
 /** Whether the search near them shows this name, which is of nobody else, on any of its pages. */
-async function found(request, name) {
+async function found(request, name, postalCode) {
   for (let number = 1; ; number++) {
     const answer = await request.get(`${API}/sitters`, {
-      params: { postalCode: '46006', service: 'walks', page: number },
+      params: { postalCode, service: 'walks', page: number },
     });
     expect(answer.ok()).toBe(true);
     const { sitters, hasMore } = await answer.json();
@@ -30,14 +30,17 @@ test('the line says what the search does, whatever is missing', async ({ page })
   const name = `Vera${unique()}`;
   const email = await sitter(page.request, name);
   const [{ id }] = await query('select id from "user" where email = $1', [email]);
+  // Anywhere but where all the journeys put their sitters: there are thousands on a computer that has run them for long.
+  const [{ code }] = await query('select code from postal_area order by random() limit 1');
+  await query('update profile set postal_code = $1 where user_id = $2', [code, id]);
   await says(page, 'Apareces en las búsquedas');
-  expect(await found(page.request, name)).toBe(true);
+  expect(await found(page.request, name, code)).toBe(true);
   await expect.poll(() => audit(page)).toEqual([]);
 
   const removed = await page.request.delete(`${API}/me/photo`, { headers: { origin } });
   expect(removed.ok()).toBe(true);
   await says(page, NOT_YET, 'Solo te falta tu foto.');
-  expect(await found(page.request, name)).toBe(false);
+  expect(await found(page.request, name, code)).toBe(false);
 
   await query('delete from sitter_offer where user_id = $1', [id]);
   await says(page, NOT_YET, 'Te faltan tu foto y tu oferta.');
