@@ -78,3 +78,35 @@ for (const [path, label] of [
     await expect(box).toHaveValue('46001');
   });
 }
+
+test('the service chosen while the page loads is the one looked for', async ({ page }) => {
+  const letGo = await holdCode(page);
+  await page.goto('/', { waitUntil: 'commit' });
+  await page.getByRole('radio', { name: 'Visitas' }).click();
+  // Changing one's mind counts too.
+  await page.getByRole('radio', { name: 'Paseos' }).click();
+  await page.getByLabel('Tu código postal').fill('46001');
+  letGo();
+  await expect(page.getByRole('radio', { name: 'Paseos' })).toBeChecked();
+  await page.getByRole('button', { name: 'Buscar cuidador' }).click();
+  await expect(
+    page.getByRole('button', { name: /^46001 · Paseos/ }).filter({ visible: true }),
+  ).toBeVisible();
+});
+
+test('a box ticked while the page loads stays ticked, and one unticked does not', async ({
+  page,
+}) => {
+  const letGo = await holdCode(page);
+  await page.goto('/sign-up', { waitUntil: 'commit' });
+  const boxes = page.getByRole('checkbox');
+  await boxes.nth(0).click();
+  await boxes.nth(1).click();
+  await boxes.nth(1).click();
+  letGo();
+  await expect(boxes.nth(0)).toBeChecked();
+  await expect(boxes.nth(1)).not.toBeChecked();
+  // From here on it is an ordinary box.
+  await boxes.nth(0).click();
+  await expect(boxes.nth(0)).not.toBeChecked();
+});

@@ -2,6 +2,8 @@ import { Asset } from 'expo-asset';
 import { ScrollViewStyleReset, useServerDocumentContext } from 'expo-router/html';
 import type { PropsWithChildren } from 'react';
 
+import { EARLY_PRESSES } from '../hooks/early-presses';
+
 // The brand font is registered by JavaScript, so without this the browser only asks for it after
 // both bundles ran, and until then the page is painted in the serif of the browser. Declaring the
 // fonts in the HTML, and asking for them there, puts the brand in the first paint.
@@ -51,6 +53,8 @@ export default function Html({ children }: PropsWithChildren) {
           <link key={href} rel="preload" as="font" type="font/ttf" href={href} crossOrigin="" />
         ))}
         <style>{FONT_CSS}</style>
+        {/* biome-ignore lint/security/noDangerouslySetInnerHtml: our own text, with nothing of anyone in it. */}
+        <script dangerouslySetInnerHTML={{ __html: EARLY_PRESSES }} />
         <ScrollViewStyleReset />
         {headNodes}
       </head>

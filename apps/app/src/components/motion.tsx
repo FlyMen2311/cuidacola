@@ -16,6 +16,7 @@ import Animated, {
   withTiming,
   ZoomIn,
 } from 'react-native-reanimated';
+import { endEarlyPresses } from '../hooks/early-presses';
 import { onSpace } from './ui/space-key';
 
 /**
@@ -36,6 +37,7 @@ let firstPaint = Platform.OS === 'web';
 /** Called once the first render has been hydrated. */
 export function endFirstPaint(): void {
   firstPaint = false;
+  endEarlyPresses();
 }
 /** `entering` for an element that is mounting now: nothing while the first paint is still going. */
 export function entrance<T>(animation: T): T | undefined {

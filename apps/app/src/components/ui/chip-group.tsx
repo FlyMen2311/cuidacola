@@ -1,8 +1,9 @@
-import type { ReactNode } from 'react';
+import { type ReactNode, useRef } from 'react';
 import { type Control, Controller, type FieldPath, type FieldValues } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
+import { useEarlyPresses } from '../../hooks/early-presses';
 import { Bounce, PressableScale } from '../motion';
 import { useChoiceRef } from '../scroll-to';
 import { Text } from './text';
@@ -32,6 +33,13 @@ export function ChipGroup<T extends FieldValues>({
 }: Props<T>) {
   const { t } = useTranslation();
   const choiceRef = useChoiceRef();
+  const choose = useRef((_value: string) => {});
+  // Only of one answer: the last one pressed. The pages the server sends have no other groups.
+  const box = useEarlyPresses((pressed, group) => {
+    const last = [...group.querySelectorAll('[role=radio]')].indexOf(pressed.at(-1) as Element);
+    const option = options[last];
+    if (single && option) choose.current(option.value);
+  });
 
   return (
     <Controller
@@ -45,8 +53,9 @@ export function ChipGroup<T extends FieldValues>({
             chosen.includes(value) ? chosen.filter((one) => one !== value) : [...chosen, value],
           );
         };
+        choose.current = toggle;
         return (
-          <View className="gap-2">
+          <View ref={box} className="gap-2">
             <Text variant="label">{label}</Text>
             <View
               ref={choiceRef(field.ref)}
