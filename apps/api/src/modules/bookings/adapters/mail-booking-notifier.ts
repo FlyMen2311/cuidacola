@@ -23,6 +23,14 @@ export class MailBookingNotifier extends BookingNotifier {
     this.post(userId, booking, booking.status);
   }
 
+  answerReminder(userId: string, booking: Booking): void {
+    this.post(userId, booking, 'answerReminder');
+  }
+
+  unanswered(userId: string, booking: Booking): void {
+    this.post(userId, booking, 'unanswered');
+  }
+
   confirmed(userId: string, booking: Booking): void {
     this.post(userId, booking, 'confirmed');
   }

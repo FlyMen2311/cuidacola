@@ -65,7 +65,7 @@ export class BookingsModule implements OnModuleInit, OnModuleDestroy {
   onModuleInit() {
     // Reminds and closes what went unpaid even when nobody opens the booking.
     this.timer = setInterval(() => {
-      this.bookings.sweepPayments().catch((error) => console.error('sweep failed', error));
+      this.bookings.sweep().catch((error) => console.error('sweep failed', error));
     }, EVERY_MS);
     this.timer.unref();
   }

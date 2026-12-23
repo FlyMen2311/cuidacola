@@ -2,6 +2,14 @@
 
 Notes taken word for word out of `HANDOFF.md`, newest first. Not needed to start working: open it to look something up.
 
+## 2026-12-24, before spec 045 was done
+
+- Branch: `feat/clear-mails` (044, all its tasks): its PR waits for the CI, then it is merged. Nothing else waits.
+- Spec: 044 «Correos que se entienden», approved. None in progress after it.
+- Last task done: 044 T001 to T003. Every mail of a booking says which one it is; the sitter gets one when it is paid.
+- Next task: the in-depth review, web and phone, ease of use first; what is visible needs an approved spec. Seen and not done: nobody
+  is told when a request lapses without an answer (left out of 044; it needs to store what was told).
+
 ## 2026-12-23, before spec 044 was done
 
 - Branch: `feat/before-answering` (043, all its tasks): its PR goes after #322, the one of its spec. Nothing else waits.

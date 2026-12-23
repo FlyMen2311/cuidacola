@@ -46,7 +46,7 @@
 | 042 | Nada se mueve            | Los botones se quedan en su sitio mientras carga la página                                                                   | Hecha     |
 | 043 | Antes de responder       | Lo que cobrará el cuidador, hasta cuándo se puede responder y el día de la semana                                            | Hecha     |
 | 044 | Correos claros           | Cada correo dice de qué reserva habla, y el cuidador recibe uno cuando está pagada                                           | Hecha     |
-| 045 | Sin respuesta            | Recordar al cuidador que responda y avisar al dueño si su solicitud caduca                                                   | Aprobada  |
+| 045 | Sin respuesta            | Recordar al cuidador que responda y avisar al dueño si su solicitud caduca                                                   | Hecha     |
 
 Pendientes que dependen de cuentas o decisiones externas:
 

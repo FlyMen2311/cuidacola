@@ -19,7 +19,7 @@ import {
   type Decision,
 } from '../application/booking-repository.port.js';
 import { type Booking, hasRoom, lapsed, MAX_PENDING, type Role } from '../domain/booking.js';
-import { today } from '../domain/dates.js';
+import { addDays, today } from '../domain/dates.js';
 import { toBooking } from './booking-columns.js';
 import { unreadBy } from './unread.js';
 
@@ -180,6 +180,37 @@ export class DrizzleBookingRepository extends BookingRepository {
           .map((photo) => [photo.id, photo.photoKey as string]),
       ),
     }));
+  }
+
+  async claimAnswerReminders(): Promise<Booking[]> {
+    const rows = await this.db
+      .update(booking)
+      .set({ answerReminderSentAt: sql`now()` })
+      .where(
+        and(
+          eq(booking.status, 'requested'),
+          sql`${booking.answerReminderSentAt} is null`,
+          sql`${booking.createdAt} <= now() - interval '12 hours'`,
+          sql`${booking.fromDate} >= ${today()}`,
+        ),
+      )
+      .returning();
+    return rows.map(toBooking);
+  }
+
+  async claimUnanswered(): Promise<Booking[]> {
+    const rows = await this.db
+      .update(booking)
+      .set({ lapseNoticeSentAt: sql`now()` })
+      .where(
+        and(
+          eq(booking.status, 'requested'),
+          sql`${booking.lapseNoticeSentAt} is null`,
+          sql`${booking.fromDate} = ${addDays(today(), -1)}`,
+        ),
+      )
+      .returning();
+    return rows.map(toBooking);
   }
 
   async claimPayReminders(): Promise<Booking[]> {
