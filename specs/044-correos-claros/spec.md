@@ -1,6 +1,6 @@
 # Spec 044: Correos que se entienden
 
-Estado: **pendiente de aprobación** del product owner.
+Estado: **aprobada el 2026-12-23** por el product owner, con su plan.
 Depende de la 006 (reservas), la 008b (plazo para pagar) y la 043 (antes de responder).
 
 ## Qué y para qué

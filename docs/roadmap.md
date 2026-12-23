@@ -45,6 +45,7 @@
 | 041 | Apareces o no            | Un cuidador sabe si sale en las búsquedas y, si no, qué le falta                                                             | Hecha     |
 | 042 | Nada se mueve            | Los botones se quedan en su sitio mientras carga la página                                                                   | Hecha     |
 | 043 | Antes de responder       | Lo que cobrará el cuidador, hasta cuándo se puede responder y el día de la semana                                            | Hecha     |
+| 044 | Correos claros           | Cada correo dice de qué reserva habla, y el cuidador recibe uno cuando está pagada                                           | Aprobada  |
 
 Pendientes que dependen de cuentas o decisiones externas:
 
