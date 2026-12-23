@@ -10,14 +10,7 @@ export type EntryKind = 'held' | 'payout' | 'fee' | 'refund' | 'correction';
 
 /** Why the money moved: the rule or the decision behind it. */
 export type EntryCause =
-  | 'checkout'
-  | 'due'
-  | 'cancellation'
-  | 'dispute'
-  | 'duplicate'
-  | 'late'
-  | 'opening'
-  | 'correction';
+  'checkout' | 'due' | 'cancellation' | 'dispute' | 'duplicate' | 'late' | 'opening' | 'correction';
 
 export interface Entry {
   bookingId: string;

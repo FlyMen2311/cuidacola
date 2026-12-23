@@ -7,12 +7,7 @@ export const photoUrl = (path: string) => `${API_URL}${path}`;
 
 /** The translation key of what went wrong. */
 export type PhotoFailure =
-  | 'photoTooBig'
-  | 'photoUnreadable'
-  | 'photoRefused'
-  | 'photoRemoved'
-  | 'offline'
-  | 'unknown';
+  'photoTooBig' | 'photoUnreadable' | 'photoRefused' | 'photoRemoved' | 'offline' | 'unknown';
 
 const failures: Record<number, PhotoFailure> = {
   413: 'photoTooBig',

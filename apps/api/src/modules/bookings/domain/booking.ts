@@ -61,11 +61,7 @@ export function daysOf({ service, from, to }: Stay): string[] {
 }
 
 export type RequestProblem =
-  | 'DATES'
-  | 'SERVICE_NOT_OFFERED'
-  | 'DAY_NOT_AVAILABLE'
-  | 'PET_NOT_ACCEPTED'
-  | 'TOO_MANY_PETS';
+  'DATES' | 'SERVICE_NOT_OFFERED' | 'DAY_NOT_AVAILABLE' | 'PET_NOT_ACCEPTED' | 'TOO_MANY_PETS';
 
 export function requestProblem(
   stay: Stay,
