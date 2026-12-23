@@ -196,6 +196,7 @@
   "profile": {
     "welcome": "Hola, {{name}}",
     "welcomeSubtitle": "Falta poco: dinos quién eres y por dónde andas.",
+    "signedInAs": "Has entrado con {{email}}",
     "edit": "Editar perfil",
     "firstName": "Nombre",
     "lastName": "Apellidos",
