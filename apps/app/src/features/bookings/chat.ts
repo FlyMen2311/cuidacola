@@ -24,6 +24,17 @@ export function merge(had: Message[], more: Message[]) {
   return [...had, ...fresh].sort((a, b) => a.sentAt.localeCompare(b.sentAt));
 }
 
+/** Whether the server knows up to where it was read. Failing at this is not failing to show the conversation. */
+async function told(id: string, upTo: string) {
+  try {
+    const { response } = await markRead({ path: { id }, body: { upTo } });
+    // Refused for good, asking again every few seconds would change nothing.
+    return response !== undefined && response.status < 500 && response.status !== 429;
+  } catch {
+    return false;
+  }
+}
+
 /** The conversation of a booking, kept up to date while the screen is in front. */
 export function useChat(id: string) {
   const [messages, setMessages] = useState<Message[] | null>(null);
@@ -31,6 +42,8 @@ export function useChat(id: string) {
   const [failure, setFailure] = useState<string | null>(null);
   // The newest one read from the server; polls ask only for what came after.
   const last = useRef<string | undefined>(undefined);
+  // Read here and not told to the server yet: it is tried again with the next poll.
+  const seen = useRef<string | null>(null);
 
   useFocusEffect(
     useCallback(() => {
@@ -53,10 +66,11 @@ export function useChat(id: string) {
               const newest = data.messages.at(-1);
               if (newest) {
                 last.current = newest.id;
-                if (data.messages.some((message) => !message.mine)) {
-                  await markRead({ path: { id }, body: { upTo: newest.id } });
-                  bookingsChanged();
-                }
+                if (data.messages.some((message) => !message.mine)) seen.current = newest.id;
+              }
+              if (seen.current && (await told(id, seen.current))) {
+                seen.current = null;
+                bookingsChanged();
               }
             } else {
               setFailure(response ? 'unknown' : 'offline');
