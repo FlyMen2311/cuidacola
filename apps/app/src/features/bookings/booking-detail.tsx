@@ -25,6 +25,7 @@ import { ReportSection } from '../reports/report-section';
 import { useBookingReview } from '../reviews/api';
 import { ReviewForm, ReviewsFold } from '../reviews/review-section';
 import { answer, type Booking } from './api';
+import { BeforeAnswering } from './before-answering';
 import { period, shownMoment, today } from './calendar';
 import { CancelSection } from './cancel-section';
 import { DetailRow } from './detail-row';
@@ -90,17 +91,23 @@ export function BookingDetail({
     (answered && !money.answered) ||
     (over && !(disputes.answered && reviewing.answered)) ||
     (replaced && !substitutesKnown);
-  const unread = [
-    { part: 'payment', exists: answered, failed: money.unread, reload: money.reload },
-    { part: 'dispute', exists: over, failed: disputes.failure, reload: disputes.reload },
-    { part: 'review', exists: over, failed: reviewing.failure, reload: reviewing.reload },
-  ].filter((one) => one.exists && one.failed);
 
   const dispute = waiting ? null : (disputes.state?.dispute ?? null);
   const disputed = dispute !== null && dispute.status !== 'resolved';
   const reviews = waiting ? null : reviewing.state;
   const canReview = booking.status === 'completed' && Boolean(reviews?.canReview);
   const { says, action } = nextStep(booking, { canReview, disputed, today: today() });
+
+  const unread = [
+    {
+      part: 'payment',
+      exists: answered || action === 'answer',
+      failed: money.unread,
+      reload: money.reload,
+    },
+    { part: 'dispute', exists: over, failed: disputes.failure, reload: disputes.reload },
+    { part: 'review', exists: over, failed: reviewing.failure, reload: reviewing.reload },
+  ].filter((one) => one.exists && one.failed);
 
   const say = async (status: 'accepted' | 'declined') => {
     setBusy(status);
@@ -157,6 +164,14 @@ export function BookingDetail({
             <Text className="text-ink">
               {t('bookings.payWaiting', { when: shownMoment(booking.payBy) })}
             </Text>
+          ) : null}
+          {booking.status === 'requested' ? (
+            <BeforeAnswering
+              role={role}
+              lastDay={booking.from}
+              money={money}
+              totalCents={booking.totalCents}
+            />
           ) : null}
           {action === 'pay' && !waiting ? <PayNow money={money} payBy={booking.payBy} /> : null}
           {action === 'answer' ? (

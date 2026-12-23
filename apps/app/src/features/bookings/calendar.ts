@@ -81,6 +81,7 @@ export function countOf({ from, to }: { from: string; to: string }, nights: bool
 const formatter = (options: Intl.DateTimeFormatOptions) =>
   new Intl.DateTimeFormat('es-ES', { ...options, timeZone: 'UTC' });
 const short = formatter({ day: 'numeric', month: 'short' });
+const shortWithName = formatter({ weekday: 'short', day: 'numeric', month: 'short' });
 const long = formatter({ weekday: 'long', day: 'numeric', month: 'long' });
 const monthAndYear = formatter({ month: 'long', year: 'numeric' });
 
@@ -101,5 +102,10 @@ export function monthName(month: string) {
   return name.charAt(0).toUpperCase() + name.slice(1);
 }
 
-export const period = (from: string, to: string) =>
-  from === to ? shortDay(from) : `${shortDay(from)} – ${shortDay(to)}`;
+const fromTo = (write: (day: string) => string) => (from: string, to: string) =>
+  from === to ? write(from) : `${write(from)} – ${write(to)}`;
+
+/** "lun, 28 dic – mié, 30 dic": whoever books or cares thinks in days of the week (spec 043). */
+export const period = fromTo((day) => shortWithName.format(at(day)));
+/** "28 dic – 30 dic": for the team's panel, where the date only says which booking it is. */
+export const shortPeriod = fromTo(shortDay);

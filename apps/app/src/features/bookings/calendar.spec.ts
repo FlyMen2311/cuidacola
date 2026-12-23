@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { canTap, chosen, countOf, type Range, tap, weeksOf } from './calendar';
+import { canTap, chosen, countOf, period, type Range, shortPeriod, tap, weeksOf } from './calendar';
 
 // 2027-03-01 is a Monday. This sitter does not work weekends.
 const rules = { nights: true, weekdays: [1, 2, 3, 4, 5], today: '2027-03-01' };
@@ -47,4 +47,14 @@ describe('calendar', () => {
     expect(canTap('2027-02-26', empty, rules)).toBe(false);
     expect(canTap('2027-03-06', empty, rules)).toBe(false);
   });
+});
+
+it('a date says its day of the week, once or for each end, also over a new year', () => {
+  expect(period('2026-12-28', '2026-12-28')).toBe('lun, 28 dic');
+  expect(period('2026-12-28', '2026-12-30')).toBe('lun, 28 dic – mié, 30 dic');
+  expect(period('2026-12-30', '2027-01-02')).toBe('mié, 30 dic – sáb, 2 ene');
+});
+
+it('the panel of the team keeps the short dates', () => {
+  expect(shortPeriod('2026-12-28', '2026-12-30')).toBe('28 dic – 30 dic');
 });

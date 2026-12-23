@@ -4,7 +4,7 @@ import { View } from 'react-native';
 
 import { ErrorState, Loading } from '../../components/states';
 import { Text } from '../../components/ui/text';
-import { period } from '../bookings/calendar';
+import { shortPeriod } from '../bookings/calendar';
 import { moment } from '../disputes/api';
 import { ReasonPicker } from '../reports/reason-picker';
 import { Stars } from '../reviews/stars';
@@ -53,7 +53,7 @@ export function SelectedReview({ id, onDecided }: { id: string; onDecided: () =>
       </Card>
       <Card title={t('admin.reviews.booking')}>
         <Text className="text-ink">
-          {`${t(`search.service.${booking.service}`)} · ${period(booking.from, booking.to)}`}
+          {`${t(`search.service.${booking.service}`)} · ${shortPeriod(booking.from, booking.to)}`}
         </Text>
         <Text className="text-ink">
           {booking.payment
