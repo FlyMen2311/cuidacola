@@ -2,11 +2,10 @@
 
 Only what is current, 5 KB at most. What is finished is in `docs/handoff-archive.md`: open it only when needed.
 
-- Branches: #305 (`feat/headings`), dependabot #230 and `docs/036-straight-to-booking` wait for the CI, then they are merged.
-- Spec: 035 «Títulos que se reconocen», approved, all its tasks done in #305.
-- Last task done: 035 T001 and T002. Every section is a heading, level 2, and each page has one of level 1.
-- Next task: 036 «Directo a la reserva» T001, approved 2026-12-23. Then the in-depth review, web
-  and phone, ease of use first; what is visible needs an approved spec.
+- Branch: `feat/straight-to-booking` (036, all its tasks): its PR waits for the CI, then it is merged. Nothing else waits.
+- Spec: 036 «Directo a la reserva», approved. None in progress after it.
+- Last task done: 036 T001 to T004. Whoever asks for a booking signed out ends in that booking, also with a new account and no pet.
+- Next task: the in-depth review, web and phone, ease of use first; what is visible needs an approved spec.
 - Waiting for the owner: the mail provider (`specs/012-lanzamiento/correo.md`);
   legal texts, Apple sign-in, the five-person test, a real phone, the launch
   tasks of 012; removing by hand the empty `C:\Projects\cuidacola`.

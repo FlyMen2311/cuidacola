@@ -37,7 +37,7 @@
 | 033 | Sin conexión             | Si falla la conexión no se pierde lo escrito y se dice qué ha fallado                                                        | Hecha     |
 | 034 | Pregunta que se oye      | En la web, un lector de pantalla oye lo que se pregunta antes de cancelar, bloquear o borrar                                 | Hecha     |
 | 035 | Títulos                  | En la web, un lector de pantalla puede saltar de sección en sección                                                          | Hecha     |
-| 036 | Directo a la reserva     | Quien pulsa «Pedir reserva» sin haber entrado llega a la reserva, también si crea la cuenta                                  | Aprobada  |
+| 036 | Directo a la reserva     | Quien pulsa «Pedir reserva» sin haber entrado llega a la reserva, también si crea la cuenta                                  | Hecha     |
 
 Pendientes que dependen de cuentas o decisiones externas:
 

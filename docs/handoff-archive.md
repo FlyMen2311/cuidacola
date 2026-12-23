@@ -2,6 +2,14 @@
 
 Notes taken word for word out of `HANDOFF.md`, newest first. Not needed to start working: open it to look something up.
 
+## 2026-12-23, before spec 036 was done
+
+- Branches: #305 (`feat/headings`), dependabot #230 and `docs/036-straight-to-booking` wait for the CI, then they are merged.
+- Spec: 035 «Títulos que se reconocen», approved, all its tasks done in #305.
+- Last task done: 035 T001 and T002. Every section is a heading, level 2, and each page has one of level 1.
+- Next task: 036 «Directo a la reserva» T001, approved 2026-12-23. Then the in-depth review, web
+  and phone, ease of use first; what is visible needs an approved spec.
+
 ## 2026-12-23, before spec 035
 
 - Branch: `docs/handoff-archive`, from `main`. No code waits: everything up to #302 is merged.
