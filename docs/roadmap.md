@@ -39,6 +39,7 @@
 | 035 | Títulos                  | En la web, un lector de pantalla puede saltar de sección en sección                                                          | Hecha     |
 | 036 | Directo a la reserva     | Quien pulsa «Pedir reserva» sin haber entrado llega a la reserva, también si crea la cuenta                                  | Hecha     |
 | 037 | Revisa tu correo         | Al crear la cuenta se puede pedir otra vez el correo de confirmación o corregir la dirección                                 | Hecha     |
+| 038 | Contraseña olvidada      | Se puede pedir otra vez el enlace, y al cambiar la contraseña se sigue hacia la reserva                                      | Aprobada  |
 
 Pendientes que dependen de cuentas o decisiones externas:
 
