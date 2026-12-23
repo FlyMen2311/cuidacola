@@ -38,6 +38,7 @@
 | 034 | Pregunta que se oye      | En la web, un lector de pantalla oye lo que se pregunta antes de cancelar, bloquear o borrar                                 | Hecha     |
 | 035 | Títulos                  | En la web, un lector de pantalla puede saltar de sección en sección                                                          | Hecha     |
 | 036 | Directo a la reserva     | Quien pulsa «Pedir reserva» sin haber entrado llega a la reserva, también si crea la cuenta                                  | Hecha     |
+| 037 | Revisa tu correo         | Al crear la cuenta se puede pedir otra vez el correo de confirmación o corregir la dirección                                 | Aprobada  |
 
 Pendientes que dependen de cuentas o decisiones externas:
 
