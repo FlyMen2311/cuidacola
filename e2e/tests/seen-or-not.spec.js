@@ -56,3 +56,38 @@ test('saving the offer without a photo says that it is the last thing', async ({
     page.getByRole('link', { name: 'Añadir mi foto' }).filter({ visible: true }),
   ).toBeVisible();
 });
+
+for (const photo of [true, false]) {
+  test(`what is under the line does not move when it arrives, ${photo ? 'with' : 'without'} a photo`, async ({
+    page,
+  }) => {
+    await sitter(page.request, 'Vera');
+    if (!photo) await page.request.delete(`${API}/me/photo`, { headers: { origin } });
+    let letGo;
+    const held = new Promise((resolve) => {
+      letGo = resolve;
+    });
+    await page.route(/\/v1\/me\/(sitter-offer|gallery)$/, async (route) => {
+      await held;
+      await route.continue();
+    });
+    await page.goto('/account');
+    const out = page.getByRole('button', { name: 'Cerrar sesión' }).filter({ visible: true });
+    await expect(out).toBeVisible();
+    await page.evaluate(() => document.fonts.ready);
+    // Its entrance is over once it stays where it is.
+    const top = async () => Math.round((await out.boundingBox()).y);
+    await expect
+      .poll(async () => {
+        const before = await top();
+        await page.waitForTimeout(150);
+        return (await top()) - before;
+      })
+      .toBe(0);
+    const before = await top();
+    letGo();
+    await expect(page.getByText(photo ? 'Apareces en las búsquedas' : NOT_YET)).toBeVisible();
+    await expect(page.getByText(/^\d de \d$/).filter({ visible: true })).toBeVisible();
+    expect(Math.abs((await top()) - before)).toBeLessThanOrEqual(4);
+  });
+}

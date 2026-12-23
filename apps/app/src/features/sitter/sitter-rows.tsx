@@ -7,6 +7,7 @@ import Tag from 'lucide-react-native/icons/tag';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
+import { Skeleton } from '../../components/motion';
 import { Row, Rows } from '../../components/ui/row';
 import { Switch } from '../../components/ui/switch';
 import { Text } from '../../components/ui/text';
@@ -28,6 +29,9 @@ export function BecomeSitter({ onJoin }: { onJoin: () => void }) {
     </Rows>
   );
 }
+
+/** While a value loads: on a desktop it has a line of its own, under the label. */
+const KEEPS_ITS_LINE = '\u00a0';
 
 /** What an active sitter has to keep up to date: the offer, the photos of the home and whether they take bookings. */
 export function SitterRows({
@@ -59,6 +63,14 @@ export function SitterRows({
     <View className="gap-3">
       <Rows tone="sun">
         {seen ? <SeenLine seen={seen} /> : null}
+        {/* Its place is kept, so that nothing under it moves away from a finger about to press it. */}
+        {state || hidden ? null : (
+          <View
+            className={`justify-center px-2 ${hasPhoto ? 'min-h-14' : 'min-h-[4.25rem] lg:min-h-[5.75rem]'}`}
+          >
+            <Skeleton className="h-5 w-3/4 rounded-field" />
+          </View>
+        )}
         {hasPhoto ? null : (
           <Row
             icon={Camera}
@@ -71,7 +83,9 @@ export function SitterRows({
         <Row
           icon={Tag}
           label={t(state && 'data' in state && !offer ? 'offer.complete' : 'offer.edit')}
-          value={price ? `${t('sitter.from')} ${euros(price.cents)}` : undefined}
+          value={
+            price ? `${t('sitter.from')} ${euros(price.cents)}` : state ? undefined : KEEPS_ITS_LINE
+          }
           href="/sitter"
           current={current === 'offer'}
         />
@@ -81,7 +95,7 @@ export function SitterRows({
           value={
             gallery
               ? t('gallery.position', { n: gallery.photos.length, total: gallery.max })
-              : undefined
+              : KEEPS_ITS_LINE
           }
           href={{ pathname: '/gallery', params: { from: 'account' } }}
           current={current === 'gallery'}
