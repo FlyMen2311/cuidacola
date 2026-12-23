@@ -40,6 +40,7 @@
 | 036 | Directo a la reserva     | Quien pulsa «Pedir reserva» sin haber entrado llega a la reserva, también si crea la cuenta                                  | Hecha     |
 | 037 | Revisa tu correo         | Al crear la cuenta se puede pedir otra vez el correo de confirmación o corregir la dirección                                 | Hecha     |
 | 038 | Contraseña olvidada      | Se puede pedir otra vez el enlace, y al cambiar la contraseña se sigue hacia la reserva                                      | Hecha     |
+| 039 | Salir sin perfil         | Quien aún no ha completado su perfil puede cerrar sesión y llegar a sus datos                                                | Borrador  |
 
 Pendientes que dependen de cuentas o decisiones externas:
 
