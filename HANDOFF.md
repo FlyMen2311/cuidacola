@@ -2,9 +2,9 @@
 
 Only what is current, 5 KB at most. What is finished is in `docs/handoff-archive.md`: open it only when needed.
 
-- Branch: `feat/still-while-loading` (042, all its tasks): its PR waits for the CI, then it is merged. Nothing else waits.
-- Spec: 042 «Nada se mueve al cargar», approved. None in progress after it.
-- Last task done: 042 T001 to T003. In a booking, what depends on several answers comes out at once, in its place.
+- Branch: `feat/before-answering` (043, all its tasks): its PR goes after #322, the one of its spec. Nothing else waits.
+- Spec: 043 «Antes de responder», approved. None in progress after it.
+- Last task done: 043 T001 to T003. Before answering: what the sitter will get, until when, and the day of the week in the dates.
 - Next task: the in-depth review, web and phone, ease of use first; what is visible needs an approved spec.
 - To know: the emulator may start from an old snapshot, with an old app («Cannot find native module 'ExpoCrypto'»): install
   `apps/app/android/app/build/outputs/apk/debug/app-debug.apk` again. `apps/api/test/database-hung.e2e.spec.ts` measures time and can fail with the computer very busy; alone it passes.

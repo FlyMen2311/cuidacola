@@ -44,7 +44,7 @@
 | 040 | Ya tienes cuenta         | El correo a quien se registra dos veces lleva enlaces para entrar y para recuperar la contraseña                             | Hecha     |
 | 041 | Apareces o no            | Un cuidador sabe si sale en las búsquedas y, si no, qué le falta                                                             | Hecha     |
 | 042 | Nada se mueve            | Los botones se quedan en su sitio mientras carga la página                                                                   | Hecha     |
-| 043 | Antes de responder       | Lo que cobrará el cuidador, hasta cuándo se puede responder y el día de la semana                                            | Aprobada  |
+| 043 | Antes de responder       | Lo que cobrará el cuidador, hasta cuándo se puede responder y el día de la semana                                            | Hecha     |
 
 Pendientes que dependen de cuentas o decisiones externas:
 
