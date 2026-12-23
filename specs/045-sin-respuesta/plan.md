@@ -1,6 +1,6 @@
 # Plan 045: Que una solicitud no se quede sin respuesta
 
-Estado: **pendiente de aprobación** del product owner.
+Estado: **aprobado el 2026-12-24** por el product owner.
 
 ## Decisiones
 

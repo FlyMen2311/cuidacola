@@ -1,6 +1,6 @@
 # Spec 045: Que una solicitud no se quede sin respuesta
 
-Estado: **pendiente de aprobación** del product owner.
+Estado: **aprobada el 2026-12-24** por el product owner, con su plan.
 Depende de la 006 (reservas), la 043 (antes de responder) y la 044 (correos claros).
 
 ## Qué y para qué
