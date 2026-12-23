@@ -427,8 +427,6 @@ test('asking a sitter who is no longer there says so, and leads to another one',
   const { sitterId } = await answered(page.request, theirs);
   await theirs.dispose();
   await page.goto(`/sitters/${sitterId}`);
-  // The page is painted by the server: its buttons answer once the app has started.
-  await page.waitForLoadState('networkidle');
   // They stop being a sitter while their page is being read.
   await query('update profile set sitter_enabled = false where user_id = $1', [sitterId]);
   await page.getByRole('button', { name: 'Pedir reserva' }).filter({ visible: true }).click();
@@ -444,4 +442,42 @@ test('a conversation that is not there does not look as if it were loading', asy
   await page.goto('/chat?booking=nadie');
   await expect(page.getByRole('alert').filter({ hasText: 'Algo ha fallado' })).toBeVisible();
   await expect(page.getByRole('progressbar')).toHaveCount(0);
+});
+
+test('asking for a booking before the session is known leads where it should', async ({
+  page,
+  playwright,
+}) => {
+  const theirs = await playwright.request.newContext();
+  const { sitterId } = await answered(page.request, theirs);
+  await theirs.dispose();
+  const ask = page.getByRole('button', { name: 'Pedir reserva' }).filter({ visible: true });
+  const slowly = async () => {
+    let answer;
+    const held = new Promise((resolve) => {
+      answer = resolve;
+    });
+    await page.route(/\/get-session/, async (route) => {
+      await held;
+      await route.continue();
+    });
+    const asked = page.waitForRequest(/\/get-session/);
+    await page.goto(`/sitters/${sitterId}`);
+    await asked;
+    return answer;
+  };
+  const known = await slowly();
+  await ask.click();
+  // Still here, and it shows that it heard.
+  await expect(ask).toHaveAttribute('aria-busy', 'true');
+  await expect(page).toHaveURL(new RegExp(`/sitters/${sitterId}`));
+  known();
+  await expect(page).toHaveURL(/\/book\?sitter=/);
+
+  await page.unrouteAll({ behavior: 'ignoreErrors' });
+  await page.context().clearCookies();
+  const nobody = await slowly();
+  await ask.click();
+  nobody();
+  await expect(page).toHaveURL(/\/sign-in\?next=/);
 });
