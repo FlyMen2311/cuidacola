@@ -2,6 +2,14 @@
 
 Notes taken word for word out of `HANDOFF.md`, newest first. Not needed to start working: open it to look something up.
 
+## 2026-12-23, before spec 042 was done
+
+- Branch: `feat/seen-or-not` (041, all its tasks): its PR waits for the CI, then it is merged. Nothing else waits.
+- Spec: 042 «Nada se mueve al cargar», approved, not started.
+- Last task done: 041 T001 to T004. A sitter knows whether they come out in the search; a postal code must exist.
+- Next task: 042 T001 (`booking-detail.tsx`): what arrives late pushes the buttons down, and a press then does nothing. It is
+  the likely cause of the journeys that now and then press «Ayuda con esta reserva» in vain (`busy`, `blocks`).
+
 ## 2026-12-23, before spec 041 was done
 
 - Branch: `feat/existing-account-mail` (040, all its tasks): its PR waits for the CI, then it is merged. Nothing else waits.
