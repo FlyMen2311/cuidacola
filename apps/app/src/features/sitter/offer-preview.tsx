@@ -4,7 +4,7 @@ import { View } from 'react-native';
 
 import { Text } from '../../components/ui/text';
 import { useThemeColor } from '../../hooks/use-theme-color';
-import { useMyGallery } from '../gallery/use-gallery';
+import type { MyGallery } from '../gallery/use-gallery';
 import type { Me } from '../profile/api';
 import { useSitterReviews } from '../reviews/api';
 import { ResultBody } from '../search/result-card';
@@ -26,10 +26,17 @@ const cents = (service: Service) => (service.on ? inCents(service.price.trim()) 
  * the search, made by the same piece as the results, and the start of the sitter's page. Only to look at:
  * hidden from screen readers, which read the form itself.
  */
-export function OfferPreview({ me, values }: { me: Me; values: OfferValues }) {
+export function OfferPreview({
+  me,
+  gallery,
+  values,
+}: {
+  me: Me;
+  gallery: MyGallery;
+  values: OfferValues;
+}) {
   const { t } = useTranslation();
   const muted = useThemeColor('muted');
-  const { gallery } = useMyGallery();
   const first = gallery?.photos[0];
   const preview = me.preview;
   // The rating they already have, as a search shows it: «Nuevo» only for whom nobody has rated.

@@ -26,6 +26,9 @@ import {
 
 export type GalleryPhoto = MyGalleryResponse['photos'][number];
 
+/** Null until it is loaded, or when it could not be. */
+export type MyGallery = MyGalleryResponse | null;
+
 /** Read again every time the screen comes back into view. */
 export function useMyGallery() {
   const [gallery, setGallery] = useState<MyGalleryResponse | null>(null);
