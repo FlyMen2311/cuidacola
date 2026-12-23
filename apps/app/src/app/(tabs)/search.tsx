@@ -27,6 +27,7 @@ import { searchSchema } from '../../features/search/schema';
 import { type ResultsView, ViewToggle } from '../../features/search/view-toggle';
 import { takeWish } from '../../features/search/wish';
 import { page } from '../../features/seo/site';
+import { isWriting } from '../../hooks/is-writing';
 import { useDesktop } from '../../hooks/use-desktop';
 import { useThemeColor } from '../../hooks/use-theme-color';
 
@@ -150,7 +151,7 @@ export default function Search() {
   useEffect(() => {
     if (!signedIn) return;
     myPostalCode().then((postalCode) => {
-      if (!postalCode || getValues('postalCode')) return;
+      if (!postalCode || getValues('postalCode') || isWriting()) return;
       setValue('postalCode', postalCode);
       look();
     });

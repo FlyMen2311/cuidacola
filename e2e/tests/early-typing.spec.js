@@ -47,3 +47,34 @@ test('the email written while the page to sign in loads stays', async ({ page })
   // It was sent, and not refused for lack of an email.
   await expect(page.getByText('Correo o contraseña incorrectos')).toBeVisible();
 });
+
+for (const [path, label] of [
+  ['/', 'Tu código postal'],
+  ['/search', 'Código postal'],
+]) {
+  test(`the postal code of the profile does not get in the way of who is about to write, in ${path}`, async ({
+    page,
+  }) => {
+    await owner(page.request);
+    let letGo;
+    const held = new Promise((resolve) => {
+      letGo = resolve;
+    });
+    await page.route(/\/v1\/me$/, async (route) => {
+      await held;
+      await route.continue();
+    });
+    const asked = page.waitForRequest(/\/v1\/me$/);
+    await page.goto(path);
+    await asked;
+    const box = page.getByLabel(label).filter({ visible: true });
+    await box.click();
+    const known = page.waitForResponse(/\/v1\/me$/);
+    letGo();
+    await (await known).finished();
+    // Time enough for the page to act on it.
+    await page.evaluate(() => new Promise((done) => setTimeout(done, 100)));
+    await page.keyboard.type('46001');
+    await expect(box).toHaveValue('46001');
+  });
+}

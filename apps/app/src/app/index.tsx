@@ -24,6 +24,7 @@ import { authClient } from '../features/auth/client';
 import { myPostalCode } from '../features/profile/api';
 import { homeSchema } from '../features/search/schema';
 import { leaveWish } from '../features/search/wish';
+import { isWriting } from '../hooks/is-writing';
 import { useThemeColor } from '../hooks/use-theme-color';
 
 const services = ['boarding', 'visits', 'walks'] as const;
@@ -67,7 +68,8 @@ function HomeSearch({ signedIn }: { signedIn: boolean }) {
   useEffect(() => {
     if (!signedIn) return;
     myPostalCode().then((postalCode) => {
-      if (postalCode && !getValues('postalCode')) setValue('postalCode', postalCode);
+      if (postalCode && !getValues('postalCode') && !isWriting())
+        setValue('postalCode', postalCode);
     });
   }, [signedIn, getValues, setValue]);
 
