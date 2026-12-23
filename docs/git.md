@@ -25,7 +25,7 @@ No comprueba si el motivo es cierto ni si el código hace lo que dice la spec: e
 ## Protecciones
 
 Los hooks (`lefthook`) comprueban formato y secretos al confirmar, el mensaje del commit, e impiden empujar a `main`.
-Antes de empujar también ejecutan `pnpm typecheck`, `pnpm arch` y `pnpm test`; tardan, y se pueden saltar con `--no-verify`
-si el CI va a hacer lo mismo (la PR no se fusiona sin el CI en verde).
-Se pueden saltar: GitHub no permite proteger ramas en repositorios privados del plan gratuito.
+Antes de empujar también ejecutan `pnpm typecheck`, `pnpm arch` y `pnpm test`; tardan, pero solo se
+saltan con `--no-verify` si el product owner lo permite. La PR no se fusiona sin el CI en verde.
+Aun así se pueden saltar: GitHub no permite proteger ramas en repositorios privados del plan gratuito.
 Con GitHub Pro se activará la protección en el servidor.

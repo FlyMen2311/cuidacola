@@ -56,6 +56,7 @@ NODE_OPTIONS=--dns-result-order=ipv4first pnpm --filter app exec expo start --de
 ```
 Abre la app «Cuidacola» en el emulador. Sin `ipv4first`, Windows solo reenvía el puerto de Metro por
 IPv6 y la app no carga. Un iPhone no se puede simular sin un Mac (o EAS, que pide cuenta de Expo).
+Si tras muchas horas va a tirones o dice que la app «no responde», cierra el emulador y ábrelo otra vez; reiniciar Android no basta.
 El identificador de paquete `com.cuidacola.app` es provisional hasta registrar el dominio (spec 012).
 
 ## Pruebas
@@ -69,6 +70,22 @@ pnpm demo                  # seis cuidadores, mascotas, reservas y valoraciones 
 búsqueda. Para crear otro juego: `pnpm demo --again`.
 
 Los correos que envía la aplicación en local se leen en http://localhost:8025.
+
+Para los recorridos de navegador, arranca la aplicación como el CI: sin límites de intentos y con pagos simulados. Con las claves
+de Stripe en `.env` fallan dos de `search.spec.js`, porque aceptar pide tener los cobros configurados. Al acabar,
+`docker compose up -d --wait` la deja como estaba.
+
+```bash
+AUTH_RATE_LIMIT=false API_RATE_LIMIT=false PASSWORD_BREACH_CHECK=false STRIPE_SECRET_KEY= STRIPE_WEBHOOK_SECRET= \
+  docker compose up -d --wait
+```
+
+### Cuando algo falla sin motivo claro
+
+- **Un recorrido falla solo en el CI:** baja su grabación con `gh run download <run>`; se guarda dos semanas.
+- **`__d is not defined` o `ERR_NETWORK_CHANGED`:** Docker cambió la red al arrancar o parar un contenedor, y el navegador perdió
+  sus descargas. No pases `pnpm check` a la vez que los recorridos: sus pruebas arrancan contenedores.
+- **El CI dice que el cliente de la API está anticuado y aquí pasa:** borra `apps/api/dist` y repite `pnpm api:generate`.
 
 ## Dar el rol de administrador
 
@@ -118,9 +135,6 @@ Para móvil, sin contenedor: `pnpm --filter app start` y escanear con Expo Go.
 Desde WSL2 el teléfono puede no ver el servidor; usa `pnpm --filter app start -- --tunnel`.
 
 La carpeta se ve desde Windows en `\\wsl.localhost\Ubuntu\home\litvi\Projects\cuidacola`.
-
-Si lanzas los recorridos de navegador varias veces seguidas, el límite de intentos de acceso
-puede frenarlos. Para ese entorno: `AUTH_RATE_LIMIT=false API_RATE_LIMIT=false docker compose up -d --wait`.
 
 ## Detrás de un proxy (producción)
 

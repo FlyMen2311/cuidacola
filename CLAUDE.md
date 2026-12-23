@@ -9,6 +9,8 @@ Architecture and stack: `docs/arquitectura.md`. Spec order: `docs/roadmap.md`.
 - Toolchain via mise; verify with `pnpm check`.
 - Add Expo packages with `pnpm exec expo install` inside `apps/app`; read `apps/app/AGENTS.md`.
 - Styles use Tailwind classes (Uniwind) with tokens from `packages/design-tokens/theme.css`.
+- Do not use subagents: search and work in the main conversation.
+- Push with `--no-verify` only when the product owner allows it.
 - After changing an endpoint or its schema, run `pnpm api:generate`; CI fails on a stale client.
 
 ## Skills
@@ -38,3 +40,6 @@ and whenever you are asked to stop:
 3. Update `HANDOFF.md`: branch, spec, last task done, next task, open problems, what to verify.
 4. Commit with Conventional Commits on the current branch (never on `main`).
    When you start, read `HANDOFF.md` first and continue from "Next task".
+
+Keep `HANDOFF.md` at 5 KB or less: when you update it, move what is finished, word for word, to the top of
+`docs/handoff-archive.md`. Do not read the archive when you start; open it only when you need something from it.
