@@ -1,6 +1,6 @@
 # Spec 041: ¿Apareces en las búsquedas?
 
-Estado: **borrador, pendiente de aprobación** del product owner, con su plan.
+Estado: **aprobada el 2026-12-23** por el product owner, con su plan.
 Depende de la 004 (perfil de cuidador) y la 020 (pantallas simples).
 
 ## Qué y para qué
