@@ -4,7 +4,7 @@ import type {
   SitterOffer,
   Pet as Species,
 } from '../../sitters/domain/sitter-offer.js';
-import { addDays, isDate, weekday } from './dates.js';
+import { addDays, endOfDay, isDate, weekday } from './dates.js';
 
 export const STATUSES = ['requested', 'accepted', 'declined', 'cancelled'] as const;
 export const MAX_DAYS = 60;
@@ -97,7 +97,8 @@ export function hasRoom(wanted: Booking, accepted: Booking[], maxPets: number): 
 /** Up to when the owner can pay: a day after the sitter accepted, and never after the first day of the stay. */
 export function payDeadline(booking: Booking): Date | null {
   if (!booking.acceptedAt) return null;
-  return new Date(booking.acceptedAt.getTime() + PAY_WINDOW_HOURS * 3_600_000);
+  const window = booking.acceptedAt.getTime() + PAY_WINDOW_HOURS * 3_600_000;
+  return new Date(Math.min(window, endOfDay(booking.from).getTime()));
 }
 
 /** An accepted booking nobody paid in time, or that began without being paid. */

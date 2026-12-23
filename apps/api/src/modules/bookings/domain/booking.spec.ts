@@ -110,6 +110,23 @@ describe('booking', () => {
       ).toBe(false);
     });
 
+    it('never says a time after the first day of the stay, when it lapses, in winter and in summer', () => {
+      const from = (day: string, accepted: string) =>
+        payDeadline({
+          ...unpaid,
+          from: day,
+          to: day,
+          acceptedAt: new Date(accepted),
+        })?.toISOString();
+      // Accepted at 11:00 for that same day: until midnight in Madrid, not until 11:00 of the next day.
+      expect(from('2027-02-20', '2027-02-20T10:00:00Z')).toBe('2027-02-20T22:59:59.000Z');
+      expect(from('2027-07-20', '2027-07-20T09:00:00Z')).toBe('2027-07-20T21:59:59.000Z');
+      // The day the clocks change, and the day before.
+      expect(from('2027-03-28', '2027-03-28T10:00:00Z')).toBe('2027-03-28T21:59:59.000Z');
+      expect(from('2027-03-27', '2027-03-27T10:00:00Z')).toBe('2027-03-27T22:59:59.000Z');
+      expect(from('2027-02-21', '2027-02-20T10:00:00Z')).toBe('2027-02-21T10:00:00.000Z');
+    });
+
     it('is never completed without having been paid', () => {
       expect(shownStatus(unpaid, '2027-03-10', new Date('2027-03-10T00:00:00Z'))).toBe('expired');
     });
