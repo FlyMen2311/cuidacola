@@ -1,7 +1,8 @@
 import { Global, Inject, Module, type OnApplicationShutdown } from '@nestjs/common';
 import { drizzle, type NodePgDatabase } from 'drizzle-orm/node-postgres';
-import pg from 'pg';
+import type pg from 'pg';
 import { env } from '../config/env.js';
+import { createPool } from './pool.js';
 import * as schema from './schema.js';
 
 export const PG_POOL = Symbol('PG_POOL');
@@ -13,15 +14,7 @@ export type Database = NodePgDatabase<typeof schema>;
   providers: [
     {
       provide: PG_POOL,
-      useFactory: () => {
-        const pool = new pg.Pool({
-          connectionString: env().DATABASE_URL,
-          connectionTimeoutMillis: 2000,
-        });
-        // An idle client losing its connection must not crash the process.
-        pool.on('error', (error) => console.error('Idle database client failed', error.message));
-        return pool;
-      },
+      useFactory: () => createPool(env().DATABASE_URL),
     },
     {
       provide: DATABASE,
