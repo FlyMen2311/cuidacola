@@ -2,6 +2,13 @@
 
 Notes taken word for word out of `HANDOFF.md`, newest first. Not needed to start working: open it to look something up.
 
+## 2026-12-23, before spec 038 was done
+
+- Branch: `feat/check-your-mail` (037, all its tasks): its PR waits for the CI, then it is merged. Nothing else waits.
+- Spec: 037 «Revisa tu correo», approved. None in progress after it.
+- Last task done: 037 T001 to T004. After signing up, the email can be sent again or the address corrected.
+- Next task: the in-depth review, web and phone, ease of use first; what is visible needs an approved spec.
+
 ## 2026-12-23, before spec 037 was done
 
 - Branch: `feat/straight-to-booking` (036, all its tasks): its PR waits for the CI, then it is merged. Nothing else waits.

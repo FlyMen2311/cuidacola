@@ -18,6 +18,8 @@ test('the owner opens a dispute with a photo, the team decides, and another pers
   page,
   browser,
 }) => {
+  // Four people and six pages, one after another: 15 s on its own, and more when the computer is busy.
+  test.slow();
   // The sitter in a browser of their own: they ask for the review.
   const theirs = await browser.newContext();
   const sitterEmail = await sitter(theirs.request, `Vera${unique()}`, EVERY_DAY);

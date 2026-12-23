@@ -2,9 +2,9 @@
 
 Only what is current, 5 KB at most. What is finished is in `docs/handoff-archive.md`: open it only when needed.
 
-- Branch: `feat/check-your-mail` (037, all its tasks): its PR waits for the CI, then it is merged. Nothing else waits.
-- Spec: 037 «Revisa tu correo», approved. None in progress after it.
-- Last task done: 037 T001 to T004. After signing up, the email can be sent again or the address corrected.
+- Branch: `feat/forgotten-password` (038, all its tasks): its PR waits for the CI, then it is merged. Nothing else waits.
+- Spec: 038 «Contraseña olvidada», approved. None in progress after it.
+- Last task done: 038 T001 to T004. The link to change a password can be asked for again, and the way to the booking is kept.
 - Next task: the in-depth review, web and phone, ease of use first; what is visible needs an approved spec.
 - Waiting for the owner: the mail provider (`specs/012-lanzamiento/correo.md`);
   legal texts, Apple sign-in, the five-person test, a real phone, the launch

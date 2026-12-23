@@ -87,7 +87,12 @@ export default function SignIn() {
       <Button
         variant="ghost"
         label={t('signIn.forgot')}
-        onPress={() => router.push('/forgot-password')}
+        onPress={() =>
+          router.push({
+            pathname: '/forgot-password',
+            params: params.next ? { next: params.next } : {},
+          })
+        }
       />
       <Button
         variant="ghost"

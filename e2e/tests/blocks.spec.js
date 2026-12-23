@@ -69,7 +69,9 @@ test('a button pressed while the fold opens is not moved away from the pointer',
   const moved = await button.evaluate((node) => {
     const scrolled = [];
     for (let one = node.parentElement; one; one = one.parentElement) {
-      if (one.scrollTop > 0 && one !== document.scrollingElement) scrolled.push(one.scrollTop);
+      // The page itself may scroll to show it: on a phone it is a box of its own, which the person moves.
+      const page = one === document.scrollingElement || getComputedStyle(one).overflowY === 'auto';
+      if (one.scrollTop > 0 && !page) scrolled.push(one.scrollTop);
     }
     return scrolled;
   });
