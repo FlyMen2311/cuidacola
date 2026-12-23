@@ -2,6 +2,7 @@ import { useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 
 import { request } from '../features/profile/api';
+import { useLatest } from './use-latest';
 
 type Call<T> = () => Promise<{ data?: T; response?: Response }>;
 
@@ -13,13 +14,16 @@ type Call<T> = () => Promise<{ data?: T; response?: Response }>;
 export function useRead<T>(call: Call<T> | null) {
   const [state, setState] = useState<T | null>(null);
   const [failure, setFailure] = useState<string | null>(null);
+  const begin = useLatest();
   const reload = useCallback(async () => {
     if (!call) return;
+    const latest = begin();
     const result = await request(call);
+    if (!latest()) return;
     if ('data' in result) setState(result.data);
     const missing = 'status' in result && (result.status === 403 || result.status === 404);
     setFailure('failure' in result && !missing ? result.failure : null);
-  }, [call]);
+  }, [call, begin]);
   useFocusEffect(
     useCallback(() => {
       reload();

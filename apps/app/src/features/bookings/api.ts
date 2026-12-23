@@ -10,6 +10,7 @@ import {
 } from '@cuidacola/api-client';
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
+import { inOrder, useLatest } from '../../hooks/use-latest';
 
 // Configures the client before any call goes out.
 import '../profile/api';
@@ -64,11 +65,14 @@ export const readCancellation = (id: string) => send(() => bookingCancellation({
 /** Read again every time the screen comes back into view. */
 function useFresh<T>(read: () => Promise<Outcome<T>>) {
   const [state, setState] = useState<Outcome<T> | null>(null);
+  const begin = useLatest();
   const reload = useCallback(async () => {
+    const latest = begin();
     const next = await read();
+    if (!latest()) return;
     // A reload that fails keeps what was already on screen.
     setState((shown) => ('failure' in next && shown && 'data' in shown ? shown : next));
-  }, [read]);
+  }, [read, begin]);
   useFocusEffect(
     useCallback(() => {
       reload();
@@ -82,8 +86,14 @@ type Bookings = Awaited<ReturnType<typeof readAll>>;
 
 /** The lists and the number on «Reservas» that are on screen: what one reads, all show. */
 const lists = new Set<(read: Bookings) => void>();
-async function readForAll() {
+const beginList = inOrder();
+let newest: Bookings | null = null;
+async function readForAll(): Promise<Bookings> {
+  const latest = beginList();
   const read = await readAll();
+  // An old answer that arrives late: what counts is the newer one, also for whoever waits for this one.
+  if (!latest() && newest) return newest;
+  newest = read;
   if ('data' in read) for (const show of lists) show(read);
   return read;
 }

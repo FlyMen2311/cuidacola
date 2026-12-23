@@ -481,3 +481,59 @@ test('asking for a booking before the session is known leads where it should', a
   nobody();
   await expect(page).toHaveURL(/\/sign-in\?next=/);
 });
+
+test('an old answer that arrives late does not bring back a cancelled booking', async ({
+  page,
+  playwright,
+}) => {
+  const theirs = await playwright.request.newContext();
+  const { id } = await answered(page.request, theirs);
+  await theirs.dispose();
+  await query('delete from payment where booking_id = $1', [id]);
+  await become(id, 'accepted', 3);
+  await page.goto(`/bookings/${id}`);
+  const chat = page.getByRole('button', { name: /^Escribir a/ }).filter({ visible: true });
+  await chat.click();
+  await expect(page).toHaveURL(/\/chat/);
+
+  // Back from the conversation the booking and the list are read again, and those answers take their time.
+  let letGo;
+  const held = new Promise((resolve) => {
+    letGo = resolve;
+  });
+  let slow = true;
+  let read = 0;
+  const waiting = [];
+  const reading = (url) => api(url) && /\/me\/bookings(\/[\w-]+)?$/.test(url.pathname);
+  await page.route(reading, (route) => {
+    if (!slow) return route.continue();
+    const late = route.fetch().then(async (response) => {
+      read += 1;
+      await held;
+      await route.fulfill({ response });
+    });
+    waiting.push(late);
+    return late;
+  });
+  await page.getByRole('button', { name: 'Volver' }).filter({ visible: true }).click();
+  await expect(page).toHaveURL(new RegExp(`/bookings/${id}`));
+  await expect.poll(() => read).toBeGreaterThan(0);
+  await expect.poll(() => read === waiting.length).toBe(true);
+  slow = false;
+
+  await page
+    .getByRole('button', { name: 'Ayuda con esta reserva' })
+    .filter({ visible: true })
+    .click();
+  for (const name of ['Cancelar reserva', 'Sí, cancelar'])
+    await page.getByRole('button', { name }).filter({ visible: true }).click();
+  const said = page
+    .getByRole('heading', { name: 'Cancelada por el dueño' })
+    .filter({ visible: true });
+  await expect(said).toBeVisible();
+  letGo();
+  await Promise.all(waiting);
+  await page.waitForTimeout(300);
+  await expect(said).toBeVisible();
+  await expect(page.getByText('Aceptada').filter({ visible: true })).toHaveCount(0);
+});
