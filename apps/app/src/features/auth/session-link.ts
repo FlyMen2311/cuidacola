@@ -59,6 +59,12 @@ export function rememberPendingLink(store: LinkStore, code: string, now: number)
   return store.set(PENDING_KEY, `${code}.${now + PENDING_MS}`);
 }
 
+/** The same link is sent again: its code lasts another hour, so the first email keeps working too. */
+export async function renewPendingLink(store: LinkStore, link: string, now: number) {
+  const code = link.match(/[?&]code=([^&]+)/)?.[1];
+  if (code) await rememberPendingLink(store, code, now);
+}
+
 /**
  * Keeps the session of an incoming link when it belongs to a sign-up made on this phone, and returns
  * the address to go to, always without the secrets. A link from nowhere is just an address.

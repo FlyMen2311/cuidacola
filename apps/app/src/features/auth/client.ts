@@ -6,7 +6,7 @@ import * as SecureStore from 'expo-secure-store';
 import { Platform } from 'react-native';
 
 import { secureStore } from './secure-store';
-import { rememberPendingLink } from './session-link';
+import { rememberPendingLink, renewPendingLink } from './session-link';
 
 export const authClient = createAuthClient({
   baseURL: process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:3000',
@@ -30,18 +30,8 @@ export async function sessionCookie(): Promise<string | undefined> {
 
 export type Intent = 'sitter' | undefined;
 
-export async function signUp(
-  values: {
-    name: string;
-    email: string;
-    password: string;
-    isAdult: boolean;
-    acceptTerms: boolean;
-  },
-  intent?: Intent,
-  next?: string,
-) {
-  // The server also requires the consent flags, which the client types do not know about.
+/** Where the link of the confirmation email comes back to. */
+export async function confirmationLink(intent?: Intent, next?: string): Promise<string> {
   const query: string[] = intent ? [`intent=${intent}`] : [];
   if (next) query.push(`next=${encodeURIComponent(next)}`);
   if (Platform.OS !== 'web') {
@@ -54,7 +44,28 @@ export async function signUp(
     );
     if (kept) query.push(`code=${code}`);
   }
-  const callbackURL = appLink(query.length ? `/account?${query.join('&')}` : '/account');
+  return appLink(query.length ? `/account?${query.join('&')}` : '/account');
+}
+
+export function signUp(
+  values: {
+    name: string;
+    email: string;
+    password: string;
+    isAdult: boolean;
+    acceptTerms: boolean;
+  },
+  callbackURL: string,
+) {
+  // The server also requires the consent flags, which the client types do not know about.
   const body = { ...values, callbackURL };
   return authClient.signUp.email(body);
+}
+
+/** Sends the confirmation again, with the link it had. The answer is the same whoever has the address. */
+export async function resendConfirmation(email: string, callbackURL: string) {
+  if (Platform.OS !== 'web') {
+    await renewPendingLink(secureStore, callbackURL, Date.now()).catch(() => undefined);
+  }
+  return authClient.sendVerificationEmail({ email, callbackURL });
 }
