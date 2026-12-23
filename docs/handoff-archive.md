@@ -2,6 +2,13 @@
 
 Notes taken word for word out of `HANDOFF.md`, newest first. Not needed to start working: open it to look something up.
 
+## 2026-12-23, before spec 040 was done
+
+- Branch: `feat/way-out` (039, all its tasks): its PR waits for the CI, then it is merged. Nothing else waits.
+- Spec: 039 «Salir sin completar el perfil», approved. None in progress after it.
+- Last task done: 039 T001 to T003. A new account can sign out and reach its data from the profile form.
+- Next task: the in-depth review, web and phone, ease of use first; what is visible needs an approved spec.
+
 ## 2026-12-23, before spec 039 was done
 
 - Branch: `feat/forgotten-password` (038, all its tasks): its PR waits for the CI, then it is merged. Nothing else waits.
