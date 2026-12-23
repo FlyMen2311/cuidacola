@@ -261,6 +261,44 @@ describe('bookings', () => {
     expect(twice.map((one) => one.statusCode).sort()).toEqual([201, 409]);
   });
 
+  it('keeps at most ten requests waiting per person, even when they arrive at once', async () => {
+    const [vera, ana] = [await sitter('Vera'), await owner('Ana')];
+    // Walks on days three apart: none is the same request as another.
+    const day = (n: number) => addDays(today(), 10 + 3 * n);
+    const all = await Promise.all(
+      Array.from({ length: 12 }, (_, n) =>
+        ask(ana, vera, { service: 'walks', from: day(n), to: day(n) }),
+      ),
+    );
+    expect(all.filter((one) => one.statusCode === 201)).toHaveLength(10);
+    const refused = all.filter((one) => one.statusCode !== 201);
+    expect(refused.map((one) => [one.statusCode, one.json().detail])).toEqual([
+      [409, 'TOO_MANY_PENDING'],
+      [409, 'TOO_MANY_PENDING'],
+    ]);
+
+    // Once one of them is answered, there is room again.
+    const [first] = (await ana.call('GET', '/bookings')).json().bookings;
+    expect((await answer(vera, first.id, 'declined')).statusCode).toBe(204);
+    const again = await ask(ana, vera, { service: 'walks', from: day(20), to: day(20) });
+    expect(again.statusCode).toBe(201);
+  });
+
+  it('never lets anyone book themselves', async () => {
+    const vera = await sitter('Vera');
+    const dog = await vera.call('POST', '/pets', {
+      name: 'Luna',
+      species: 'dog',
+      size: 'medium',
+      birthYear: null,
+      notes: null,
+    });
+    const asked = await ask({ ...vera, dog: dog.json().id }, vera);
+    expect(asked.statusCode).toBe(404);
+    expect(asked.json().detail).toBe('SITTER_NOT_FOUND');
+    expect((await vera.call('GET', '/bookings')).json()).toEqual({ bookings: [] });
+  });
+
   it('never accepts more animals than there is room for, even at once', async () => {
     const vera = await sitter('Vera', 1);
     const [ana, eva] = [await owner('Ana'), await owner('Eva')];

@@ -13,7 +13,7 @@ export const price = z
   });
 
 /** Cents, or null if it is not a price that can be asked for. */
-function inCents(typed: string) {
+export function inCents(typed: string) {
   if (!/^\d{1,3}([.,]\d{1,2})?$/.test(typed)) return null;
   const cents = Math.round(Number(typed.replace(',', '.')) * 100);
   return cents >= 100 && cents <= 50_000 ? cents : null;
@@ -44,7 +44,12 @@ export const offerSchema = z
   })
   .superRefine((offer, context) => {
     if (Object.values(offer.services).every((cents) => cents === null)) {
-      context.addIssue({ code: 'custom', path: ['services'], message: 'noService' });
+      // On the first switch: a form takes to a field, not to a group of them.
+      context.addIssue({
+        code: 'custom',
+        path: ['services', 'boarding', 'on'],
+        message: 'noService',
+      });
     }
     if (offer.pets.includes('dog') && offer.dogSizes.length === 0) {
       context.addIssue({ code: 'custom', path: ['dogSizes'], message: 'dogSizes' });

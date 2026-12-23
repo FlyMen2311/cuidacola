@@ -35,7 +35,7 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "Cuidacola usa la foto que elijas como foto de tu perfil.",
+          "photosPermission": "Cuidacola usa las fotos que elijas para tu perfil, tus mascotas, tu casa y, si hace falta, para mostrar lo que pasó en una reserva.",
           "cameraPermission": false,
           "microphonePermission": false
         }

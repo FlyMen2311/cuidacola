@@ -1,9 +1,4 @@
-import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
-import Ban from 'lucide-react-native/icons/ban';
-import FileText from 'lucide-react-native/icons/file-text';
-import LogOut from 'lucide-react-native/icons/log-out';
-import PawPrint from 'lucide-react-native/icons/paw-print';
-import UserRoundPen from 'lucide-react-native/icons/user-round-pen';
+import { Redirect, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
@@ -11,26 +6,30 @@ import { View } from 'react-native';
 import { Rise } from '../../components/motion';
 import { Page } from '../../components/page';
 import { Avatar } from '../../components/ui/avatar';
-import { Row, Rows } from '../../components/ui/row';
 import { Text } from '../../components/ui/text';
-import { authClient } from '../../features/auth/client';
+import { AccountMenu } from '../../features/account/menu';
 import { photoUrl } from '../../features/media/photo';
-import { type Me, updateSitter } from '../../features/profile/api';
+import type { Me } from '../../features/profile/api';
 import { GalleryNotice, MeasureNotice } from '../../features/profile/measure-notice';
 import { SignedIn } from '../../features/profile/signed-in';
 import { noindex } from '../../features/seo/site';
-import { BecomeSitter, SitterRows } from '../../features/sitter/sitter-rows';
+import { useDesktop } from '../../hooks/use-desktop';
 
 export const generateMetadata = () => noindex('Mi cuenta');
 
 export default function Account() {
   const { t } = useTranslation();
   const { intent } = useLocalSearchParams<{ intent?: string }>();
+  const desktop = useDesktop();
 
   return (
     <SignedIn back={null} title={t('account.title')}>
       {(me, reload) =>
-        me.profile ? (
+        // On a desktop the account opens its first part beside its menu (spec 023, D5), at its own
+        // address so that no part is shown under two; phones keep the list.
+        me.profile && desktop ? (
+          <Redirect href="/profile" />
+        ) : me.profile ? (
           <MyAccount
             photo={me.photo}
             email={me.account.email}
@@ -58,28 +57,7 @@ type Props = {
 /** Who I am and a line for each thing I can change (spec 020, D9). */
 function MyAccount({ photo, email, profile, measure, reload }: Props) {
   const { t } = useTranslation();
-  const router = useRouter();
-  const [busy, setBusy] = useState(false);
-  const [leaving, setLeaving] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
-
-  const care = async (enabled: boolean) => {
-    if (busy) return;
-    setBusy(true);
-    const result = await updateSitter(enabled);
-    const failed = 'failure' in result ? result.failure : null;
-    setFailure(failed);
-    await reload();
-    setBusy(false);
-    // The offer is what is left to do, as when someone signs up to care.
-    if (enabled && !failed) router.push('/sitter');
-  };
-  const leave = async () => {
-    if (leaving) return;
-    setLeaving(true);
-    await authClient.signOut();
-    router.replace('/');
-  };
 
   return (
     <Page back={null} columns title={t('account.title')} error={failure && t(`errors.${failure}`)}>
@@ -95,26 +73,20 @@ function MyAccount({ photo, email, profile, measure, reload }: Props) {
             <View className="flex-1 lg:flex-none">
               <Text variant="title">{`${profile.firstName} ${profile.lastName}`}</Text>
               <Text className="text-sm">{`${profile.postalCode} ${profile.city}`}</Text>
-              {/* A long address wraps instead of being cut: it is the one thing they check here. */}
-              <Text className="break-all text-sm">{email}</Text>
+              {/* One line, cut with an ellipsis; whole for a screen reader (spec 025, D4). */}
+              <Text className="text-sm" numberOfLines={1} accessibilityLabel={email}>
+                {email}
+              </Text>
             </View>
           </View>
         </Rise>
-        <View className="gap-4 lg:flex-1">
-          <Rows>
-            <Row icon={UserRoundPen} label={t('account.edit')} href="/profile" />
-            <Row icon={PawPrint} label={t('pets.mine')} href="/pets" />
-          </Rows>
-          {profile.sitterEnabled ? (
-            <SitterRows hasPhoto={Boolean(photo)} busy={busy} onStop={() => care(false)} />
-          ) : (
-            <BecomeSitter onJoin={() => care(true)} />
-          )}
-          <Rows>
-            <Row icon={FileText} label={t('account.data')} href="/data" />
-            <Row icon={Ban} label={t('account.blocked')} href="/blocked" />
-            <Row icon={LogOut} label={t('account.signOut')} onPress={leave} />
-          </Rows>
+        <View className="lg:flex-1">
+          <AccountMenu
+            hasPhoto={Boolean(photo)}
+            profile={profile}
+            reload={reload}
+            onFailure={setFailure}
+          />
         </View>
       </View>
     </Page>

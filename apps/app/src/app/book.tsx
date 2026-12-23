@@ -1,27 +1,38 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
-import { useEffect, useRef, useState } from 'react';
+import Briefcase from 'lucide-react-native/icons/briefcase';
+import CalendarDays from 'lucide-react-native/icons/calendar-days';
+import Euro from 'lucide-react-native/icons/euro';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 import { z } from 'zod';
 
+import { Arrive } from '../components/motion';
 import { Page } from '../components/page';
-import { Loading } from '../components/states';
+import { EmptyState, ErrorState, Loading } from '../components/states';
+import { Actions } from '../components/ui/actions';
+import { Avatar } from '../components/ui/avatar';
 import { Button } from '../components/ui/button';
 import { ChipGroup } from '../components/ui/chip-group';
+import { FormErrors } from '../components/ui/form-errors';
 import { Text } from '../components/ui/text';
 import { TextField } from '../components/ui/text-field';
 import { askFor } from '../features/bookings/api';
 import { chosen, countOf, period, type Range, today } from '../features/bookings/calendar';
 import { CancellationPolicy } from '../features/bookings/cancellation-policy';
 import { DatePicker } from '../features/bookings/date-picker';
+import { DetailRow } from '../features/bookings/detail-row';
 import { type Prefill, prefillFrom } from '../features/bookings/prefill';
+import { photoUrl } from '../features/media/photo';
 import { type Pet, usePets } from '../features/pets/api';
+import { PetPicture } from '../features/pets/pet-picture';
 import { SignedIn } from '../features/profile/signed-in';
 import { findSitter, type PublicSitter } from '../features/search/api';
 import { noindex } from '../features/seo/site';
 import { euros } from '../features/sitter/money';
+import { useDesktop } from '../hooks/use-desktop';
 
 const services = ['boarding', 'visits', 'walks'] as const;
 
@@ -29,6 +40,7 @@ const services = ['boarding', 'visits', 'walks'] as const;
 export const generateMetadata = () => noindex('Pedir reserva');
 
 export default function Book() {
+  const { t } = useTranslation();
   const params = useLocalSearchParams<{
     sitter: string;
     service?: string;
@@ -39,7 +51,10 @@ export default function Book() {
   // A substitute for a cancelled booking arrives with the stay already filled in (spec 016).
   const prefill = prefillFrom(params);
   return (
-    <SignedIn>
+    <SignedIn
+      back={{ pathname: '/sitters/[id]', params: { id: params.sitter } }}
+      title={t('bookings.ask')}
+    >
       {(me) =>
         me.profile ? <Load id={params.sitter} prefill={prefill} /> : <Redirect href="/profile" />
       }
@@ -50,11 +65,12 @@ export default function Book() {
 function Load({ id, prefill }: { id: string; prefill: Prefill }) {
   const { t } = useTranslation();
   const router = useRouter();
-  const { state: pets } = usePets();
+  const { state: pets, reload } = usePets();
   const [sitter, setSitter] = useState<Awaited<ReturnType<typeof findSitter>> | null>(null);
+  const find = useCallback(() => findSitter(id).then(setSitter), [id]);
   useEffect(() => {
-    findSitter(id).then(setSitter);
-  }, [id]);
+    find();
+  }, [find]);
   const back = { pathname: '/sitters/[id]', params: { id } } as const;
 
   if (sitter && 'data' in sitter && pets && 'data' in pets) {
@@ -63,18 +79,35 @@ function Load({ id, prefill }: { id: string; prefill: Prefill }) {
     return (
       <Page back={back} title={t('bookings.ask')}>
         <Text className="text-base">{t('bookings.noPets')}</Text>
-        <Button label={t('pets.mine')} onPress={() => router.push('/pets')} />
+        <Actions primary={<Button label={t('pets.mine')} onPress={() => router.push('/pets')} />} />
+      </Page>
+    );
+  }
+  // They were there a moment ago, or the link is old: trying again would not bring them back.
+  if (sitter && 'failure' in sitter && sitter.failure === 'notFound') {
+    return (
+      <Page back={back} title={t('bookings.ask')}>
+        <EmptyState
+          title={t('errors.bookingSitterGone')}
+          action={{ label: t('bookings.findAnother'), onPress: () => router.push('/search') }}
+        />
       </Page>
     );
   }
   const failure = [sitter, pets].find((one) => one && 'failure' in one);
   return (
-    <Page
-      back={back}
-      title={t('bookings.ask')}
-      error={failure && 'failure' in failure ? t(`errors.${failure.failure}`) : null}
-    >
-      {failure ? null : <Loading />}
+    <Page back={back} title={t('bookings.ask')}>
+      {failure && 'failure' in failure ? (
+        <ErrorState
+          message={t(`errors.${failure.failure}`)}
+          retry={() => {
+            find();
+            reload();
+          }}
+        />
+      ) : (
+        <Loading />
+      )}
     </Page>
   );
 }
@@ -134,8 +167,28 @@ function Form({ sitter, pets, prefill }: { sitter: PublicSitter; pets: Pet[]; pr
     router.replace({ pathname: '/bookings/[id]', params: { id: result.data.id, sent: '1' } });
   });
 
+  const desktop = useDesktop();
   const ready = Boolean(stay) && petIds.length > 0;
-  // At the bottom of a phone, next to the form on a desktop.
+  const total = euros(unit * count * petIds.length);
+  // The phone's and the desktop's are both on the page, one of them hidden: only the other says it.
+  const action = (disabled: boolean, beside: boolean) => (
+    <>
+      {beside === desktop ? <FormErrors failure={failure} /> : null}
+      <Actions
+        wide
+        primary={
+          <Button
+            label={t('bookings.send')}
+            onPress={send}
+            loading={formState.isSubmitting}
+            disabled={disabled}
+          />
+        }
+      />
+      <Text className="text-center text-sm">{t('bookings.noCharge')}</Text>
+    </>
+  );
+  // At the bottom of a phone, as before.
   const summary = (
     <View className="gap-3">
       {stay && ready ? (
@@ -144,14 +197,72 @@ function Form({ sitter, pets, prefill }: { sitter: PublicSitter; pets: Pet[]; pr
             <Text className="text-sm" numberOfLines={1}>
               {`${period(stay.from, stay.to)} · ${t(nights ? 'bookings.nights' : 'bookings.days', { count })} · ${t('bookings.animals', { count: petIds.length })}`}
             </Text>
-            <Text variant="headline">
-              {t('bookings.total', { amount: euros(unit * count * petIds.length) })}
-            </Text>
+            <Arrive value={total}>
+              <Text variant="headline">{t('bookings.total', { amount: total })}</Text>
+            </Arrive>
           </View>
         </View>
       ) : null}
-      <Button label={t('bookings.send')} onPress={send} loading={formState.isSubmitting} />
-      <Text className="text-center text-sm">{t('bookings.noCharge')}</Text>
+      {action(false, false)}
+    </View>
+  );
+  // Next to the form on a desktop.
+  const sideSummary = (
+    <View className="gap-3">
+      <View className="flex-row items-center gap-3">
+        <Avatar size="md" uri={sitter.photo && photoUrl(sitter.photo)} name={sitter.firstName} />
+        <View className="flex-1">
+          <Text variant="title" numberOfLines={1}>
+            {`${sitter.firstName} ${sitter.lastInitial}.`}
+          </Text>
+          <Text className="text-sm">{sitter.city}</Text>
+        </View>
+      </View>
+      <DetailRow
+        icon={Briefcase}
+        label={t('bookings.detail.service')}
+        value={service ? t(`sitter.${service}`) : undefined}
+      />
+      <DetailRow
+        icon={CalendarDays}
+        label={t('bookings.detail.dates')}
+        value={stay ? period(stay.from, stay.to) : t('bookings.chooseDays')}
+      >
+        {stay ? (
+          <Text className="text-sm">
+            {t(nights ? 'bookings.nights' : 'bookings.days', { count })}
+          </Text>
+        ) : null}
+      </DetailRow>
+      {pets
+        .filter((pet) => petIds.includes(pet.id))
+        .map((pet) => (
+          <DetailRow
+            key={pet.id}
+            picture={<PetPicture size="sm" pet={pet} />}
+            label={t('bookings.detail.pet')}
+            value={pet.name}
+          />
+        ))}
+      {ready ? (
+        <View className="border-mist border-t pt-3">
+          <DetailRow icon={Euro} label={t('bookings.detail.total')}>
+            <Arrive value={total}>
+              <Text variant="headline">{total}</Text>
+            </Arrive>
+            {count * petIds.length > 1 ? (
+              <Text className="text-sm">
+                {[
+                  t(nights ? 'bookings.nights' : 'bookings.days', { count }),
+                  ...(petIds.length > 1 ? [t('bookings.animals', { count: petIds.length })] : []),
+                  euros(unit),
+                ].join(' × ')}
+              </Text>
+            ) : null}
+          </DetailRow>
+        </View>
+      ) : null}
+      {action(!ready, true)}
     </View>
   );
 
@@ -159,11 +270,10 @@ function Form({ sitter, pets, prefill }: { sitter: PublicSitter; pets: Pet[]; pr
     <Page
       back={{ pathname: '/sitters/[id]', params: { id: sitter.id } }}
       title={t('bookings.askTo', { name: sitter.firstName })}
-      error={failure && t(`errors.${failure}`)}
       footer={summary}
       aside={
         <>
-          {summary}
+          {sideSummary}
           <CancellationPolicy />
         </>
       }
@@ -190,7 +300,11 @@ function Form({ sitter, pets, prefill }: { sitter: PublicSitter; pets: Pet[]; pr
         control={control}
         name="petIds"
         label={t('bookings.forWhom')}
-        options={pets.map((pet) => ({ value: pet.id, label: pet.name }))}
+        options={pets.map((pet) => ({
+          value: pet.id,
+          label: pet.name,
+          picture: <PetPicture size="sm" pet={pet} />,
+        }))}
       />
       <TextField
         control={control}

@@ -1,12 +1,14 @@
 import { useRouter } from 'expo-router';
 import Flag from 'lucide-react-native/icons/flag';
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Platform, View, type ViewInstance } from 'react-native';
+import { View } from 'react-native';
 
+import { Actions } from '../../components/ui/actions';
 import { Button } from '../../components/ui/button';
 import { Field } from '../../components/ui/field';
 import { Menu } from '../../components/ui/menu';
+import { useAsked } from '../../components/ui/question';
 import { Text } from '../../components/ui/text';
 import { authClient } from '../auth/client';
 import { REVIEW_DAYS } from '../reviews/review-days';
@@ -108,11 +110,8 @@ function TextReportForm<Reason extends ReviewReason | ProfileReason>({
   const { t } = useTranslation();
   const router = useRouter();
   const session = authClient.useSession();
-  const top = useRef<ViewInstance>(null);
   // It opens away from the menu, which gives the focus back to its dots: whoever uses the keyboard is taken to it.
-  useEffect(() => {
-    if (open && Platform.OS === 'web') top.current?.focus();
-  }, [open]);
+  const { question } = useAsked(open);
   const [reason, setReason] = useState<Reason | Elsewhere | null>(null);
   const [details, setDetails] = useState('');
   const [name, setName] = useState('');
@@ -159,9 +158,9 @@ function TextReportForm<Reason extends ReviewReason | ProfileReason>({
 
   return (
     <View
-      ref={top}
+      ref={question}
       tabIndex={-1}
-      className="mt-2 gap-3 rounded-2xl bg-surface p-3 outline-none web:scroll-my-24"
+      className="mt-2 gap-3 rounded-field bg-surface p-3 outline-none web:scroll-my-24"
     >
       <Text variant="label">{t(`textReport.title.${about}`)}</Text>
       <ReasonPicker
@@ -179,12 +178,17 @@ function TextReportForm<Reason extends ReviewReason | ProfileReason>({
             {t(`textReport.${reason}`, { days: REVIEW_DAYS })}
           </Text>
           {reason === 'behaviour' ? (
-            <Button
-              variant="soft"
-              label={t('textReport.toBookings')}
-              onPress={() => router.navigate('/bookings')}
+            <Actions
+              primary={
+                <Button
+                  variant="soft"
+                  label={t('textReport.toBookings')}
+                  onPress={() => router.navigate('/bookings')}
+                />
+              }
             />
           ) : null}
+          <Button variant="ghost" label={t('textReport.cancel')} onPress={onClose} />
         </>
       ) : (
         <>
@@ -230,10 +234,12 @@ function TextReportForm<Reason extends ReviewReason | ProfileReason>({
               {t(`errors.${failure}`)}
             </Text>
           ) : null}
-          <Button label={t('textReport.send')} loading={busy} onPress={submit} />
+          <Actions
+            primary={<Button label={t('textReport.send')} loading={busy} onPress={submit} />}
+            secondary={<Button variant="ghost" label={t('textReport.cancel')} onPress={onClose} />}
+          />
         </>
       )}
-      <Button variant="ghost" label={t('textReport.cancel')} onPress={onClose} />
       {isElsewhere(reason) ? null : (
         <Text className="text-sm">
           {t(about === 'profile' ? 'textReport.privateProfile' : 'textReport.private')}

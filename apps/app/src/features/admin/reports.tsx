@@ -1,29 +1,29 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ScrollView, View } from 'react-native';
+import { View } from 'react-native';
 
-import { Pet } from '../../components/illustrations/pet';
-import { Float, PressableScale, Rise } from '../../components/motion';
-import { MAIN_ID } from '../../components/skip-link';
+import { PressableScale, Rise } from '../../components/motion';
 import { EmptyState, ErrorState, Loading } from '../../components/states';
+import { Actions } from '../../components/ui/actions';
 import { Button } from '../../components/ui/button';
 import { Field } from '../../components/ui/field';
+import { useAsked } from '../../components/ui/question';
 import { Text } from '../../components/ui/text';
 import { period } from '../bookings/calendar';
 import { moment } from '../disputes/api';
 import { euros } from '../sitter/money';
-import { AdminTabs } from './admin-tabs';
+import { AdminFrame } from './admin-frame';
 import {
   decideAboutReport,
-  lift,
   type QueuedReport,
   type ReportFile,
   useReportFile,
   useReportQueue,
 } from './api';
+import { ConfirmDecision } from './confirm-decision';
 import { type Duration, DurationPicker, MONTH, untilOf } from './duration';
-import { FilePane } from './file-pane';
+import { LiftSuspension } from './lift-suspension';
 
 /**
  * The reports on a desktop, like the disputes: the queue on the left, with whoever several people
@@ -35,17 +35,16 @@ export function ReportsWorkspace({ selectedId }: { selectedId: string | null }) 
   const queue = state && 'data' in state ? state.data : null;
 
   return (
-    <View nativeID={MAIN_ID} role="main" tabIndex={-1} className="flex-1 bg-cream outline-none">
-      <View className="w-full max-w-page flex-1 flex-row self-center">
-        <ScrollView
-          className="w-[400px]"
-          style={{ flexGrow: 0, flexShrink: 0 }}
-          contentContainerClassName="gap-4 px-8 py-6"
-        >
-          <AdminTabs current="reports" />
-          <Text variant="headline" accessibilityRole="header">
-            {t('admin.reports.title')}
-          </Text>
+    <AdminFrame
+      tab="reports"
+      title={t('admin.reports.title')}
+      pick={t('admin.reports.pick')}
+      pet="cat"
+      file={
+        selectedId ? <Selected key={selectedId} id={selectedId} onDecided={reload} /> : undefined
+      }
+      list={
+        <>
           {state && 'failure' in state ? (
             <ErrorState message={t(`errors.${state.failure}`)} retry={reload} />
           ) : null}
@@ -58,21 +57,9 @@ export function ReportsWorkspace({ selectedId }: { selectedId: string | null }) 
               <QueueCard one={one} active={one.id === selectedId} />
             </Rise>
           ))}
-        </ScrollView>
-        <FilePane>
-          {selectedId ? (
-            <Selected key={selectedId} id={selectedId} onDecided={reload} />
-          ) : (
-            <View className="items-center gap-4 rounded-card bg-mist p-12">
-              <Float>
-                <Pet kind="cat" size={120} />
-              </Float>
-              <Text className="text-center text-base">{t('admin.reports.pick')}</Text>
-            </View>
-          )}
-        </FilePane>
-      </View>
-    </View>
+        </>
+      }
+    />
   );
 }
 
@@ -82,7 +69,6 @@ function QueueCard({ one, active }: { one: QueuedReport; active: boolean }) {
   return (
     <PressableScale
       accessibilityRole="button"
-      accessibilityLabel={`${one.subjectName} · ${t(`reports.reason.${one.reason}`)}`}
       onPress={() => router.navigate({ pathname: '/admin/reports/[id]', params: { id: one.id } })}
       className={`gap-1 rounded-card p-4 shadow-card ${active ? 'border-2 border-forest bg-surface' : 'bg-surface'}`}
     >
@@ -128,14 +114,6 @@ const who = (file: ReportFile, role: 'owner' | 'sitter') =>
 function File({ id, file, onChanged }: { id: string; file: ReportFile; onChanged: () => void }) {
   const { t } = useTranslation();
   const { report, booking } = file;
-  const [failure, setFailure] = useState<string | null>(null);
-
-  const liftNow = async () => {
-    if (!file.suspension) return;
-    const failed = await lift(file.suspension.id);
-    setFailure(failed);
-    if (!failed) onChanged();
-  };
 
   return (
     <>
@@ -207,12 +185,11 @@ function File({ id, file, onChanged }: { id: string; file: ReportFile; onChanged
               ? t('admin.reports.suspendedUntil', { date: moment(file.suspension.until) })
               : t('admin.reports.suspended')}
           </Text>
-          <Button variant="soft" label={t('admin.reports.lift')} onPress={liftNow} />
-          {failure ? (
-            <Text accessibilityRole="alert" className="text-sm text-danger">
-              {t(`errors.${failure}`)}
-            </Text>
-          ) : null}
+          <LiftSuspension
+            key={file.suspension.id}
+            suspensionId={file.suspension.id}
+            onLifted={onChanged}
+          />
         </View>
       ) : null}
 
@@ -229,6 +206,7 @@ function Decide({ id, onDecided }: { id: string; onDecided: () => void }) {
   const [duration, setDuration] = useState<Duration>(MONTH);
   const [reason, setReason] = useState('');
   const [confirming, setConfirming] = useState(false);
+  const { question, back } = useAsked(confirming);
   const [failure, setFailure] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -244,10 +222,11 @@ function Decide({ id, onDecided }: { id: string; onDecided: () => void }) {
     setBusy(true);
     const until = outcome === 'suspension' ? untilOf(duration) : null;
     const failed = await decideAboutReport(id, { outcome, reason: reason.trim(), until });
-    setBusy(false);
     setFailure(failed);
-    setConfirming(false);
+    // The question stays until the decision is seen: the button that opened it does not come back for a moment.
     if (!failed || failed === 'decisionAlready') await onDecided();
+    setBusy(false);
+    setConfirming(false);
   };
 
   return (
@@ -266,7 +245,7 @@ function Decide({ id, onDecided }: { id: string; onDecided: () => void }) {
               setOutcome(one);
               setConfirming(false);
             }}
-            className={`min-h-12 justify-center rounded-2xl border px-4 py-2 ${
+            className={`min-h-12 justify-center rounded-field border px-4 py-2 ${
               one === outcome ? 'border-forest bg-forest-soft' : 'border-line bg-surface'
             }`}
           >
@@ -298,19 +277,17 @@ function Decide({ id, onDecided }: { id: string; onDecided: () => void }) {
         </Text>
       ) : null}
       {confirming ? (
-        <View className="gap-2 rounded-control bg-coral-soft p-3">
-          <Text accessibilityRole="alert" className="text-ink">
-            {t('admin.reports.confirm', { outcome: t(`admin.reports.outcome.${outcome}`) })}
-          </Text>
-          <Button label={t('admin.reports.confirmYes')} loading={busy} onPress={send} />
-          <Button
-            variant="ghost"
-            label={t('admin.reports.confirmNo')}
-            onPress={() => setConfirming(false)}
-          />
-        </View>
+        <ConfirmDecision
+          ref={question}
+          says={t('admin.reports.confirm', { outcome: t(`admin.reports.outcome.${outcome}`) })}
+          yes={t('admin.reports.confirmYes')}
+          no={t('admin.reports.confirmNo')}
+          busy={busy}
+          onYes={send}
+          onNo={() => setConfirming(false)}
+        />
       ) : (
-        <Button label={t('admin.reports.now')} onPress={begin} />
+        <Actions primary={<Button ref={back} label={t('admin.reports.now')} onPress={begin} />} />
       )}
     </View>
   );

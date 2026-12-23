@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
 import { PetBadge } from './illustrations/pet-badge';
-import { Rise, Skeleton } from './motion';
+import { Float, Rise, Skeleton } from './motion';
 import { Button } from './ui/button';
 import { Text } from './ui/text';
 
@@ -27,6 +27,8 @@ export function Loading({ rows = 2 }: { rows?: number }) {
 
 type EmptyProps = {
   kind?: 'dog' | 'cat';
+  /** A drawing of its own instead of the pet, when the pet would say nothing. */
+  mark?: ReactNode;
   title: string;
   text?: string;
   /** The one thing to do about it. */
@@ -35,11 +37,13 @@ type EmptyProps = {
 };
 
 /** Nothing here yet: a friendly face, what it means and what to do next. */
-export function EmptyState({ kind = 'dog', title, text, action, children }: EmptyProps) {
+export function EmptyState({ kind = 'dog', mark, title, text, action, children }: EmptyProps) {
   return (
     <Rise>
       <View className="items-center gap-3 rounded-card bg-surface px-6 py-8 shadow-card">
-        <PetBadge kind={kind} size={96} tone="soft" />
+        <Float>
+          <View testID="empty-mark">{mark ?? <PetBadge kind={kind} size={96} tone="soft" />}</View>
+        </Float>
         <Text variant="title" accessibilityRole="header" className="text-center">
           {title}
         </Text>
@@ -64,7 +68,7 @@ export function ErrorState({ message, retry }: { message: string; retry: () => v
       className="items-center gap-3 rounded-card bg-coral-soft px-6 py-6"
     >
       <Text className="text-center text-ink">{message}</Text>
-      <View className="self-stretch">
+      <View className="self-stretch lg:self-center">
         <Button variant="secondary" label={t('common.retry')} onPress={retry} />
       </View>
     </View>

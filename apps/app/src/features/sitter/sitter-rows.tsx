@@ -8,6 +8,7 @@ import { View } from 'react-native';
 import { Row, Rows } from '../../components/ui/row';
 import { Switch } from '../../components/ui/switch';
 import { Text } from '../../components/ui/text';
+import type { Section } from '../account/section';
 import { useMyGallery } from '../gallery/use-gallery';
 import { PayoutSetup } from '../payments/payout-setup';
 import { useMyOffer } from './api';
@@ -29,13 +30,15 @@ export function SitterRows({
   hasPhoto,
   busy,
   onStop,
+  current = null,
 }: {
   hasPhoto: boolean;
   busy: boolean;
   onStop: () => void;
+  current?: Section | null;
 }) {
   const { t } = useTranslation();
-  const state = useMyOffer();
+  const { state } = useMyOffer();
   const { gallery } = useMyGallery();
   const offer = state && 'data' in state ? state.data.offer : null;
   const price = offer && shownPrice(offer.prices);
@@ -57,6 +60,7 @@ export function SitterRows({
           label={t(state && 'data' in state && !offer ? 'offer.complete' : 'offer.edit')}
           value={price ? `${t('sitter.from')} ${euros(price.cents)}` : undefined}
           href="/sitter"
+          current={current === 'offer'}
         />
         <Row
           icon={Images}
@@ -67,6 +71,7 @@ export function SitterRows({
               : undefined
           }
           href={{ pathname: '/gallery', params: { from: 'account' } }}
+          current={current === 'gallery'}
         />
         <View className="min-h-14 flex-row items-center justify-between gap-3 px-2">
           <Text className="flex-1 font-semibold text-ink">{t('account.sitter')}</Text>

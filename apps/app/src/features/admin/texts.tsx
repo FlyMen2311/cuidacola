@@ -29,6 +29,7 @@ export function TextsWorkspace({ selected }: { selected: ChosenText | null }) {
       tab="texts"
       title={t('admin.texts.title')}
       none={t('admin.texts.none')}
+      pick={t('admin.texts.pick')}
       state={state}
       reload={reload}
       open={queue?.open.map((one) => (

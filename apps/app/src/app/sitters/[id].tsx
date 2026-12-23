@@ -7,7 +7,8 @@ import { View } from 'react-native';
 import { Rise } from '../../components/motion';
 import { Page } from '../../components/page';
 import { Screen } from '../../components/screen';
-import { Loading } from '../../components/states';
+import { ErrorState, Loading } from '../../components/states';
+import { Actions } from '../../components/ui/actions';
 import { Avatar } from '../../components/ui/avatar';
 import { Badge } from '../../components/ui/badge';
 import { Button } from '../../components/ui/button';
@@ -17,7 +18,7 @@ import { CancellationPolicy } from '../../features/bookings/cancellation-policy'
 import { HomePhotos } from '../../features/gallery/home-photos';
 import { photoUrl } from '../../features/media/photo';
 import { useReport } from '../../features/reports/text-report-form';
-import { useSitterReviews } from '../../features/reviews/api';
+import { type SitterReviews, useSitterReviews } from '../../features/reviews/api';
 import { ReplyBlock, reviewMonth } from '../../features/reviews/reply-block';
 import { ReviewComment } from '../../features/reviews/review-comment';
 import { ReviewsExplained } from '../../features/reviews/reviews-explained';
@@ -81,7 +82,7 @@ export default function SitterPage() {
     >
       {state ? null : <Loading />}
       {state && state.failure !== 'notFound' ? (
-        <Button label={t('common.retry')} onPress={load} />
+        <Actions primary={<Button label={t('common.retry')} onPress={load} />} />
       ) : null}
     </Screen>
   );
@@ -108,15 +109,29 @@ function Profile({ sitter }: { sitter: PublicSitter }) {
   const own = session.data?.user.id === sitter.id;
   const home = sitter.gallery.length > 0;
   const photo = sitter.photo && photoUrl(sitter.photo);
+  // Pressed before knowing whether they are signed in, it waits to know: taken for a stranger, they would be sent to
+  // sign in and straight back here, as if the button did nothing.
+  const [asking, setAsking] = useState(false);
+  const signedIn = Boolean(session.data);
+  const unknown = session.isPending;
+  useEffect(() => {
+    if (!asking || unknown) return;
+    setAsking(false);
+    router.push(
+      signedIn
+        ? { pathname: '/book', params: { sitter: sitter.id } }
+        : { pathname: '/sign-in', params: { next: `/sitters/${sitter.id}` } },
+    );
+  }, [asking, unknown, signedIn, router, sitter.id]);
   const ask = (
-    <Button
-      label={t('bookings.ask')}
-      onPress={() =>
-        router.push(
-          session.data
-            ? { pathname: '/book', params: { sitter: sitter.id } }
-            : { pathname: '/sign-in', params: { next: `/sitters/${sitter.id}` } },
-        )
+    <Actions
+      wide
+      primary={
+        <Button
+          label={t('bookings.ask')}
+          loading={asking && session.isPending}
+          onPress={() => setAsking(true)}
+        />
       }
     />
   );
@@ -141,17 +156,16 @@ function Profile({ sitter }: { sitter: PublicSitter }) {
   return (
     <Page
       back="/search"
+      barTitle={`${sitter.firstName} ${sitter.lastInitial}.`}
       photo={home}
+      flush
       hero={
         home ? (
           <HomePhotos photos={sitter.gallery} name={sitter.firstName} />
         ) : (
-          <View className="h-48 w-full items-center justify-center bg-forest pb-4">
+          <View className="h-28 w-full bg-forest lg:h-36">
             <View className="absolute -top-16 -right-10 h-56 w-56 rounded-full bg-forest-deep" />
             <View className="absolute -bottom-20 -left-12 h-60 w-60 rounded-full bg-forest-deep" />
-            <View className="h-32 w-32 overflow-hidden rounded-full border-4 border-sun-light">
-              <Avatar size="fill" uri={photo} name={sitter.firstName} />
-            </View>
           </View>
         )
       }
@@ -180,10 +194,18 @@ function Profile({ sitter }: { sitter: PublicSitter }) {
     >
       <Rise>
         <View>
-          <View className="flex-row items-center gap-3">
-            {home ? <Avatar size="md" uri={photo} name={sitter.firstName} /> : null}
-            <View className="flex-1 gap-1">
-              <Text variant="headline" accessibilityRole="header">
+          <View
+            className={`relative z-10 flex-row items-start gap-4 ${home ? 'lg:items-center' : ''}`}
+          >
+            {/* A white ring sets the face apart from the band or the photo of the home (mockup). On a
+                desktop the photos end in a row of small ones, which it would cover: it goes under. */}
+            <View
+              className={`-mt-12 shrink-0 rounded-full border-4 border-surface ${home ? 'lg:mt-0' : 'lg:-mt-16'}`}
+            >
+              <Avatar size="hero" uri={photo} name={sitter.firstName} />
+            </View>
+            <View className="flex-1 gap-1 pt-2 lg:pt-3">
+              <Text variant="headline" accessibilityRole="header" className="lg:text-display">
                 {`${sitter.firstName} ${sitter.lastInitial}.`}
               </Text>
               <View className="flex-row flex-wrap items-center gap-x-3 gap-y-1">
@@ -195,7 +217,7 @@ function Profile({ sitter }: { sitter: PublicSitter }) {
                 <Text className="text-sm">{sitter.city}</Text>
               </View>
             </View>
-            {own ? null : report.menu}
+            {own ? null : <View className="pt-2 lg:pt-3">{report.menu}</View>}
           </View>
           {own ? null : report.form}
         </View>
@@ -247,7 +269,15 @@ function Profile({ sitter }: { sitter: PublicSitter }) {
 
 function Reviews({ id, sitterName, own }: { id: string; sitterName: string; own: boolean }) {
   const { t } = useTranslation();
-  const state = useSitterReviews(id);
+  const { state, failure, reload } = useSitterReviews(id);
+  // Without a word it would look as if nobody had rated them (spec 033).
+  if (failure)
+    return (
+      <View className="gap-3">
+        <Text variant="title">{t('reviews.title')}</Text>
+        <ErrorState message={t(`errors.${failure}`)} retry={reload} />
+      </View>
+    );
   if (!state || state.reviews.length === 0) return null;
 
   return (
@@ -261,7 +291,7 @@ function Reviews({ id, sitterName, own }: { id: string; sitterName: string; own:
   );
 }
 
-type Review = NonNullable<ReturnType<typeof useSitterReviews>>['reviews'][number];
+type Review = SitterReviews['reviews'][number];
 
 function OneReview({
   review,

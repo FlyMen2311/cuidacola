@@ -5,9 +5,9 @@ import {
   requestReview,
   respondToDispute,
 } from '@cuidacola/api-client';
-import { useFocusEffect } from 'expo-router';
-import { useCallback, useState } from 'react';
+import { useCallback } from 'react';
 
+import { useRead } from '../../hooks/use-read';
 // Configures the client before any call goes out.
 import '../profile/api';
 
@@ -50,21 +50,7 @@ export const sendResponse = (id: string, description: string) =>
 
 /** What there is to do about a dispute of a booking, read again each time the screen comes into view. */
 export function useDispute(id: string) {
-  const [state, setState] = useState<DisputeState | null>(null);
-  const reload = useCallback(async () => {
-    try {
-      const { data } = await bookingDispute({ path: { id } });
-      if (data) setState(data);
-    } catch {
-      // A failed reload keeps what is on screen.
-    }
-  }, [id]);
-  useFocusEffect(
-    useCallback(() => {
-      reload();
-    }, [reload]),
-  );
-  return { state, reload };
+  return useRead<DisputeState>(useCallback(() => bookingDispute({ path: { id } }), [id]));
 }
 
 /** A moment in Madrid time, as the rest of the product speaks. */

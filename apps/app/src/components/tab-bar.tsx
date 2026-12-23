@@ -15,7 +15,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { authClient } from '../features/auth/client';
 import { usePending } from '../features/bookings/api';
 import { useThemeColor } from '../hooks/use-theme-color';
-import { Pop, PressableScale } from './motion';
+import { Pop, PressableScale, SPRING } from './motion';
 import { Text } from './ui/text';
 
 type TabBarProps = Parameters<NonNullable<ComponentProps<typeof Tabs>['tabBar']>>[0];
@@ -35,7 +35,7 @@ export function TabBar({ state, emitter, navigateToTab }: TabBarProps) {
   const slot = width / state.routes.length;
 
   useEffect(() => {
-    slide.value = reduced ? state.index : withSpring(state.index, { damping: 18, stiffness: 200 });
+    slide.value = reduced ? state.index : withSpring(state.index, SPRING);
   }, [state.index, reduced, slide]);
 
   const pill = useAnimatedStyle(() => ({ transform: [{ translateX: slide.value * slot }] }));
@@ -67,6 +67,7 @@ export function TabBar({ state, emitter, navigateToTab }: TabBarProps) {
               <PressableScale
                 accessibilityRole="tab"
                 accessibilityState={{ selected: focused }}
+                aria-selected={focused}
                 onPress={() => {
                   const event = emitter.emit({
                     type: 'tabPress',

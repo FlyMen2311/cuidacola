@@ -16,7 +16,7 @@ export function GalleryCard() {
   const left = gallery ? gallery.max - photos.length : 0;
 
   return (
-    <View className="gap-3 rounded-card bg-surface p-5 shadow-card">
+    <View className="gap-3 rounded-card bg-surface p-6 shadow-card">
       <Text variant="title" accessibilityRole="header">
         {t('gallery.title')}
       </Text>

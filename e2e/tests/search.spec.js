@@ -88,6 +88,67 @@ test('the results show the home and say what the price is for', async ({ page, p
   await expect(card(home).locator('img')).toHaveCount(1);
 });
 
+test('the results come in the order chosen', async ({ page, playwright }) => {
+  for (const name of [`Orden${unique()}`, `Orden${unique()}`]) {
+    const theirs = await playwright.request.newContext();
+    await sitter(theirs, name);
+    await theirs.dispose();
+  }
+  await page.route('https://tiles.openfreemap.org/**', (route) => route.fulfill({ status: 404 }));
+  const searched = (sort) =>
+    page.waitForResponse(
+      (response) =>
+        /\/v1\/sitters\?/.test(response.url()) &&
+        new URL(response.url()).searchParams.get('sort') === sort,
+    );
+  // The cards show the first names in the order the search gave them. How they are ordered is tested in the API.
+  const inOrder = async (response) => {
+    const { sitters } = await response.json();
+    // Only names that appear once: on a machine with the demo data there are several «Lucía M.».
+    const all = sitters.map((one) => `${one.firstName} ${one.lastInitial}.`);
+    const names = all.filter((name) => all.indexOf(name) === all.lastIndexOf(name)).slice(0, 3);
+    expect(names.length).toBeGreaterThan(1);
+    const cards = [];
+    for (const name of names) {
+      const card = page.getByRole('button', { name }).first();
+      await expect(card).toBeVisible();
+      cards.push(await card.elementHandle());
+    }
+    // The order of the page, which is the reading order: row by row on a desktop, where several
+    // cards share a row and are still rising into place, so their heights say nothing.
+    const following = await page.evaluate(
+      (all) =>
+        all.every(
+          (one, index) =>
+            index === 0 ||
+            Boolean(all[index - 1].compareDocumentPosition(one) & Node.DOCUMENT_POSITION_FOLLOWING),
+        ),
+      cards,
+    );
+    expect(following).toBe(true);
+  };
+
+  await page.goto('/');
+  await page.getByLabel('Tu código postal').fill('46006');
+  await page.getByRole('radio', { name: 'Paseos' }).click();
+  const recommended = searched('best');
+  await page.getByRole('button', { name: 'Buscar cuidador' }).click();
+  await inOrder(await recommended);
+
+  for (const [choice, sort] of [
+    ['Mejor valorados', 'rating'],
+    ['Más cercanos', 'distance'],
+  ]) {
+    await page.getByRole('button', { name: /^46006 · Paseos/ }).click();
+    const more = page.getByRole('button', { name: 'Más filtros' });
+    if (await more.isVisible()) await more.click();
+    await page.getByRole('radio', { name: choice }).click();
+    const answer = searched(sort);
+    await page.getByRole('button', { name: 'Buscar', exact: true }).click();
+    await inOrder(await answer);
+  }
+});
+
 test('before searching there is one column, and the map comes with the results', async ({
   page,
   playwright,
@@ -223,7 +284,11 @@ test('search and open a sitter with only the keyboard', async ({ page, playwrigh
   await expect(page.getByRole('button', { name: 'Pedir reserva' }).first()).toBeFocused();
 });
 
-test('ask a sitter for a walk, and have it accepted', async ({ page, playwright }, testInfo) => {
+test('ask a sitter for a walk, and have it accepted', async ({
+  page,
+  playwright,
+  isMobile,
+}, testInfo) => {
   const name = `Rosa${unique()}`;
   const theirs = await playwright.request.newContext();
   await sitter(theirs, name, [1, 2, 3, 4, 5, 6, 7]);
@@ -255,13 +320,19 @@ test('ask a sitter for a walk, and have it accepted', async ({ page, playwright 
   await page.goto('/search');
   await page.getByRole('button', { name: `${name} S.` }).click();
   await page.getByRole('button', { name: 'Pedir reserva' }).click();
-  await page.getByRole('button', { name: 'Enviar solicitud' }).click();
-  await expect(page.getByText('Elige las fechas')).toBeVisible();
+  const send = page.getByRole('button', { name: 'Enviar solicitud' });
+  if (isMobile) {
+    await send.click();
+    await expect(page.getByText('Elige las fechas')).toBeVisible();
+  } else {
+    await expect(page.getByText('Elige los días', { exact: true })).toBeVisible();
+    await expect(send).toBeDisabled();
+  }
   // Next month, so that the day is ahead whenever this runs.
   await page.getByRole('button', { name: 'Mes siguiente' }).click();
   await page.getByRole('button', { name: /, 10 de / }).click();
-  await expect(page.getByText('Total: 9,50 €').filter({ visible: true })).toBeVisible();
-  await page.getByRole('button', { name: 'Enviar solicitud' }).click();
+  await expect(page.getByText('9,50 €').filter({ visible: true })).toBeVisible();
+  await send.click();
   // On a desktop the list of bookings is beside it, with the same status.
   await expect(page.getByText('Pendiente', { exact: true }).first()).toBeVisible();
   const url = page.url();
@@ -304,7 +375,7 @@ test('ask a sitter for a walk, and have it accepted', async ({ page, playwright 
   ).toBeVisible();
   await page.getByRole('button', { name: 'Pagar 9,50 €' }).click();
   // Where the money is, in a line; the whole of it, on tapping it.
-  await page.getByRole('button', { name: /^Total: 9,50 €\s*Retenido$/ }).click();
+  await page.getByRole('button', { name: /^9,50 €\s*Pago retenido$/ }).click();
   await expect(page.getByText('Pagado: 9,50 € retenidos')).toBeVisible();
   await expect(page.getByText('Confirmada', { exact: true }).first()).toBeVisible();
 
@@ -377,8 +448,24 @@ test('when the sitter cancels, the owner is told and can look for another', asyn
   }
   await theirs.dispose();
 
+  // The people who could take the days arrive a moment later. «Buscar otro cuidador» must not move when
+  // they do: a press while it jumps lands on a card or on nothing.
+  await page.route(/\/substitutes/, async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 1500));
+    await route.continue();
+  });
   await page.goto(`/bookings/${id}`);
   await expect(page.getByText('Cancelada por el cuidador')).toBeVisible();
+  const findAnother = page.getByRole('button', { name: 'Buscar otro cuidador' });
+  await expect(findAnother).toBeVisible();
+  const before = await findAnother.boundingBox();
+  // Each one is read with everything its card shows: who, where, how much and against what was agreed.
+  await expect(
+    page.getByRole('button', { name: /\w\. .*Valencia.*€.*(Mismo|más|menos)/ }).first(),
+  ).toBeVisible();
+  await page.unroute(/\/substitutes/);
+  const after = await findAnother.boundingBox();
+  expect(Math.round(after.y)).toBe(Math.round(before.y));
   // The search runs by itself with their own postal code and what they were looking for, and the form
   // folds into a summary of it: the request shows that nothing was lost on the way.
   const lookedFor = page.waitForRequest(

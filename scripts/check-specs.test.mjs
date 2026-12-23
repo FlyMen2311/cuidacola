@@ -13,17 +13,9 @@ const judge = (change, specs = [approved]) =>
   );
 
 test('every spec has its three documents', () => {
-  assert.deepEqual(treeProblems([approved], []), []);
-  assert.match(treeProblems([{ ...approved, files: ['spec.md', 'tasks.md'] }], [])[0], /plan\.md/);
-  assert.match(treeProblems([{ ...approved, files: ['spec.md'] }], [])[0], /plan\.md, tasks\.md/);
-});
-
-test('the specs that never had a plan are known, and leave the list with it', () => {
-  const old = { name: '005-busqueda', files: ['spec.md', 'tasks.md'] };
-  assert.deepEqual(treeProblems([old], ['005-busqueda']), []);
-  assert.match(treeProblems([{ ...old, files: ALL }], ['005-busqueda'])[0], /remove it/);
-  assert.match(treeProblems([{ ...old, files: ['spec.md'] }], ['005-busqueda'])[0], /tasks\.md/);
-  assert.match(treeProblems([], ['005-busqueda'])[0], /does not exist/);
+  assert.deepEqual(treeProblems([approved]), []);
+  assert.match(treeProblems([{ ...approved, files: ['spec.md', 'tasks.md'] }])[0], /plan\.md/);
+  assert.match(treeProblems([{ ...approved, files: ['spec.md'] }])[0], /plan\.md, tasks\.md/);
 });
 
 test('code says which approved spec it belongs to', () => {
@@ -41,6 +33,10 @@ test('the spec was there before the code, whole and approved', () => {
   assert.match(judge({}, [{ ...approved, files: ['spec.md', 'tasks.md'] }]), /plan\.md/);
   assert.match(judge({}, [{ ...approved, status: 'Estado: **borrador**' }]), /approved/);
   assert.match(judge({}, [{ ...approved, status: undefined }]), /approved/);
+  assert.equal(
+    judge({}, [{ ...approved, status: 'Estado: la spec y el plan **aprobados el 2026-12-19**' }]),
+    null,
+  );
   assert.match(
     judge({}, [{ ...approved, status: 'Estado: pendiente de ser aprobada' }]),
     /approved/,

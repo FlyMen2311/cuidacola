@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { Image, Linking, View } from 'react-native';
 
 import { PressableScale } from '../../components/motion';
+import { Actions } from '../../components/ui/actions';
 import { Button } from '../../components/ui/button';
 import { Text } from '../../components/ui/text';
 import { useThemeColor } from '../../hooks/use-theme-color';
@@ -126,14 +127,18 @@ export function Evidence({
         </Text>
       ) : null}
       {canChange && mine < limit ? (
-        <Button
-          variant="soft"
-          label={t(busy ? 'disputes.evidence.adding' : 'disputes.evidence.add')}
-          loading={busy}
-          onPress={() =>
-            change(() =>
-              choosePhoto(`/v1/me/bookings/${bookingId}/dispute/photos`, { evidence: true }),
-            )
+        <Actions
+          primary={
+            <Button
+              variant="soft"
+              label={t(busy ? 'disputes.evidence.adding' : 'disputes.evidence.add')}
+              loading={busy}
+              onPress={() =>
+                change(() =>
+                  choosePhoto(`/v1/me/bookings/${bookingId}/dispute/photos`, { evidence: true }),
+                )
+              }
+            />
           }
         />
       ) : null}

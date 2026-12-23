@@ -275,7 +275,8 @@ describe('moderation', () => {
     const file = (await admin.call('GET', `/admin/reports/${id}`)).json();
     expect(file.suspension).not.toBeNull();
     expect(
-      (await admin.call('PUT', `/admin/suspensions/${file.suspension.id}/lift`)).statusCode,
+      (await admin.call('PUT', `/admin/suspensions/${file.suspension.id}/lift`, { reason }))
+        .statusCode,
     ).toBe(204);
     expect((await sitter.signIn()).statusCode).toBe(200);
     expect((await app.inject({ method: 'GET', url: `/v1/sitters/${sitter.id}` })).statusCode).toBe(
@@ -368,7 +369,7 @@ describe('moderation', () => {
 
     const { suspension } = (await admin.call('GET', `/admin/reports/${id}`)).json();
     const before = mails().length;
-    const lift = () => admin.call('PUT', `/admin/suspensions/${suspension.id}/lift`);
+    const lift = () => admin.call('PUT', `/admin/suspensions/${suspension.id}/lift`, { reason });
     expect((await lift()).statusCode).toBe(204);
 
     expect((await other.call('GET', '/admin/appeals')).json().appeals).toEqual([]);
@@ -389,5 +390,57 @@ describe('moderation', () => {
     expect(mails().at(-1)?.subject).toContain('levantado');
     expect((await lift()).statusCode).toBe(404);
     expect(mails()).toHaveLength(before + 1);
+  });
+
+  it('writes down who lifts a suspension and why, once and for good', async () => {
+    const { owner, first } = await sitterAndOwner();
+    await report(owner, first);
+    const admin = await administrator();
+    const other = await administrator();
+    const id = (await queue(admin)).at(-1).id;
+    await admin.call('PUT', `/admin/reports/${id}/decision`, { outcome: 'suspension', reason });
+    const { suspension } = (await admin.call('GET', `/admin/reports/${id}`)).json();
+    const path = `/admin/suspensions/${suspension.id}/lift`;
+    const kept = async () =>
+      (await sql.query('select * from suspension_lift where suspension_id = $1', [suspension.id]))
+        .rows;
+
+    // Without a reason it is not lifted, and nothing is written.
+    expect((await admin.call('PUT', path)).statusCode).toBe(422);
+    const short = await admin.call('PUT', path, { reason: '  no  ' });
+    expect(short.statusCode).toBe(422);
+    expect(short.json().detail).toBe('REASON_TOO_SHORT');
+    expect(await kept()).toEqual([]);
+    const still = (await admin.call('GET', `/admin/reports/${id}`)).json();
+    expect(still.suspension.id).toBe(suspension.id);
+
+    // Two at once: only the first counts.
+    const why = 'Ha aclarado lo que pasó y no hay más quejas.';
+    const both = await Promise.all([
+      admin.call('PUT', path, { reason: ` ${why} ` }),
+      other.call('PUT', path, { reason: why }),
+    ]);
+    expect(both.map((one) => one.statusCode).sort()).toEqual([204, 404]);
+    const rows = await kept();
+    expect(rows).toHaveLength(1);
+    const {
+      rows: [lifted],
+    } = await sql.query('select lifted_at from suspension where id = $1', [suspension.id]);
+    expect(rows[0]).toMatchObject({ reason: why, lifted_at: lifted.lifted_at });
+    const { rows: admins } = await sql.query('select id from "user" where id = $1', [
+      rows[0].lifted_by,
+    ]);
+    expect(admins).toHaveLength(1);
+
+    for (const change of [
+      "update suspension_lift set reason = 'otra'",
+      'delete from suspension_lift',
+      'truncate suspension_lift',
+    ]) {
+      await expect(sql.query(change)).rejects.toThrow(/append-only/);
+    }
+    // It outlives what it is about.
+    await sql.query('delete from suspension where id = $1', [suspension.id]);
+    expect(await kept()).toHaveLength(1);
   });
 });

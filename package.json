@@ -15,7 +15,8 @@
     "build": "pnpm -r build",
     "specs": "node --test scripts/check-specs.test.mjs && node scripts/check-specs.mjs",
     "check": "pnpm lint && pnpm specs && pnpm typecheck && pnpm arch && pnpm test && pnpm build",
-    "api:generate": "pnpm --filter api build && pnpm --filter @cuidacola/api-client generate"
+    "api:generate": "pnpm --filter api build && pnpm --filter @cuidacola/api-client generate",
+    "demo": "pnpm --filter e2e demo"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.10",

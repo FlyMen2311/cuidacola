@@ -1,5 +1,5 @@
-import type { ReactNode } from 'react';
-import { ActivityIndicator, View } from 'react-native';
+import type { ReactNode, Ref } from 'react';
+import { ActivityIndicator, View, type ViewInstance } from 'react-native';
 import { tv, type VariantProps } from 'tailwind-variants';
 
 import { useThemeColor } from '../../hooks/use-theme-color';
@@ -9,7 +9,7 @@ import { Text } from './text';
 const button = tv({
   slots: {
     base: 'min-h-13 flex-row items-center justify-center rounded-full px-6',
-    label: 'font-heading text-base',
+    label: 'shrink text-center font-heading text-base',
   },
   variants: {
     variant: {
@@ -33,15 +33,26 @@ const button = tv({
 });
 
 type Props = VariantProps<typeof button> & {
+  ref?: Ref<ViewInstance>;
   label: string;
   onPress: () => void;
   loading?: boolean;
+  disabled?: boolean;
   /** A mark before the label; it says nothing the label does not, so it is hidden from screen readers. */
   icon?: ReactNode;
 };
 
-export function Button({ label, onPress, loading = false, variant, icon }: Props) {
+export function Button({
+  ref,
+  label,
+  onPress,
+  loading = false,
+  disabled = false,
+  variant,
+  icon,
+}: Props) {
   const styles = button({ variant });
+  const off = loading || disabled;
   const spinner = useThemeColor(
     variant === 'ghost' || variant === 'secondary' || variant === 'soft'
       ? 'forest'
@@ -56,12 +67,15 @@ export function Button({ label, onPress, loading = false, variant, icon }: Props
 
   return (
     <PressableScale
+      ref={ref}
       accessibilityRole="button"
       accessibilityLabel={label}
-      accessibilityState={{ busy: loading, disabled: loading }}
-      disabled={loading}
+      accessibilityState={{ busy: loading, disabled: off }}
+      // The web does not read the state above (spec 031).
+      aria-busy={loading}
+      disabled={off}
       onPress={onPress}
-      className={styles.base()}
+      className={`${styles.base()} ${disabled ? 'opacity-40' : ''}`}
     >
       {loading ? (
         <ActivityIndicator color={spinner} />

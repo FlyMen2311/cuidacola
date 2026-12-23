@@ -7,11 +7,11 @@
 | 003 | Mascotas                 | Fichas de mascotas y fotos                                                                                                   | Hecha     |
 | 004 | Perfil de cuidador       | Servicios, precios, disponibilidad                                                                                           | Hecha     |
 | 005 | Búsqueda                 | Cercanía, filtros, mapa, perfiles públicos con SSR                                                                           | En curso  |
-| 006 | Reservas                 | Solicitud, aceptación, estados, calendario                                                                                   | Hecha     |
+| 006 | Reservas                 | Solicitud, aceptación, estados, calendario                                                                                   | En curso  |
 | 007 | Chat y avisos            | Mensajes y avisos por correo; el push espera las cuentas (ver pendientes)                                                    | Hecha     |
 | 008 | Pagos retenidos          | Stripe Connect, liberación, reembolsos, comisión                                                                             | En curso  |
-| 009 | Valoraciones y ranking   | Reseñas mutuas y orden de cuidadores                                                                                         | Hecha     |
-| 010 | Cancelaciones y disputas | Políticas, panel de administración, fotos de prueba                                                                          | Hecha     |
+| 009 | Valoraciones y ranking   | Reseñas mutuas y orden de cuidadores                                                                                         | En curso  |
+| 010 | Cancelaciones y disputas | Políticas, panel de administración, fotos de prueba                                                                          | En curso  |
 | 011 | Confianza y seguridad    | Reportes, moderación, sanciones y revisión, bloqueo; verificación de identidad pendiente                                     | En curso  |
 | 012 | Lanzamiento              | Hosting (Hetzner + Scaleway), copias, observabilidad, tiendas, legal; spec aprobada                                          | Pendiente |
 | 013 | Rediseño visual          | Sistema de diseño, pantallas, movimiento y accesibilidad                                                                     | Hecha     |
@@ -22,8 +22,20 @@
 | 018 | Denunciar perfiles       | Denunciar una ficha de cuidador: el equipo la mantiene, retira la foto, la oculta hasta que se corrija o suspende la cuenta  | Hecha     |
 | 019 | Galería del cuidador     | Hasta 8 fotos de la casa y de cómo cuida en la ficha pública, que se pueden denunciar                                        | Hecha     |
 | 020 | Pantallas más simples    | Portada con buscador, tarjetas con la casa, reservas con una sola acción y cuenta como lista; falta la prueba con 5 personas | Hecha     |
-| 021 | Fotos que nadie usa      | Limpieza periódica de los archivos del almacén que ya no usa nadie, por privacidad y coste; spec aprobada                    | Pendiente |
+| 021 | Fotos que nadie usa      | Limpieza periódica de los archivos del almacén que ya no usa nadie, por privacidad y coste; falta el ensayo en producción    | Hecha     |
 | 022 | Libro mayor del dinero   | Cada movimiento de dinero como asiento que nadie puede cambiar ni borrar, y comprobación diaria                              | Hecha     |
+| 023 | Pantallas grandes        | La cuenta en el ordenador con su menú a la vista, como Reservas, y el contenido alineado con la barra de arriba              | Hecha     |
+| 024 | La cuenta a lo ancho     | En el ordenador, las mascotas en cuadrícula, los formularios con su vista previa al lado, y nada acaba a medias              | Hecha     |
+| 025 | Acabado                  | Fotos de verdad, la reserva de un vistazo, la ficha alrededor de la foto y cada pantalla con un orden claro                  | Hecha     |
+| 026 | Formularios del móvil    | Mascota, oferta y perfil en tarjetas por partes también en el móvil; perfil ordenado en el ordenador                         | Hecha     |
+| 027 | Movimiento               | Ocho animaciones cortas donde pasa algo: chat, estrellas, elegir, «Guardado», total, estado, fotos y estados vacíos          | Hecha     |
+| 028 | Quién levanta            | Levantar una suspensión pide un motivo y guarda quién lo hizo, en un registro que no se puede cambiar                        | Hecha     |
+| 029 | Formularios que ayudan   | Al guardar con algo mal te lleva al campo y te avisa; código postal y municipio se rellenan solos                            | Hecha     |
+| 030 | Panel ordenado           | El panel del equipo usa todo el ancho, con las pestañas en una fila, y sus listas se oyen como se ven                        | Hecha     |
+| 031 | Calendario que se oye    | Un lector de pantalla dice en la web qué días has elegido, el mes y la pestaña abierta                                       | Hecha     |
+| 032 | Letra grande             | Con la letra grande o un móvil estrecho nada se monta ni se parte mal                                                        | Hecha     |
+| 033 | Sin conexión             | Si falla la conexión no se pierde lo escrito y se dice qué ha fallado                                                        | Hecha     |
+| 034 | Pregunta que se oye      | En la web, un lector de pantalla oye lo que se pregunta antes de cancelar, bloquear o borrar                                 | Hecha     |
 
 Pendientes que dependen de cuentas o decisiones externas:
 

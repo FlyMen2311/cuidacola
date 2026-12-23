@@ -4,7 +4,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "e2e": "bash run.sh"
+    "e2e": "bash run.sh",
+    "demo": "node demo/seed.mjs",
+    "test": "node --test demo/seed.test.mjs"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",

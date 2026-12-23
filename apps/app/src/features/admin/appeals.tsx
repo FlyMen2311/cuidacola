@@ -1,17 +1,17 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ScrollView, View } from 'react-native';
+import { View } from 'react-native';
 
-import { Pet } from '../../components/illustrations/pet';
-import { Float, PressableScale, Rise } from '../../components/motion';
-import { MAIN_ID } from '../../components/skip-link';
+import { PressableScale, Rise } from '../../components/motion';
 import { EmptyState, ErrorState, Loading } from '../../components/states';
+import { Actions } from '../../components/ui/actions';
 import { Button } from '../../components/ui/button';
 import { Field } from '../../components/ui/field';
+import { useAsked } from '../../components/ui/question';
 import { Text } from '../../components/ui/text';
 import { moment } from '../disputes/api';
-import { AdminTabs } from './admin-tabs';
+import { AdminFrame } from './admin-frame';
 import {
   type AppealFile,
   decideAboutAppeal,
@@ -19,7 +19,7 @@ import {
   useAppealFile,
   useAppealQueue,
 } from './api';
-import { FilePane } from './file-pane';
+import { ConfirmDecision } from './confirm-decision';
 
 /**
  * The appeals of suspended people: the queue on the left and, on the right, what they say with the
@@ -31,17 +31,15 @@ export function AppealsWorkspace({ selectedId }: { selectedId: string | null }) 
   const queue = state && 'data' in state ? state.data : null;
 
   return (
-    <View nativeID={MAIN_ID} role="main" tabIndex={-1} className="flex-1 bg-cream outline-none">
-      <View className="w-full max-w-page flex-1 flex-row self-center">
-        <ScrollView
-          className="w-[400px]"
-          style={{ flexGrow: 0, flexShrink: 0 }}
-          contentContainerClassName="gap-4 px-8 py-6"
-        >
-          <AdminTabs current="appeals" />
-          <Text variant="headline" accessibilityRole="header">
-            {t('admin.appeals.title')}
-          </Text>
+    <AdminFrame
+      tab="appeals"
+      title={t('admin.appeals.title')}
+      pick={t('admin.appeals.pick')}
+      file={
+        selectedId ? <Selected key={selectedId} id={selectedId} onDecided={reload} /> : undefined
+      }
+      list={
+        <>
           {state && 'failure' in state ? (
             <ErrorState message={t(`errors.${state.failure}`)} retry={reload} />
           ) : null}
@@ -54,21 +52,9 @@ export function AppealsWorkspace({ selectedId }: { selectedId: string | null }) 
               <QueueCard one={one} active={one.id === selectedId} />
             </Rise>
           ))}
-        </ScrollView>
-        <FilePane>
-          {selectedId ? (
-            <Selected key={selectedId} id={selectedId} onDecided={reload} />
-          ) : (
-            <View className="items-center gap-4 rounded-card bg-mist p-12">
-              <Float>
-                <Pet kind="dog" size={120} />
-              </Float>
-              <Text className="text-center text-base">{t('admin.appeals.pick')}</Text>
-            </View>
-          )}
-        </FilePane>
-      </View>
-    </View>
+        </>
+      }
+    />
   );
 }
 
@@ -77,7 +63,6 @@ function QueueCard({ one, active }: { one: QueuedAppeal; active: boolean }) {
   return (
     <PressableScale
       accessibilityRole="button"
-      accessibilityLabel={one.subjectName}
       onPress={() => router.navigate({ pathname: '/admin/appeals/[id]', params: { id: one.id } })}
       className={`gap-1 rounded-card p-4 shadow-card ${active ? 'border-2 border-forest bg-surface' : 'bg-surface'}`}
     >
@@ -116,6 +101,7 @@ function File({ id, file, onDecided }: { id: string; file: AppealFile; onDecided
   const [outcome, setOutcome] = useState<(typeof OUTCOMES)[number] | null>(null);
   const [reason, setReason] = useState('');
   const [confirming, setConfirming] = useState(false);
+  const { question, back } = useAsked(confirming);
   const [failure, setFailure] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -129,10 +115,11 @@ function File({ id, file, onDecided }: { id: string; file: AppealFile; onDecided
     if (!outcome) return;
     setBusy(true);
     const failed = await decideAboutAppeal(id, outcome, reason.trim());
-    setBusy(false);
     setFailure(failed);
-    setConfirming(false);
+    // The question stays until the decision is seen: the button that opened it does not come back for a moment.
     if (!failed || failed === 'decisionAlready') await onDecided();
+    setBusy(false);
+    setConfirming(false);
   };
 
   return (
@@ -155,15 +142,19 @@ function File({ id, file, onDecided }: { id: string; file: AppealFile; onDecided
             ? `${t('admin.appeals.untilLabel')}: ${moment(file.until)}`
             : t('admin.appeals.indefinite')}
         </Text>
-        <Button
-          variant="ghost"
-          label={t('admin.appeals.seeReport')}
-          onPress={() =>
-            router.navigate(
-              file.reportedProfileId
-                ? { pathname: '/admin/profiles/[id]', params: { id: file.reportedProfileId } }
-                : { pathname: '/admin/reports/[id]', params: { id: file.reportId } },
-            )
+        <Actions
+          primary={
+            <Button
+              variant="ghost"
+              label={t('admin.appeals.seeReport')}
+              onPress={() =>
+                router.navigate(
+                  file.reportedProfileId
+                    ? { pathname: '/admin/profiles/[id]', params: { id: file.reportedProfileId } }
+                    : { pathname: '/admin/reports/[id]', params: { id: file.reportId } },
+                )
+              }
+            />
           }
         />
       </View>
@@ -201,7 +192,7 @@ function File({ id, file, onDecided }: { id: string; file: AppealFile; onDecided
                   setOutcome(one);
                   setConfirming(false);
                 }}
-                className={`min-h-12 justify-center rounded-2xl border px-4 py-2 ${
+                className={`min-h-12 justify-center rounded-field border px-4 py-2 ${
                   one === outcome ? 'border-forest bg-forest-soft' : 'border-line bg-surface'
                 }`}
               >
@@ -228,19 +219,19 @@ function File({ id, file, onDecided }: { id: string; file: AppealFile; onDecided
             </Text>
           ) : null}
           {confirming ? (
-            <View className="gap-2 rounded-control bg-coral-soft p-3">
-              <Text accessibilityRole="alert" className="text-ink">
-                {t('admin.appeals.confirm', { outcome: t(`admin.appeals.outcome.${outcome}`) })}
-              </Text>
-              <Button label={t('admin.appeals.confirmYes')} loading={busy} onPress={send} />
-              <Button
-                variant="ghost"
-                label={t('admin.appeals.confirmNo')}
-                onPress={() => setConfirming(false)}
-              />
-            </View>
+            <ConfirmDecision
+              ref={question}
+              says={t('admin.appeals.confirm', { outcome: t(`admin.appeals.outcome.${outcome}`) })}
+              yes={t('admin.appeals.confirmYes')}
+              no={t('admin.appeals.confirmNo')}
+              busy={busy}
+              onYes={send}
+              onNo={() => setConfirming(false)}
+            />
           ) : (
-            <Button label={t('admin.appeals.now')} onPress={begin} />
+            <Actions
+              primary={<Button ref={back} label={t('admin.appeals.now')} onPress={begin} />}
+            />
           )}
         </View>
       )}

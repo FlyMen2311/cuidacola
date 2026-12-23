@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, View } from 'react-native';
 import { MAIN_ID } from '../../components/skip-link';
-import { Loading } from '../../components/states';
+import { ErrorState, Loading } from '../../components/states';
 import { Text } from '../../components/ui/text';
 import { useBooking, useBookings } from './api';
 import { BookingDetail } from './booking-detail';
@@ -16,7 +16,7 @@ import { grouped } from './groups';
  */
 export function Workspace({ selectedId }: { selectedId: string | null }) {
   const { t } = useTranslation();
-  const { state } = useBookings();
+  const { state, reload } = useBookings();
   const all = state && 'data' in state ? state.data.bookings : null;
   // Like a mail client: with nothing picked the first one is already open. It stays open when dealing with
   // it moves it to another group, so that what just happened can be read.
@@ -27,7 +27,7 @@ export function Workspace({ selectedId }: { selectedId: string | null }) {
   const none = all?.length === 0 && !selectedId;
 
   const title = (
-    <Text variant="headline" accessibilityRole="header">
+    <Text variant="headline" accessibilityRole="header" className="lg:text-display">
       {t('bookings.title')}
     </Text>
   );
@@ -35,9 +35,12 @@ export function Workspace({ selectedId }: { selectedId: string | null }) {
   return (
     <View nativeID={MAIN_ID} role="main" tabIndex={-1} className="flex-1 bg-cream outline-none">
       {none ? (
-        <ScrollView contentContainerClassName="w-full max-w-xl gap-4 self-center px-8 py-10">
-          {title}
-          <NoBookings />
+        // One column, but starting where the logo starts, like every other screen (spec 023).
+        <ScrollView contentContainerClassName="w-full max-w-page self-center px-8 py-10">
+          <View className="w-full max-w-xl gap-4">
+            {title}
+            <NoBookings />
+          </View>
         </ScrollView>
       ) : (
         <View className="w-full max-w-page flex-1 flex-row self-center">
@@ -48,9 +51,7 @@ export function Workspace({ selectedId }: { selectedId: string | null }) {
           >
             {title}
             {state && 'failure' in state ? (
-              <View accessibilityRole="alert" className="rounded-control bg-coral-soft p-4">
-                <Text className="text-ink">{t(`errors.${state.failure}`)}</Text>
-              </View>
+              <ErrorState message={t(`errors.${state.failure}`)} retry={reload} />
             ) : null}
             {state ? null : <Loading />}
             {all ? <BookingGroups bookings={all} shown={shown} /> : null}
@@ -58,7 +59,7 @@ export function Workspace({ selectedId }: { selectedId: string | null }) {
           <ScrollView
             className="flex-1"
             // As wide as leaves the same margin on both sides of the page: no strip left empty on the right.
-            contentContainerClassName="max-w-3xl grow gap-4 py-6 pr-8 pl-2"
+            contentContainerClassName="grow gap-4 py-6 pr-8 pl-2"
           >
             {shown ? <Selected key={shown} id={shown} /> : null}
           </ScrollView>
@@ -73,11 +74,7 @@ function Selected({ id }: { id: string }) {
   const { state, reload } = useBooking(id);
   if (state && 'data' in state) return <BookingDetail booking={state.data} reload={reload} />;
   if (state && 'failure' in state) {
-    return (
-      <View accessibilityRole="alert" className="rounded-control bg-coral-soft p-4">
-        <Text className="text-ink">{t(`errors.${state.failure}`)}</Text>
-      </View>
-    );
+    return <ErrorState message={t(`errors.${state.failure}`)} retry={reload} />;
   }
   return <Loading />;
 }

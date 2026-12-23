@@ -1,10 +1,11 @@
 import { useRouter } from 'expo-router';
 import MapPin from 'lucide-react-native/icons/map-pin';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 import { PressableScale } from '../../components/motion';
-import { Loading } from '../../components/states';
+import { ErrorState, Loading } from '../../components/states';
+import { Actions } from '../../components/ui/actions';
 import { Avatar } from '../../components/ui/avatar';
 import { Button } from '../../components/ui/button';
 import { Text } from '../../components/ui/text';
@@ -25,27 +26,37 @@ export function SubstitutesSection({ booking }: { booking: Booking }) {
   const [found, setFound] = useState<Found | 'failed' | null>(null);
   const data = found && found !== 'failed' ? found : null;
   const list = data?.substitutes ?? null;
-  useEffect(() => {
-    let live = true;
-    readSubstitutes(booking.id).then((result) => {
-      if (live) setFound('data' in result ? result.data : 'failed');
-    });
-    return () => {
-      live = false;
-    };
+  // Only the last time it was asked counts, and none once the section is gone.
+  const asked = useRef(0);
+  const load = useCallback(async () => {
+    asked.current += 1;
+    const mine = asked.current;
+    setFound(null);
+    const result = await readSubstitutes(booking.id);
+    if (mine === asked.current) setFound('data' in result ? result.data : 'failed');
   }, [booking.id]);
+  useEffect(() => {
+    load();
+    return () => {
+      asked.current += 1;
+    };
+  }, [load]);
   const another = (
-    <Button
-      variant="soft"
-      label={t('bookings.findAnother')}
-      onPress={() =>
-        router.push({
-          pathname: '/search',
-          params: {
-            service: booking.service,
-            ...(booking.pets[0] && { pet: booking.pets[0].species }),
-          },
-        })
+    <Actions
+      primary={
+        <Button
+          variant="soft"
+          label={t('bookings.findAnother')}
+          onPress={() =>
+            router.push({
+              pathname: '/search',
+              params: {
+                service: booking.service,
+                ...(booking.pets[0] && { pet: booking.pets[0].species }),
+              },
+            })
+          }
+        />
       }
     />
   );
@@ -54,7 +65,7 @@ export function SubstitutesSection({ booking }: { booking: Booking }) {
       <Text variant="title">{t('bookings.substitutesTitle')}</Text>
       {found === null ? <Loading /> : null}
       {found === 'failed' ? (
-        <Text className="text-ink">{t('bookings.substitutesFailed')}</Text>
+        <ErrorState message={t('bookings.substitutesFailed')} retry={load} />
       ) : null}
       {list && list.length === 0 ? (
         <Text className="text-ink">{t('bookings.substitutesNone')}</Text>
@@ -74,10 +85,7 @@ export function SubstitutesSection({ booking }: { booking: Booking }) {
               <PressableScale
                 key={one.sitterId}
                 accessibilityRole="button"
-                accessibilityLabel={t('bookings.substituteLabel', {
-                  name,
-                  total: euros(one.totalCents),
-                })}
+                accessibilityHint={t('bookings.ask')}
                 onPress={() => router.push(replacementLink(data.stay, one.sitterId))}
                 className="flex-row gap-3 rounded-card bg-surface p-3 shadow-card"
               >
@@ -103,7 +111,9 @@ export function SubstitutesSection({ booking }: { booking: Booking }) {
           })}
         </>
       ) : null}
-      {another}
+      {/* Only once the list is in: drawn earlier, it would jump down when the cards arrive, and a press
+          at that moment would land on a card or on nothing. */}
+      {found === null ? null : another}
     </View>
   );
 }

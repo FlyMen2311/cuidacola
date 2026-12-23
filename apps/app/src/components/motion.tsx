@@ -1,20 +1,28 @@
 import * as Haptics from 'expo-haptics';
-import { type ReactNode, useEffect, useRef, useState } from 'react';
-import { Platform, Pressable, type PressableProps, View } from 'react-native';
+import { type ReactNode, type Ref, useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { Platform, Pressable, type PressableProps, View, type ViewInstance } from 'react-native';
 import Animated, {
   Easing,
   FadeInDown,
+  FadeOut,
   LinearTransition,
   useAnimatedStyle,
   useReducedMotion,
   useSharedValue,
   withDelay,
   withRepeat,
+  withSequence,
   withSpring,
   withTiming,
   ZoomIn,
 } from 'react-native-reanimated';
 import { onSpace } from './ui/space-key';
+
+/**
+ * The spring of what moves on its own: in place within 400 ms (spec 027). The mass is said because Reanimated's own went
+ * from 1 to 4, which turns the same numbers into a long wobble.
+ */
+export const SPRING = { mass: 1, stiffness: 400, damping: 30 };
 
 // Every animation here follows the system "reduce motion" setting.
 
@@ -34,10 +42,37 @@ export function entrance<T>(animation: T): T | undefined {
   return firstPaint ? undefined : animation;
 }
 
+const never = () => () => {};
+
+/**
+ * `entrance`, decided once, when the element mounts. What came with the page from the server is left
+ * where it is: a part of the page can be hydrated after `endFirstPaint`, and only React knows, by
+ * rendering it first as the server did. Asked again later, it would be taken away and brought back.
+ */
+function useEntrance<T>(animation: T): T | undefined {
+  const inBrowser = useSyncExternalStore(
+    never,
+    () => true,
+    () => false,
+  );
+  const [entering] = useState(() => (inBrowser ? entrance(animation) : undefined));
+  return entering;
+}
+
 /** Content rises into place; `order` staggers siblings. */
-export function Rise({ order = 0, children }: { order?: number; children: ReactNode }) {
+export function Rise({
+  order = 0,
+  className,
+  children,
+}: {
+  order?: number;
+  /** For the box that rises, such as `lg:flex-1` to fill a cell of a grid. */
+  className?: string;
+  children: ReactNode;
+}) {
+  const entering = useEntrance(FadeInDown.delay(order * 80).springify());
   return (
-    <Animated.View entering={entrance(FadeInDown.delay(order * 80).springify())}>
+    <Animated.View entering={entering} className={className}>
       {children}
     </Animated.View>
   );
@@ -45,15 +80,56 @@ export function Rise({ order = 0, children }: { order?: number; children: ReactN
 
 /** Pictures arrive with a small bounce. */
 export function Pop({ order = 0, children }: { order?: number; children: ReactNode }) {
+  const entering = useEntrance(ZoomIn.delay(order * 80).springify());
+  return <Animated.View entering={entering}>{children}</Animated.View>;
+}
+
+/**
+ * A small jump of what has just been chosen (spec 027): when `value` changes, never when it first appears
+ * and not when it is switched off.
+ */
+export function Bounce({ value, children }: { value: unknown; children: ReactNode }) {
+  const reduced = useReducedMotion();
+  const scale = useSharedValue(1);
+  const was = useRef(value);
+  useEffect(() => {
+    if (was.current === value) return;
+    was.current = value;
+    if (reduced || value === false) return;
+    scale.value = withSequence(
+      withTiming(1.2, { duration: 140 }),
+      withTiming(1, { duration: 220, easing: Easing.out(Easing.back(2)) }),
+    );
+  }, [value, reduced, scale]);
+  const style = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
+  return <Animated.View style={style}>{children}</Animated.View>;
+}
+
+/**
+ * A figure that replaces another comes in from below (spec 027). What is shown is always the final figure:
+ * nothing counts up through amounts that were never true.
+ */
+export function Arrive({ value, children }: { value: string; children: ReactNode }) {
+  const reduced = useReducedMotion();
   return (
-    <Animated.View entering={entrance(ZoomIn.delay(order * 80).springify())}>
+    <Animated.View key={value} entering={reduced ? undefined : entrance(FadeInDown.duration(250))}>
+      {children}
+    </Animated.View>
+  );
+}
+
+/** What is no longer needed fades out instead of vanishing. */
+export function FadeAway({ className, children }: { className?: string; children: ReactNode }) {
+  const reduced = useReducedMotion();
+  return (
+    <Animated.View exiting={reduced ? undefined : FadeOut.duration(200)} className={className}>
       {children}
     </Animated.View>
   );
 }
 
 /** How long a change takes: enough to see what became of it, not enough to wait for it. */
-const CHANGE = 220;
+export const CHANGE = 220;
 
 /** A style that goes from one value to the next instead of jumping. */
 export function useGradual(property: 'transform' | 'backgroundColor') {
@@ -71,6 +147,13 @@ export function useGradual(property: 'transform' | 'backgroundColor') {
  *
  * The content is out of the flow, so that a phone measures its whole height while the box is closed.
  */
+/**
+ * How the box cuts what does not fit yet. In a browser `hidden` can still be scrolled: pressing a button
+ * that the box hides gives it the focus, the browser scrolls the box to show it, and the release lands
+ * on something else, so the press is lost. `clip` cuts the same and cannot be scrolled.
+ */
+const CUT = (Platform.OS === 'web' ? 'clip' : 'hidden') as 'hidden';
+
 export function Unfold({ open, children }: { open: boolean; children: ReactNode }) {
   const [was, setWas] = useState(open);
   const [moving, setMoving] = useState(false);
@@ -102,7 +185,7 @@ export function Unfold({ open, children }: { open: boolean; children: ReactNode 
       aria-hidden={!open}
       pointerEvents={open ? 'auto' : 'none'}
       // Once open nothing is cut: the ring of the focus goes a little outside.
-      style={used ? [box, { overflow: moving ? 'hidden' : 'visible' }] : undefined}
+      style={used ? [box, { overflow: moving ? CUT : 'visible' }] : undefined}
     >
       <View
         className={used ? 'absolute inset-x-0 top-0' : ''}
@@ -183,8 +266,14 @@ const CHOICES = new Set(['radio', 'checkbox', 'switch', 'tab']);
 export function PressableScale({
   children,
   className,
+  wrapperClassName,
   ...props
-}: PressableProps & { className?: string }) {
+}: PressableProps & {
+  ref?: Ref<ViewInstance>;
+  className?: string;
+  /** For the box that scales around it, such as `lg:flex-1` to fill a cell of a grid. */
+  wrapperClassName?: string;
+}) {
   const reduced = useReducedMotion();
   const scale = useSharedValue(1);
   const style = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
@@ -192,6 +281,7 @@ export function PressableScale({
   return (
     <Animated.View
       style={style}
+      className={wrapperClassName}
       onKeyDown={
         CHOICES.has(String(props.accessibilityRole ?? props.role)) && !props.disabled
           ? onSpace(() => props.onPress?.(undefined as never))

@@ -2,7 +2,9 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
+import { Actions } from '../../components/ui/actions';
 import { Button } from '../../components/ui/button';
+import { Question, useAsked } from '../../components/ui/question';
 import { Text } from '../../components/ui/text';
 import { block } from './api';
 
@@ -17,10 +19,23 @@ export function BlockSection({ bookingId, name }: { bookingId: string; name: str
   const [done, setDone] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
 
-  if (done) return <Text className="text-sm">{t('blocks.done', { name })}</Text>;
+  const { question, back } = useAsked(asking && !done);
+
+  if (done) {
+    return (
+      <View ref={back} tabIndex={-1} className="outline-none">
+        <Text className="text-sm">{t('blocks.done', { name })}</Text>
+      </View>
+    );
+  }
   if (!asking) {
     return (
-      <Button variant="ghost" label={t('blocks.open', { name })} onPress={() => setAsking(true)} />
+      <Button
+        ref={back}
+        variant="ghost"
+        label={t('blocks.open', { name })}
+        onPress={() => setAsking(true)}
+      />
     );
   }
 
@@ -33,18 +48,31 @@ export function BlockSection({ bookingId, name }: { bookingId: string; name: str
   };
 
   return (
-    <View className="gap-3 rounded-card bg-surface p-4 shadow-card">
-      <Text variant="title" accessibilityRole="header">
-        {t('blocks.title', { name })}
-      </Text>
-      <Text className="text-sm text-ink">{t('blocks.explain')}</Text>
+    <Question
+      ref={question}
+      className="rounded-card bg-surface p-4 shadow-card"
+      says={
+        <>
+          <Text variant="title" accessibilityRole="header">
+            {t('blocks.title', { name })}
+          </Text>
+          <Text className="text-sm text-ink">{t('blocks.explain')}</Text>
+        </>
+      }
+    >
       {failure ? (
         <Text accessibilityRole="alert" className="text-sm text-danger">
           {t(`errors.${failure}`)}
         </Text>
       ) : null}
-      <Button variant="critical" label={t('blocks.confirm')} loading={busy} onPress={confirm} />
-      <Button variant="ghost" label={t('blocks.cancel')} onPress={() => setAsking(false)} />
-    </View>
+      <Actions
+        primary={
+          <Button variant="critical" label={t('blocks.confirm')} loading={busy} onPress={confirm} />
+        }
+        secondary={
+          <Button variant="ghost" label={t('blocks.cancel')} onPress={() => setAsking(false)} />
+        }
+      />
+    </Question>
   );
 }

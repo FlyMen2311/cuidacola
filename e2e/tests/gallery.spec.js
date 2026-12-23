@@ -18,13 +18,19 @@ const captions = async (page, id) => {
 
 test('a sitter shows their home: several photos, in order, described and removed', async ({
   page,
+  isMobile,
 }) => {
   const email = await sitter(page.request, 'Vera');
   const [{ id }] = await query('select id from "user" where email = $1', [email]);
 
   await page.goto('/sitter');
-  await expect(page.getByText('Puedes añadir 8 fotos más.')).toBeVisible();
-  await page.getByRole('button', { name: 'Añadir fotos de mi casa' }).click();
+  if (isMobile) {
+    // On a phone the offer has the card of the photos; on a desktop the menu beside it does (spec 024, D10).
+    await expect(page.getByText('Puedes añadir 8 fotos más.')).toBeVisible();
+    await page.getByRole('button', { name: 'Añadir fotos de mi casa' }).click();
+  } else {
+    await page.getByRole('navigation').getByText('Las fotos de tu casa', { exact: true }).click();
+  }
   await expect(page.getByText(/^Que no se vean el portal/)).toBeVisible();
 
   // One that is not a picture is named with its reason, and the others go up.

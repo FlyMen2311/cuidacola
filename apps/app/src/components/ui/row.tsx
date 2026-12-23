@@ -14,6 +14,8 @@ type Props = {
   hint?: string;
   /** What there is inside, so that nobody has to open it to know: «3 de 8». */
   value?: string;
+  /** The place being shown beside the menu, on a desktop (spec 023, D4). */
+  current?: boolean;
 } & (
   | { href: Href; onPress?: never; danger?: never }
   /** Something that happens here, as signing out: it leads nowhere, so it has no arrow. */
@@ -21,22 +23,40 @@ type Props = {
 );
 
 /** One line of a list of places to go (spec 020, D9). In a browser it is a real link. */
-export function Row({ icon: Icon, label, hint, value, href, onPress, danger = false }: Props) {
+export function Row({
+  icon: Icon,
+  label,
+  hint,
+  value,
+  href,
+  onPress,
+  danger = false,
+  current = false,
+}: Props) {
   const forest = useThemeColor('forest');
   const red = useThemeColor('danger');
   const muted = useThemeColor('muted');
-  const look =
-    'min-h-14 flex-row items-center gap-3 rounded-control px-2 py-3 hover:bg-forest-soft';
+  const look = `min-h-14 flex-row items-center gap-3 rounded-control px-2 py-3 ${
+    current ? 'bg-forest-soft' : 'hover:bg-forest-soft'
+  }`;
   const content = (
     <>
       <View className="shrink-0">
         <Icon size={22} color={danger ? red : forest} />
       </View>
-      <View className="flex-1">
-        <Text className={`font-semibold ${danger ? 'text-danger' : 'text-ink'}`}>{label}</Text>
-        {hint ? <Text className="text-ink text-sm">{hint}</Text> : null}
+      {/* The value is at the right, or under the label when there is no room for both and in the menu of a desktop,
+          which is a narrow column: the label keeps one line. */}
+      <View className="flex-1 flex-row flex-wrap items-center justify-between gap-x-3 lg:flex-col lg:items-start">
+        <View className="shrink">
+          <Text
+            className={`font-semibold ${danger ? 'text-danger' : current ? 'text-forest' : 'text-ink'}`}
+          >
+            {label}
+          </Text>
+          {hint ? <Text className="text-ink text-sm">{hint}</Text> : null}
+        </View>
+        {value ? <Text className="text-sm">{value}</Text> : null}
       </View>
-      {value ? <Text className="max-w-[50%] text-right text-sm">{value}</Text> : null}
       {href ? (
         <View className="shrink-0">
           <ChevronRight size={20} color={muted} />
@@ -53,8 +73,11 @@ export function Row({ icon: Icon, label, hint, value, href, onPress, danger = fa
     );
   }
   return (
-    <Link href={href} asChild>
-      <PressableScale className={look}>{content}</PressableScale>
+    // The part already shown is not stacked a second time under the same address.
+    <Link href={href} replace={current} asChild>
+      <PressableScale aria-current={current ? 'page' : undefined} className={look}>
+        {content}
+      </PressableScale>
     </Link>
   );
 }

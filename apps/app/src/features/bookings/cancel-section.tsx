@@ -2,7 +2,9 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
+import { Actions } from '../../components/ui/actions';
 import { Button } from '../../components/ui/button';
+import { Question, useAsked } from '../../components/ui/question';
 import { Text } from '../../components/ui/text';
 import { euros } from '../sitter/money';
 import { answer, type Booking, readCancellation } from './api';
@@ -28,16 +30,29 @@ export function CancelSection({
   const [preview, setPreview] = useState<Preview | null>(null);
   const [busy, setBusy] = useState<'reading' | 'cancelling' | null>(null);
   const [changed, setChanged] = useState(false);
+  const [stuck, setStuck] = useState<string | null>(null);
+  const { question, back } = useAsked(preview !== null);
+
+  /**
+   * What can be tried again is said here, next to the button: the top of the booking is out of sight. The
+   * rest is said there, because the booking has changed and this section may be gone.
+   */
+  const tell = (failure: string | null) => {
+    const again = failure === 'offline' || failure === 'unknown';
+    setStuck(again ? failure : null);
+    onFailure(again ? null : failure);
+    return again;
+  };
 
   const read = async () => {
     setBusy('reading');
     const result = await readCancellation(booking.id);
     setBusy(null);
     if ('failure' in result) {
-      onFailure(result.failure);
+      tell(result.failure);
       return false;
     }
-    onFailure(null);
+    tell(null);
     setPreview(result.data);
     return true;
   };
@@ -57,20 +72,35 @@ export function CancelSection({
       setBusy(null);
       return;
     }
-    onFailure('failure' in result ? result.failure : null);
-    setPreview(null);
-    await onDone();
+    if (!tell('failure' in result ? result.failure : null)) {
+      setPreview(null);
+      await onDone();
+    }
     setBusy(null);
   };
 
+  const notice = stuck ? (
+    <Text accessibilityRole="alert" className="text-sm text-danger">
+      {t(`errors.${stuck}`)}
+    </Text>
+  ) : null;
+
   if (!preview) {
     return (
-      <Button
-        variant="critical"
-        label={t('bookings.cancel')}
-        loading={busy === 'reading'}
-        onPress={read}
-      />
+      <View className="gap-2">
+        {notice}
+        <Actions
+          primary={
+            <Button
+              ref={back}
+              variant="critical"
+              label={t('bookings.cancel')}
+              loading={busy === 'reading'}
+              onPress={read}
+            />
+          }
+        />
+      </View>
     );
   }
 
@@ -92,33 +122,47 @@ export function CancelSection({
           : 'part';
 
   return (
-    <View className="gap-3 rounded-card bg-surface p-4 shadow-card" accessibilityRole="summary">
-      <Text variant="title">{t('cancel.title')}</Text>
-      {changed ? (
-        <Text accessibilityRole="alert" className="rounded-control bg-sun p-3 text-ink">
-          {t('cancel.changed')}
-        </Text>
-      ) : null}
-      <Text className="text-ink">{t(`cancel.money.${money}`, amounts)}</Text>
-      {preview.paid && mine === 'owner' && preview.holdsUntil ? (
-        <Text className="text-sm">{t('cancel.until', amounts)}</Text>
-      ) : null}
-      <View className="gap-2">
-        <Button
-          variant="danger"
-          label={t('bookings.confirmCancel')}
-          loading={busy === 'cancelling'}
-          onPress={confirm}
-        />
-        <Button
-          variant="ghost"
-          label={t('bookings.keep')}
-          onPress={() => {
-            setPreview(null);
-            setChanged(false);
-          }}
-        />
-      </View>
-    </View>
+    <Question
+      ref={question}
+      native="summary"
+      className="rounded-card bg-surface p-4 shadow-card"
+      says={
+        <>
+          <Text variant="title">{t('cancel.title')}</Text>
+          {changed ? (
+            <Text accessibilityRole="alert" className="rounded-control bg-sun p-3 text-ink">
+              {t('cancel.changed')}
+            </Text>
+          ) : null}
+          <Text className="text-ink">{t(`cancel.money.${money}`, amounts)}</Text>
+          {preview.paid && mine === 'owner' && preview.holdsUntil ? (
+            <Text className="text-sm">{t('cancel.until', amounts)}</Text>
+          ) : null}
+        </>
+      }
+    >
+      {notice}
+      <Actions
+        primary={
+          <Button
+            variant="danger"
+            label={t('bookings.confirmCancel')}
+            loading={busy === 'cancelling'}
+            onPress={confirm}
+          />
+        }
+        secondary={
+          <Button
+            variant="ghost"
+            label={t('bookings.keep')}
+            onPress={() => {
+              setPreview(null);
+              setChanged(false);
+              setStuck(null);
+            }}
+          />
+        }
+      />
+    </Question>
   );
 }

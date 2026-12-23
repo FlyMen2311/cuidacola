@@ -1,4 +1,7 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
+import Mail from 'lucide-react-native/icons/mail';
+import MessageSquareText from 'lucide-react-native/icons/message-square-text';
+import Users from 'lucide-react-native/icons/users';
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
@@ -12,6 +15,7 @@ import { Text } from '../components/ui/text';
 import { type AppealState, loadAppeal, sendAppeal } from '../features/appeals/api';
 import { moment } from '../features/disputes/api';
 import { noindex } from '../features/seo/site';
+import { useThemeColor } from '../hooks/use-theme-color';
 
 export const generateMetadata = () => noindex('Pedir una revisión');
 
@@ -72,6 +76,8 @@ export default function Appeal() {
     <Screen
       art={<PetBadge kind="cat" size={72} tone="coral" />}
       title={t('appeal.title')}
+      // What happens next, beside the form on a desktop (spec 024, D13).
+      aside={<NextSteps />}
       subtitle={data.until ? t('appeal.until', { date: moment(data.until) }) : t('appeal.open')}
     >
       <View className="gap-1 rounded-card bg-surface p-4 shadow-card">
@@ -111,5 +117,31 @@ export default function Appeal() {
         </>
       )}
     </Screen>
+  );
+}
+
+/** The three steps of a review, in the words the form already uses. */
+function NextSteps() {
+  const { t } = useTranslation();
+  const forest = useThemeColor('forest');
+  const steps = [
+    { key: 'tell', Icon: MessageSquareText },
+    { key: 'read', Icon: Users },
+    { key: 'answer', Icon: Mail },
+  ] as const;
+  return (
+    <View className="gap-4">
+      <Text variant="title" accessibilityRole="header">
+        {t('appeal.next.title')}
+      </Text>
+      {steps.map(({ key, Icon }) => (
+        <View key={key} className="flex-row gap-3">
+          <View className="h-10 w-10 items-center justify-center rounded-full bg-forest-soft">
+            <Icon size={20} color={forest} />
+          </View>
+          <Text className="flex-1 text-ink">{t(`appeal.next.${key}`)}</Text>
+        </View>
+      ))}
+    </View>
   );
 }

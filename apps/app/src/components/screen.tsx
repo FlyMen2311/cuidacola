@@ -1,6 +1,8 @@
 import type { Href } from 'expo-router';
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
+
+import { useDesktop } from '../hooks/use-desktop';
 import { AuthPage } from './auth-page';
 import { Rise } from './motion';
 import { Page } from './page';
@@ -16,8 +18,14 @@ type Props = {
   back?: Href | null;
   /** An entry screen: on a desktop the brand takes half the page and the form the other half. */
   split?: boolean;
-  /** Two columns of cards on a desktop, for a list of things. */
-  columns?: boolean;
+  /** Cards side by side on a desktop, for a list of things (see `Page`). */
+  columns?: boolean | 2;
+  /** In the account on a desktop, what goes beside the form (see `Page`). */
+  side?: ReactNode;
+  /** A part of the account: beside its menu on a desktop (spec 023). */
+  account?: boolean;
+  /** Outside the account, a card beside the page on a desktop, from the logo's edge (see `Page`). */
+  aside?: ReactNode;
   children: ReactNode;
 };
 
@@ -33,8 +41,12 @@ export function Screen({
   back = '/',
   split,
   columns,
+  side,
+  account,
+  aside,
   children,
 }: Props) {
+  const desktop = useDesktop();
   if (art && split) {
     return (
       <AuthPage title={title} subtitle={subtitle} error={error} art={art} back={back}>
@@ -49,6 +61,9 @@ export function Screen({
         title={title}
         intro={subtitle}
         heroOnPhone
+        account={account}
+        side={side}
+        aside={aside}
         error={error}
         hero={
           <View className="w-full items-center gap-3 bg-forest px-6 pt-16 pb-14">
@@ -70,11 +85,26 @@ export function Screen({
   }
 
   return (
-    <Page back={back} title={title} error={error} columns={columns}>
-      {subtitle ? <Text>{subtitle}</Text> : null}
-      <Rise>
-        <View className="gap-4">{children}</View>
-      </Rise>
+    <Page
+      back={back}
+      title={title}
+      error={error}
+      columns={columns}
+      side={side}
+      account={account}
+      intro={side && account && desktop ? subtitle : undefined}
+    >
+      {subtitle && !(side && account && desktop) ? (
+        <Text className={columns ? 'col-span-full' : ''}>{subtitle}</Text>
+      ) : null}
+      {/* A list's cards are the cells of the grid themselves; each one rises by itself. */}
+      {columns ? (
+        children
+      ) : (
+        <Rise>
+          <View className="gap-4">{children}</View>
+        </Rise>
+      )}
     </Page>
   );
 }

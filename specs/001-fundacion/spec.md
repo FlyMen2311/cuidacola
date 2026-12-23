@@ -1,6 +1,8 @@
 # Spec 001: Fundación
 
-**Rama**: `main` (arranque del repositorio) · **Fecha**: 2026-12-11 · **Estado**: aprobada (2026-12-11)
+**Rama**: `main` (arranque del repositorio) · **Fecha**: 2026-12-11
+
+Estado: aprobada el 2026-12-11.
 
 ## Historias
 

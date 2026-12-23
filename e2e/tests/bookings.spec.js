@@ -59,7 +59,7 @@ test('my bookings say first what waits for me, and the number goes when it is do
   await theirs.getByRole('button', { name: 'Aceptar', exact: true }).click();
   await expect(theirs.getByRole('button', { name: 'Aceptar', exact: true })).toHaveCount(0);
   // Before the owner pays, the sitter already knows what they will get.
-  await theirs.getByRole('button', { name: /^Total: .*Sin pagar$/ }).click();
+  await theirs.getByRole('button', { name: /€\s*Sin pagar$/ }).click();
   await expect(
     theirs.getByText(/^Cuando el dueño pague, recibirás .* ya sin la comisión\.$/),
   ).toBeVisible();
@@ -71,7 +71,10 @@ test('my bookings say first what waits for me, and the number goes when it is do
   // Coming back to the list is enough: it and the number say the same.
   const bar = desktop ? 'link' : 'tab';
   await page.getByRole(bar, { name: 'Cuenta' }).click();
-  await expect(page.getByRole('heading', { name: 'Tu perfil' })).toBeVisible();
+  // On a desktop the account opens its first part beside its menu (spec 023).
+  await expect(
+    page.getByRole('heading', { name: desktop ? 'Editar perfil' : 'Tu perfil' }),
+  ).toBeVisible();
   await page.getByRole(bar, { name: /^Reservas/ }).click();
   await expect(group(page, 'Te toca a ti')).toBeVisible();
   await expect(number(page, 1)).toBeVisible();
@@ -81,7 +84,7 @@ test('my bookings say first what waits for me, and the number goes when it is do
   await query('update booking set from_date = $2, to_date = $2 where id = $1', [id, day(-1)]);
   await query(
     `insert into payment (booking_id, status, amount_cents, fee_cents, payout_cents, reference)
-     values ($1, 'held', 950, 143, 807, 'sim_e2e')`,
+     values ($1, 'held', 950, 143, 807, 'sim_' || $1)`,
     [id],
   );
   await page.reload();

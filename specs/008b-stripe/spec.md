@@ -40,8 +40,8 @@ adelante sin tocar el resto.
    pagar, ve el motivo en un mensaje claro y puede reintentarlo.
 3. **Dado** que ya está pagada o que hay un pago en curso, **entonces** no se puede pagar otra vez,
    ni pulsando dos veces ni si Stripe repite un aviso: se reutiliza el mismo pago.
-4. **Dada** una página de pago abandonada, **entonces** caduca a las 24 h sin cobrar nada y el dueño
-   puede empezar otra.
+4. **Dada** una página de pago abandonada, **entonces** caduca a los 30 minutos (el mínimo de Stripe) sin
+   cobrar nada y el dueño puede empezar otra. Antes decía 24 h; corregido el 2026-12-19 para decir lo que hace el código.
 5. **Dado** que la reserva se cancela mientras el dueño paga, **cuando** el cobro llega después,
    **entonces** se devuelve entero al dueño sin intervención de nadie.
 
@@ -72,10 +72,13 @@ adelante sin tocar el resto.
   entrega se aplaza 48 h (antes era inmediata; así lo dice `docs/arquitectura.md` y deja margen a la 011).
 - FR-002 La app y la API nunca ven ni guardan números de tarjeta, IBAN ni documentos de identidad.
   Solo guardan identificadores de Stripe (cuenta del cuidador, sesión de pago, cobro).
-- FR-003 El pago pasa por estados: pendiente, retenido, fallido, entregado, devuelto. Se da por
+- FR-003 El pago pasa por estados: pendiente, retenido, entregado, devuelto y, desde la 010, devuelto en parte.
+  Una tarjeta rechazada deja el pago pendiente; si no se reintenta, caduca y se borra. Se da por
   retenido cuando Stripe lo confirma, de dos formas que no se duplican: al volver el dueño a la app,
   la API consulta la sesión directamente a Stripe, y además llega un webhook firmado. Si la firma no
-  es válida, se ignora. Cada evento se guarda y se procesa una sola vez.
+  es válida, se ignora. Cada evento se procesa una sola vez: los cambios del pago son condicionales y el
+  libro mayor (022) no admite dos asientos iguales. Los eventos no se guardan; su historial está en el panel
+  de Stripe. Corregido el 2026-12-19 para decir lo que hace el código.
 - FR-004 La entrega y la devolución son idempotentes: repetir el proceso no paga ni devuelve dos veces.
 - FR-005 Un cuidador sin cobros activos no puede aceptar reservas (con la pasarela simulada no se
   exige). Si la cuenta se desactiva después, los pagos ya retenidos no cambian.

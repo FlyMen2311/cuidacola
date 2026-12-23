@@ -7,23 +7,6 @@ import { pathToFileURL } from 'node:url';
 
 const DOCUMENTS = ['spec.md', 'plan.md', 'tasks.md'];
 
-/** They were built without a plan, before anything checked it. The list only gets shorter. */
-const WITHOUT_PLAN = [
-  '003-mascotas',
-  '005-busqueda',
-  '006-reservas',
-  '007-chat',
-  '008-pagos',
-  '008b-stripe',
-  '009-valoraciones',
-  '010-cancelaciones-disputas',
-  '011-confianza',
-  '012-lanzamiento',
-  '013-rediseno',
-  '014-web-escritorio',
-  '015-pulido-visual',
-];
-
 /** What people use, what is stored and what the apps rely on. */
 const CODE =
   /^(apps\/(api|app)\/src\/|apps\/api\/drizzle\/|apps\/app\/[^/]+\.(mjs|js|json)$|packages\/design-tokens\/theme\.css$|packages\/api-client\/(openapi\.json$|src\/))/;
@@ -31,22 +14,10 @@ const isCode = (file) => CODE.test(file) && !/(\.spec\.[mt]?[jt]sx?|\/package\.j
 
 const missing = (spec) => DOCUMENTS.filter((one) => !spec.files.includes(one));
 
-export function treeProblems(specs, withoutPlan) {
-  const problems = [];
-  for (const spec of specs) {
-    const known = withoutPlan.includes(spec.name);
-    const lacks = missing(spec).filter((one) => !(known && one === 'plan.md'));
-    if (lacks.length > 0) problems.push(`specs/${spec.name} has no ${lacks.join(', ')}`);
-    if (known && spec.files.includes('plan.md')) {
-      problems.push(`specs/${spec.name} has a plan now: remove it from WITHOUT_PLAN`);
-    }
-  }
-  for (const name of withoutPlan) {
-    if (!specs.some((spec) => spec.name === name)) {
-      problems.push(`specs/${name} is in WITHOUT_PLAN and does not exist`);
-    }
-  }
-  return problems;
+export function treeProblems(specs) {
+  return specs
+    .filter((spec) => missing(spec).length > 0)
+    .map((spec) => `specs/${spec.name} has no ${missing(spec).join(', ')}`);
 }
 
 /** `specs` are those of the base: a spec that arrives with its code was not approved before it. */
@@ -66,7 +37,7 @@ export function pullRequestProblem({ title, body, files }, specs) {
   const lacks = missing(spec);
   if (lacks.length > 0)
     return `specs/${spec.name} has no ${lacks.join(', ')} on main: write it first.`;
-  if (!/\baprobada\b/i.test(spec.status ?? '') || /borrador|pendiente de/i.test(spec.status)) {
+  if (!/\baprobad[oa]s?\b/i.test(spec.status ?? '') || /borrador|pendiente de/i.test(spec.status)) {
     return `The "Estado" of specs/${spec.name} does not say that it is approved.`;
   }
   return files.some((file) => /^specs\/[^/]+\/spec\.md$/.test(file))
@@ -104,7 +75,7 @@ function main([mode, base = 'HEAD^1', head = 'HEAD']) {
             specsAt(base),
           ),
         ].filter(Boolean)
-      : treeProblems(specsAt(''), WITHOUT_PLAN);
+      : treeProblems(specsAt(''));
   for (const problem of problems) console.error(problem);
   process.exitCode = problems.length > 0 ? 1 : 0;
 }

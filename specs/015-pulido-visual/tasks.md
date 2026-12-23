@@ -2,32 +2,38 @@
 
 - [x] T001 Las fuentes de marca cargan en la web (el servidor sirve lo que cuelga de `.pnpm`) y hay una
       prueba de navegador que falla si no.
-- [~] T002 Entrada en escritorio: panel de marca con las mascotas y la promesa a la izquierda y el
-  formulario centrado a la derecha (acceso, registro, recuperar, despedida). Móvil sin cambios.
-  Hecho hasta ahora: pantallas de acceso a dos mitades en escritorio (marca a la izquierda, formulario a la derecha) y el móvil sin cambios; verificado en Chrome y en el emulador.
-- [~] T003 Búsqueda: el mapa llena el ancho que sobra hasta el borde, tarjetas más ricas (foto, nombre,
-  valoración, servicios, precio) y aparición suave de la foto.
-  Hecho hasta ahora: la lista ya no estira (basis fija) y el mapa llena el resto; las zonas solo se dibujan desde el nivel 15 o la del elegido, así que ya no se apilan en una mancha verde. Tarjetas con los servicios como etiquetas y «Nuevo» cuando aún no hay valoraciones. Pendiente: aparición suave de la foto. Defecto conocido: en móvil el precio del elegido puede solaparse con el número de un grupo.
-- [~] T004 Ficha del cuidador: composición ancha con galería, reseñas a la vista y reserva fija.
-  Hecho hasta ahora: la reserva fija lista precios y la garantía de pago, y la cabecera es más grande. La galería la hizo la 019 (2026-12-17). Pendiente: revisar las reseñas a la vista.
-- [~] T005 Portada: aprovechar el ancho (héroe con más presencia, cómo funciona, confianza).
-  Hecho hasta ahora: la mitad de marca de la portada lleva círculos, mascotas y logo más grandes; la columna de acciones se centra. Pendiente: «cómo funciona».
-  Hecho: bloque «Cómo funciona» con tres líneas y marca de verificación, como los puntos de confianza (los círculos numerados no gustaron), solo desde escritorio.
-- [~] T006 Escala tipográfica, espaciado, radios y sombras como sistema; texto de lectura de 14 px o más.
-  Hecho hasta ahora (sin revisar aún renderizado): etiquetas y notas a 14 px como mínimo; variante de botón `critical`
-  (rojo discreto) para las salidas sin vuelta atrás (borrar cuenta o mascota, cancelar y rechazar reservas); aviso de
-  pagos de prueba legible (antes coral sobre blanco, sin contraste); un solo anillo de foco visible en la web (tinta
-  con halo blanco, que se ve también sobre el verde); cuadros de texto sueltos (reseña, reporte, disputa, panel) unificados
-  en `Field`, con el borde verde al enfocar; separación entre palabras de la fuente de marca. Pendiente: documentar la
-  escala de radios (hoy conviven `card`, `control`, `2xl` y `3xl`) y de sombras.
+- [x] T002 Entrada en escritorio: panel de marca con las mascotas y la promesa a la izquierda y el
+      formulario centrado a la derecha (acceso, registro, recuperar, despedida). Móvil sin cambios.
+      Hecho hasta ahora: pantallas de acceso a dos mitades en escritorio (marca a la izquierda, formulario a la derecha) y el móvil sin cambios; verificado en Chrome y en el emulador.
+- [x] T003 Búsqueda: el mapa llena el ancho que sobra hasta el borde, tarjetas más ricas (foto, nombre,
+      valoración, servicios, precio) y aparición suave de la foto.
+      Hecho hasta ahora: la lista ya no estira (basis fija) y el mapa llena el resto; las zonas solo se dibujan desde el nivel 15 o la del elegido, así que ya no se apilan en una mancha verde. Tarjetas con los servicios como etiquetas y «Nuevo» cuando aún no hay valoraciones. La aparición suave de la foto llegó con T009 (fundido al montar). Defecto conocido: en móvil el precio del elegido puede solaparse con el número de un grupo.
+- [x] T004 Ficha del cuidador: composición ancha con galería, reseñas a la vista y reserva fija.
+      Hecho hasta ahora: la reserva fija lista precios y la garantía de pago, y la cabecera es más grande. La galería la hizo la 019 (2026-12-17). Revisado (2026-12-19) con una reseña y su respuesta, en 1440 y 390 px: la nota junto a la ciudad, las estrellas, la respuesta en su recuadro y el menú de denunciar en cada una se leen bien. El hueco bajo «Valoraciones» es el alto táctil (44 px) del enlace «Cómo funcionan las valoraciones».
+- [x] T005 Portada: aprovechar el ancho (héroe con más presencia, cómo funciona, confianza).
+      Hecho hasta ahora: la mitad de marca de la portada lleva círculos, mascotas y logo más grandes; la columna de acciones se centra. Pendiente: «cómo funciona».
+      Hecho: bloque «Cómo funciona» con tres líneas y marca de verificación, como los puntos de confianza (los círculos numerados no gustaron), solo desde escritorio.
+- [x] T006 Escala tipográfica, espaciado, radios y sombras como sistema; texto de lectura de 14 px o más.
+      Hecho hasta ahora (sin revisar aún renderizado): etiquetas y notas a 14 px como mínimo; variante de botón `critical`
+      (rojo discreto) para las salidas sin vuelta atrás (borrar cuenta o mascota, cancelar y rechazar reservas); aviso de
+      pagos de prueba legible (antes coral sobre blanco, sin contraste); un solo anillo de foco visible en la web (tinta
+      con halo blanco, que se ve también sobre el verde); cuadros de texto sueltos (reseña, reporte, disputa, panel) unificados
+      en `Field`, con el borde verde al enfocar; separación entre palabras de la fuente de marca. Hecho (2026-12-19): la escala
+      de esquinas y sombras está en `docs/diseno.md`; `2xl` es ahora el token `field` (16 px, mismo valor) y `3xl` era `card`
+      (24 px). Medido en la web: los cuadros de texto siguen a 16 px. Visto: si la fuente de marca tarda (máquina cargada), el
+      texto sale un momento con serifa, porque el token no lleva familia genérica; no se añade porque en Android el valor es el
+      nombre de la fuente.
 - [x] T007 Barra de navegación (escritorio y móvil): estados, transiciones y detalles.
       Revisada renderizada: pestaña activa resaltada, contador de mensajes sin leer, barra inferior en móvil.
-- [~] T008 Cuenta, mascotas, reservas, chat y panel: repaso pantalla a pantalla con el mismo criterio.
-  Hecho hasta ahora: en escritorio, Reservas abre sola la más reciente en la mitad derecha (como un cliente de correo) en vez de una caja vacía.
-  Pendiente: cuenta (más presencia), mascotas, chat y panel.
-  Segunda pasada (sin revisar aún renderizado): cuenta con el aviso de mensajes arriba y una rejilla ordenada; las pantallas con
-  ilustración (editar perfil) llevan en escritorio la cabecera compacta en lugar de una banda de móvil; las pantallas de carga
-  muestran ya su título definitivo; ficha del cuidador con ciudad, etiqueta «Nuevo» y la línea de cancelaciones en positivo.
+- [x] T008 Cuenta, mascotas, reservas, chat y panel: repaso pantalla a pantalla con el mismo criterio.
+      Hecho hasta ahora: en escritorio, Reservas abre sola la más reciente en la mitad derecha (como un cliente de correo) en vez de una caja vacía.
+      Pendiente: cuenta (más presencia), mascotas, chat y panel.
+      Segunda pasada (sin revisar aún renderizado): cuenta con el aviso de mensajes arriba y una rejilla ordenada; las pantallas con
+      ilustración (editar perfil) llevan en escritorio la cabecera compacta en lugar de una banda de móvil; las pantallas de carga
+      muestran ya su título definitivo; ficha del cuidador con ciudad, etiqueta «Nuevo» y la línea de cancelaciones en positivo.
+      Revisado (2026-12-19) en 1440 y 390 px, con la máquina en reposo: cuenta (tarjeta con el nombre y lista agrupada), mascotas,
+      chat con mensajes de las dos partes y el resumen de la reserva al lado en escritorio, reserva terminada con sus valoraciones
+      plegadas, y el panel con la lista de disputas. Sin nada que corregir.
 - [x] T009 Movimiento: entradas, transiciones entre pantallas y microinteracciones, con «reducir
       movimiento».
       Hecho hasta ahora: las fotos aparecen con un fundido corto (entrada al montar, no al cargar: la web renderizada en servidor se perdería una carga que acabe antes de hidratar).
