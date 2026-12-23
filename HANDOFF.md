@@ -2,10 +2,11 @@
 
 Only what is current, 5 KB at most. What is finished is in `docs/handoff-archive.md`: open it only when needed.
 
-- Branch: `feat/way-out` (039, all its tasks): its PR waits for the CI, then it is merged. Nothing else waits.
-- Spec: 039 «Salir sin completar el perfil», approved. None in progress after it.
-- Last task done: 039 T001 to T003. A new account can sign out and reach its data from the profile form.
+- Branch: `feat/existing-account-mail` (040, all its tasks): its PR waits for the CI, then it is merged. Nothing else waits.
+- Spec: 040 «Ya tienes cuenta, con enlaces», approved. None in progress after it.
+- Last task done: 040 T001 and T002. The mail to an existing account links to signing in and to a new password.
 - Next task: the in-depth review, web and phone, ease of use first; what is visible needs an approved spec.
+- To know: `apps/api/test/database-hung.e2e.spec.ts` measures time and can fail with the computer very busy; alone it passes.
 - Waiting for the owner: the mail provider (`specs/012-lanzamiento/correo.md`);
   legal texts, Apple sign-in, the five-person test, a real phone, the launch
   tasks of 012; removing by hand the empty `C:\Projects\cuidacola`.
