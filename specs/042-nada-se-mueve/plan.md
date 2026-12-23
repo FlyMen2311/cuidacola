@@ -1,6 +1,6 @@
 # Plan 042: Nada se mueve al cargar
 
-Estado: **pendiente de aprobación** del product owner.
+Estado: **aprobado el 2026-12-23** por el product owner.
 
 ## Decisiones
 

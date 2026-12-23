@@ -1,6 +1,6 @@
 # Spec 042: Nada se mueve al cargar
 
-Estado: **pendiente de aprobación** del product owner, con su plan.
+Estado: **aprobada el 2026-12-23** por el product owner, con su plan.
 Depende de la 020 (pantallas simples) y la 033 (sin conexión).
 
 ## Qué y para qué
