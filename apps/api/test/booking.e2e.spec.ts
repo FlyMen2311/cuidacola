@@ -154,6 +154,9 @@ describe('bookings', () => {
     expect((await answer(ana, id, 'accepted')).statusCode).toBe(409);
     expect((await answer(vera, id, 'accepted')).statusCode).toBe(204);
     await vi.waitFor(() => expect(mailsTo(ana).at(-1)?.subject).toContain('Vera ha aceptado'));
+    expect(mailsTo(ana).at(-1)?.text).toMatch(
+      /paga 54,00 € antes del \d+ de [a-z]+ a las \d\d:\d\d\./,
+    );
     expect(JSON.stringify(inbox)).not.toMatch(/Secreto|600000000|petardos/);
     expect((await answer(vera, id, 'declined')).statusCode).toBe(409);
 
