@@ -132,5 +132,8 @@ Qué hacer con un error:
 3. Si Stripe dice otra cosa (una devolución hecha a mano en su panel, un contracargo), el libro no lo sabe: apúntalo y decide con
    el product owner. Comparar con los informes de Stripe queda para cuando haya claves reales (008b).
 
+La migración que crea el libro (0033) no admite dos pagos con la misma referencia. Las reales nunca se repiten, pero una base de
+pruebas con pagos antiguos de los recorridos (`sim_e2e`) sí las tiene, y ahí falla: hay que corregirlos antes.
+
 La protección contra cambios depende de que la API **no** entre con la cuenta dueña de las tablas: su dueño puede desactivarla
 sin migración. Cómo se separan las dos cuentas está en la tarea T005 de la 012.

@@ -174,6 +174,24 @@ Notes taken word for word out of `HANDOFF.md`, newest first. Not needed to start
   In the app (not in a browser) the search loads the photos of all the cards of a page at once: still to do, see D2 and T012.
   Build the images with `docker compose build`: with a service name the containers keep the old code without saying so.
 
+### Rules and notes now in other documents
+
+In `CLAUDE.md`, `docs/git.md`, `docs/instalacion.md`, `docs/diseno.md` and `docs/produccion.md`. The one about `docker compose build` with a service
+name was left out: on 2026-12-23 rebuilding only `web` did take the new code.
+
+- Known only from here, until the owner says where they go:
+  - Browser journeys: start the API as CI does, or 2 of `search.spec.js` fail with Stripe keys in `.env`: `AUTH_RATE_LIMIT=false
+    API_RATE_LIMIT=false PASSWORD_BREACH_CHECK=false STRIPE_SECRET_KEY= STRIPE_WEBHOOK_SECRET= docker compose up -d --wait`.
+  - A journey that fails only in CI: `gh run download <run>` brings its trace. `__d is not defined` is Docker changing the network:
+    do not run `pnpm check` at the same time.
+  - CI says the API client is stale and here it passes: delete `apps/api/dist` and regenerate.
+  - `docker compose build` without a service name: with one, the containers kept the old code.
+  - Anything that moves has to be looked at in both, web and Android.
+  - Android emulator slow or «isn't responding» after hours: close it and open it again.
+  - A staging database with old test payments (`sim_e2e`) would fail in migration 0033.
+- Rules: no subagents, never commit on `main`, `--no-verify` pushes only when the owner allows, Spec Kit for behavior
+  changes. Commit your work and update this file before you stop.
+
 ### State and notes of that day
 
 What still holds is in `HANDOFF.md`, in fewer words.
