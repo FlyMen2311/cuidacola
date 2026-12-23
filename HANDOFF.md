@@ -2,10 +2,11 @@
 
 Only what is current, 5 KB at most. What is finished is in `docs/handoff-archive.md`: open it only when needed.
 
-- Branch: `feat/before-answering` (043, all its tasks): its PR goes after #322, the one of its spec. Nothing else waits.
-- Spec: 043 «Antes de responder», approved. None in progress after it.
-- Last task done: 043 T001 to T003. Before answering: what the sitter will get, until when, and the day of the week in the dates.
-- Next task: the in-depth review, web and phone, ease of use first; what is visible needs an approved spec.
+- Branch: `feat/clear-mails` (044, all its tasks): its PR waits for the CI, then it is merged. Nothing else waits.
+- Spec: 044 «Correos que se entienden», approved. None in progress after it.
+- Last task done: 044 T001 to T003. Every mail of a booking says which one it is; the sitter gets one when it is paid.
+- Next task: the in-depth review, web and phone, ease of use first; what is visible needs an approved spec. Seen and not done: nobody
+  is told when a request lapses without an answer (left out of 044; it needs to store what was told).
 - To know: the emulator may start from an old snapshot, with an old app («Cannot find native module 'ExpoCrypto'»): install
   `apps/app/android/app/build/outputs/apk/debug/app-debug.apk` again. `apps/api/test/database-hung.e2e.spec.ts` measures time and can fail with the computer very busy; alone it passes.
 - Waiting for the owner: the mail provider (`specs/012-lanzamiento/correo.md`);

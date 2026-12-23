@@ -2,6 +2,13 @@
 
 Notes taken word for word out of `HANDOFF.md`, newest first. Not needed to start working: open it to look something up.
 
+## 2026-12-23, before spec 044 was done
+
+- Branch: `feat/before-answering` (043, all its tasks): its PR goes after #322, the one of its spec. Nothing else waits.
+- Spec: 043 «Antes de responder», approved. None in progress after it.
+- Last task done: 043 T001 to T003. Before answering: what the sitter will get, until when, and the day of the week in the dates.
+- Next task: the in-depth review, web and phone, ease of use first; what is visible needs an approved spec.
+
 ## 2026-12-23, before spec 043 was done
 
 - Branch: `feat/still-while-loading` (042, all its tasks): its PR waits for the CI, then it is merged. Nothing else waits.
