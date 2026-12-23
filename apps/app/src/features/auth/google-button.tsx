@@ -34,8 +34,11 @@ export function GoogleButton({
       const result = await authClient.signIn.social({
         provider: 'google',
         callbackURL: appLink(next),
-        newUserCallbackURL: appLink(intent ? `/profile?intent=${intent}` : '/profile'),
-        errorCallbackURL: appLink('/sign-in'),
+        // Someone new completes the profile first, and goes on from there.
+        newUserCallbackURL: appLink(
+          intent ? `/profile?intent=${intent}` : `/profile?next=${encodeURIComponent(next)}`,
+        ),
+        errorCallbackURL: appLink(`/sign-in?next=${encodeURIComponent(next)}`),
       });
       if (result.error) onFailure();
     } catch {

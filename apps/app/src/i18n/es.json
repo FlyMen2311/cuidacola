@@ -343,7 +343,9 @@
     "save": "Guardar mascota",
     "delete": "Borrar mascota",
     "confirmDelete": "Sí, borrar",
-    "emptyTitle": "Aún no tienes mascotas"
+    "emptyTitle": "Aún no tienes mascotas",
+    "goOn": "Seguir con la reserva",
+    "goOnHint": "Tu mascota ya está guardada. Si quieres, añade una foto antes de seguir."
   },
   "search": {
     "title": "Busca cuidador",

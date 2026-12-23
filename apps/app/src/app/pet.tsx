@@ -10,11 +10,13 @@ import { PressableScale } from '../components/motion';
 import { useSaved } from '../components/saved-notice';
 import { Screen } from '../components/screen';
 import { ErrorState, Loading } from '../components/states';
+import { Actions } from '../components/ui/actions';
 import { Button } from '../components/ui/button';
 import { FormErrors } from '../components/ui/form-errors';
 import { Question, useAsked } from '../components/ui/question';
 import { Text } from '../components/ui/text';
 import { TextField } from '../components/ui/text-field';
+import { nextPath } from '../features/auth/next';
 import { choosePhoto, deletePhoto, type PhotoFailure } from '../features/media/photo';
 import { erasePet, type Pet, storePet, usePets } from '../features/pets/api';
 import { SizePicker, SpeciesPicker } from '../features/pets/pet-pickers';
@@ -39,8 +41,8 @@ export default function PetScreen() {
 }
 
 function Load() {
-  const { id } = useLocalSearchParams<{ id?: string }>();
-  return <PetForm key={id ?? 'new'} id={id} />;
+  const { id, next } = useLocalSearchParams<{ id?: string; next?: string }>();
+  return <PetForm key={id ?? 'new'} id={id} next={next} />;
 }
 
 const written = (pet?: Pet) => ({
@@ -57,9 +59,11 @@ const written = (pet?: Pet) => ({
  * form would make the menu beside them twice, and a click on it in between would be lost. A new pet waits
  * for nothing.
  */
-function PetForm({ id }: { id?: string }) {
+function PetForm({ id, next }: { id?: string; next?: string }) {
   const { t } = useTranslation();
   const router = useRouter();
+  // Someone who was asking for a booking adds their pet on the way (spec 036).
+  const goingTo = next ? nextPath(next, '/pets') : null;
   const said = useSaved();
   const { state, reload } = usePets();
   const pet =
@@ -100,8 +104,12 @@ function PetForm({ id }: { id?: string }) {
     if ('failure' in saved) return setFailure({ of: 'save', why: saved.failure });
     said();
     // A new pet stays on screen, so that its photo can be added.
-    if (pet) router.dismissTo('/pets');
-    else router.replace({ pathname: '/pet', params: { id: saved.data.id } });
+    if (pet) goingTo ? router.replace(goingTo) : router.dismissTo('/pets');
+    else
+      router.replace({
+        pathname: '/pet',
+        params: { id: saved.data.id, ...(next && { next }) },
+      });
   });
 
   const changePhoto = async (change: () => Promise<PhotoFailure | null>) => {
@@ -139,6 +147,17 @@ function PetForm({ id }: { id?: string }) {
       ) : null}
     </View>
   ) : null;
+
+  // First of all, because saving leaves them at the top of the page.
+  const goOn =
+    pet && goingTo ? (
+      <View className="gap-4 rounded-card bg-forest-soft p-6">
+        <Text className="text-ink">{t('pets.goOnHint')}</Text>
+        <Actions
+          primary={<Button label={t('pets.goOn')} onPress={() => router.replace(goingTo)} />}
+        />
+      </View>
+    ) : null;
 
   const deleting =
     pet && confirming ? (
@@ -261,6 +280,7 @@ function PetForm({ id }: { id?: string }) {
           )
         }
       >
+        {goOn}
         {waiting ?? form}
         {deleting ? <View className="items-start">{deleting}</View> : null}
       </Screen>
@@ -269,6 +289,7 @@ function PetForm({ id }: { id?: string }) {
 
   return (
     <Screen account back="/pets" title={title} error={photoFailure && t(`errors.${photoFailure}`)}>
+      {goOn}
       {pet ? (
         <View className="items-center gap-1">
           <PetPicture pet={pet} />

@@ -44,9 +44,7 @@ export function PetCard({ pet }: { pet: Pet }) {
       <View className="flex-row items-center gap-4">
         <PetPicture pet={pet} />
         <View className="flex-1 gap-0.5">
-          <Text variant="title" numberOfLines={1}>
-            {pet.name}
-          </Text>
+          <Text variant="title">{pet.name}</Text>
           {details(pet).map((line) => (
             <Text key={line} className="text-sm">
               {line}

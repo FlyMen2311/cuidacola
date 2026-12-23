@@ -12,6 +12,7 @@ import { FormErrors } from '../../components/ui/form-errors';
 import { TextField } from '../../components/ui/text-field';
 import { signUp } from '../../features/auth/client';
 import { GoogleButton } from '../../features/auth/google-button';
+import { nextPath } from '../../features/auth/next';
 import { signUpSchema } from '../../features/auth/schemas';
 import { useSubmit } from '../../features/auth/use-submit';
 import { page } from '../../features/seo/site';
@@ -21,7 +22,10 @@ export const generateMetadata = () => page('Crear cuenta');
 export default function SignUp() {
   const { t } = useTranslation();
   const router = useRouter();
-  const { intent } = useLocalSearchParams<{ intent?: string }>();
+  const { intent, next } = useLocalSearchParams<{ intent?: string; next?: string }>();
+  // Where they were going, if they came from there (spec 036).
+  const goingTo = next && String(nextPath(next, '/account'));
+  const signInHref = { pathname: '/sign-in', params: goingTo ? { next: goingTo } : {} } as const;
   const { error, submit } = useSubmit();
   const [sentTo, setSentTo] = useState<string | null>(null);
   const [googleFailed, setGoogleFailed] = useState(false);
@@ -32,7 +36,7 @@ export default function SignUp() {
 
   const send = handleSubmit((values) =>
     submit(
-      () => signUp(values, intent === 'sitter' ? intent : undefined),
+      () => signUp(values, intent === 'sitter' ? intent : undefined, goingTo),
       () => setSentTo(values.email),
     ),
   );
@@ -45,7 +49,7 @@ export default function SignUp() {
         title={t('signUp.sentTitle')}
         subtitle={t('signUp.sentBody', { email: sentTo })}
       >
-        <Button label={t('common.goToSignIn')} onPress={() => router.replace('/sign-in')} />
+        <Button label={t('common.goToSignIn')} onPress={() => router.replace(signInHref)} />
       </Screen>
     );
   }
@@ -59,7 +63,7 @@ export default function SignUp() {
       error={googleFailed ? t('errors.googleFailed') : null}
     >
       <GoogleButton
-        next="/account"
+        next={goingTo || '/account'}
         intent={intent === 'sitter' ? intent : undefined}
         onFailure={() => setGoogleFailed(true)}
       />
@@ -91,7 +95,7 @@ export default function SignUp() {
       <Button
         variant="ghost"
         label={t('signUp.haveAccount')}
-        onPress={() => router.replace('/sign-in')}
+        onPress={() => router.replace(signInHref)}
       />
     </Screen>
   );

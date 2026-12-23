@@ -19,6 +19,7 @@ import { ChipGroup } from '../components/ui/chip-group';
 import { FormErrors } from '../components/ui/form-errors';
 import { Text } from '../components/ui/text';
 import { TextField } from '../components/ui/text-field';
+import { authClient } from '../features/auth/client';
 import { askFor } from '../features/bookings/api';
 import { chosen, countOf, period, type Range, today } from '../features/bookings/calendar';
 import { CancellationPolicy } from '../features/bookings/cancellation-policy';
@@ -50,19 +51,31 @@ export default function Book() {
   }>();
   // A substitute for a cancelled booking arrives with the stay already filled in (spec 016).
   const prefill = prefillFrom(params);
+  // Whoever has something to fill in first comes back here afterwards.
+  const next = `/book?${Object.entries(params)
+    .map(([key, value]) => `${key}=${encodeURIComponent(String(value))}`)
+    .join('&')}`;
+  const session = authClient.useSession();
   return (
     <SignedIn
       back={{ pathname: '/sitters/[id]', params: { id: params.sitter } }}
       title={t('bookings.ask')}
     >
       {(me) =>
-        me.profile ? <Load id={params.sitter} prefill={prefill} /> : <Redirect href="/profile" />
+        session.data?.user.id === params.sitter ? (
+          // Nobody books themselves: they were signed out when they pressed it (spec 036).
+          <Redirect href={{ pathname: '/sitters/[id]', params: { id: params.sitter } }} />
+        ) : me.profile ? (
+          <Load id={params.sitter} prefill={prefill} next={next} />
+        ) : (
+          <Redirect href={{ pathname: '/profile', params: { next } }} />
+        )
       }
     </SignedIn>
   );
 }
 
-function Load({ id, prefill }: { id: string; prefill: Prefill }) {
+function Load({ id, prefill, next }: { id: string; prefill: Prefill; next: string }) {
   const { t } = useTranslation();
   const router = useRouter();
   const { state: pets, reload } = usePets();
@@ -79,7 +92,18 @@ function Load({ id, prefill }: { id: string; prefill: Prefill }) {
     return (
       <Page back={back} title={t('bookings.ask')}>
         <Text className="text-base">{t('bookings.noPets')}</Text>
-        <Actions primary={<Button label={t('pets.mine')} onPress={() => router.push('/pets')} />} />
+        <Actions
+          primary={
+            pets.data.pets.length > 0 ? (
+              <Button label={t('pets.mine')} onPress={() => router.push('/pets')} />
+            ) : (
+              <Button
+                label={t('pets.add')}
+                onPress={() => router.push({ pathname: '/pet', params: { next } })}
+              />
+            )
+          }
+        />
       </Page>
     );
   }

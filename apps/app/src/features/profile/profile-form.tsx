@@ -14,6 +14,7 @@ import { FormErrors } from '../../components/ui/form-errors';
 import { Text } from '../../components/ui/text';
 import { TextField } from '../../components/ui/text-field';
 import { useDesktop } from '../../hooks/use-desktop';
+import { nextPath } from '../auth/next';
 import { type Me, updateProfile, updateSitter } from './api';
 import { MyPhoto } from './my-photo';
 import { profileSchema } from './schema';
@@ -24,7 +25,7 @@ export function ProfileForm({ me, reload }: { me: Me; reload: () => void }) {
   const { t } = useTranslation();
   const router = useRouter();
   const said = useSaved();
-  const { intent } = useLocalSearchParams<{ intent?: string }>();
+  const { intent, next } = useLocalSearchParams<{ intent?: string; next?: string }>();
   const [failure, setFailure] = useState<string | null>(null);
   const isNew = !me.profile;
   const { control, handleSubmit, formState } = useForm({
@@ -45,6 +46,9 @@ export function ProfileForm({ me, reload }: { me: Me; reload: () => void }) {
     said();
     // If this fails the profile is saved anyway, and the switch there shows it is still off.
     if (isNew && role !== 'search') await updateSitter(true);
+    // A new account goes on to where it was going, such as a booking (spec 036).
+    const goingTo = nextPath(next, '/account');
+    if (isNew && goingTo !== '/account') return router.replace(goingTo);
     router.dismissTo('/account');
     // Someone who came to care has the offer to fill in next.
     if (isNew && role === 'sitter') router.push('/sitter');

@@ -41,6 +41,17 @@ describe('the session that comes back in the link of the email', () => {
     expect(takeSessionLink(link('c-1', '')).link).toBe('cuidacola:///account?intent=sitter');
   });
 
+  // The booking they were asking for, written inside the address, is not mistaken for a part of it (spec 036).
+  it('keeps where they were going, whole', () => {
+    const next = `next=${encodeURIComponent('/book?sitter=abc&service=walks')}`;
+    const cookie = encodeURIComponent(COOKIE);
+    expect(takeSessionLink(`cuidacola:///account?${next}&code=c-1&cookie=${cookie}`)).toEqual({
+      link: `cuidacola:///account?${next}`,
+      cookie: COOKIE,
+      code: 'c-1',
+    });
+  });
+
   async function setup() {
     const store = memory();
     const kept: string[] = [];
