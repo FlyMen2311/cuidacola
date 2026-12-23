@@ -2,6 +2,19 @@
 
 Notes taken word for word out of `HANDOFF.md`, newest first. Not needed to start working: open it to look something up.
 
+## 2026-12-23, before spec 035
+
+- Branch: `docs/handoff-archive`, from `main`. No code waits: everything up to #302 is merged.
+- Spec: 034 «Una pregunta que se oye», all its tasks done. None in progress.
+- Last task done: the search reads the rating of each sitter by its index (spec 005; 1.75 s to 0.16 s with 11,500 sitters). Before it,
+  a message read without a connection is told again (spec 007), and an old answer that arrives after a newer one no longer brings back
+  what is no longer true (`hooks/use-latest.ts`; spec 033).
+- Next task: 035 «Títulos que se reconocen», T001, once the owner approves it (draft in the local branch
+  `docs/035-headings`), and the in-depth review, web and phone, ease of use first; what is visible needs an approved spec.
+- Open problem, closed: the test accounts were deleted from the local database (23,635; 1,187 accounts stay).
+  - The local database holds 20,000 test profiles in 46006, and the audits of the team panel take up to 5 s there: under load they fail.
+    CI starts empty.
+
 ## Moved on 2026-12-23
 
 ### Finished tasks
