@@ -17,10 +17,7 @@ import {
 import type { ReplyDecision, ReplyReportRepository } from './reply-report-repository.port.js';
 
 export type ReplyReportRefusal =
-  | 'NOT_FOUND'
-  | 'OWN_REPLY'
-  | 'DETAILS_REQUIRED'
-  | 'ALREADY_REPORTED';
+  'NOT_FOUND' | 'OWN_REPLY' | 'DETAILS_REQUIRED' | 'ALREADY_REPORTED';
 
 export type ReplyDecisionRefusal = 'NOT_FOUND' | ReplyDecisionProblem;
 

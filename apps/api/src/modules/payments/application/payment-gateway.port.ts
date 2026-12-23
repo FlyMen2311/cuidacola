@@ -21,8 +21,7 @@ export interface Collection {
  * gateway says so later; until then nothing is held.
  */
 export type Outcome =
-  | { kind: 'paid'; reference: string }
-  | { kind: 'redirect'; reference: string; url: string };
+  { kind: 'paid'; reference: string } | { kind: 'redirect'; reference: string; url: string };
 
 /** Whoever really moves the money. Calls with the same booking are safe to repeat. */
 export abstract class PaymentGateway {

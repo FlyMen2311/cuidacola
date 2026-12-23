@@ -69,11 +69,7 @@ const canAnswer = (review: ReviewState) => review.openReports > 0 && !review.wit
 const canUndo = (review: ReviewState) => review.commentHidden || review.withdrawn;
 
 export type ReviewDecisionProblem =
-  | 'REASON_TOO_SHORT'
-  | 'CAUSE_REQUIRED'
-  | 'NO_COMMENT'
-  | 'ALREADY_DECIDED'
-  | 'CONFLICT_OF_INTEREST';
+  'REASON_TOO_SHORT' | 'CAUSE_REQUIRED' | 'NO_COMMENT' | 'ALREADY_DECIDED' | 'CONFLICT_OF_INTEREST';
 
 /** Whether this administrator may take this decision now (FR-006, FR-011). */
 export function reviewDecisionProblem(

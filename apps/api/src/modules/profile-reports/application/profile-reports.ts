@@ -28,16 +28,10 @@ import type {
 } from './profile-report-repository.port.js';
 
 export type ProfileReportRefusal =
-  | 'NOT_FOUND'
-  | 'OWN_PROFILE'
-  | 'DETAILS_REQUIRED'
-  | 'ALREADY_REPORTED';
+  'NOT_FOUND' | 'OWN_PROFILE' | 'DETAILS_REQUIRED' | 'ALREADY_REPORTED';
 
 export type ProfileDecisionRefusal =
-  | 'NOT_FOUND'
-  | 'PROFILE_CHANGED'
-  | 'BAD_DATE'
-  | ProfileDecisionProblem;
+  'NOT_FOUND' | 'PROFILE_CHANGED' | 'BAD_DATE' | ProfileDecisionProblem;
 
 /** How many profiles with a measure the panel lists, to see whether they were corrected. */
 const MEASURED_LISTED = 50;

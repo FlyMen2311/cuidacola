@@ -20,10 +20,7 @@ import {
 import type { ReviewDecision, ReviewReportRepository } from './review-report-repository.port.js';
 
 export type ReviewReportRefusal =
-  | 'NOT_FOUND'
-  | 'OWN_REVIEW'
-  | 'DETAILS_REQUIRED'
-  | 'ALREADY_REPORTED';
+  'NOT_FOUND' | 'OWN_REVIEW' | 'DETAILS_REQUIRED' | 'ALREADY_REPORTED';
 
 export type ReviewDecisionRefusal = 'NOT_FOUND' | ReviewDecisionProblem;
 
