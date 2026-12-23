@@ -43,6 +43,7 @@
 | 039 | Salir sin perfil         | Quien aún no ha completado su perfil puede cerrar sesión y llegar a sus datos                                                | Hecha     |
 | 040 | Ya tienes cuenta         | El correo a quien se registra dos veces lleva enlaces para entrar y para recuperar la contraseña                             | Hecha     |
 | 041 | Apareces o no            | Un cuidador sabe si sale en las búsquedas y, si no, qué le falta                                                             | Aprobada  |
+| 042 | Nada se mueve            | Los botones se quedan en su sitio mientras carga la página                                                                   | Aprobada  |
 
 Pendientes que dependen de cuentas o decisiones externas:
 
