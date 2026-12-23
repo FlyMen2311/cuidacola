@@ -23,7 +23,7 @@ export function BookingGroups({
   const router = useRouter();
   return grouped(bookings).map((group) => (
     <View key={group.key} className="gap-3">
-      <Text variant="title" accessibilityRole="header" aria-level={2}>
+      <Text variant="title" accessibilityRole="header">
         {t(`bookings.group.${group.key}`)}
       </Text>
       {group.bookings.map((one, index) => (

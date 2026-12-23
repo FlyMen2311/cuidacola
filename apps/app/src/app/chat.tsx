@@ -113,7 +113,7 @@ function Conversation({ id }: { id: string }) {
                 />
               ) : null}
               <View className="flex-1">
-                <Text variant="title" accessibilityRole="header" numberOfLines={1}>
+                <Text variant="title" accessibilityRole="header" numberOfLines={1} aria-level={1}>
                   {other ? `${other.firstName} ${other.lastInitial}.` : t('chat.title')}
                 </Text>
                 {other ? <Text className="text-sm">{other.city}</Text> : null}

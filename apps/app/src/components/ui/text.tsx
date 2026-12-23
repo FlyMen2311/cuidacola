@@ -16,6 +16,8 @@ const text = tv({
 
 type Props = TextProps & VariantProps<typeof text> & { className?: string };
 
+/** A header is a section of its page, level 2, unless it says it is the title of the page (spec 035). */
 export function Text({ variant, className, ...props }: Props) {
-  return <RNText className={text({ variant, className })} {...props} />;
+  const level = props.accessibilityRole === 'header' ? { 'aria-level': 2 } : undefined;
+  return <RNText className={text({ variant, className })} {...level} {...props} />;
 }

@@ -22,7 +22,7 @@ export default function NotFound() {
   return (
     <SafeArea className="flex-1 bg-cream">
       <View className="w-full max-w-md flex-1 justify-center self-center p-5">
-        <EmptyState title={t('notFound.title')} text={t('notFound.subtitle')}>
+        <EmptyState main title={t('notFound.title')} text={t('notFound.subtitle')}>
           <View className="mt-2 gap-3 self-stretch">
             <Button label={t('notFound.home')} onPress={() => router.replace('/')} />
             <Link href="/search" asChild>

@@ -180,6 +180,7 @@ export function Page({
                       accessibilityRole="header"
                       className="flex-1 lg:text-display"
                       numberOfLines={2}
+                      aria-level={1}
                     >
                       {title}
                     </Text>
@@ -291,6 +292,7 @@ function AccountPage({
                   accessibilityRole="header"
                   numberOfLines={2}
                   className="lg:text-display"
+                  aria-level={1}
                 >
                   {title}
                 </Text>

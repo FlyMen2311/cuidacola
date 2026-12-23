@@ -30,6 +30,8 @@ type EmptyProps = {
   /** A drawing of its own instead of the pet, when the pet would say nothing. */
   mark?: ReactNode;
   title: string;
+  /** The page has no other title. */
+  main?: boolean;
   text?: string;
   /** The one thing to do about it. */
   action?: { label: string; onPress: () => void };
@@ -37,14 +39,27 @@ type EmptyProps = {
 };
 
 /** Nothing here yet: a friendly face, what it means and what to do next. */
-export function EmptyState({ kind = 'dog', mark, title, text, action, children }: EmptyProps) {
+export function EmptyState({
+  kind = 'dog',
+  mark,
+  title,
+  main,
+  text,
+  action,
+  children,
+}: EmptyProps) {
   return (
     <Rise>
       <View className="items-center gap-3 rounded-card bg-surface px-6 py-8 shadow-card">
         <Float>
           <View testID="empty-mark">{mark ?? <PetBadge kind={kind} size={96} tone="soft" />}</View>
         </Float>
-        <Text variant="title" accessibilityRole="header" className="text-center">
+        <Text
+          variant="title"
+          accessibilityRole="header"
+          aria-level={main ? 1 : 2}
+          className="text-center"
+        >
           {title}
         </Text>
         {text ? <Text className="text-center">{text}</Text> : null}

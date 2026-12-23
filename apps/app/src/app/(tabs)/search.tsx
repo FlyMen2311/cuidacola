@@ -350,7 +350,12 @@ export default function Search() {
             contentContainerClassName="gap-4 px-8 py-6"
             keyboardShouldPersistTaps="handled"
           >
-            <Text variant="headline" accessibilityRole="header" className="lg:text-display">
+            <Text
+              variant="headline"
+              accessibilityRole="header"
+              className="lg:text-display"
+              aria-level={1}
+            >
               {t('search.title')}
             </Text>
             {failure ? (

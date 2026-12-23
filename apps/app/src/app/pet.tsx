@@ -175,7 +175,9 @@ function PetForm({ id }: { id?: string }) {
   const form = (
     <View className="gap-6 rounded-card bg-surface p-6 shadow-card">
       <View className="gap-4">
-        <Text variant="title">{t('pets.who')}</Text>
+        <Text variant="title" accessibilityRole="header">
+          {t('pets.who')}
+        </Text>
         <TextField control={control} name="name" label={t('pets.name')} />
         <SpeciesPicker control={control} name="species" label={t('pets.kind')} />
         {isDog ? <SizePicker control={control} name="size" label={t('pets.sizeLabel')} /> : null}
@@ -200,7 +202,9 @@ function PetForm({ id }: { id?: string }) {
       </View>
       <View className="h-px bg-mist" />
       <View className="gap-4">
-        <Text variant="title">{t('pets.whatToKnow')}</Text>
+        <Text variant="title" accessibilityRole="header">
+          {t('pets.whatToKnow')}
+        </Text>
         <TextField
           control={control}
           name="notes"

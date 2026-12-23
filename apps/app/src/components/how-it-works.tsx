@@ -16,7 +16,9 @@ export function HowItWorks() {
   const ink = useThemeColor('ink');
   return (
     <>
-      <Text variant="title">{t('home.how.title')}</Text>
+      <Text variant="title" accessibilityRole="header">
+        {t('home.how.title')}
+      </Text>
       {(
         [
           ['search', Search],
