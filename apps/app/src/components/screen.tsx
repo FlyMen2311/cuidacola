@@ -70,7 +70,12 @@ export function Screen({
             <View className="absolute -top-16 -right-10 h-56 w-56 rounded-full bg-forest-deep" />
             <View className="absolute -bottom-20 -left-12 h-52 w-52 rounded-full bg-forest-deep" />
             {art}
-            <Text variant="headline" accessibilityRole="header" className="text-center text-cream">
+            <Text
+              variant="headline"
+              accessibilityRole="header"
+              className="text-center text-cream"
+              aria-level={1}
+            >
               {title}
             </Text>
             {subtitle ? <Text className="text-center text-cream">{subtitle}</Text> : null}

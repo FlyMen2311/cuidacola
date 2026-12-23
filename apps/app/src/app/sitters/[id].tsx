@@ -205,7 +205,12 @@ function Profile({ sitter }: { sitter: PublicSitter }) {
               <Avatar size="hero" uri={photo} name={sitter.firstName} />
             </View>
             <View className="flex-1 gap-1 pt-2 lg:pt-3">
-              <Text variant="headline" accessibilityRole="header" className="lg:text-display">
+              <Text
+                variant="headline"
+                accessibilityRole="header"
+                className="lg:text-display"
+                aria-level={1}
+              >
                 {`${sitter.firstName} ${sitter.lastInitial}.`}
               </Text>
               <View className="flex-row flex-wrap items-center gap-x-3 gap-y-1">
@@ -274,7 +279,9 @@ function Reviews({ id, sitterName, own }: { id: string; sitterName: string; own:
   if (failure)
     return (
       <View className="gap-3">
-        <Text variant="title">{t('reviews.title')}</Text>
+        <Text variant="title" accessibilityRole="header">
+          {t('reviews.title')}
+        </Text>
         <ErrorState message={t(`errors.${failure}`)} retry={reload} />
       </View>
     );
@@ -282,7 +289,9 @@ function Reviews({ id, sitterName, own }: { id: string; sitterName: string; own:
 
   return (
     <View className="gap-3">
-      <Text variant="title">{t('reviews.title')}</Text>
+      <Text variant="title" accessibilityRole="header">
+        {t('reviews.title')}
+      </Text>
       <ReviewsExplained />
       {state.reviews.map((one) => (
         <OneReview key={one.id} review={one} sitterName={sitterName} own={own} />

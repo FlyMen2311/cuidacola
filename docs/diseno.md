@@ -35,6 +35,8 @@ Formularios: borde `line` `#849089` y errores `danger` `#B3261E`, con contraste 
 - **Movimiento**: usar `components/motion.tsx`: `Rise`, `Pop`, `Float` y `PressableScale` para entrar y pulsar; `Unfold`
   (desplegar), `SlideUp` (hojas), `Movable` (cambiar de sitio) y `useGradual` (colores) para que se vea cambiar lo que cambia.
   Respeta «reducir movimiento». Todo lo que se mueve se mira en la web y en Android: lo que vale en uno puede fallar en el otro.
+- **Títulos**: un título de sección lleva `accessibilityRole="header"` y es de nivel 2; el de la página añade `aria-level={1}`, y
+  hay uno por pantalla (spec 035). Un nombre o un precio en letra grande no es un título.
 - **Ilustraciones**: dibujos propios en `components/illustrations/`, para la marca y los
   estados vacíos. Las personas se muestran con fotos reales.
 - **Web pregenerada**: el primer render del navegador debe ser igual al generado. Los colores

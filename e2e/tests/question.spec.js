@@ -8,13 +8,15 @@ const day = (n) => new Date(Date.now() + n * 86400000).toISOString().slice(0, 10
 const focused = (page) => page.locator(':focus');
 
 /** With the keyboard: opens the question, checks that it is heard and that nothing is confirmed, and goes back. */
-const ask = async (page, { opens, says, back }) => {
+const ask = async (page, { opens, says, back, title }) => {
   const button = page.getByRole('button', { name: opens, exact: true });
   await button.focus();
   await page.keyboard.press('Enter');
   const question = page.getByRole('group', { name: says });
   await expect(question).toBeFocused();
   await expect(question).toBeInViewport();
+  // Its title is one for a screen reader too (spec 035).
+  if (title) await expect(question.getByRole('heading', { name: title, level: 2 })).toBeVisible();
   // Twice by mistake: it confirms nothing.
   await page.keyboard.press('Enter');
   await expect(question).toBeFocused();
@@ -44,6 +46,7 @@ test('cancelling a booking says what happens with the money', async ({ page, pla
     opens: 'Cancelar reserva',
     says: /¿Cancelar esta reserva\?.*9,50/,
     back: 'No cancelar',
+    title: '¿Cancelar esta reserva?',
   });
   await page.getByRole('button', { name: 'Cancelar reserva' }).click();
   await page.getByRole('button', { name: 'Sí, cancelar' }).click();
@@ -53,7 +56,11 @@ test('cancelling a booking says what happens with the money', async ({ page, pla
 
 test('blocking and reporting', async ({ page, playwright }) => {
   await booked(page, playwright);
-  await ask(page, { opens: 'Denunciar un problema', says: 'Denunciar un problema' });
+  await ask(page, {
+    opens: 'Denunciar un problema',
+    says: 'Denunciar un problema',
+    title: 'Denunciar un problema',
+  });
   await ask(page, { opens: 'Bloquear a Vera', says: /Vera.*No le avisamos/, back: 'Ahora no' });
   await page.getByRole('button', { name: 'Bloquear a Vera' }).click();
   await page.getByRole('button', { name: 'Sí, bloquear' }).click();

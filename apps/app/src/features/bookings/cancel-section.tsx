@@ -128,7 +128,9 @@ export function CancelSection({
       className="rounded-card bg-surface p-4 shadow-card"
       says={
         <>
-          <Text variant="title">{t('cancel.title')}</Text>
+          <Text variant="title" accessibilityRole="header">
+            {t('cancel.title')}
+          </Text>
           {changed ? (
             <Text accessibilityRole="alert" className="rounded-control bg-sun p-3 text-ink">
               {t('cancel.changed')}

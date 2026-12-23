@@ -62,7 +62,9 @@ export function SubstitutesSection({ booking }: { booking: Booking }) {
   );
   return (
     <View className="gap-3">
-      <Text variant="title">{t('bookings.substitutesTitle')}</Text>
+      <Text variant="title" accessibilityRole="header">
+        {t('bookings.substitutesTitle')}
+      </Text>
       {found === null ? <Loading /> : null}
       {found === 'failed' ? (
         <ErrorState message={t('bookings.substitutesFailed')} retry={load} />

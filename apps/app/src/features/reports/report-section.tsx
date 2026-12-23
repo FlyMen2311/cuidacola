@@ -48,7 +48,11 @@ export function ReportSection({ id }: { id: string }) {
     <Question
       ref={question}
       className="rounded-card bg-surface p-4 shadow-card"
-      says={<Text variant="title">{t('reports.title')}</Text>}
+      says={
+        <Text variant="title" accessibilityRole="header">
+          {t('reports.title')}
+        </Text>
+      }
     >
       <ReasonPicker
         label={t('reports.title')}

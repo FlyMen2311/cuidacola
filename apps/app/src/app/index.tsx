@@ -142,6 +142,7 @@ export default function Home() {
                         variant="display"
                         accessibilityRole="header"
                         className="text-3xl text-cream sm:text-4xl lg:text-5xl"
+                        aria-level={1}
                       >
                         {t('home.title')}
                       </Text>

@@ -138,7 +138,7 @@ export function BookingDetail({
         <View className="gap-3 rounded-card bg-surface p-4 shadow-card">
           <View ref={now} tabIndex={-1} className="gap-2 outline-none web:scroll-my-24">
             <StatusTag status={booking.status} />
-            <Text variant="title" accessibilityRole="header" aria-level={2}>
+            <Text variant="title" accessibilityRole="header">
               {t(`bookings.says.${says}`, { name })}
             </Text>
           </View>

@@ -27,7 +27,7 @@ export function Workspace({ selectedId }: { selectedId: string | null }) {
   const none = all?.length === 0 && !selectedId;
 
   const title = (
-    <Text variant="headline" accessibilityRole="header" className="lg:text-display">
+    <Text variant="headline" accessibilityRole="header" className="lg:text-display" aria-level={1}>
       {t('bookings.title')}
     </Text>
   );

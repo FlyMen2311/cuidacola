@@ -160,7 +160,9 @@ export function ProfileForm({ me, reload }: { me: Me; reload: () => void }) {
 function Part({ title, children }: { title: string; children: ReactNode }) {
   return (
     <View className="gap-4">
-      <Text variant="title">{title}</Text>
+      <Text variant="title" accessibilityRole="header">
+        {title}
+      </Text>
       {children}
     </View>
   );

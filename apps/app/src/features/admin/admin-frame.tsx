@@ -41,7 +41,7 @@ export function AdminFrame({
             style={{ flexGrow: 0, flexShrink: 0 }}
             contentContainerClassName="gap-4 px-8 pt-4 pb-6"
           >
-            <Text variant="headline" accessibilityRole="header">
+            <Text variant="headline" accessibilityRole="header" aria-level={1}>
               {title}
             </Text>
             {list}

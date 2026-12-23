@@ -70,6 +70,7 @@ export function AuthPage({ title, subtitle, error, art, back, children }: Props)
                   variant="headline"
                   accessibilityRole="header"
                   className="text-center text-cream"
+                  aria-level={1}
                 >
                   {title}
                 </Text>
@@ -128,7 +129,7 @@ export function AuthPage({ title, subtitle, error, art, back, children }: Props)
             <View className="grow -mt-7 gap-4 rounded-t-[28px] bg-cream px-5 pt-6 pb-8 lg:mt-0 lg:w-1/2 lg:grow-0 lg:items-center lg:justify-center lg:rounded-none lg:px-12 lg:py-12">
               <View className="w-full gap-4 lg:max-w-[28rem] lg:gap-6">
                 <View className="hidden gap-2 lg:flex">
-                  <Text variant="display" accessibilityRole="header">
+                  <Text variant="display" accessibilityRole="header" aria-level={1}>
                     {title}
                   </Text>
                   {subtitle ? <Text className="text-base">{subtitle}</Text> : null}
