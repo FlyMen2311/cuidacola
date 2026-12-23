@@ -30,3 +30,9 @@ export const madridHour = (now = new Date()) =>
       hourCycle: 'h23',
     }).format(now),
   );
+
+/** The last second of a day in Madrid. The clocks change at 01:00 UTC, so midnight is always on the old time. */
+export function endOfDay(date: string): Date {
+  const midnightUtc = new Date(`${addDays(date, 1)}T00:00:00Z`);
+  return new Date(midnightUtc.getTime() - madridHour(midnightUtc) * 3_600_000 - 1000);
+}
