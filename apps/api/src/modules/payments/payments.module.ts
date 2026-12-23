@@ -1,6 +1,7 @@
 import { Logger, Module, type OnModuleDestroy, type OnModuleInit } from '@nestjs/common';
 import Stripe from 'stripe';
 import { env } from '../../config/env.js';
+import { BookingNotifier } from '../bookings/application/booking-notifier.port.js';
 import { BookingRepository } from '../bookings/application/booking-repository.port.js';
 import { BookingsModule } from '../bookings/bookings.module.js';
 import { today } from '../bookings/domain/dates.js';
@@ -64,8 +65,15 @@ const CHECK_EVERY_MS = 15 * 60_000;
         repository: PaymentRepository,
         gateway: PaymentGateway,
         payouts: PayoutReadiness,
-      ) => new Payments(bookings, repository, gateway, payouts),
-      inject: [BookingRepository, PaymentRepository, PaymentGateway, PayoutReadiness],
+        notifier: BookingNotifier,
+      ) => new Payments(bookings, repository, gateway, payouts, notifier),
+      inject: [
+        BookingRepository,
+        PaymentRepository,
+        PaymentGateway,
+        PayoutReadiness,
+        BookingNotifier,
+      ],
     },
   ],
 })
