@@ -10,7 +10,7 @@ import { Button } from '../../components/ui/button';
 import { Field } from '../../components/ui/field';
 import { useAsked } from '../../components/ui/question';
 import { Text } from '../../components/ui/text';
-import { period } from '../bookings/calendar';
+import { shortPeriod } from '../bookings/calendar';
 import { moment } from '../disputes/api';
 import { euros } from '../sitter/money';
 import { AdminFrame } from './admin-frame';
@@ -77,7 +77,7 @@ function QueueCard({ one, active }: { one: QueuedReport; active: boolean }) {
       </Text>
       <Text className="text-sm">{t(`reports.reason.${one.reason}`)}</Text>
       <Text className="text-sm">
-        {t(`admin.reports.fromRole.${one.from}`)} · {period(one.bookingFrom, one.bookingFrom)}
+        {t(`admin.reports.fromRole.${one.from}`)} · {shortPeriod(one.bookingFrom, one.bookingFrom)}
       </Text>
       <Text className="text-sm">{moment(one.createdAt)}</Text>
       {one.priority ? (
@@ -146,7 +146,7 @@ function File({ id, file, onChanged }: { id: string; file: ReportFile; onChanged
         </Text>
         <Text className="text-sm">
           {t(`offer.price.${booking.service}`, booking.service)} ·{' '}
-          {period(booking.from, booking.to)} · {euros(booking.totalCents)}
+          {shortPeriod(booking.from, booking.to)} · {euros(booking.totalCents)}
         </Text>
       </View>
 
