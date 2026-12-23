@@ -38,3 +38,6 @@ and whenever you are asked to stop:
 3. Update `HANDOFF.md`: branch, spec, last task done, next task, open problems, what to verify.
 4. Commit with Conventional Commits on the current branch (never on `main`).
    When you start, read `HANDOFF.md` first and continue from "Next task".
+
+Keep `HANDOFF.md` at 5 KB or less: when you update it, move what is finished, word for word, to the top of
+`docs/handoff-archive.md`. Do not read the archive when you start; open it only when you need something from it.
