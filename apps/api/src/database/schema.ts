@@ -337,6 +337,8 @@ export const booking = pgTable(
     cancelledBy: text('cancelled_by'),
     cancelledOn: date('cancelled_on'),
     refundCents: integer('refund_cents'),
+    // The sitter was reminded to answer (spec 045), once.
+    answerReminderSentAt: timestamp('answer_reminder_sent_at', { withTimezone: true }),
     // When the sitter accepted: the owner has 24 hours from then to pay (spec 008b). The two marks below keep
     // the reminder and the lapse notice from going out twice.
     acceptedAt: timestamp('accepted_at', { withTimezone: true }),

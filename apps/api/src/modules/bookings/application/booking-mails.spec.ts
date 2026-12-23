@@ -67,6 +67,21 @@ describe('the mails of a booking', () => {
     expect(mail.body).toContain(`${ORIGIN}/search?service=walks&pet=dog`);
   });
 
+  it('reminds the sitter to answer, with what they need to decide', () => {
+    const mail = bookingMails.answerReminder(toSitter());
+    expect(mail.subject).toBe('Nora sigue esperando tu respuesta');
+    expect(mail.body).toContain(
+      'Recibirás 8,07 €, ya sin la comisión. Puedes responder hasta el lunes, 28 de diciembre.',
+    );
+  });
+
+  it('tells the owner that nobody answered, that nothing was charged and where to look', () => {
+    const mail = bookingMails.unanswered(toOwner());
+    expect(mail.subject).toBe('Tu solicitud ha caducado sin respuesta');
+    expect(mail.body).toContain('Vera no respondió a tiempo. No se te ha cobrado nada.');
+    expect(mail.body).toContain(`${ORIGIN}/search?service=walks&pet=dog`);
+  });
+
   it('says which booking it is in every one, and nothing that people write or that is private', () => {
     const all = Object.values(bookingMails).flatMap((write) => [
       write(toSitter()),

@@ -174,8 +174,14 @@ export class Bookings {
     return { stay, substitutes: covering };
   }
 
-  /** Reminds and tells about what went unpaid; run on a timer, and safe to run twice: each is told once. */
-  async sweepPayments(): Promise<void> {
+  /** Reminds and tells about what went unanswered or unpaid; run on a timer, and safe to run twice: each is told once. */
+  async sweep(): Promise<void> {
+    for (const booking of await this.repository.claimAnswerReminders()) {
+      this.notifier.answerReminder(booking.sitterId, booking);
+    }
+    for (const booking of await this.repository.claimUnanswered()) {
+      this.notifier.unanswered(booking.ownerId, booking);
+    }
     for (const booking of await this.repository.claimPayReminders()) {
       this.notifier.payReminder(booking.ownerId, booking);
     }

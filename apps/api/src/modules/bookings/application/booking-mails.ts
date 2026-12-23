@@ -60,7 +60,18 @@ const mail = (about: About, subject: string, text: string, path?: string): Booki
   path: path ?? `/bookings/${about.booking.id}`,
 });
 
+/** The search for the same service and kind of pet, for other dates or another person. */
+function searchFor({ booking, origin }: About): string {
+  const pet = booking.pets[0]?.species;
+  return `${origin}/search?${new URLSearchParams({ service: booking.service, ...(pet && { pet }) })}`;
+}
+
 const payout = ({ booking }: About) => euros(split(booking.totalCents).payoutCents);
+
+/** What the sitter needs to answer a request. */
+const toDecide = (about: About) =>
+  `Recibirás ${payout(about)}, ya sin la comisión. ` +
+  `Puedes responder hasta el ${spokenDay(about.booking.from)}.`;
 
 /**
  * The mails of a booking (spec 044). Of the other person, only the first name; what people write (messages,
@@ -68,11 +79,17 @@ const payout = ({ booking }: About) => euros(split(booking.totalCents).payoutCen
  */
 export const bookingMails = {
   requested: (about: About) =>
+    mail(about, `${nameFirst(about)} te pide una reserva`, toDecide(about)),
+
+  answerReminder: (about: About) =>
+    mail(about, `${nameFirst(about)} sigue esperando tu respuesta`, toDecide(about)),
+
+  unanswered: (about: About) =>
     mail(
       about,
-      `${nameFirst(about)} te pide una reserva`,
-      `Recibirás ${payout(about)}, ya sin la comisión. ` +
-        `Puedes responder hasta el ${spokenDay(about.booking.from)}.`,
+      'Tu solicitud ha caducado sin respuesta',
+      `${nameFirst(about)} no respondió a tiempo. No se te ha cobrado nada.\n\n` +
+        `Busca a otra persona:\n${searchFor(about)}`,
     ),
 
   accepted: (about: About) => {
@@ -99,14 +116,12 @@ export const bookingMails = {
     if (booking.cancellation?.by !== 'sitter') {
       return mail(about, subject, 'Tus fechas vuelven a estar libres.');
     }
-    const pet = booking.pets[0]?.species;
-    const search = new URLSearchParams({ service: booking.service, ...(pet && { pet }) });
     return mail(
       about,
       subject,
       'Te devolvemos todo el dinero que hayas pagado.\n\n' +
         `Mira quién puede cubrir esas mismas fechas, con su precio:\n${origin}/bookings/${booking.id}\n\n` +
-        `O busca con otras fechas u otra zona:\n${origin}/search?${search}`,
+        `O busca con otras fechas u otra zona:\n${searchFor(about)}`,
     );
   },
 

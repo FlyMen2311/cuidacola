@@ -218,18 +218,88 @@ describe('the time to pay', () => {
     // What other tests left lapsed is told now, so only this booking is counted.
     await accept(sitter, id);
     await acceptedAgo(id, 13);
-    await bookings.sweepPayments();
-    await bookings.sweepPayments();
+    await bookings.sweep();
+    await bookings.sweep();
     const mine = (calls: { id: string }[][] | unknown[][]) =>
       calls.filter(([, booking]) => (booking as { id: string }).id === id).length;
     expect(mine(reminder.mock.calls)).toBe(1);
     expect(mine(lapse.mock.calls)).toBe(0);
     await acceptedAgo(id, 25);
-    await bookings.sweepPayments();
-    await bookings.sweepPayments();
+    await bookings.sweep();
+    await bookings.sweep();
     // The owner and the sitter, once.
     expect(mine(lapse.mock.calls)).toBe(2);
     expect(mine(reminder.mock.calls)).toBe(1);
     vi.restoreAllMocks();
+  });
+
+  describe('a request that nobody answers (spec 045)', () => {
+    const askedAgo = (id: string, hours: number) =>
+      sql.query(
+        "update booking set created_at = now() - ($2 || ' hours')::interval where id = $1",
+        [id, String(hours)],
+      );
+    /** Who was told what about this booking, after sweeping twice. */
+    async function told(id: string) {
+      const notifier = app.get(BookingNotifier);
+      const reminder = vi.spyOn(notifier, 'answerReminder').mockImplementation(() => {});
+      const lapse = vi.spyOn(notifier, 'unanswered').mockImplementation(() => {});
+      const unpaid = vi.spyOn(notifier, 'lapsed').mockImplementation(() => {});
+      await app.get(Bookings).sweep();
+      await app.get(Bookings).sweep();
+      const to = (spy: { mock: { calls: [string, { id: string }][] } }) =>
+        spy.mock.calls.filter(([, one]) => one.id === id).map(([who]) => who);
+      const all = { reminder: to(reminder), lapse: to(lapse), unpaid: to(unpaid) };
+      vi.restoreAllMocks();
+      return all;
+    }
+    const nothing = { reminder: [], lapse: [], unpaid: [] };
+
+    it('reminds the sitter once, after twelve hours', async () => {
+      const { sitter, id } = await booked();
+      await askedAgo(id, 11);
+      expect(await told(id)).toEqual(nothing);
+      await askedAgo(id, 13);
+      expect(await told(id)).toEqual({ ...nothing, reminder: [sitter.id] });
+      expect(await told(id)).toEqual(nothing);
+    });
+
+    it('still reminds the owner to pay after having reminded the sitter to answer', async () => {
+      const { sitter, id } = await booked();
+      await askedAgo(id, 13);
+      await told(id);
+      await accept(sitter, id);
+      await acceptedAgo(id, 13);
+      const pay = vi.spyOn(app.get(BookingNotifier), 'payReminder').mockImplementation(() => {});
+      await app.get(Bookings).sweep();
+      expect(pay.mock.calls.filter(([, one]) => one.id === id)).toHaveLength(1);
+      vi.restoreAllMocks();
+    });
+
+    it('tells the owner once when it lapses, and says nothing of old ones', async () => {
+      const { owner, id } = await booked();
+      await moveTo(id, -1);
+      await askedAgo(id, 48);
+      expect(await told(id)).toEqual({ ...nothing, lapse: [owner.id] });
+      expect(await told(id)).toEqual(nothing);
+
+      const old = await booked();
+      await moveTo(old.id, -7);
+      await askedAgo(old.id, 240);
+      expect(await told(old.id)).toEqual(nothing);
+    });
+
+    it('says nothing once it was answered or withdrawn', async () => {
+      for (const status of ['declined', 'cancelled'] as const) {
+        const { owner, sitter, id } = await booked();
+        const who = status === 'declined' ? sitter : owner;
+        const done = await who.call('PUT', `/me/bookings/${id}/status`, { status });
+        expect(done.statusCode).toBe(204);
+        await askedAgo(id, 13);
+        expect(await told(id)).toEqual(nothing);
+        await moveTo(id, -1);
+        expect(await told(id)).toEqual(nothing);
+      }
+    });
   });
 });

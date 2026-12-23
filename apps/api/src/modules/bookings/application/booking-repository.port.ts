@@ -25,6 +25,10 @@ export interface Decision {
 }
 
 export abstract class BookingRepository {
+  /** Requests still unanswered twelve hours after they were made, marked so the sitter is told once. */
+  abstract claimAnswerReminders(): Promise<Booking[]>;
+  /** Requests that lapsed yesterday without an answer; older ones are nobody's news. Each is given once. */
+  abstract claimUnanswered(): Promise<Booking[]>;
   /** Accepted bookings still unpaid halfway through the time to pay, marked so they are told once. */
   abstract claimPayReminders(): Promise<Booking[]>;
   /** Accepted bookings that went unpaid past the deadline or into their first day, marked as told. */
