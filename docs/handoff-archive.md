@@ -2,6 +2,13 @@
 
 Notes taken word for word out of `HANDOFF.md`, newest first. Not needed to start working: open it to look something up.
 
+## 2026-12-23, before spec 039 was done
+
+- Branch: `feat/forgotten-password` (038, all its tasks): its PR waits for the CI, then it is merged. Nothing else waits.
+- Spec: 038 «Contraseña olvidada», approved. None in progress after it.
+- Last task done: 038 T001 to T004. The link to change a password can be asked for again, and the way to the booking is kept.
+- Next task: the in-depth review, web and phone, ease of use first; what is visible needs an approved spec.
+
 ## 2026-12-23, before spec 038 was done
 
 - Branch: `feat/check-your-mail` (037, all its tasks): its PR waits for the CI, then it is merged. Nothing else waits.

@@ -1,19 +1,21 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useLocalSearchParams, useRouter } from 'expo-router';
+import FileText from 'lucide-react-native/icons/file-text';
 import { type ReactNode, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { Platform, View } from 'react-native';
-
 import { PetBadge } from '../../components/illustrations/pet-badge';
 import { useSaved } from '../../components/saved-notice';
 import { Screen } from '../../components/screen';
 import { Button } from '../../components/ui/button';
 import { ChipGroup } from '../../components/ui/chip-group';
 import { FormErrors } from '../../components/ui/form-errors';
+import { Row } from '../../components/ui/row';
 import { Text } from '../../components/ui/text';
 import { TextField } from '../../components/ui/text-field';
 import { useDesktop } from '../../hooks/use-desktop';
+import { SignOutRows } from '../account/sign-out';
 import { nextPath } from '../auth/next';
 import { type Me, updateProfile, updateSitter } from './api';
 import { MyPhoto } from './my-photo';
@@ -141,6 +143,17 @@ export function ProfileForm({ me, reload }: { me: Me; reload: () => void }) {
           {fields.contact}
           <FormErrors errors={formState.errors} failure={failure} />
           <Button label={t('profile.save')} onPress={send} loading={formState.isSubmitting} />
+          {/* A new account always lands here: without these there is no way out of it (spec 039). */}
+          <View
+            className="gap-4 pt-4"
+            // While it is saved: the form moves on by itself, and would bring them back from there.
+            pointerEvents={formState.isSubmitting ? 'none' : 'auto'}
+          >
+            <Text className="text-sm">{t('profile.signedInAs', { email: me.account.email })}</Text>
+            <SignOutRows>
+              <Row icon={FileText} label={t('account.data')} href="/data" />
+            </SignOutRows>
+          </View>
         </>
       ) : (
         // Editing: a card in parts, as the form of a pet (spec 026), on a phone and on a desktop.
