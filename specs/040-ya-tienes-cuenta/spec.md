@@ -1,6 +1,6 @@
 # Spec 040: «Ya tienes cuenta», con enlaces
 
-Estado: **borrador, pendiente de aprobación** del product owner, con su plan.
+Estado: **aprobada el 2026-12-23** por el product owner, con su plan.
 Depende de la 002 (identidad) y la 038 (contraseña olvidada).
 
 ## Qué y para qué

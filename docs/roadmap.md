@@ -41,7 +41,7 @@
 | 037 | Revisa tu correo         | Al crear la cuenta se puede pedir otra vez el correo de confirmación o corregir la dirección                                 | Hecha     |
 | 038 | Contraseña olvidada      | Se puede pedir otra vez el enlace, y al cambiar la contraseña se sigue hacia la reserva                                      | Hecha     |
 | 039 | Salir sin perfil         | Quien aún no ha completado su perfil puede cerrar sesión y llegar a sus datos                                                | Hecha     |
-| 040 | Ya tienes cuenta         | El correo a quien se registra dos veces lleva enlaces para entrar y para recuperar la contraseña                             | Borrador  |
+| 040 | Ya tienes cuenta         | El correo a quien se registra dos veces lleva enlaces para entrar y para recuperar la contraseña                             | Aprobada  |
 
 Pendientes que dependen de cuentas o decisiones externas:
 
