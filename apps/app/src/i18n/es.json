@@ -37,7 +37,12 @@
     "submit": "Crear cuenta",
     "haveAccount": "Ya tengo cuenta",
     "sentTitle": "Revisa tu correo",
-    "sentBody": "Te hemos enviado un enlace a {{email}}. Ábrelo para activar tu cuenta."
+    "sentBody": "Te hemos enviado un enlace a {{email}}. Ábrelo para activar tu cuenta.",
+    "sentWhere": "Puede tardar unos minutos. Si no lo ves, mira en la carpeta de spam.",
+    "resend": "Enviar otra vez",
+    "resendIn": "Enviar otra vez en {{seconds}} s",
+    "resent": "Te lo hemos enviado otra vez.",
+    "correct": "Corregir el correo"
   },
   "signIn": {
     "title": "Hola de nuevo",

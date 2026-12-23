@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
@@ -10,7 +10,8 @@ import { Button } from '../../components/ui/button';
 import { Checkbox } from '../../components/ui/checkbox';
 import { FormErrors } from '../../components/ui/form-errors';
 import { TextField } from '../../components/ui/text-field';
-import { signUp } from '../../features/auth/client';
+import { CheckYourMail } from '../../features/auth/check-your-mail';
+import { confirmationLink, signUp } from '../../features/auth/client';
 import { GoogleButton } from '../../features/auth/google-button';
 import { nextPath } from '../../features/auth/next';
 import { signUpSchema } from '../../features/auth/schemas';
@@ -27,30 +28,40 @@ export default function SignUp() {
   const goingTo = next && String(nextPath(next, '/account'));
   const signInHref = { pathname: '/sign-in', params: goingTo ? { next: goingTo } : {} } as const;
   const { error, submit } = useSubmit();
-  const [sentTo, setSentTo] = useState<string | null>(null);
+  const [sent, setSent] = useState<{ email: string; link: string } | null>(null);
+  const [correcting, setCorrecting] = useState(false);
   const [googleFailed, setGoogleFailed] = useState(false);
-  const { control, handleSubmit, formState } = useForm({
+  const { control, handleSubmit, formState, setFocus, setValue } = useForm({
     resolver: zodResolver(signUpSchema),
     defaultValues: { name: '', email: '', password: '', isAdult: false, acceptTerms: false },
   });
 
-  const send = handleSubmit((values) =>
-    submit(
-      () => signUp(values, intent === 'sitter' ? intent : undefined, goingTo),
-      () => setSentTo(values.email),
-    ),
-  );
+  const send = handleSubmit(async (values) => {
+    const link = await confirmationLink(intent === 'sitter' ? intent : undefined, goingTo);
+    await submit(
+      () => signUp(values, link),
+      () => setSent({ email: values.email, link }),
+    );
+  });
 
-  if (sentTo) {
+  // Back from «Corregir el correo», once the form is on the screen again (spec 037).
+  useEffect(() => {
+    if (!correcting) return;
+    setFocus('email');
+    setCorrecting(false);
+  }, [correcting, setFocus]);
+
+  if (sent) {
     return (
-      <Screen
-        split
-        art={<PetBadge kind="dog" size={72} tone="sun" />}
-        title={t('signUp.sentTitle')}
-        subtitle={t('signUp.sentBody', { email: sentTo })}
-      >
-        <Button label={t('common.goToSignIn')} onPress={() => router.replace(signInHref)} />
-      </Screen>
+      <CheckYourMail
+        {...sent}
+        onSignIn={() => router.replace(signInHref)}
+        onCorrect={() => {
+          setValue('password', '');
+          setSent(null);
+          setCorrecting(true);
+        }}
+      />
     );
   }
 

@@ -5,6 +5,7 @@ import {
   PENDING_KEY,
   PENDING_MS,
   rememberPendingLink,
+  renewPendingLink,
   takeSessionLink,
 } from './session-link';
 
@@ -90,6 +91,14 @@ describe('the session that comes back in the link of the email', () => {
     expect(store.data.has(PENDING_KEY)).toBe(true);
     await adopt(link('c-1'));
     expect(kept).toHaveLength(1);
+  });
+
+  // Spec 037: the email is sent again with the same link.
+  it('lasts another hour when the email is sent again', async () => {
+    const { store, kept, adopt } = await setup();
+    await renewPendingLink(store, 'cuidacola:///account?next=x&code=c-1', NOW + PENDING_MS - 1);
+    await adopt(link('c-1'), NOW + PENDING_MS + 1000);
+    expect(kept).toEqual([COOKIE]);
   });
 
   it('is ignored when the code is too old, or when this phone made none', async () => {
