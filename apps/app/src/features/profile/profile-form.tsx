@@ -30,7 +30,7 @@ export function ProfileForm({ me, reload }: { me: Me; reload: () => void }) {
   const { intent, next } = useLocalSearchParams<{ intent?: string; next?: string }>();
   const [failure, setFailure] = useState<string | null>(null);
   const isNew = !me.profile;
-  const { control, handleSubmit, formState } = useForm({
+  const { control, handleSubmit, formState, setError } = useForm({
     resolver: zodResolver(profileSchema),
     defaultValues: {
       firstName: me.profile?.firstName ?? me.account.name,
@@ -44,7 +44,13 @@ export function ProfileForm({ me, reload }: { me: Me; reload: () => void }) {
 
   const send = handleSubmit(async ({ role, phone, ...values }) => {
     const saved = await updateProfile({ ...values, phone: phone.trim() || null });
-    if ('failure' in saved) return setFailure(saved.failure);
+    if ('failure' in saved) {
+      const noSuchCode = saved.detail === 'UNKNOWN_POSTAL_CODE';
+      setFailure(noSuchCode ? null : saved.failure);
+      if (noSuchCode)
+        setError('postalCode', { message: 'unknownPostalCode' }, { shouldFocus: true });
+      return;
+    }
     said();
     // If this fails the profile is saved anyway, and the switch there shows it is still off.
     if (isNew && role !== 'search') await updateSitter(true);

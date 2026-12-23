@@ -13,6 +13,8 @@ export interface ToChange {
 
 export abstract class ProfileRepository {
   abstract find(userId: string): Promise<Profile | null>;
+  /** Whether the search knows it: a sitter anywhere else would never come out. */
+  abstract knowsPostalCode(code: string): Promise<boolean>;
   /** Creates or replaces the details; the sitter mode is left as it was. */
   abstract save(userId: string, data: ProfileData): Promise<Profile>;
   /** Null when the person has no profile yet. */

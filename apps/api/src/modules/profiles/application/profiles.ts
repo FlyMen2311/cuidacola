@@ -19,8 +19,14 @@ export class Profiles {
     return this.repository.toChange(userId);
   }
 
-  save(userId: string, data: ProfileData): Promise<Profile> {
-    return this.repository.save(userId, data);
+  async save(
+    userId: string,
+    data: ProfileData,
+  ): Promise<{ profile: Profile } | { refusal: 'UNKNOWN_POSTAL_CODE' }> {
+    if (!(await this.repository.knowsPostalCode(data.postalCode))) {
+      return { refusal: 'UNKNOWN_POSTAL_CODE' };
+    }
+    return { profile: await this.repository.save(userId, data) };
   }
 
   async setSitter(

@@ -2,7 +2,13 @@ import { Inject, Injectable } from '@nestjs/common';
 import { and, asc, eq, isNull, sql } from 'drizzle-orm';
 import { DATABASE, type Database } from '../../../database/database.module.js';
 import { removedPrints, removedSince } from '../../../database/removed-photos.js';
-import { profile, profileMeasure, removedPhoto, sitterOffer } from '../../../database/schema.js';
+import {
+  postalArea,
+  profile,
+  profileMeasure,
+  removedPhoto,
+  sitterOffer,
+} from '../../../database/schema.js';
 import { hiddenParts } from '../../profile-reports/domain/profile-report.js';
 import { ProfileRepository, type ToChange } from '../application/profile-repository.port.js';
 import { type Profile, type ProfileData, publicName } from '../domain/profile.js';
@@ -27,6 +33,14 @@ export class DrizzleProfileRepository extends ProfileRepository {
   async find(userId: string): Promise<Profile | null> {
     const [row] = await this.db.select(columns).from(profile).where(eq(profile.userId, userId));
     return row ?? null;
+  }
+
+  async knowsPostalCode(code: string): Promise<boolean> {
+    const found = await this.db
+      .select({ code: postalArea.code })
+      .from(postalArea)
+      .where(eq(postalArea.code, code));
+    return found.length > 0;
   }
 
   async save(userId: string, data: ProfileData): Promise<Profile> {
