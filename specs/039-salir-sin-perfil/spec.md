@@ -1,7 +1,7 @@
 # Spec 039: Salir sin completar el perfil
 
 Estado: **borrador, pendiente de aprobación** del product owner, con su plan.
-Depende de la 002 (identidad) y la 010 (privacidad).
+Depende de la 002 (identidad) y la 020 (pantallas simples, donde está «Mis datos»).
 
 ## Qué y para qué
 
