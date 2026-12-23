@@ -2,9 +2,9 @@
 
 Only what is current, 5 KB at most. What is finished is in `docs/handoff-archive.md`: open it only when needed.
 
-- Branch: `feat/straight-to-booking` (036, all its tasks): its PR waits for the CI, then it is merged. Nothing else waits.
-- Spec: 036 «Directo a la reserva», approved. None in progress after it.
-- Last task done: 036 T001 to T004. Whoever asks for a booking signed out ends in that booking, also with a new account and no pet.
+- Branch: `feat/check-your-mail` (037, all its tasks): its PR waits for the CI, then it is merged. Nothing else waits.
+- Spec: 037 «Revisa tu correo», approved. None in progress after it.
+- Last task done: 037 T001 to T004. After signing up, the email can be sent again or the address corrected.
 - Next task: the in-depth review, web and phone, ease of use first; what is visible needs an approved spec.
 - Waiting for the owner: the mail provider (`specs/012-lanzamiento/correo.md`);
   legal texts, Apple sign-in, the five-person test, a real phone, the launch

@@ -2,6 +2,13 @@
 
 Notes taken word for word out of `HANDOFF.md`, newest first. Not needed to start working: open it to look something up.
 
+## 2026-12-23, before spec 037 was done
+
+- Branch: `feat/straight-to-booking` (036, all its tasks): its PR waits for the CI, then it is merged. Nothing else waits.
+- Spec: 036 «Directo a la reserva», approved. None in progress after it.
+- Last task done: 036 T001 to T004. Whoever asks for a booking signed out ends in that booking, also with a new account and no pet.
+- Next task: the in-depth review, web and phone, ease of use first; what is visible needs an approved spec.
+
 ## 2026-12-23, before spec 036 was done
 
 - Branches: #305 (`feat/headings`), dependabot #230 and `docs/036-straight-to-booking` wait for the CI, then they are merged.
