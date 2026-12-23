@@ -8,6 +8,8 @@ const byCode: Record<string, string> = {
   TERMS_NOT_ACCEPTED: 'acceptTerms',
   NOT_ADULT: 'isAdult',
   ACCOUNT_SUSPENDED: 'suspended',
+  // Of the link to change the password: it is too old, or it was used already.
+  INVALID_TOKEN: 'linkExpired',
 };
 
 /** Translation key under `errors` for a failed auth request. */

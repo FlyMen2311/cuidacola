@@ -11,7 +11,7 @@ import { Checkbox } from '../../components/ui/checkbox';
 import { FormErrors } from '../../components/ui/form-errors';
 import { TextField } from '../../components/ui/text-field';
 import { CheckYourMail } from '../../features/auth/check-your-mail';
-import { confirmationLink, signUp } from '../../features/auth/client';
+import { confirmationLink, resendConfirmation, signUp } from '../../features/auth/client';
 import { GoogleButton } from '../../features/auth/google-button';
 import { nextPath } from '../../features/auth/next';
 import { signUpSchema } from '../../features/auth/schemas';
@@ -54,7 +54,11 @@ export default function SignUp() {
   if (sent) {
     return (
       <CheckYourMail
-        {...sent}
+        art={<PetBadge kind="dog" size={72} tone="sun" />}
+        title={t('signUp.sentTitle')}
+        body={t('signUp.sentBody', { email: sent.email })}
+        again={t('signUp.resent')}
+        onResend={() => resendConfirmation(sent.email, sent.link)}
         onSignIn={() => router.replace(signInHref)}
         onCorrect={() => {
           setValue('password', '');

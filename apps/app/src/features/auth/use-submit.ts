@@ -2,7 +2,7 @@ import { useState } from 'react';
 
 import { type AuthFailure, errorKey } from './errors';
 
-type Result = { error: AuthFailure | null };
+export type Result = { error: AuthFailure | null };
 
 /** Runs an auth request and keeps the translated error key of the last failure. */
 export function useSubmit() {
