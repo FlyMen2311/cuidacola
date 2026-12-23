@@ -69,6 +69,8 @@ test('no screen sticks out, and nothing is written over something else', async (
     const { y, height } = await one.boundingBox();
     return { top: y, bottom: y + height };
   };
+  // Where the money is arrives after the booking, and makes its line again: measured once it is there.
+  await box('Entregado al cuidador');
   const price = await box('9,50 €');
   expect((await box('Total')).bottom).toBeLessThanOrEqual(price.top + 0.5);
   expect(price.bottom).toBeLessThanOrEqual((await box('Entregado al cuidador')).top + 0.5);

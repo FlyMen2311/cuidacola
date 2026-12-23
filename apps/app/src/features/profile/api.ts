@@ -11,6 +11,7 @@ import {
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { Platform } from 'react-native';
+import { useLatest } from '../../hooks/use-latest';
 
 import { sessionCookie } from '../auth/client';
 
@@ -71,12 +72,15 @@ export async function eraseAccount(): Promise<
 /** My account and profile, read again every time the screen comes back into view. */
 export function useMe() {
   const [state, setState] = useState<Result<Me> | null>(null);
+  const begin = useLatest();
   const reload = useCallback(async () => {
+    const latest = begin();
     const next = await request(() => me());
+    if (!latest()) return;
     // What was already here stays when it cannot be read again (spec 033), except when the answer is that the session is over.
     const stays = 'failure' in next && next.status !== 401;
     setState((shown) => (stays && shown && 'data' in shown ? shown : next));
-  }, []);
+  }, [begin]);
   useFocusEffect(
     useCallback(() => {
       reload();
