@@ -117,6 +117,22 @@ describe('profile', () => {
     expect((await call('GET', '/me', cookie)).json().profile).toEqual(expected);
   });
 
+  it('refuses a postal code that does not exist, and keeps the one there was (spec 041, FR-005)', async () => {
+    const cookie = await signedIn('codigo@example.com');
+    const wrong = { ...details, postalCode: '46999', city: 'Otra' };
+    const first = await call('PUT', '/me/profile', cookie, wrong);
+    expect(first.statusCode).toBe(422);
+    expect(first.json().detail).toBe('UNKNOWN_POSTAL_CODE');
+    expect((await call('GET', '/me', cookie)).json().profile).toBeNull();
+
+    expect((await call('PUT', '/me/profile', cookie, details)).statusCode).toBe(200);
+    expect((await call('PUT', '/me/profile', cookie, wrong)).statusCode).toBe(422);
+    expect((await call('GET', '/me', cookie)).json().profile).toMatchObject({
+      postalCode: '46006',
+      city: 'Valencia',
+    });
+  });
+
   it.each([
     { postalCode: '99999' },
     { firstName: '   ' },

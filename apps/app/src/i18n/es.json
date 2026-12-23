@@ -256,6 +256,13 @@
     "cancellations_one": "Cancelaciones del último año: {{cancelled}} de {{count}} reserva aceptada",
     "cancellations_other": "Cancelaciones del último año: {{cancelled}} de {{count}} reservas aceptadas"
   },
+  "seen": {
+    "yes": "Apareces en las búsquedas",
+    "no": "Aún no apareces en las búsquedas",
+    "needsPhoto": "Solo te falta tu foto.",
+    "needsOffer": "Solo te falta completar tu oferta.",
+    "needsBoth": "Te faltan tu foto y tu oferta."
+  },
   "offer": {
     "title": "Tu oferta",
     "subtitle": "Lo que verá quien busque cuidador.",
@@ -308,7 +315,7 @@
     "save": "Guardar mi oferta",
     "complete": "Completar mi oferta",
     "edit": "Editar mi oferta",
-    "needsPhoto": "Añade una foto: hará falta para aparecer en las búsquedas.",
+    "needsPhoto": "Hace falta para aparecer en las búsquedas.",
     "previewLabel": "Así te verán al buscar",
     "previewAbout": "Sobre ti",
     "previewEmpty": "Aquí saldrá lo que cuentes de ti.",

@@ -44,6 +44,7 @@ export function AccountSide() {
       ) : null}
       <AccountMenu
         hasPhoto={Boolean(me.photo)}
+        measure={me.measure}
         profile={profile}
         reload={reload}
         current={sectionOf(path)}

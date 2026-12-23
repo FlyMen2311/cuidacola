@@ -14,6 +14,8 @@ import { SignOutRows } from './sign-out';
 
 type Props = {
   hasPhoto: boolean;
+  /** What the team asks them to change, if anything. */
+  measure: Me['measure'];
   profile: NonNullable<Me['profile']>;
   reload: () => void;
   /** The line of what is shown beside the menu, on a desktop. */
@@ -26,7 +28,14 @@ type Props = {
  * The lines of the account: the list of the account on a phone and the menu beside each part of it on a
  * desktop, one piece so that both always offer the same (spec 023, D3).
  */
-export function AccountMenu({ hasPhoto, profile, reload, current = null, onFailure }: Props) {
+export function AccountMenu({
+  hasPhoto,
+  measure,
+  profile,
+  reload,
+  current = null,
+  onFailure,
+}: Props) {
   const { t } = useTranslation();
   const router = useRouter();
   const [busy, setBusy] = useState(false);
@@ -55,7 +64,13 @@ export function AccountMenu({ hasPhoto, profile, reload, current = null, onFailu
         <Row icon={PawPrint} label={t('pets.mine')} href="/pets" current={current === 'pets'} />
       </Rows>
       {profile.sitterEnabled ? (
-        <SitterRows hasPhoto={hasPhoto} busy={busy} onStop={() => care(false)} current={current} />
+        <SitterRows
+          hidden={Boolean(measure?.hidden.length)}
+          hasPhoto={hasPhoto}
+          busy={busy}
+          onStop={() => care(false)}
+          current={current}
+        />
       ) : (
         <BecomeSitter onJoin={() => care(true)} />
       )}

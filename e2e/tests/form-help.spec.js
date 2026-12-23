@@ -109,3 +109,25 @@ test('the price of a service that is turned off is no longer wrong', async ({ pa
   await visits.click();
   await expect(notice).toHaveCount(0);
 });
+
+test('a postal code that does not exist is said in its field (spec 041)', async ({ page }) => {
+  await owner(page.request);
+  await page.goto('/profile');
+  const code = page.getByLabel('Código postal', { exact: true });
+  await expect(code).toHaveValue('46006');
+  await code.fill('46999');
+  const save = page.getByRole('button', { name: 'Guardar', exact: true });
+  await save.click();
+  await expect(code).toBeFocused();
+  await expect(code).toHaveAttribute('aria-invalid', 'true');
+  await expect(code).toHaveAccessibleDescription('No encontramos ese código postal');
+  await expect(page.getByText('Revisa lo que está en rojo.')).toBeVisible();
+  await expect.poll(() => audit(page)).toEqual([]);
+  // Corrected, it is saved.
+  await code.fill('46001');
+  await expect(page.getByText('No encontramos ese código postal')).toHaveCount(0);
+  await save.click();
+  await expect(page).toHaveURL(/\/account$/);
+  await page.goto('/profile');
+  await expect(code).toHaveValue('46001');
+});

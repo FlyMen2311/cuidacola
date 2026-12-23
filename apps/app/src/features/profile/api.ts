@@ -31,15 +31,20 @@ export type Me = MeResponse;
 export type ProfileInput = SaveProfileData['body'];
 
 /** The translation key of what went wrong, or the data. */
-type Result<T> = { data: T } | { failure: 'offline' | 'unknown'; status?: number };
+type Result<T> =
+  | { data: T }
+  /** `detail` is the reason that the API gives, such as UNKNOWN_POSTAL_CODE. */
+  | { failure: 'offline' | 'unknown'; status?: number; detail?: string };
 
 export async function request<T>(
-  call: () => Promise<{ data?: T; response?: Response }>,
+  call: () => Promise<{ data?: T; error?: unknown; response?: Response }>,
 ): Promise<Result<T>> {
   try {
-    const { data, response } = await call();
+    const { data, error, response } = await call();
     if (data !== undefined) return { data };
-    return response ? { failure: 'unknown', status: response.status } : { failure: 'offline' };
+    if (!response) return { failure: 'offline' };
+    const detail = (error as { detail?: string } | undefined)?.detail;
+    return { failure: 'unknown', status: response.status, detail };
   } catch {
     return { failure: 'offline' };
   }

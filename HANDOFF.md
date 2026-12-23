@@ -2,10 +2,11 @@
 
 Only what is current, 5 KB at most. What is finished is in `docs/handoff-archive.md`: open it only when needed.
 
-- Branch: `feat/existing-account-mail` (040, all its tasks): its PR waits for the CI, then it is merged. Nothing else waits.
-- Spec: 040 «Ya tienes cuenta, con enlaces», approved. None in progress after it.
-- Last task done: 040 T001 and T002. The mail to an existing account links to signing in and to a new password.
-- Next task: the in-depth review, web and phone, ease of use first; what is visible needs an approved spec.
+- Branch: `feat/seen-or-not` (041, all its tasks): its PR waits for the CI, then it is merged. Nothing else waits.
+- Spec: 042 «Nada se mueve al cargar», approved, not started.
+- Last task done: 041 T001 to T004. A sitter knows whether they come out in the search; a postal code must exist.
+- Next task: 042 T001 (`booking-detail.tsx`): what arrives late pushes the buttons down, and a press then does nothing. It is
+  the likely cause of the journeys that now and then press «Ayuda con esta reserva» in vain (`busy`, `blocks`).
 - To know: `apps/api/test/database-hung.e2e.spec.ts` measures time and can fail with the computer very busy; alone it passes.
 - Waiting for the owner: the mail provider (`specs/012-lanzamiento/correo.md`);
   legal texts, Apple sign-in, the five-person test, a real phone, the launch

@@ -97,7 +97,9 @@ export class ProfilesController {
     @CurrentUser() user: SessionUser,
     @Body({ schema: profileBody, pipes: [validate] }) body: z.output<typeof profileBody>,
   ): Promise<z.infer<typeof profileResponse>> {
-    return own(await this.profiles.save(user.id, body));
+    const saved = await this.profiles.save(user.id, body);
+    if ('refusal' in saved) throw new UnprocessableEntityException(saved.refusal);
+    return own(saved.profile);
   }
 
   @Put('me/sitter')
