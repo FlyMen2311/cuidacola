@@ -5,13 +5,12 @@ import { Image, View } from 'react-native';
 import { Button } from '../../components/ui/button';
 import { Text } from '../../components/ui/text';
 import { photoUrl } from '../media/photo';
-import { useMyGallery } from './use-gallery';
+import type { MyGallery } from './use-gallery';
 
 /** In my offer: the photos of my home, how many more fit and the way to change them (spec 019). */
-export function GalleryCard() {
+export function GalleryCard({ gallery }: { gallery: MyGallery }) {
   const { t } = useTranslation();
   const router = useRouter();
-  const { gallery } = useMyGallery();
   const photos = gallery?.photos ?? [];
   const left = gallery ? gallery.max - photos.length : 0;
 

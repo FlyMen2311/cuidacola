@@ -2,12 +2,12 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import Briefcase from 'lucide-react-native/icons/briefcase';
 import CalendarDays from 'lucide-react-native/icons/calendar-days';
 import Euro from 'lucide-react-native/icons/euro';
-import { useRef, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Platform, View, type ViewInstance } from 'react-native';
 
 import { Celebration } from '../../components/celebration';
-import { Rise } from '../../components/motion';
+import { Rise, Skeleton } from '../../components/motion';
 import { ErrorState } from '../../components/states';
 import { Actions } from '../../components/ui/actions';
 import { Avatar } from '../../components/ui/avatar';
@@ -79,15 +79,26 @@ export function BookingDetail({
   // It names only what can exist: a dispute or a review needs the care to be over (spec 033, FR-004).
   const answered = booking.status !== 'requested' && booking.status !== 'declined';
   const over = booking.status === 'completed';
+  const replaced = cancelled && booking.cancelledBy === 'sitter' && role === 'owner';
+  const [substitutesKnown, setSubstitutesKnown] = useState(false);
+  const onSubstitutes = useCallback(() => setSubstitutesKnown(true), []);
+  /**
+   * Each part arrives in its own time, and would push down what is already there, away from a finger about to
+   * press it. So what depends on them comes out at once, in its place, when all have answered (spec 042).
+   */
+  const waiting =
+    (answered && !money.answered) ||
+    (over && !(disputes.answered && reviewing.answered)) ||
+    (replaced && !substitutesKnown);
   const unread = [
     { part: 'payment', exists: answered, failed: money.unread, reload: money.reload },
     { part: 'dispute', exists: over, failed: disputes.failure, reload: disputes.reload },
     { part: 'review', exists: over, failed: reviewing.failure, reload: reviewing.reload },
   ].filter((one) => one.exists && one.failed);
 
-  const dispute = disputes.state?.dispute ?? null;
+  const dispute = waiting ? null : (disputes.state?.dispute ?? null);
   const disputed = dispute !== null && dispute.status !== 'resolved';
-  const reviews = reviewing.state;
+  const reviews = waiting ? null : reviewing.state;
   const canReview = booking.status === 'completed' && Boolean(reviews?.canReview);
   const { says, action } = nextStep(booking, { canReview, disputed, today: today() });
 
@@ -147,7 +158,7 @@ export function BookingDetail({
               {t('bookings.payWaiting', { when: shownMoment(booking.payBy) })}
             </Text>
           ) : null}
-          {action === 'pay' ? <PayNow money={money} payBy={booking.payBy} /> : null}
+          {action === 'pay' && !waiting ? <PayNow money={money} payBy={booking.payBy} /> : null}
           {action === 'answer' ? (
             <Actions
               primary={
@@ -183,10 +194,15 @@ export function BookingDetail({
               />
             )
           ) : null}
-          {write}
+          {/* What there is to do may still change, and goes over the button to write. */}
+          {waiting && (over || action === 'pay') ? (
+            <Skeleton className="h-12 rounded-full" />
+          ) : (
+            write
+          )}
         </View>
       </Rise>
-      {unread.length > 0 ? (
+      {unread.length > 0 && !waiting ? (
         <ErrorState
           message={t('bookings.unread', {
             parts: listed(
@@ -206,9 +222,7 @@ export function BookingDetail({
         <Celebration title={t('bookings.paidTitle')} body={t('bookings.paidBody')} />
       ) : null}
       {disputed ? disputeBlock : null}
-      {cancelled && booking.cancelledBy === 'sitter' && role === 'owner' ? (
-        <SubstitutesSection booking={booking} />
-      ) : null}
+      {replaced ? <SubstitutesSection booking={booking} onAnswer={onSubstitutes} /> : null}
 
       <Rise order={1}>
         <View className="gap-3 rounded-card bg-surface p-4 shadow-card">
@@ -251,7 +265,8 @@ export function BookingDetail({
           <View className="border-mist border-t pt-3">
             <DetailRow icon={Euro} label={t('bookings.detail.total')}>
               <MoneyLine
-                money={money}
+                // Its line opens: until the rest is in, only the price, which is read and not pressed.
+                money={waiting ? { ...money, state: null } : money}
                 role={role}
                 totalCents={booking.totalCents}
                 cancelled={cancelled}
@@ -261,7 +276,7 @@ export function BookingDetail({
         </View>
       </Rise>
       {/* Without it the sitter is not paid: it is not left behind a line that opens. */}
-      {money.state?.payoutBlocked ? <PayoutSetup waiting /> : null}
+      {!waiting && money.state?.payoutBlocked ? <PayoutSetup waiting /> : null}
 
       {reviews && (booking.status === 'completed' || reviews.mine) ? (
         <ReviewsFold
@@ -273,28 +288,35 @@ export function BookingDetail({
       ) : null}
       {dispute && !disputed ? disputeBlock : null}
 
-      <Fold label={t('bookings.help')}>
-        {booking.choices.includes('cancelled') ? (
-          <CancelSection
-            booking={booking}
-            onDone={async () => {
-              await reload();
-              // The section goes away with it: a screen reader is taken to how the booking is now.
-              if (Platform.OS === 'web') now.current?.focus();
-            }}
-            onFailure={setFailure}
-          />
-        ) : null}
-        {dispute ? null : disputeBlock}
-        {/* Opened from here, it has gone to the top: whoever is here would not see it. */}
-        {disputed && dispute.byMe ? (
-          <Text accessibilityRole="alert" className="text-ink">
-            {t('bookings.disputeAbove')}
-          </Text>
-        ) : null}
-        <ReportSection id={id} />
-        <BlockSection bookingId={id} name={name} />
-      </Fold>
+      {waiting ? (
+        <>
+          {over ? <Skeleton className="h-16 rounded-card" /> : null}
+          <Skeleton className="h-16 rounded-card" />
+        </>
+      ) : (
+        <Fold label={t('bookings.help')}>
+          {booking.choices.includes('cancelled') ? (
+            <CancelSection
+              booking={booking}
+              onDone={async () => {
+                await reload();
+                // The section goes away with it: a screen reader is taken to how the booking is now.
+                if (Platform.OS === 'web') now.current?.focus();
+              }}
+              onFailure={setFailure}
+            />
+          ) : null}
+          {dispute ? null : disputeBlock}
+          {/* Opened from here, it has gone to the top: whoever is here would not see it. */}
+          {disputed && dispute.byMe ? (
+            <Text accessibilityRole="alert" className="text-ink">
+              {t('bookings.disputeAbove')}
+            </Text>
+          ) : null}
+          <ReportSection id={id} />
+          <BlockSection bookingId={id} name={name} />
+        </Fold>
+      )}
     </>
   );
 }

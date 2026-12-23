@@ -14,6 +14,7 @@ import { FormErrors } from '../components/ui/form-errors';
 import { Text } from '../components/ui/text';
 import { TextField } from '../components/ui/text-field';
 import { GalleryCard } from '../features/gallery/gallery-card';
+import { useMyGallery } from '../features/gallery/use-gallery';
 import type { Me } from '../features/profile/api';
 import { SignedIn } from '../features/profile/signed-in';
 import { noindex } from '../features/seo/site';
@@ -79,6 +80,9 @@ function OfferForm({ me }: { me: Me }) {
   // draws a text that changes later with its lines too close.
   const [ready, setReady] = useState(false);
   useEffect(() => setReady(Boolean(loaded)), [loaded]);
+  // On a phone the photos go over the fields: arriving later, they would push them down (spec 042).
+  const { gallery, unread } = useMyGallery();
+  const photosKnown = desktop || gallery !== null || unread !== null;
   const values = useWatch({ control });
   const takesDogs = (values.pets ?? []).includes('dog');
   // Without dogs their sizes are not asked for: what was wrong with them is not either.
@@ -108,6 +112,7 @@ function OfferForm({ me }: { me: Me }) {
         desktop && ready ? (
           <OfferPreview
             me={me}
+            gallery={gallery}
             values={{
               description: values.description ?? '',
               services: {
@@ -122,10 +127,10 @@ function OfferForm({ me }: { me: Me }) {
         ) : undefined
       }
     >
-      {ready ? (
+      {ready && photosKnown ? (
         <>
           {/* On a desktop the photos have their own line in the menu beside it (spec 024, D10). */}
-          {desktop ? null : <GalleryCard />}
+          {desktop ? null : <GalleryCard gallery={gallery} />}
           <Part title={t('offer.partAbout')}>
             <TextField
               control={control}

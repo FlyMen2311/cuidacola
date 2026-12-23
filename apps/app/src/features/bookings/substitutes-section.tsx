@@ -19,7 +19,14 @@ import { replacementLink } from './prefill';
 type Found = Extract<Awaited<ReturnType<typeof readSubstitutes>>, { data: unknown }>['data'];
 
 /** After the sitter cancels: who can take the same days, with the price, so the owner is not left alone (spec 016). */
-export function SubstitutesSection({ booking }: { booking: Booking }) {
+export function SubstitutesSection({
+  booking,
+  onAnswer,
+}: {
+  booking: Booking;
+  /** It is known who can, or that it could not be known: from here on it takes the room that it takes. */
+  onAnswer: () => void;
+}) {
   const { t } = useTranslation();
   const router = useRouter();
   const muted = useThemeColor('forest');
@@ -33,8 +40,10 @@ export function SubstitutesSection({ booking }: { booking: Booking }) {
     const mine = asked.current;
     setFound(null);
     const result = await readSubstitutes(booking.id);
-    if (mine === asked.current) setFound('data' in result ? result.data : 'failed');
-  }, [booking.id]);
+    if (mine !== asked.current) return;
+    setFound('data' in result ? result.data : 'failed');
+    onAnswer();
+  }, [booking.id, onAnswer]);
   useEffect(() => {
     load();
     return () => {
