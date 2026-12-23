@@ -19,7 +19,7 @@ export const generateMetadata = () => noindex('Mi cuenta');
 
 export default function Account() {
   const { t } = useTranslation();
-  const { intent } = useLocalSearchParams<{ intent?: string }>();
+  const { intent, next } = useLocalSearchParams<{ intent?: string; next?: string }>();
   const desktop = useDesktop();
 
   return (
@@ -39,7 +39,12 @@ export default function Account() {
           />
         ) : (
           // A new account completes its profile first.
-          <Redirect href={intent === 'sitter' ? '/profile?intent=sitter' : '/profile'} />
+          <Redirect
+            href={{
+              pathname: '/profile',
+              params: { ...(intent === 'sitter' && { intent }), ...(next && { next }) },
+            }}
+          />
         )
       }
     </SignedIn>

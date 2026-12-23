@@ -39,9 +39,11 @@ export async function signUp(
     acceptTerms: boolean;
   },
   intent?: Intent,
+  next?: string,
 ) {
   // The server also requires the consent flags, which the client types do not know about.
   const query: string[] = intent ? [`intent=${intent}`] : [];
+  if (next) query.push(`next=${encodeURIComponent(next)}`);
   if (Platform.OS !== 'web') {
     // The link of the email brings the session back into this app only with this code (session-link.ts).
     // If it cannot be kept, signing up still works; the person just signs in by hand afterwards.

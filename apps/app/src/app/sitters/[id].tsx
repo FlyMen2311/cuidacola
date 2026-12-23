@@ -120,7 +120,7 @@ function Profile({ sitter }: { sitter: PublicSitter }) {
     router.push(
       signedIn
         ? { pathname: '/book', params: { sitter: sitter.id } }
-        : { pathname: '/sign-in', params: { next: `/sitters/${sitter.id}` } },
+        : { pathname: '/sign-in', params: { next: `/book?sitter=${sitter.id}` } },
     );
   }, [asking, unknown, signedIn, router, sitter.id]);
   const ask = (
