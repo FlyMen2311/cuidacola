@@ -43,6 +43,7 @@ async function links(request, email, count) {
 }
 
 async function ask(page, email) {
+  await expect(page.getByRole('heading', { name: 'Recupera tu contraseña' })).toBeVisible();
   await field(page, 'Correo electrónico').fill(email);
   await button(page, 'Enviar enlace').click();
   await expect(says(page, email)).toBeVisible();
@@ -125,6 +126,8 @@ test('with the new password they go on to the booking they were asking for', asy
   await expect(says(page, USED)).toBeVisible();
   await button(page, 'Pedir otro enlace').click();
   await button(page, 'Ir a entrar').click();
+  // Both screens have a field with this name: without waiting, the one that is leaving is filled in.
+  await expect(page.getByRole('heading', { name: 'Hola de nuevo' })).toBeVisible();
 
   await field(page, 'Correo electrónico').fill(email);
   await field(page, 'Contraseña').fill(NEW);
