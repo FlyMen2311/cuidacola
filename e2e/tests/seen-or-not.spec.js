@@ -1,0 +1,58 @@
+// Spec 041: a sitter knows whether they come out in the search and, if not, what is missing.
+import { expect, test } from '@playwright/test';
+
+import { API, audit, origin, query, sitter } from './helpers.js';
+import { unique } from './unique.js';
+
+/** What the account says, from a fresh load. */
+async function says(page, ...lines) {
+  await page.goto('/account');
+  const status = page.getByRole('status').filter({ visible: true, hasText: 'en las búsquedas' });
+  for (const line of lines) await expect(status.getByText(line, { exact: true })).toBeVisible();
+}
+
+const NOT_YET = 'Aún no apareces en las búsquedas';
+
+/** Whether the search near them shows this name, which is of nobody else, on any of its pages. */
+async function found(request, name) {
+  for (let number = 1; ; number++) {
+    const answer = await request.get(`${API}/sitters`, {
+      params: { postalCode: '46006', service: 'walks', page: number },
+    });
+    expect(answer.ok()).toBe(true);
+    const { sitters, hasMore } = await answer.json();
+    if (JSON.stringify(sitters).includes(name)) return true;
+    if (!hasMore) return false;
+  }
+}
+
+test('the line says what the search does, whatever is missing', async ({ page }) => {
+  const name = `Vera${unique()}`;
+  const email = await sitter(page.request, name);
+  const [{ id }] = await query('select id from "user" where email = $1', [email]);
+  await says(page, 'Apareces en las búsquedas');
+  expect(await found(page.request, name)).toBe(true);
+  await expect.poll(() => audit(page)).toEqual([]);
+
+  const removed = await page.request.delete(`${API}/me/photo`, { headers: { origin } });
+  expect(removed.ok()).toBe(true);
+  await says(page, NOT_YET, 'Solo te falta tu foto.');
+  expect(await found(page.request, name)).toBe(false);
+
+  await query('delete from sitter_offer where user_id = $1', [id]);
+  await says(page, NOT_YET, 'Te faltan tu foto y tu oferta.');
+  await expect.poll(() => audit(page)).toEqual([]);
+});
+
+test('saving the offer without a photo says that it is the last thing', async ({ page }) => {
+  await sitter(page.request, `Vera${unique()}`);
+  await page.request.delete(`${API}/me/photo`, { headers: { origin } });
+  await page.goto('/sitter');
+  await page.getByRole('button', { name: 'Guardar mi oferta' }).click();
+  await expect(page).not.toHaveURL(/\/sitter$/);
+  const line = page.getByText('Solo te falta tu foto.').filter({ visible: true });
+  await expect(line).toBeVisible();
+  await expect(
+    page.getByRole('link', { name: 'Añadir mi foto' }).filter({ visible: true }),
+  ).toBeVisible();
+});

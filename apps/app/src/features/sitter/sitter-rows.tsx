@@ -1,4 +1,6 @@
 import Camera from 'lucide-react-native/icons/camera';
+import Eye from 'lucide-react-native/icons/eye';
+import EyeOff from 'lucide-react-native/icons/eye-off';
 import Images from 'lucide-react-native/icons/images';
 import PawPrint from 'lucide-react-native/icons/paw-print';
 import Tag from 'lucide-react-native/icons/tag';
@@ -8,11 +10,13 @@ import { View } from 'react-native';
 import { Row, Rows } from '../../components/ui/row';
 import { Switch } from '../../components/ui/switch';
 import { Text } from '../../components/ui/text';
+import { useThemeColor } from '../../hooks/use-theme-color';
 import type { Section } from '../account/section';
 import { useMyGallery } from '../gallery/use-gallery';
 import { PayoutSetup } from '../payments/payout-setup';
 import { useMyOffer } from './api';
 import { euros } from './money';
+import { seenInSearch } from './seen';
 import { shownPrice } from './shown-price';
 
 /** Everything about caring for pets is of this colour, so it is easy to spot. */
@@ -28,11 +32,14 @@ export function BecomeSitter({ onJoin }: { onJoin: () => void }) {
 /** What an active sitter has to keep up to date: the offer, the photos of the home and whether they take bookings. */
 export function SitterRows({
   hasPhoto,
+  hidden,
   busy,
   onStop,
   current = null,
 }: {
   hasPhoto: boolean;
+  /** Hidden by the team until they change something. */
+  hidden: boolean;
   busy: boolean;
   onStop: () => void;
   current?: Section | null;
@@ -42,10 +49,16 @@ export function SitterRows({
   const { gallery } = useMyGallery();
   const offer = state && 'data' in state ? state.data.offer : null;
   const price = offer && shownPrice(offer.prices);
+  const seen = seenInSearch({
+    hasPhoto,
+    hasOffer: state && 'data' in state ? Boolean(offer) : null,
+    hidden,
+  });
 
   return (
     <View className="gap-3">
       <Rows tone="sun">
+        {seen ? <SeenLine seen={seen} /> : null}
         {hasPhoto ? null : (
           <Row
             icon={Camera}
@@ -79,6 +92,29 @@ export function SitterRows({
         </View>
       </Rows>
       <PayoutSetup />
+    </View>
+  );
+}
+
+/** Whether anyone finds them, and what is missing if not: being switched on is not enough (spec 041). */
+function SeenLine({ seen }: { seen: NonNullable<ReturnType<typeof seenInSearch>> }) {
+  const { t } = useTranslation();
+  const forest = useThemeColor('forest');
+  const Icon = seen === 'seen' ? Eye : EyeOff;
+  return (
+    <View
+      role="status"
+      aria-live="polite"
+      accessibilityLiveRegion="polite"
+      className="min-h-14 flex-row items-center gap-3 px-2 py-3"
+    >
+      <Icon size={22} color={forest} />
+      <View className="flex-1">
+        <Text className="font-semibold text-ink">
+          {t(seen === 'seen' ? 'seen.yes' : 'seen.no')}
+        </Text>
+        {seen === 'seen' ? null : <Text className="text-ink text-sm">{t(`seen.${seen}`)}</Text>}
+      </View>
     </View>
   );
 }

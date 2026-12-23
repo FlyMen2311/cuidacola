@@ -88,6 +88,7 @@ function MyAccount({ photo, email, profile, measure, reload }: Props) {
         <View className="lg:flex-1">
           <AccountMenu
             hasPhoto={Boolean(photo)}
+            measure={measure}
             profile={profile}
             reload={reload}
             onFailure={setFailure}
