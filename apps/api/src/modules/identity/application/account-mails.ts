@@ -12,10 +12,11 @@ export const resetPasswordMail = (to: string, url: string): Mail => ({
   text: `Para elegir una contraseña nueva abre este enlace:\n${url}\n\nCaduca en una hora y solo sirve una vez. Si no lo has pedido, ignora este mensaje.`,
 });
 
-export const existingAccountMail = (to: string): Mail => ({
+/** `web` is where the app is served: the links open a screen and give no access to the account. */
+export const existingAccountMail = (to: string, web: string): Mail => ({
   to,
   subject: 'Ya tienes cuenta en Cuidacola',
-  text: 'Alguien ha intentado registrarse con tu correo. Si has sido tú, inicia sesión o recupera tu contraseña.',
+  text: `Alguien ha intentado registrarse con tu correo, que ya tiene cuenta.\n\nSi has sido tú, entra aquí:\n${web}/sign-in\n\nSi no recuerdas tu contraseña, elige otra:\n${web}/forgot-password\n\nSi no has sido tú, no hace falta que hagas nada: tu cuenta sigue igual.`,
 });
 
 export const accountDeletedMail = (to: string): Mail => ({

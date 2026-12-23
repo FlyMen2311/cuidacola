@@ -4,6 +4,7 @@ import { PostgreSqlContainer, type StartedPostgreSqlContainer } from '@testconta
 import pg from 'pg';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { AppModule } from '../src/app.module.js';
+import { env } from '../src/config/env.js';
 import { configureApp } from '../src/configure-app.js';
 import { runMigrations } from '../src/database/migrate.js';
 import { RANGE_URL } from '../src/modules/identity/adapters/breached-password.js';
@@ -195,6 +196,23 @@ describe('account with email', () => {
         true,
       ),
     );
+  });
+
+  it('links to signing in and to a new password for whoever already has an account', async () => {
+    await signUp('elsa@example.com');
+    await signUp('elsa@example.com');
+    const mail = await vi.waitFor(() => {
+      const found = inbox.find((m) => m.to === 'elsa@example.com' && /Ya tienes/.test(m.subject));
+      if (!found) throw new Error('not sent yet');
+      return found;
+    });
+    // Only the screens: neither the address nor a code that would open the account.
+    const web = env().WEB_ORIGINS[0];
+    expect(mail.text.match(/https?:\/\/\S+/g)).toEqual([
+      `${web}/sign-in`,
+      `${web}/forgot-password`,
+    ]);
+    expect(mail.text).toContain('Si no has sido tú');
   });
 
   it('answers the same when asking to reset a password that has no account', async () => {

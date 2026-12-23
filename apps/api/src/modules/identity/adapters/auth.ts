@@ -88,7 +88,8 @@ export function createAuth(config: Env, db: Database, mailer: Mailer) {
       revokeSessionsOnPasswordReset: true,
       resetPasswordTokenExpiresIn: HOUR,
       sendResetPassword: async ({ user, url }) => post(resetPasswordMail(user.email, url)),
-      onExistingUserSignUp: async ({ user }) => post(existingAccountMail(user.email)),
+      onExistingUserSignUp: async ({ user }) =>
+        post(existingAccountMail(user.email, config.WEB_ORIGINS[0] ?? '')),
     },
     emailVerification: {
       sendOnSignUp: true,
