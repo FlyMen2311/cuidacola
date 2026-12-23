@@ -1,6 +1,6 @@
 # Spec 043: Antes de responder
 
-Estado: **pendiente de aprobación** del product owner.
+Estado: **aprobada el 2026-12-23** por el product owner, con su plan.
 Depende de la 006 (reservas), la 008 (pagos) y la 020 (pantallas simples).
 
 ## Qué y para qué
