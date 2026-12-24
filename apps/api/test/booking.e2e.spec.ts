@@ -6,6 +6,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { AppModule } from '../src/app.module.js';
 import { configureApp } from '../src/configure-app.js';
 import { runMigrations } from '../src/database/migrate.js';
+import { Bookings } from '../src/modules/bookings/application/bookings.js';
 import { addDays, today } from '../src/modules/bookings/domain/dates.js';
 import { type Mail, Mailer } from '../src/modules/identity/application/mailer.port.js';
 
@@ -177,6 +178,39 @@ describe('bookings', () => {
     expect(paid()[0]?.text).toContain(`/bookings/${id}`);
     expect((await ana.call('POST', `/bookings/${id}/payment`)).statusCode).toBe(409);
     expect(paid()).toHaveLength(1);
+  });
+
+  it('writes to both the day after the care, and not to an account that is gone', async () => {
+    const day = (id: string) =>
+      sql.query('update booking set from_date = $2, to_date = $2 where id = $1', [
+        id,
+        addDays(today(), -1),
+      ]);
+    const asking = (who: Person) =>
+      mailsTo(who).filter((mail) => mail.subject.startsWith('¿Qué tal con'));
+    const paid = async () => {
+      const [vera, ana] = [await sitter('Vera'), await owner('Ana')];
+      const { id } = (await ask(ana, vera, { service: 'walks', to: from })).json();
+      await answer(vera, id, 'accepted');
+      await ana.call('POST', `/bookings/${id}/payment`);
+      await day(id);
+      return { vera, ana, id };
+    };
+    const one = await paid();
+    const gone = await paid();
+    await sql.query('update "user" set deleted_at = now() where id = $1', [gone.ana.id]);
+    await app.get(Bookings).sweep(new Date(`${today()}T12:00:00Z`));
+    await vi.waitFor(() => {
+      expect(asking(one.vera)).toHaveLength(1);
+      expect(asking(one.ana)).toHaveLength(1);
+      expect(asking(gone.vera)).toHaveLength(1);
+    });
+    expect(asking(one.ana)[0]?.subject).toContain('¿Qué tal con Vera?');
+    expect(asking(one.ana)[0]?.text).toMatch(
+      /Puedes valorar a Vera hasta .*\n\nSi algo fue mal, pide ayuda/,
+    );
+    expect(asking(one.vera)[0]?.text).toContain('Puedes valorar a Ana hasta el ');
+    expect(asking(gone.ana)).toEqual([]);
   });
 
   const publicPage = async (id: string) =>

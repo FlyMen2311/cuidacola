@@ -302,4 +302,61 @@ describe('the time to pay', () => {
       }
     });
   });
+
+  describe('when the care is over (spec 046)', () => {
+    // In Madrid, in winter and in summer: six or seven, and one or two in the afternoon.
+    const early = () => new Date(`${today()}T05:00:00Z`);
+    const later = () => new Date(`${today()}T12:00:00Z`);
+    /** Paid, and its last day was that many days ago. */
+    async function over(days = 1) {
+      const all = await booked();
+      await accept(all.sitter, all.id);
+      await pay(all.owner, all.id);
+      await moveTo(all.id, -days);
+      return all;
+    }
+    /** Who was invited about this booking, after sweeping twice. */
+    async function invited(id: string, now = later()) {
+      const spy = vi.spyOn(app.get(BookingNotifier), 'careOver').mockImplementation(() => {});
+      await app.get(Bookings).sweep(now);
+      await app.get(Bookings).sweep(now);
+      const who = spy.mock.calls.filter(([, one]) => one.id === id).map(([to]) => to);
+      spy.mockRestore();
+      return who.sort();
+    }
+
+    it('invites both sides to review, once, the next morning', async () => {
+      const { owner, sitter, id } = await over();
+      expect(await invited(id, early())).toEqual([]);
+      expect(await invited(id)).toEqual([owner.id, sitter.id].sort());
+      expect(await invited(id)).toEqual([]);
+    });
+
+    it('leaves out whoever has reviewed already', async () => {
+      const { owner, sitter, id } = await over();
+      const review = { rating: 5, comment: null };
+      expect(
+        (await owner.call('POST', `/me/bookings/${id}/review`, review)).statusCode,
+      ).toBeLessThan(300);
+      expect(await invited(id)).toEqual([sitter.id]);
+    });
+
+    it('invites nobody to what was not paid, is disputed, is not over or was over days ago', async () => {
+      const unpaid = await booked();
+      await accept(unpaid.sitter, unpaid.id);
+      await moveTo(unpaid.id, -1);
+      expect(await invited(unpaid.id)).toEqual([]);
+
+      const disputed = await over();
+      const opened = await disputed.owner.call('POST', `/me/bookings/${disputed.id}/dispute`, {
+        reason: 'no_show',
+        description: 'No se presentó a la hora y no contestó a los mensajes.',
+      });
+      expect(opened.statusCode).toBeLessThan(300);
+      expect(await invited(disputed.id)).toEqual([]);
+
+      expect(await invited((await over(0)).id)).toEqual([]);
+      expect(await invited((await over(2)).id)).toEqual([]);
+    });
+  });
 });

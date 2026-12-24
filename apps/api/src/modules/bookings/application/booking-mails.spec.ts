@@ -82,6 +82,33 @@ describe('the mails of a booking', () => {
     expect(mail.body).toContain(`${ORIGIN}/search?service=walks&pet=dog`);
   });
 
+  it('tells the owner until when they can review and ask for help, without hinting at the other review', () => {
+    const mail = bookingMails.careOver(toOwner({ status: 'accepted' }));
+    expect(mail.subject).toBe('¿Qué tal con Vera?');
+    expect(mail.body).toContain('Puedes valorar a Vera hasta el lunes, 11 de enero.');
+    expect(mail.body).toContain(
+      'Si algo fue mal, pide ayuda desde la reserva hasta el miércoles, 30 de diciembre.',
+    );
+    expect(mail.path).toBe('/bookings/b1');
+  });
+
+  it('tells the sitter until when they can review', () => {
+    const mail = bookingMails.careOver(toSitter({ status: 'accepted' }));
+    expect(mail.subject).toBe('¿Qué tal con Nora?');
+    expect(mail.body).toContain('Puedes valorar a Nora hasta el lunes, 11 de enero.');
+    expect(mail.body).not.toContain('ayuda');
+  });
+
+  it('tells the sitter how much was sent to them, and promises no day', () => {
+    const whole = bookingMails.paidOut({ ...toSitter({ status: 'accepted' }), paidOutCents: 807 });
+    expect(whole.subject).toBe('Te hemos enviado 8,07 €');
+    expect(whole.body).toContain('Es lo que te corresponde por este cuidado, ya sin la comisión.');
+    expect(whole.body).toContain('El día en que llega depende de tu banco.');
+    const part = bookingMails.paidOut({ ...toSitter({ status: 'cancelled' }), paidOutCents: 404 });
+    expect(part.subject).toBe('Te hemos enviado 4,04 €');
+    expect(part.body).toContain('Es lo que te corresponde por la cancelación, ya sin la comisión.');
+  });
+
   it('says which booking it is in every one, and nothing that people write or that is private', () => {
     const all = Object.values(bookingMails).flatMap((write) => [
       write(toSitter()),
@@ -97,5 +124,8 @@ describe('the mails of a booking', () => {
     const mail = bookingMails.accepted({ ...toOwner(), otherName: null });
     expect(mail.subject).toBe('El cuidador ha aceptado tu reserva');
     expect(mail.body).toMatch(/^Paseos con el cuidador, /);
+    expect(bookingMails.careOver({ ...toOwner(), otherName: null }).body).toContain(
+      'Puedes valorar al cuidador hasta',
+    );
   });
 });

@@ -6,6 +6,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { AppModule } from '../src/app.module.js';
 import { configureApp } from '../src/configure-app.js';
 import { runMigrations } from '../src/database/migrate.js';
+import { BookingNotifier } from '../src/modules/bookings/application/booking-notifier.port.js';
 import { addDays, today } from '../src/modules/bookings/domain/dates.js';
 import { LedgerBalances } from '../src/modules/payments/application/ledger-balances.port.js';
 import { difference } from '../src/modules/payments/application/ledger-check.js';
@@ -192,6 +193,37 @@ describe('payments', () => {
     who.call('PUT', `/me/bookings/${id}/status`, { status: 'cancelled', expectedRefundCents });
   const preview = async (who: Person, id: string) =>
     (await who.call('GET', `/me/bookings/${id}/cancellation`)).json();
+
+  it('tells the sitter once how much was sent to them, and nothing when it all goes back', async () => {
+    const spy = vi.spyOn(app.get(BookingNotifier), 'paidOut').mockImplementation(() => {});
+    const told = (id: string) =>
+      spy.mock.calls.filter(([, one]) => one.id === id).map(([to, , cents]) => [to, cents]);
+    const paid = async () => {
+      const all = await booked();
+      await accept(all.sitter, all.id);
+      await pay(all.owner, all.id);
+      return all;
+    };
+    const whole = await paid();
+    await state(whole.sitter, whole.id);
+    expect(told(whole.id)).toEqual([]);
+    await moveTo(whole.id, -3);
+    await Promise.all([state(whole.sitter, whole.id), state(whole.owner, whole.id)]);
+    await state(whole.sitter, whole.id);
+    expect(told(whole.id)).toEqual([[whole.sitter.id, 807]]);
+
+    const half = await paid();
+    await cancel(half.owner, half.id, 475);
+    await state(half.owner, half.id);
+    await state(half.owner, half.id);
+    expect(told(half.id)).toEqual([[half.sitter.id, 404]]);
+
+    const back = await paid();
+    await cancel(back.sitter, back.id);
+    expect((await state(back.owner, back.id)).status).toBe('refunded');
+    expect(told(back.id)).toEqual([]);
+    spy.mockRestore();
+  });
 
   it('gives it all back to the owner who cancels a week or more ahead', async () => {
     const { owner, sitter, id } = await booked();
