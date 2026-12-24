@@ -49,6 +49,7 @@
 | 045 | Sin respuesta            | Recordar al cuidador que responda y avisar al dueño si su solicitud caduca                                                   | Hecha     |
 | 046 | Cuidado terminado        | Invitar a valorar al terminar y avisar al cuidador cuando se le envía el dinero                                              | Hecha     |
 | 047 | Correos de disputas      | Los correos de una disputa dicen de qué reserva hablan y con quién                                                           | Hecha     |
+| 048 | Suspensión levantada     | Avisar por correo a quien se le levanta una suspensión de que ya puede entrar                                                | Aprobada  |
 
 Pendientes que dependen de cuentas o decisiones externas:
 
