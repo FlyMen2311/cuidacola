@@ -185,7 +185,7 @@ export class DrizzleModerationRepository extends ModerationRepository {
     adminId: string,
     suspensionId: string,
     reason: string,
-  ): Promise<{ email: string | null } | null> {
+  ): Promise<{ email: string | null; reviewClosed: boolean } | null> {
     return this.db.transaction(async (tx) => {
       const pending = and(eq(appeal.suspensionId, suspensionId), eq(appeal.status, 'open'));
       // First the review and then the suspension, in the order that deciding a review takes them.
@@ -209,12 +209,11 @@ export class DrizzleModerationRepository extends ModerationRepository {
         .set({ status: 'closed', updatedAt: now })
         .where(pending)
         .returning({ id: appeal.id });
-      if (closed.length === 0) return { email: null };
       const [person] = await tx
         .select({ email: user.email })
         .from(user)
-        .where(eq(user.id, lifted.userId));
-      return { email: person?.email ?? null };
+        .where(and(eq(user.id, lifted.userId), isNull(user.deletedAt)));
+      return { email: person?.email ?? null, reviewClosed: closed.length > 0 };
     });
   }
 

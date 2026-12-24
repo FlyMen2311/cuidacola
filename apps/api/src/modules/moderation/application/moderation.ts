@@ -37,6 +37,7 @@ export class Moderation {
     private readonly notifier: BookingNotifier,
     /** The address a suspended person asks for a review at, valid until `expires`. */
     private readonly appealUrl: (suspensionId: string, expires: Date) => string,
+    private readonly signInUrl: string,
     private readonly log: (message: string) => void,
     private readonly now: () => Date = () => new Date(),
   ) {}
@@ -100,8 +101,8 @@ export class Moderation {
   }
 
   /**
-   * Not found when it is not in force. Whoever had asked for a review is told that it is over (FR-006), but not
-   * the reason: it is a note for the team (spec 028, FR-004).
+   * Not found when it is not in force. The person is told that they can sign in again (spec 048), but
+   * not the reason: it is a note for the team (spec 028, FR-004).
    */
   async lift(
     adminId: string,
@@ -111,7 +112,9 @@ export class Moderation {
     if (reason.trim().length < MIN_REASON) return 'REASON_TOO_SHORT';
     const lifted = await this.repository.lift(adminId, suspensionId, reason);
     if (!lifted) return 'NOT_FOUND';
-    if (lifted.email) this.send(suspensionLiftedMail(lifted.email));
+    if (lifted.email) {
+      this.send(suspensionLiftedMail(lifted.email, lifted.reviewClosed, this.signInUrl));
+    }
     return null;
   }
 

@@ -32,6 +32,7 @@ import { ModerationRepository } from './application/moderation-repository.port.j
           mailer,
           notifier,
           (id, expires) => `${web}/appeal?token=${links.token(id, expires)}`,
+          `${web}/sign-in`,
           (message) => logger.error(message),
         );
       },
