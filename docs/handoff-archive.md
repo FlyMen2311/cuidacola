@@ -2,6 +2,13 @@
 
 Notes taken word for word out of `HANDOFF.md`, newest first. Not needed to start working: open it to look something up.
 
+## 2026-12-24, before spec 046 was done
+
+- Branch: `feat/unanswered` (045, all its tasks): its PR waits for the CI, then it is merged. Nothing else waits.
+- Spec: 045 «Que una solicitud no se quede sin respuesta», approved. None in progress after it.
+- Last task done: 045 T001 to T003. The sitter is reminded after 12 hours; the owner is told when a request lapses unanswered.
+- Next task: the in-depth review, web and phone, ease of use first; what is visible needs an approved spec.
+
 ## 2026-12-24, before spec 045 was done
 
 - Branch: `feat/clear-mails` (044, all its tasks): its PR waits for the CI, then it is merged. Nothing else waits.

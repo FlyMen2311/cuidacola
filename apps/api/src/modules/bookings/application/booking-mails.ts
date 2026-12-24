@@ -1,5 +1,7 @@
 import { CLAIM_DAYS, split } from '../../payments/domain/payment.js';
+import { REVIEW_WINDOW_DAYS } from '../../reviews/domain/review.js';
 import { type Booking, payDeadline, type Role } from '../domain/booking.js';
+import { addDays } from '../domain/dates.js';
 
 /** A booking, told to one side of it. */
 export interface About {
@@ -9,6 +11,8 @@ export interface About {
   otherName: string | null;
   /** Where the web is. */
   origin: string;
+  /** What was sent to the sitter, when that is what the mail is about. */
+  paidOutCents?: number;
 }
 
 export interface BookingMail {
@@ -46,6 +50,9 @@ const euros = (cents: number) => money.format(cents / 100).replace(/\s/g, ' ');
 const someone = ({ reader }: About) => (reader === 'owner' ? 'el cuidador' : 'el dueño');
 const nameFirst = (about: About) => about.otherName ?? someone(about).replace('el ', 'El ');
 const nameWithin = (about: About) => about.otherName ?? someone(about);
+
+const toThem = (about: About) =>
+  about.otherName ? `a ${about.otherName}` : someone(about).replace('el ', 'al ');
 
 /** «Paseos con Nora, lunes, 28 de diciembre.»: every mail starts by saying which booking it is. */
 function which(about: About): string {
@@ -130,6 +137,27 @@ export const bookingMails = {
       about,
       `Reserva confirmada: ${nameWithin(about)} ya ha pagado`,
       `Recibirás ${payout(about)}, ya sin la comisión, ${CLAIM_DAYS} días después de terminar el cuidado.`,
+    ),
+
+  careOver: (about: About) => {
+    const { to } = about.booking;
+    const review =
+      `El cuidado ha terminado. Puedes valorar ${toThem(about)} ` +
+      `hasta el ${spokenDay(addDays(to, REVIEW_WINDOW_DAYS))}.`;
+    const help =
+      about.reader === 'owner'
+        ? `\n\nSi algo fue mal, pide ayuda desde la reserva hasta el ${spokenDay(addDays(to, CLAIM_DAYS))}.`
+        : '';
+    return mail(about, `¿Qué tal con ${nameWithin(about)}?`, review + help);
+  },
+
+  // No day is promised: that is for the gateway and the bank.
+  paidOut: (about: About) =>
+    mail(
+      about,
+      `Te hemos enviado ${euros(about.paidOutCents ?? split(about.booking.totalCents).payoutCents)}`,
+      `Es lo que te corresponde por ${about.booking.status === 'cancelled' ? 'la cancelación' : 'este cuidado'}, ` +
+        'ya sin la comisión. El día en que llega depende de tu banco.',
     ),
 
   payReminder: (about: About) =>

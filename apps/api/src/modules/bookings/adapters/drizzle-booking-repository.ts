@@ -9,6 +9,7 @@ import {
   payment,
   pet,
   profile,
+  review,
   sitterOffer,
   user,
 } from '../../../database/schema.js';
@@ -211,6 +212,38 @@ export class DrizzleBookingRepository extends BookingRepository {
       )
       .returning();
     return rows.map(toBooking);
+  }
+
+  async claimCareOver() {
+    const rows = await this.db
+      .update(booking)
+      .set({ careOverSentAt: sql`now()` })
+      .where(
+        and(
+          eq(booking.status, 'accepted'),
+          sql`${booking.careOverSentAt} is null`,
+          sql`${booking.toDate} = ${addDays(today(), -1)}`,
+          settled,
+          sql`not exists (select 1 from ${dispute} where ${dispute.bookingId} = ${booking.id})`,
+        ),
+      )
+      .returning();
+    if (rows.length === 0) return [];
+    const written = await this.db
+      .select({ bookingId: review.bookingId, authorId: review.authorId })
+      .from(review)
+      .where(
+        inArray(
+          review.bookingId,
+          rows.map((row) => row.id),
+        ),
+      );
+    return rows.map((row) => ({
+      booking: toBooking(row),
+      toInvite: [row.ownerId, row.sitterId].filter(
+        (id) => !written.some((one) => one.bookingId === row.id && one.authorId === id),
+      ),
+    }));
   }
 
   async claimPayReminders(): Promise<Booking[]> {

@@ -29,6 +29,11 @@ export abstract class BookingRepository {
   abstract claimAnswerReminders(): Promise<Booking[]>;
   /** Requests that lapsed yesterday without an answer; older ones are nobody's news. Each is given once. */
   abstract claimUnanswered(): Promise<Booking[]>;
+  /**
+   * Paid care that was over yesterday and has no dispute, marked so that it is told once, with who has not
+   * reviewed it yet.
+   */
+  abstract claimCareOver(): Promise<{ booking: Booking; toInvite: string[] }[]>;
   /** Accepted bookings still unpaid halfway through the time to pay, marked so they are told once. */
   abstract claimPayReminders(): Promise<Booking[]>;
   /** Accepted bookings that went unpaid past the deadline or into their first day, marked as told. */

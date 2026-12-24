@@ -1,0 +1,1 @@
+ALTER TABLE "booking" ADD COLUMN "care_over_sent_at" timestamp with time zone;

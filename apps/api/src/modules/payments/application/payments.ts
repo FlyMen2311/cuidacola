@@ -205,13 +205,27 @@ export class Payments {
           if (divided.payoutCents > 0) {
             if (!(await this.release(payment.reference, divided.payoutCents))) return false;
           }
-          return this.repository.close(payment.bookingId, status, 'cancellation', divided);
+          const closed = await this.repository.close(
+            payment.bookingId,
+            status,
+            'cancellation',
+            divided,
+          );
+          if (closed) this.paidOut(booking, divided.payoutCents);
+          return closed;
         }
         if (!due(booking, today())) return false;
         if (!(await this.release(payment.reference, payment.payoutCents))) return false;
-        return this.repository.close(payment.bookingId, 'released', 'due');
+        const closed = await this.repository.close(payment.bookingId, 'released', 'due');
+        if (closed) this.paidOut(booking, payment.payoutCents);
+        return closed;
       },
     );
+  }
+
+  /** Called once, by whoever closed the payment. */
+  private paidOut(booking: Booking, payoutCents: number) {
+    if (payoutCents > 0) this.notifier.paidOut(booking.sitterId, booking, payoutCents);
   }
 
   /** False when the sitter has not set up where they are paid: the money stays held and is tried again. */

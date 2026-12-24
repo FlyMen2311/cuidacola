@@ -344,6 +344,8 @@ export const booking = pgTable(
     acceptedAt: timestamp('accepted_at', { withTimezone: true }),
     payReminderSentAt: timestamp('pay_reminder_sent_at', { withTimezone: true }),
     lapseNoticeSentAt: timestamp('lapse_notice_sent_at', { withTimezone: true }),
+    // Both sides were invited to review (spec 046), once.
+    careOverSentAt: timestamp('care_over_sent_at', { withTimezone: true }),
     // Up to when each side has read the chat.
     ownerReadAt: time('owner_read_at'),
     sitterReadAt: time('sitter_read_at'),

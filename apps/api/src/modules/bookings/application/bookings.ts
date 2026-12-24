@@ -15,7 +15,7 @@ import {
   type Stay,
 } from '../domain/booking.js';
 import { refundFor } from '../domain/cancellation.js';
-import { today } from '../domain/dates.js';
+import { madridHour, today } from '../domain/dates.js';
 import { substituteFor, totalFor } from '../domain/substitute.js';
 import type { BookingNotifier } from './booking-notifier.port.js';
 import type { BookingRecord, BookingRepository } from './booking-repository.port.js';
@@ -49,6 +49,9 @@ export interface Substitute {
   totalCents: number;
   differenceCents: number;
 }
+
+/** Nobody is written to in the middle of the night to ask how it went. */
+const INVITE_FROM_HOUR = 10;
 
 export class Bookings {
   constructor(
@@ -175,12 +178,17 @@ export class Bookings {
   }
 
   /** Reminds and tells about what went unanswered or unpaid; run on a timer, and safe to run twice: each is told once. */
-  async sweep(): Promise<void> {
+  async sweep(now = new Date()): Promise<void> {
     for (const booking of await this.repository.claimAnswerReminders()) {
       this.notifier.answerReminder(booking.sitterId, booking);
     }
     for (const booking of await this.repository.claimUnanswered()) {
       this.notifier.unanswered(booking.ownerId, booking);
+    }
+    if (madridHour(now) >= INVITE_FROM_HOUR) {
+      for (const { booking, toInvite } of await this.repository.claimCareOver()) {
+        for (const userId of toInvite) this.notifier.careOver(userId, booking);
+      }
     }
     for (const booking of await this.repository.claimPayReminders()) {
       this.notifier.payReminder(booking.ownerId, booking);

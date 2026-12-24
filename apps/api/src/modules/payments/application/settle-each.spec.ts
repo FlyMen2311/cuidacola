@@ -47,7 +47,7 @@ describe('settling what is due', () => {
       repository,
       gateway,
       {} as PayoutReadiness,
-      {} as BookingNotifier,
+      { paidOut: () => {} } as unknown as BookingNotifier,
     );
     await expect(payments.settle()).rejects.toMatchObject({
       errors: [{ message: expect.stringContaining('first'), cause: refused }],
