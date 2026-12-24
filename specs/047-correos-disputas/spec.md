@@ -1,6 +1,6 @@
 # Spec 047: Los correos de una disputa dicen de qué reserva hablan
 
-Estado: **pendiente de aprobación** del product owner.
+Estado: **aprobada el 2026-12-24** por el product owner, con su plan.
 Depende de la 010 (disputas) y la 044 (correos claros), que los dejó fuera.
 
 ## Qué y para qué
