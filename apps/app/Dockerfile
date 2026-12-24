@@ -36,6 +36,7 @@ COPY --from=build /out/node_modules ./node_modules
 COPY --from=build /repo/apps/app/dist ./dist
 COPY --from=build /repo/apps/app/server.mjs ./server.mjs
 COPY --from=build /repo/apps/app/app-links.mjs ./app-links.mjs
+COPY --from=build /repo/apps/app/precompressed.mjs ./precompressed.mjs
 USER node
 EXPOSE 8080
 HEALTHCHECK --interval=10s --timeout=3s --retries=5 CMD node -e "fetch('http://127.0.0.1:8080/healthz').then((r)=>process.exit(r.ok?0:1),()=>process.exit(1))"

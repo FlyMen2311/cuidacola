@@ -2,6 +2,13 @@
 
 Notes taken word for word out of `HANDOFF.md`, newest first. Not needed to start working: open it to look something up.
 
+## 2026-12-24, before the web sent less code
+
+- Branch: `feat/care-over` (046, all its tasks): its PR waits for the CI, then it is merged. Nothing else waits.
+- Spec: 046 «Cuando termina el cuidado», approved. None in progress after it.
+- Last task done: 046 T001 to T003. Both sides are invited to review the morning after; the sitter is told when their money is sent.
+- Next task: the in-depth review, web and phone, ease of use first; what is visible needs an approved spec.
+
 ## 2026-12-24, before spec 046 was done
 
 - Branch: `feat/unanswered` (045, all its tasks): its PR waits for the CI, then it is merged. Nothing else waits.

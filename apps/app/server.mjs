@@ -5,6 +5,7 @@ import compression from 'compression';
 import { createRequestHandler } from 'expo-server/adapter/express';
 import express from 'express';
 import { androidAssetLinks, appleAssociation } from './app-links.mjs';
+import { serveFiles } from './precompressed.mjs';
 
 const root = process.cwd();
 const port = Number(process.env.PORT ?? 8080);
@@ -61,25 +62,7 @@ app.get('/sitters/:id', async (request, response, next) => {
 });
 
 app.use(compression());
-app.use(
-  express.static(path.join(root, 'dist/client'), {
-    // The fonts and icons live under `.pnpm`, and a folder starting with a dot is ignored by default:
-    // without this they answer 404 and the whole web falls back to a system font.
-    dotfiles: 'allow',
-    // Files in `_expo`, and the fonts and images, carry a hash of their content in their name.
-    setHeaders(response, file) {
-      if (file.includes(`${path.sep}_expo${path.sep}`) || /\.[0-9a-f]{32}\.\w+$/.test(file)) {
-        response.set('Cache-Control', 'public, max-age=31536000, immutable');
-      } else if (file.endsWith('.mjs')) {
-        // A module worker is refused unless it is served as JavaScript.
-        response.set({
-          'Content-Type': 'text/javascript',
-          'Cache-Control': 'public, max-age=3600',
-        });
-      }
-    },
-  }),
-);
+app.use(serveFiles(path.join(root, 'dist/client')));
 app.use(createRequestHandler({ build: path.join(root, 'dist/server') }));
 
 app.listen(port, () => {
