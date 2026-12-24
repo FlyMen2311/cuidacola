@@ -2,9 +2,9 @@
 
 Only what is current, 5 KB at most. What is finished is in `docs/handoff-archive.md`: open it only when needed.
 
-- Branch: `feat/unanswered` (045, all its tasks): its PR waits for the CI, then it is merged. Nothing else waits.
-- Spec: 045 «Que una solicitud no se quede sin respuesta», approved. None in progress after it.
-- Last task done: 045 T001 to T003. The sitter is reminded after 12 hours; the owner is told when a request lapses unanswered.
+- Branch: `feat/care-over` (046, all its tasks): its PR waits for the CI, then it is merged. Nothing else waits.
+- Spec: 046 «Cuando termina el cuidado», approved. None in progress after it.
+- Last task done: 046 T001 to T003. Both sides are invited to review the morning after; the sitter is told when their money is sent.
 - Next task: the in-depth review, web and phone, ease of use first; what is visible needs an approved spec.
 - To know: the emulator may start from an old snapshot, with an old app («Cannot find native module 'ExpoCrypto'»): install
   `apps/app/android/app/build/outputs/apk/debug/app-debug.apk` again. `apps/api/test/database-hung.e2e.spec.ts` measures time and can fail with the computer very busy; alone it passes.

@@ -47,7 +47,7 @@
 | 043 | Antes de responder       | Lo que cobrará el cuidador, hasta cuándo se puede responder y el día de la semana                                            | Hecha     |
 | 044 | Correos claros           | Cada correo dice de qué reserva habla, y el cuidador recibe uno cuando está pagada                                           | Hecha     |
 | 045 | Sin respuesta            | Recordar al cuidador que responda y avisar al dueño si su solicitud caduca                                                   | Hecha     |
-| 046 | Cuidado terminado        | Invitar a valorar al terminar y avisar al cuidador cuando se le envía el dinero                                              | Aprobada  |
+| 046 | Cuidado terminado        | Invitar a valorar al terminar y avisar al cuidador cuando se le envía el dinero                                              | Hecha     |
 
 Pendientes que dependen de cuentas o decisiones externas:
 
