@@ -1,6 +1,6 @@
 # Plan 046: Cuando termina el cuidado
 
-Estado: **pendiente de aprobación** del product owner.
+Estado: **aprobado el 2026-12-24** por el product owner.
 
 ## Decisiones
 

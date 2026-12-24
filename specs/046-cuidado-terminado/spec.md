@@ -1,6 +1,6 @@
 # Spec 046: Cuando termina el cuidado
 
-Estado: **pendiente de aprobación** del product owner.
+Estado: **aprobada el 2026-12-24** por el product owner, con su plan.
 Depende de la 008b (pagos), la 009 (valoraciones), la 010 (disputas) y la 044 (correos claros).
 
 ## Qué y para qué
