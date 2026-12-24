@@ -48,6 +48,7 @@
 | 044 | Correos claros           | Cada correo dice de qué reserva habla, y el cuidador recibe uno cuando está pagada                                           | Hecha     |
 | 045 | Sin respuesta            | Recordar al cuidador que responda y avisar al dueño si su solicitud caduca                                                   | Hecha     |
 | 046 | Cuidado terminado        | Invitar a valorar al terminar y avisar al cuidador cuando se le envía el dinero                                              | Hecha     |
+| 047 | Correos de disputas      | Los correos de una disputa dicen de qué reserva hablan y con quién                                                           | Aprobada  |
 
 Pendientes que dependen de cuentas o decisiones externas:
 
