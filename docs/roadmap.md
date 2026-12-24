@@ -50,6 +50,7 @@
 | 046 | Cuidado terminado        | Invitar a valorar al terminar y avisar al cuidador cuando se le envía el dinero                                              | Hecha     |
 | 047 | Correos de disputas      | Los correos de una disputa dicen de qué reserva hablan y con quién                                                           | Hecha     |
 | 048 | Suspensión levantada     | Avisar por correo a quien se le levanta una suspensión de que ya puede entrar                                                | Hecha     |
+| 049 | Hazte cuidador           | «Hazte cuidador» lleva a una pantalla para serlo, y de ahí a la oferta                                                       | Aprobada  |
 
 Pendientes que dependen de cuentas o decisiones externas:
 

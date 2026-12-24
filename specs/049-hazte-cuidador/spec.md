@@ -1,6 +1,6 @@
 # Spec 049: «Hazte cuidador» lleva a hacerse cuidador
 
-Estado: **pendiente de aprobación** del product owner.
+Estado: **aprobada el 2026-12-24** por el product owner, con su plan.
 Depende de la 004 (oferta del cuidador), la 020 (portada) y la 023 (cuenta en pantallas grandes).
 
 ## Qué y para qué

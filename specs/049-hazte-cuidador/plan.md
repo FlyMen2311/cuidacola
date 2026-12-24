@@ -1,6 +1,6 @@
 # Plan 049: «Hazte cuidador» lleva a hacerse cuidador
 
-Estado: **pendiente de aprobación** del product owner.
+Estado: **aprobado el 2026-12-24** por el product owner.
 
 ## Decisiones
 
