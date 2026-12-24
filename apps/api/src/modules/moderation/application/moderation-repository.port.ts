@@ -112,14 +112,14 @@ export abstract class ModerationRepository {
     today: string,
   ): Promise<Decided | 'NOT_FOUND' | 'ALREADY_DECIDED'>;
   /**
-   * Null when there is nothing to lift; if it is lifted, who did it and why is kept. The review that was pending is closed with it, and `email` is
-   * where to tell the person who was waiting for it.
+   * Null when there is nothing to lift; if it is lifted, who did it and why is kept. The review that was pending is
+   * closed with it. `email` is where to tell the person, null when their account is gone.
    */
   abstract lift(
     adminId: string,
     suspensionId: string,
     reason: string,
-  ): Promise<{ email: string | null } | null>;
+  ): Promise<{ email: string | null; reviewClosed: boolean } | null>;
   abstract appealView(suspensionId: string): Promise<AppealView | null>;
   abstract addAppeal(
     suspensionId: string,

@@ -2,6 +2,14 @@
 
 Notes taken word for word out of `HANDOFF.md`, newest first. Not needed to start working: open it to look something up.
 
+## 2026-12-24, before spec 048 was done
+
+- Branch: `feat/dispute-mails` (047, all its tasks): its PR waits for the CI, then it is merged. Nothing else waits.
+- Spec: 047 «Correos de disputas», approved. None in progress after it.
+- Last task done: 047 T001 and T002. The mails of a dispute say which booking it is and with whom; both kinds of mail go out
+  through `BookingMailer`.
+- Next task: the in-depth review, web and phone, ease of use first; what is visible needs an approved spec.
+
 ## 2026-12-24, before spec 047 was done
 
 - Branch: `perf/zod-languages` (no spec: nothing changes for anyone): its PR waits for the CI, then it is merged. Nothing else waits.

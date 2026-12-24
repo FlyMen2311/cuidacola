@@ -2,11 +2,11 @@
 
 Only what is current, 5 KB at most. What is finished is in `docs/handoff-archive.md`: open it only when needed.
 
-- Branch: `feat/dispute-mails` (047, all its tasks): its PR waits for the CI, then it is merged. Nothing else waits.
-- Spec: 047 «Correos de disputas», approved. None in progress after it.
-- Last task done: 047 T001 and T002. The mails of a dispute say which booking it is and with whom; both kinds of mail go out
-  through `BookingMailer`.
-- Next task: the in-depth review, web and phone, ease of use first; what is visible needs an approved spec.
+- Branch: `feat/lifted-mail` (048, all its tasks): its PR waits for the CI, then it is merged. Nothing else waits.
+- Spec: 048 «Suspensión levantada», approved. None in progress after it.
+- Last task done: 048 T001 and T002. Whoever gets a suspension lifted is told by mail that they can sign in again.
+- Next task: the in-depth review, web and phone, ease of use first; what is visible needs an approved spec. All the mails of the
+  app have been reviewed.
 - To know: the emulator may start from an old snapshot, with an old app («Cannot find native module 'ExpoCrypto'»): install
   `apps/app/android/app/build/outputs/apk/debug/app-debug.apk` again. `apps/api/test/database-hung.e2e.spec.ts` measures time and can fail with the computer very busy; alone it passes.
 - Waiting for the owner: the mail provider (`specs/012-lanzamiento/correo.md`);

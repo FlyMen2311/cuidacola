@@ -385,11 +385,44 @@ describe('moderation', () => {
     const view = (await app.inject({ method: 'GET', url: `/v1/appeals/${token}` })).json();
     expect(view.closed).toBe(true);
 
-    // Told once, and only because they were waiting for an answer.
+    // Told once, and that the review they had asked for is over.
     await vi.waitFor(() => expect(mails()).toHaveLength(before + 1));
     expect(mails().at(-1)?.subject).toContain('levantado');
+    expect(mails().at(-1)?.text).toContain('se cierra la revisión que habías pedido');
     expect((await lift()).statusCode).toBe(404);
     expect(mails()).toHaveLength(before + 1);
+  });
+
+  it('tells whoever had not asked for a review that they can sign in again (spec 048)', async () => {
+    const admin = await administrator();
+    const other = await administrator();
+    const suspended = async () => {
+      const { owner, sitter, first } = await sitterAndOwner();
+      await report(owner, first);
+      const id = (await queue(admin)).at(-1).id;
+      await admin.call('PUT', `/admin/reports/${id}/decision`, { outcome: 'suspension', reason });
+      const { suspension } = (await admin.call('GET', `/admin/reports/${id}`)).json();
+      const mails = () =>
+        inbox.filter((one) => one.to === sitter.email && one.subject.includes('levantado'));
+      return { sitter, mails, path: `/admin/suspensions/${suspension.id}/lift` };
+    };
+    const why = 'Nota interna: ha aclarado lo que pasó.';
+
+    const gone = await suspended();
+    await sql.query('update "user" set deleted_at = now() where email = $1', [gone.sitter.email]);
+    expect((await admin.call('PUT', gone.path, { reason: why })).statusCode).toBe(204);
+
+    // Two administrators at once: one mail.
+    const here = await suspended();
+    await Promise.all([admin, other].map((one) => one.call('PUT', here.path, { reason: why })));
+    await vi.waitFor(() => expect(here.mails()).toHaveLength(1));
+    const text = here.mails()[0]?.text ?? '';
+    expect(text).toContain('ya puedes entrar');
+    expect(text).toMatch(/https?:\/\/\S+\/sign-in$/);
+    expect(text).not.toContain('revisión');
+    expect(text).not.toContain('Nota interna');
+    expect(text).not.toContain(here.sitter.email);
+    expect(gone.mails()).toEqual([]);
   });
 
   it('writes down who lifts a suspension and why, once and for good', async () => {
