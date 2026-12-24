@@ -1,6 +1,6 @@
 # Spec 048: Saber que ya puedes entrar
 
-Estado: **pendiente de aprobación** del product owner.
+Estado: **aprobada el 2026-12-24** por el product owner, con su plan.
 Depende de la 011 (suspensiones, FR-006) y la 028 (quién levanta una suspensión).
 
 ## Qué y para qué

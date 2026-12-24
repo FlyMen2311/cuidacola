@@ -1,6 +1,6 @@
 # Plan 048: Saber que ya puedes entrar
 
-Estado: **pendiente de aprobación** del product owner.
+Estado: **aprobado el 2026-12-24** por el product owner.
 
 ## Decisiones
 
