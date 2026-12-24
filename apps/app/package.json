@@ -64,7 +64,7 @@
     "ios": "expo run:ios",
     "web": "pnpm map-worker && expo start --web",
     "typecheck": "tsc --noEmit",
-    "build": "pnpm map-worker && expo export --platform web",
+    "build": "pnpm map-worker && expo export --platform web && node precompressed.mjs dist/client",
     "test": "vitest run",
     "map-worker": "node scripts/copy-map-worker.mjs",
     "serve": "node server.mjs"
