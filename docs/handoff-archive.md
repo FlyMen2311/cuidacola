@@ -2,6 +2,13 @@
 
 Notes taken word for word out of `HANDOFF.md`, newest first. Not needed to start working: open it to look something up.
 
+## 2026-12-24, before spec 047 was done
+
+- Branch: `perf/zod-languages` (no spec: nothing changes for anyone): its PR waits for the CI, then it is merged. Nothing else waits.
+- Spec: none in progress; 046 is done and merged.
+- Last task done: the web sends a fifth less code (`precompressed.mjs`, `metro.config.js`), with a limit in `weight.spec.js`.
+- Next task: the in-depth review, web and phone, ease of use first; what is visible needs an approved spec.
+
 ## 2026-12-24, before the web sent less code
 
 - Branch: `feat/care-over` (046, all its tasks): its PR waits for the CI, then it is merged. Nothing else waits.

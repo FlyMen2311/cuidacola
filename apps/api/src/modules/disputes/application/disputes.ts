@@ -197,7 +197,6 @@ export class Disputes {
       this.notifier.decided(role === 'owner' ? booking.ownerId : booking.sitterId, booking, {
         outcome: said.outcome,
         reason,
-        role,
         refundCents: money.refundCents,
         payoutCents: money.payoutCents,
         round,

@@ -201,14 +201,30 @@ describe('disputes', () => {
     expect(left).toBeGreaterThan(47 * 3_600_000);
     expect(left).toBeLessThanOrEqual(48 * 3_600_000);
 
-    await vi.waitFor(() => expect(mailsTo(sitter).at(-1)?.subject).toContain('disputa'));
-    expect(mailsTo(sitter).at(-1)?.text).toContain('Puedes dar tu versión hasta');
+    await vi.waitFor(() =>
+      expect(mailsTo(sitter).at(-1)?.subject).toContain('Ana ha abierto una disputa'),
+    );
+    expect(mailsTo(sitter).at(-1)?.text).toMatch(
+      /^\S+ con Ana, .*\n\n.*Puedes dar tu versión hasta/,
+    );
+    // The reason and the words of the other side are read in the app.
+    expect(mailsTo(sitter).at(-1)?.text).not.toContain('No vino a recoger');
 
     // The money stays where it is, even after the time to complain would have passed.
     expect(await state(owner, id)).toMatchObject({ status: 'held', frozen: true });
     await moveTo(id, -10);
     expect(await app.get(Payments).settle(id)).toBe(0);
     expect(await state(sitter, id)).toMatchObject({ status: 'held', frozen: true });
+  });
+
+  it('does not write to an account that is gone', async () => {
+    const [gone, here] = [await paidAndOver(1), await paidAndOver(1)];
+    await sql.query('update "user" set deleted_at = now() where id = $1', [gone.sitter.id]);
+    inbox.length = 0;
+    expect((await open(gone.owner, gone.id)).statusCode).toBe(204);
+    expect((await open(here.owner, here.id)).statusCode).toBe(204);
+    await vi.waitFor(() => expect(mailsTo(here.sitter)).toHaveLength(1));
+    expect(mailsTo(gone.sitter)).toEqual([]);
   });
 
   it('is one per booking, and for those who took part', async () => {
@@ -249,7 +265,9 @@ describe('disputes', () => {
         },
       });
     }
-    await vi.waitFor(() => expect(mailsTo(owner).at(-1)?.subject).toContain('versión'));
+    await vi.waitFor(() =>
+      expect(mailsTo(owner).at(-1)?.subject).toContain('Vera ha dado su versión'),
+    );
   });
 
   it('closes the time to answer after 48 hours', async () => {
@@ -444,8 +462,11 @@ describe('disputes', () => {
       await decide(boss, id, { outcome: 'split', refundCents: 400, reason });
       await vi.waitFor(() => {
         for (const who of [owner, sitter]) {
-          const mail = mailsTo(who).find((one) => one.subject.includes('decidido'));
+          const mail = mailsTo(who).find((one) =>
+            one.subject.includes('Hemos decidido la disputa'),
+          );
           expect(mail?.text).toContain(reason);
+          expect(mail?.text).toMatch(/^\S+ con (Ana|Vera), /);
         }
       });
       expect(mailsTo(owner).at(-1)?.text).toContain('Se te devuelven');
@@ -528,7 +549,7 @@ describe('disputes', () => {
       inbox.length = 0;
       expect((await askReview(owner, id)).statusCode).toBe(204);
       await vi.waitFor(() =>
-        expect(mailsTo(sitter).at(-1)?.subject).toContain('revisar la decisión'),
+        expect(mailsTo(sitter).at(-1)?.subject).toContain('Ana ha pedido revisar la decisión'),
       );
       // Once only, and while it waits nothing is applied.
       expect((await askReview(owner, id)).statusCode).toBe(409);

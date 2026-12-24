@@ -1,71 +1,17 @@
 import { CLAIM_DAYS, split } from '../../payments/domain/payment.js';
 import { REVIEW_WINDOW_DAYS } from '../../reviews/domain/review.js';
-import { type Booking, payDeadline, type Role } from '../domain/booking.js';
+import { payDeadline } from '../domain/booking.js';
 import { addDays } from '../domain/dates.js';
-
-/** A booking, told to one side of it. */
-export interface About {
-  booking: Booking;
-  reader: Role;
-  /** Only the first name, as in the app. Missing when their account is gone. */
-  otherName: string | null;
-  /** Where the web is. */
-  origin: string;
-  /** What was sent to the sitter, when that is what the mail is about. */
-  paidOutCents?: number;
-}
-
-export interface BookingMail {
-  subject: string;
-  body: string;
-  /** Where to see it. */
-  path: string;
-}
-
-const SERVICES: Record<Booking['service'], string> = {
-  boarding: 'Alojamiento',
-  visits: 'Visitas',
-  walks: 'Paseos',
-};
-
-const dayFormat = new Intl.DateTimeFormat('es-ES', {
-  timeZone: 'UTC',
-  weekday: 'long',
-  day: 'numeric',
-  month: 'long',
-});
-const spokenDay = (date: string) => dayFormat.format(new Date(`${date}T12:00:00Z`));
-
-const inMadrid = (options: Intl.DateTimeFormatOptions) =>
-  new Intl.DateTimeFormat('es-ES', { ...options, timeZone: 'Europe/Madrid' });
-const momentDay = inMadrid({ day: 'numeric', month: 'long' });
-const momentHour = inMadrid({ hour: '2-digit', minute: '2-digit' });
-const spokenMoment = (at: Date) => `${momentDay.format(at)} a las ${momentHour.format(at)}`;
-
-const money = new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR' });
-/** With a plain space: mails are plain text. */
-const euros = (cents: number) => money.format(cents / 100).replace(/\s/g, ' ');
-
-/** «el cuidador» or «el dueño», for whoever has no account any more. */
-const someone = ({ reader }: About) => (reader === 'owner' ? 'el cuidador' : 'el dueño');
-const nameFirst = (about: About) => about.otherName ?? someone(about).replace('el ', 'El ');
-const nameWithin = (about: About) => about.otherName ?? someone(about);
-
-const toThem = (about: About) =>
-  about.otherName ? `a ${about.otherName}` : someone(about).replace('el ', 'al ');
-
-/** «Paseos con Nora, lunes, 28 de diciembre.»: every mail starts by saying which booking it is. */
-function which(about: About): string {
-  const { service, from, to } = about.booking;
-  const days = from === to ? spokenDay(from) : `del ${spokenDay(from)} al ${spokenDay(to)}`;
-  return `${SERVICES[service]} con ${nameWithin(about)}, ${days}.`;
-}
-
-const mail = (about: About, subject: string, text: string, path?: string): BookingMail => ({
-  subject,
-  body: `${which(about)}\n\n${text}`,
-  path: path ?? `/bookings/${about.booking.id}`,
-});
+import {
+  type About,
+  euros,
+  mail,
+  nameFirst,
+  nameWithin,
+  spokenDay,
+  spokenMoment,
+  toThem,
+} from './booking-mail.js';
 
 /** The search for the same service and kind of pet, for other dates or another person. */
 function searchFor({ booking, origin }: About): string {
