@@ -9,6 +9,7 @@ import { PetsModule } from '../pets/pets.module.js';
 import { SitterRepository } from '../sitters/application/sitter-repository.port.js';
 import { SittersModule } from '../sitters/sitters.module.js';
 import { BookingBlockController } from './adapters/booking-block.controller.js';
+import { BookingMailer } from './adapters/booking-mailer.js';
 import { BookingsController } from './adapters/bookings.controller.js';
 import { ChatController } from './adapters/chat.controller.js';
 import { DrizzleBookingRepository } from './adapters/drizzle-booking-repository.js';
@@ -25,9 +26,10 @@ const EVERY_MS = 5 * 60_000;
 @Module({
   imports: [IdentityModule, PetsModule, SittersModule, BlocksModule, PayoutsModule],
   controllers: [BookingsController, ChatController, BookingBlockController],
-  exports: [BookingRepository, BookingNotifier],
+  exports: [BookingRepository, BookingNotifier, BookingMailer],
   providers: [
     { provide: BookingRepository, useClass: DrizzleBookingRepository },
+    BookingMailer,
     { provide: BookingNotifier, useClass: MailBookingNotifier },
     { provide: ChatRepository, useClass: DrizzleChatRepository },
     {

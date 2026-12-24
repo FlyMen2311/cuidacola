@@ -2,9 +2,10 @@
 
 Only what is current, 5 KB at most. What is finished is in `docs/handoff-archive.md`: open it only when needed.
 
-- Branch: `perf/zod-languages` (no spec: nothing changes for anyone): its PR waits for the CI, then it is merged. Nothing else waits.
-- Spec: none in progress; 046 is done and merged.
-- Last task done: the web sends a fifth less code (`precompressed.mjs`, `metro.config.js`), with a limit in `weight.spec.js`.
+- Branch: `feat/dispute-mails` (047, all its tasks): its PR waits for the CI, then it is merged. Nothing else waits.
+- Spec: 047 «Correos de disputas», approved. None in progress after it.
+- Last task done: 047 T001 and T002. The mails of a dispute say which booking it is and with whom; both kinds of mail go out
+  through `BookingMailer`.
 - Next task: the in-depth review, web and phone, ease of use first; what is visible needs an approved spec.
 - To know: the emulator may start from an old snapshot, with an old app («Cannot find native module 'ExpoCrypto'»): install
   `apps/app/android/app/build/outputs/apk/debug/app-debug.apk` again. `apps/api/test/database-hung.e2e.spec.ts` measures time and can fail with the computer very busy; alone it passes.

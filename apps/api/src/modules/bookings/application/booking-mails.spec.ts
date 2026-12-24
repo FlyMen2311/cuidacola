@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Booking } from '../domain/booking.js';
-import { type About, bookingMails } from './booking-mails.js';
+import type { About } from './booking-mail.js';
+import { bookingMails } from './booking-mails.js';
 
 const ORIGIN = 'https://cuidacola.example';
 const booking: Booking = {
