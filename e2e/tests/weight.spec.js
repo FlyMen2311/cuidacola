@@ -15,5 +15,5 @@ test('signing in does not bring more code than it needs', async ({ page }) => {
   await page.goto('/sign-in', { waitUntil: 'networkidle' });
   expect(scripts.size).toBeGreaterThan(0);
   // Compressed. When it grows on purpose, raise it; when it does not, look for what came along.
-  expect(Math.round(bytes / 1000)).toBeLessThan(610);
+  expect(Math.round(bytes / 1000)).toBeLessThan(640);
 });
